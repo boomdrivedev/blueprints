@@ -1,0 +1,370 @@
+<title>Boomdrive Cloud Stores</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one reading column; each figure scrolls sideways in its own frame on a phone. */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --fg: #1a2230; --muted: #5a6575; --line: #c8cfd9;
+  --accent: #0a66c2; --accent-soft: #e4eefa; --code-bg: #eceff4; --warn: #9a5b00; --chip: #eef1f5;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10141a; --surface: #171d25; --fg: #e3e8ef; --muted: #98a3b2; --line: #384250;
+  --accent: #5ea8f2; --accent-soft: #15283c; --code-bg: #1a212b; --warn: #e0a340; --chip: #222a35; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #10141a; --surface: #171d25; --fg: #e3e8ef; --muted: #98a3b2; --line: #384250;
+  --accent: #5ea8f2; --accent-soft: #15283c; --code-bg: #1a212b; --warn: #e0a340; --chip: #222a35; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--sans);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px; }
+main { max-width: 1240px; margin: 0 auto; display: grid; gap: 28px; }
+h1 { font: 600 26px/1.2 var(--sans); margin: 0; text-wrap: balance; }
+h2 { font: 600 18px/1.3 var(--sans); margin: 0 0 8px; text-wrap: balance; }
+p { margin: 0; max-width: 72ch; }
+.lede { color: var(--muted); }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.scroll { overflow-x: auto; }
+svg { display: block; width: 100%; height: auto; color: var(--fg); font-family: var(--sans); }
+svg.full { min-width: 980px; }
+svg.cmp { min-width: 760px; }
+figcaption { color: var(--muted); font-size: 14px; max-width: 80ch; display: grid; gap: 6px; }
+.box { fill: var(--surface); stroke: var(--fg); stroke-width: 1.2; }
+.zone { fill: none; stroke: var(--line); stroke-width: 1.2; }
+.chip { fill: var(--chip); stroke: var(--muted); stroke-width: 1; }
+.dash { stroke-dasharray: 5 4; }
+.ext { stroke: var(--muted); }
+.ln { stroke: var(--fg); stroke-width: 1.4; fill: none; }
+.acc { stroke: var(--accent); }
+.ah { fill: var(--fg); }
+.aha { fill: var(--accent); }
+.t { fill: var(--fg); font: 600 13px var(--mono); }
+.s { fill: var(--muted); font-size: 11px; }
+.c { fill: var(--muted); font: 600 10px var(--mono); }
+.l { fill: var(--fg); font-size: 11px; }
+.la { fill: var(--accent); font-size: 11px; font-weight: 600; }
+.hd { fill: var(--muted); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+.note { fill: var(--muted); font-size: 12px; }
+.mute-line { stroke: var(--line); stroke-width: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 28px; height: 0; border-top: 2px solid var(--fg); display: inline-block; }
+.sw.d { border-top-style: dashed; }
+.sw.a { border-top-color: var(--accent); }
+.code-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+.code-grid > div { min-width: 0; display: grid; gap: 6px; align-content: start; }
+.code-grid h3 { font: 500 14px/1.4 var(--sans); margin: 0; }
+pre { margin: 0; background: var(--code-bg); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 12.5px/1.55 var(--mono); }
+pre .cm { color: var(--muted); }
+pre .k { color: var(--accent); }
+.status { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.status li { display: grid; grid-template-columns: 110px 1fr; gap: 12px; align-items: baseline; }
+.pill { font-size: 12px; font-weight: 600; letter-spacing: .03em; border-radius: 999px; padding: 2px 10px; justify-self: start; border: 1px solid var(--line); }
+.pill.d { border-style: dashed; }
+.pill.p { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.pill.w { color: var(--warn); border-color: var(--warn); border-style: dashed; }
+@media (max-width: 520px) { .status li { grid-template-columns: 1fr; gap: 4px; } }
+</style>
+
+<main>
+  <header style="display:grid;gap:8px">
+    <h1>Boomdrive Cloud Stores</h1>
+    <p class="lede">Every part, as proposed: the browser and the hosts each run LiveStore over their own SQLite, the Worker checks who is connecting, and each store lives in a Durable Object of its own class, with its own SQLite inside it. The store classes share one set of functions.</p>
+  </header>
+
+  <figure>
+    <div class="scroll">
+    <svg class="full" viewBox="0 0 1200 880" role="img" aria-label="The proposed design: the browser's LiveStore and each host's tools sync over WebSockets that the Worker checks and hands to each store's Durable Object; each store is its own class calling shared functions, and each object keeps its own SQLite database.">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="aha" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+
+      <!-- zones -->
+      <rect x="20" y="40" width="280" height="300" rx="10" class="zone"/>
+      <text x="34" y="62" class="hd">Your browser</text>
+      <rect x="20" y="380" width="280" height="460" rx="10" class="zone"/>
+      <text x="34" y="402" class="hd">Each host</text>
+      <rect x="340" y="40" width="240" height="800" rx="10" class="zone"/>
+      <text x="354" y="62" class="hd">Cloudflare Worker</text>
+      <rect x="610" y="40" width="570" height="640" rx="10" class="zone"/>
+      <text x="624" y="62" class="hd">Durable Objects</text>
+
+      <!-- browser -->
+      <rect x="40" y="75" width="240" height="50" rx="6" class="box"/>
+      <text x="160" y="96" text-anchor="middle" class="t">Page (React)</text>
+      <text x="160" y="113" text-anchor="middle" class="s">board and rail</text>
+      <rect x="40" y="160" width="240" height="50" rx="6" class="box"/>
+      <text x="160" y="181" text-anchor="middle" class="t">LiveStore</text>
+      <text x="160" y="198" text-anchor="middle" class="s">one client per store you may see</text>
+      <rect x="40" y="245" width="240" height="50" rx="6" class="box"/>
+      <text x="160" y="266" text-anchor="middle" class="t">SQLite, in memory</text>
+      <text x="160" y="283" text-anchor="middle" class="s">tables built from the events</text>
+      <line x1="160" y1="127" x2="160" y2="158" class="ln" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="170" y="147" class="l">reads, commits</text>
+      <line x1="160" y1="212" x2="160" y2="243" class="ln" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="170" y="232" class="l">fills, queries</text>
+
+      <!-- hosts -->
+      <rect x="40" y="415" width="240" height="45" rx="6" class="box"/>
+      <text x="160" y="434" text-anchor="middle" class="t">flume host</text>
+      <text x="160" y="450" text-anchor="middle" class="s">the machine's link</text>
+      <rect x="40" y="475" width="240" height="45" rx="6" class="box"/>
+      <text x="160" y="494" text-anchor="middle" class="t">sluice</text>
+      <text x="160" y="510" text-anchor="middle" class="s">merge queue</text>
+      <rect x="40" y="535" width="240" height="45" rx="6" class="box"/>
+      <text x="160" y="554" text-anchor="middle" class="t">flume</text>
+      <text x="160" y="570" text-anchor="middle" class="s">runs kinds, planning among them</text>
+      <rect x="40" y="595" width="240" height="45" rx="6" class="box"/>
+      <text x="160" y="614" text-anchor="middle" class="t">boom</text>
+      <text x="160" y="630" text-anchor="middle" class="s">claims and decisions</text>
+      <rect x="40" y="685" width="240" height="50" rx="6" class="box"/>
+      <text x="160" y="706" text-anchor="middle" class="t">weir-resident</text>
+      <text x="160" y="723" text-anchor="middle" class="s">LiveStore (Rust), a store per tool</text>
+      <rect x="40" y="770" width="240" height="50" rx="6" class="box"/>
+      <text x="160" y="791" text-anchor="middle" class="t">SQLite files</text>
+      <text x="160" y="808" text-anchor="middle" class="s">stores/&lt;store id&gt;/ on disk</text>
+      <line x1="160" y1="642" x2="160" y2="683" class="ln" marker-end="url(#ar)"/>
+      <text x="170" y="666" class="l">each opens its store</text>
+      <line x1="160" y1="737" x2="160" y2="768" class="ln" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="170" y="757" class="l">keeps</text>
+
+      <!-- worker -->
+      <rect x="360" y="75" width="200" height="680" rx="6" class="box"/>
+      <text x="460" y="100" text-anchor="middle" class="t">the seam</text>
+      <text x="460" y="124" text-anchor="middle" class="s">every request starts here</text>
+      <text x="460" y="154" text-anchor="middle" class="s">/sync asks who you are:</text>
+      <text x="460" y="172" text-anchor="middle" class="s">a member by WorkOS session,</text>
+      <text x="460" y="190" text-anchor="middle" class="s">a host by its sync token;</text>
+      <text x="460" y="208" text-anchor="middle" class="s">then it checks the grant</text>
+      <text x="460" y="238" text-anchor="middle" class="s">It hands each WebSocket</text>
+      <text x="460" y="256" text-anchor="middle" class="s">to its store's object,</text>
+      <text x="460" y="274" text-anchor="middle" class="s">carrying who you are,</text>
+      <text x="460" y="292" text-anchor="middle" class="s">and holds no data itself</text>
+      <rect x="350" y="780" width="105" height="48" rx="6" class="box"/>
+      <text x="402" y="800" text-anchor="middle" class="t">D1</text>
+      <text x="402" y="816" text-anchor="middle" class="s">tokens, host keys</text>
+      <rect x="465" y="780" width="105" height="48" rx="6" class="box dash ext"/>
+      <text x="517" y="800" text-anchor="middle" class="t">WorkOS</text>
+      <text x="517" y="816" text-anchor="middle" class="s">sign-in, grants</text>
+      <line x1="402" y1="755" x2="402" y2="778" class="ln" marker-end="url(#ar)"/>
+      <line x1="517" y1="755" x2="517" y2="778" class="ln" marker-end="url(#ar)"/>
+
+      <!-- browser and hosts reach the seam -->
+      <line x1="280" y1="100" x2="358" y2="100" class="ln" marker-end="url(#ar)"/>
+      <text x="319" y="93" text-anchor="middle" class="l">HTTPS</text>
+      <line x1="280" y1="185" x2="358" y2="185" class="ln" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="319" y="178" text-anchor="middle" class="l">WebSocket</text>
+      <line x1="280" y1="437" x2="358" y2="437" class="ln" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="319" y="430" text-anchor="middle" class="l">WebSocket</text>
+      <line x1="280" y1="710" x2="358" y2="710" class="ln" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="319" y="703" text-anchor="middle" class="l">WebSocket</text>
+
+      <!-- objects: Account -->
+      <rect x="640" y="75" width="220" height="50" rx="6" class="box"/>
+      <text x="652" y="96" class="t">Account</text>
+      <text x="652" y="113" class="s">one per customer</text>
+      <rect x="800" y="87" width="52" height="26" rx="4" class="chip"/><text x="826" y="104" text-anchor="middle" class="c">SQLite</text>
+
+      <!-- stores, one class each -->
+      <rect x="640" y="145" width="220" height="50" rx="6" class="box"/>
+      <text x="652" y="166" class="t">DriveSettingsStore</text>
+      <text x="652" y="183" class="s">one per drive</text>
+      <rect x="800" y="157" width="52" height="26" rx="4" class="chip"/><text x="826" y="174" text-anchor="middle" class="c">SQLite</text>
+      <rect x="640" y="205" width="220" height="50" rx="6" class="box"/>
+      <text x="652" y="226" class="t">MemberStore</text>
+      <text x="652" y="243" class="s">one per person</text>
+      <rect x="800" y="217" width="52" height="26" rx="4" class="chip"/><text x="826" y="234" text-anchor="middle" class="c">SQLite</text>
+      <rect x="640" y="265" width="220" height="50" rx="6" class="box"/>
+      <text x="652" y="286" class="t">SluiceStore</text>
+      <text x="652" y="303" class="s">one per drive</text>
+      <rect x="800" y="277" width="52" height="26" rx="4" class="chip"/><text x="826" y="294" text-anchor="middle" class="c">SQLite</text>
+      <rect x="640" y="325" width="220" height="50" rx="6" class="box dash"/>
+      <text x="652" y="346" class="t">BoomStore</text>
+      <text x="652" y="363" class="s">one per drive</text>
+      <rect x="800" y="337" width="52" height="26" rx="4" class="chip"/><text x="826" y="354" text-anchor="middle" class="c">SQLite</text>
+      <rect x="640" y="385" width="220" height="50" rx="6" class="box dash"/>
+      <text x="652" y="406" class="t">FlumeStore</text>
+      <text x="652" y="423" class="s">one per drive</text>
+      <rect x="800" y="397" width="52" height="26" rx="4" class="chip"/><text x="826" y="414" text-anchor="middle" class="c">SQLite</text>
+      <rect x="640" y="445" width="220" height="50" rx="6" class="box"/>
+      <text x="652" y="466" class="t">PlanningStore</text>
+      <text x="652" y="483" class="s">plans, bolts, launches</text>
+      <rect x="800" y="457" width="52" height="26" rx="4" class="chip"/><text x="826" y="474" text-anchor="middle" class="c">SQLite</text>
+
+      <!-- objects that act on stores -->
+      <rect x="640" y="520" width="220" height="50" rx="6" class="box"/>
+      <text x="652" y="541" class="t">Planning</text>
+      <text x="652" y="558" class="s">one per drive</text>
+      <rect x="800" y="532" width="52" height="26" rx="4" class="chip"/><text x="826" y="549" text-anchor="middle" class="c">SQLite</text>
+      <rect x="640" y="595" width="220" height="50" rx="6" class="box"/>
+      <text x="652" y="616" class="t">Host</text>
+      <text x="652" y="633" class="s">one per machine</text>
+      <rect x="800" y="607" width="52" height="26" rx="4" class="chip"/><text x="826" y="624" text-anchor="middle" class="c">SQLite</text>
+
+      <!-- seam to objects -->
+      <line x1="560" y1="100" x2="638" y2="100" class="ln" marker-end="url(#ar)"/>
+      <text x="599" y="93" text-anchor="middle" class="l">calls</text>
+      <line x1="560" y1="170" x2="638" y2="170" class="ln" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="599" y="163" text-anchor="middle" class="l">socket</text>
+      <line x1="560" y1="230" x2="638" y2="230" class="ln" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <line x1="560" y1="290" x2="638" y2="290" class="ln" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <line x1="560" y1="350" x2="638" y2="350" class="ln dash" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <line x1="560" y1="410" x2="638" y2="410" class="ln dash" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <line x1="560" y1="470" x2="638" y2="470" class="ln" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <line x1="560" y1="620" x2="638" y2="620" class="ln" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="599" y="613" text-anchor="middle" class="l">socket</text>
+
+      <!-- Account writes its two stores (proposed) -->
+      <line x1="700" y1="125" x2="700" y2="143" class="ln acc" marker-end="url(#ara)"/>
+      <text x="710" y="139" class="la">append</text>
+      <polyline points="640,118 626,118 626,230 638,230" class="ln acc" marker-end="url(#ara)"/>
+
+      <!-- Planning and Host -->
+      <line x1="750" y1="520" x2="750" y2="497" class="ln" marker-end="url(#ar)"/>
+      <text x="760" y="513" class="l">writes</text>
+      <line x1="750" y1="595" x2="750" y2="572" class="ln" marker-end="url(#ar)"/>
+      <text x="760" y="588" class="l">alive / quiet</text>
+      <polyline points="860,550 940,550 940,425 862,425" class="ln dash" marker-start="url(#ar)" marker-end="url(#ar)"/>
+      <text x="900" y="568" text-anchor="middle" class="l">offers, leases</text>
+
+      <!-- shared functions -->
+      <rect x="960" y="145" width="200" height="350" rx="6" class="box"/>
+      <text x="1060" y="296" text-anchor="middle" class="t">shared functions</text>
+      <text x="1060" y="320" text-anchor="middle" class="s">LiveStore's sync server</text>
+      <text x="1060" y="338" text-anchor="middle" class="s">permission check</text>
+      <text x="1060" y="356" text-anchor="middle" class="s">event fingerprints</text>
+      <line x1="860" y1="170" x2="958" y2="170" class="ln dash" marker-end="url(#ar)"/>
+      <line x1="860" y1="230" x2="958" y2="230" class="ln dash" marker-end="url(#ar)"/>
+      <line x1="860" y1="290" x2="958" y2="290" class="ln dash" marker-end="url(#ar)"/>
+      <line x1="860" y1="350" x2="958" y2="350" class="ln dash" marker-end="url(#ar)"/>
+      <line x1="860" y1="410" x2="958" y2="410" class="ln dash" marker-end="url(#ar)"/>
+      <line x1="860" y1="470" x2="958" y2="470" class="ln dash" marker-end="url(#ar)"/>
+      <text x="909" y="163" text-anchor="middle" class="l">calls</text>
+
+      <!-- what each SQLite holds -->
+      <text x="624" y="712" class="hd">Inside each object's SQLite</text>
+      <text x="624" y="734" class="note">A store: its events, each event's digest, and the pushes it refused.</text>
+      <text x="624" y="754" class="note">The Account: members, drives, shares, and the events it owes each store.</text>
+      <text x="624" y="774" class="note">Planning: its own copy of planning's store, as LiveStore's client.</text>
+      <text x="624" y="794" class="note">The Host: when the machine came alive or went quiet, and its capacity.</text>
+      <text x="624" y="826" class="hd">One socket per store</text>
+      <text x="624" y="848" class="note">Once the seam has checked it, a WebSocket runs straight between</text>
+      <text x="624" y="866" class="note">a LiveStore client, in the browser or on a host, and its store's object.</text>
+    </svg>
+    </div>
+    <div class="legend">
+      <span><i class="sw"></i>built</span>
+      <span><i class="sw d"></i>designed, not built</span>
+      <span><i class="sw a"></i>proposed, waiting on you</span>
+    </div>
+    <figcaption>
+      <span>Each store of each drive is one Durable Object, and each kind of store is its own class. All five classes call the same shared functions. Only the Account writes the drive settings and member stores, by appending each change's events.</span>
+      <span>Boom is the first use. An agent on a host proposes a claim into Boom's store, the claim waits on your rail in the browser, and your accept, signed with your key, goes back into Boom's store over the same socket. </span>
+      <span>Planning's agent work runs on a host, as a kind that flume runs. Its result, a bolt plan, goes to planning's store in the cloud. You approve the plan on your rail, and Boom keeps your approval. Planning then offers each launch in flume's store, and one host's flume takes its lease. The Host object tells Planning when a machine goes quiet.</span>
+    </figcaption>
+  </figure>
+
+  <figure>
+    <div class="scroll">
+    <svg class="cmp" viewBox="0 0 1000 330" role="img" aria-label="Today one Store class serves every store by looking up its name; proposed, each store is its own short class that calls shared functions.">
+      <defs>
+        <marker id="br" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+      <text x="250" y="22" text-anchor="middle" class="hd">Today: one class for every store</text>
+      <text x="750" y="22" text-anchor="middle" class="hd">Proposed: a class per store</text>
+      <line x1="500" y1="10" x2="500" y2="320" class="mute-line"/>
+
+      <rect x="30" y="50" width="150" height="30" rx="5" class="box"/><text x="105" y="70" text-anchor="middle" class="t">drive_&lt;id&gt;</text>
+      <rect x="30" y="95" width="150" height="30" rx="5" class="box"/><text x="105" y="115" text-anchor="middle" class="t">member_&lt;id&gt;</text>
+      <rect x="30" y="140" width="150" height="30" rx="5" class="box"/><text x="105" y="160" text-anchor="middle" class="t">planning_&lt;id&gt;</text>
+      <rect x="30" y="185" width="150" height="30" rx="5" class="box"/><text x="105" y="205" text-anchor="middle" class="t">sluice_&lt;id&gt;</text>
+      <rect x="30" y="230" width="150" height="30" rx="5" class="box"/><text x="105" y="250" text-anchor="middle" class="t">test_&lt;id&gt;</text>
+      <line x1="180" y1="65" x2="256" y2="65" class="ln" marker-end="url(#br)"/>
+      <line x1="180" y1="110" x2="256" y2="110" class="ln" marker-end="url(#br)"/>
+      <line x1="180" y1="155" x2="256" y2="155" class="ln" marker-end="url(#br)"/>
+      <line x1="180" y1="200" x2="256" y2="200" class="ln" marker-end="url(#br)"/>
+      <line x1="180" y1="245" x2="256" y2="245" class="ln" marker-end="url(#br)"/>
+      <rect x="260" y="50" width="210" height="210" rx="6" class="box"/>
+      <text x="365" y="80" text-anchor="middle" class="t">Store</text>
+      <text x="365" y="108" text-anchor="middle" class="s">looks up each store's name in</text>
+      <text x="365" y="126" text-anchor="middle" class="s">a table of schemas,</text>
+      <text x="365" y="144" text-anchor="middle" class="s">flags (kind, hostless)</text>
+      <text x="365" y="162" text-anchor="middle" class="s">and a config of lists;</text>
+      <text x="365" y="186" text-anchor="middle" class="s">carries told, sync and</text>
+      <text x="365" y="204" text-anchor="middle" class="s">endSyncs for every store,</text>
+      <text x="365" y="222" text-anchor="middle" class="s">used by only some</text>
+
+      <rect x="530" y="50" width="190" height="30" rx="5" class="box"/><text x="625" y="70" text-anchor="middle" class="t">DriveSettingsStore</text>
+      <rect x="530" y="95" width="190" height="30" rx="5" class="box"/><text x="625" y="115" text-anchor="middle" class="t">MemberStore</text>
+      <rect x="530" y="140" width="190" height="30" rx="5" class="box"/><text x="625" y="160" text-anchor="middle" class="t">SluiceStore</text>
+      <rect x="530" y="185" width="190" height="30" rx="5" class="box"/><text x="625" y="205" text-anchor="middle" class="t">FlumeStore</text>
+      <rect x="530" y="230" width="190" height="30" rx="5" class="box"/><text x="625" y="250" text-anchor="middle" class="t">BoomStore</text>
+      <rect x="530" y="275" width="190" height="30" rx="5" class="box"/><text x="625" y="295" text-anchor="middle" class="t">PlanningStore</text>
+      <line x1="720" y1="290" x2="806" y2="210" class="ln dash" marker-end="url(#br)"/>
+      <line x1="720" y1="65" x2="806" y2="110" class="ln dash" marker-end="url(#br)"/>
+      <line x1="720" y1="110" x2="806" y2="132" class="ln dash" marker-end="url(#br)"/>
+      <line x1="720" y1="155" x2="806" y2="155" class="ln dash" marker-end="url(#br)"/>
+      <line x1="720" y1="200" x2="806" y2="178" class="ln dash" marker-end="url(#br)"/>
+      <line x1="720" y1="245" x2="806" y2="200" class="ln dash" marker-end="url(#br)"/>
+      <text x="768" y="76" text-anchor="middle" class="l">calls</text>
+      <rect x="810" y="95" width="170" height="120" rx="6" class="box"/>
+      <text x="895" y="122" text-anchor="middle" class="t">shared functions</text>
+      <text x="895" y="146" text-anchor="middle" class="s">LiveStore's sync server</text>
+      <text x="895" y="164" text-anchor="middle" class="s">permission check</text>
+      <text x="895" y="182" text-anchor="middle" class="s">event fingerprints</text>
+    </svg>
+    </div>
+    <figcaption>What you are choosing between. At run time every store of every drive is already its own object. The choice is how many kinds of object the code declares, and whether a store's rules are written in its own file or looked up from its name.</figcaption>
+  </figure>
+
+  <section>
+    <h2>What the code looks like</h2>
+    <p class="lede" style="margin-bottom:14px">A sketch, not the final code. <code>SyncServer</code> is LiveStore's sync server with the shared checks. Any number of clients push to one store: every browser and every host that syncs it. The store puts their events in one order and checks each event against the permission that event names and the grant of whoever pushed it.</p>
+    <div class="code-grid">
+      <div>
+        <h3>A store names its events; each event names its permission</h3>
+<pre><span class="cm">// stores/sluice-store.ts</span>
+<span class="k">export class</span> SluiceStore <span class="k">extends</span> SyncServer {
+  events = sluiceV1;
+  <span class="cm">// Submitted needs sluice.submit, Landed needs</span>
+  <span class="cm">// sluice.land: a host's grant holds them</span>
+}</pre>
+      </div>
+      <div>
+        <h3>A store the Account writes takes one change at a time</h3>
+<pre><span class="cm">// stores/drive-settings-store.ts</span>
+<span class="k">export class</span> DriveSettingsStore <span class="k">extends</span> SyncServer {
+  events = driveV1;
+  <span class="cm">// each needs boomdrive.account.write,</span>
+  <span class="cm">// which only the Account's grant holds</span>
+
+  append(change: number, events: DriveEvent[]) {
+    <span class="k">if</span> (change &lt;= <span class="k">this</span>.lastChange) <span class="k">return</span>; <span class="cm">// a retry</span>
+    <span class="k">this</span>.push(events);
+    <span class="k">this</span>.lastChange = change;
+  }
+}</pre>
+      </div>
+      <div>
+        <h3>The Account writes the events where the change happens</h3>
+<pre><span class="cm">// account/shares.ts</span>
+<span class="k">function</span> shareDrive(drive, member, role, change) {
+  driveSettings(drive).append(change,
+    [MemberShared({ member, role })]);
+  memberStore(member).append(change,
+    [DriveShared({ drive, role })]);
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Where each part stands</h2>
+    <ul class="status">
+      <li><span class="pill">Built</span><span>The Worker's seam, the identity database, the Account, Host and Planning objects, the drive, member, planning and sluice stores, and the browser's LiveStore with SQLite in memory. Planning so far records only which hosts are alive. Today every store is the one <code>Store</code> class.</span></li>
+      <li><span class="pill d">Designed</span><span>The cloud taking flume's and Boom's stores. Boom's store as the first use, with your accept going back into it. Planning runs as a kind on a host, with plans, bolts, launches and leases in planning's store. Boom's code on main has no LiveStore in it yet.</span></li>
+      <li><span class="pill p">Proposed</span><span>A class per store, calling shared functions, and the Account appending each change's events itself.</span></li>
+      <li><span class="pill w">To settle</span><span>Today's code also has a Drive object, which keeps rail and board views in its own database. In this design the browser reads every store itself, so the picture leaves the Drive object out until that is settled.</span></li>
+    </ul>
+  </section>
+</main>
