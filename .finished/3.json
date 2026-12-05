@@ -1,0 +1,27 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 3,
+  "branch": "main",
+  "head": "c1e1f1b7bc502a34ae8a06ca6d48a5c1cc201ee4",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/24",
+    "head": "design/logs-tables-and-positions"
+  },
+  "submitted": "2026-12-05T04:41:03Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "6375864fbfa213edee7f553f118aa5572af26609",
+    "on": "9d316fc91b6b388b501d5ec42a4838c60e8064c4",
+    "submissions": [
+      3
+    ]
+  },
+  "result": "passed",
+  "landed_as": "6afcee28eb81bcbc45c225ba32558707c6959c5f",
+  "subject": "design/logs-tables-and-positions",
+  "under_test_ms": 11000
+}

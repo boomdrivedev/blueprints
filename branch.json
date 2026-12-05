@@ -1,0 +1,23 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "main",
+  "log": "sluice/log@1",
+  "base": "6afcee28eb81bcbc45c225ba32558707c6959c5f",
+  "verified": true,
+  "covered_by": {
+    "at": "6afcee28eb81bcbc45c225ba32558707c6959c5f",
+    "result": "passed",
+    "ran": 1,
+    "replayed": 0
+  },
+  "window": 2,
+  "next_place": 4,
+  "next_candidate": 4,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "6afcee28eb81bcbc45c225ba32558707c6959c5f",
+  "kept": "2026-12-05T04:41:30Z"
+}
