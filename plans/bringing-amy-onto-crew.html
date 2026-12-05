@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bringing Amy onto crew</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: one reading column; the path is a numbered rail because its order is real; the week is a five-row table of days. */
+:root {
+  --bg: #f6f7f8;
+  --surface: #ffffff;
+  --fg: #1d2530;
+  --muted: #5b6675;
+  --line: #d9dee4;
+  --accent: #1f6f8b;
+  --accent-soft: #e3f0f5;
+  --you: #9a5b00;
+  --you-soft: #fbf0dd;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Space Grotesk", "Inter", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12171d; --surface: #1a2129; --fg: #e4e9ee; --muted: #9aa6b3; --line: #2c3641;
+    --accent: #6cc0dc; --accent-soft: #16313c; --you: #f0b45a; --you-soft: #3a2a12; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12171d; --surface: #1a2129; --fg: #e4e9ee; --muted: #9aa6b3; --line: #2c3641;
+  --accent: #6cc0dc; --accent-soft: #16313c; --you: #f0b45a; --you-soft: #3a2a12; color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 16px; line-height: 1.55; }
+.page { max-width: 46rem; margin: 0 auto; padding-block: 2.5rem 4rem;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 2.25rem; }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; margin: 0; line-height: 1.2; }
+h1 { font-size: 2rem; font-weight: 600; }
+h2 { font-size: 1.3rem; font-weight: 600; }
+h3 { font-size: 1.02rem; font-weight: 600; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 40rem; }
+.byline { font-size: .85rem; color: var(--muted); letter-spacing: .02em; }
+header { display: flex; flex-direction: column; gap: .6rem; }
+section { display: flex; flex-direction: column; gap: 1rem; }
+.waits { background: var(--you-soft); border: 1px solid color-mix(in srgb, var(--you) 35%, transparent); border-radius: 10px; padding: 1.1rem 1.25rem; display: flex; flex-direction: column; gap: .7rem; }
+.waits h2 { color: var(--you); font-size: 1.1rem; }
+.waits ul { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .45rem; }
+ol.rail { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+ol.rail > li { display: grid; grid-template-columns: 2.25rem 1fr; gap: .9rem; position: relative; padding-bottom: 1.4rem; }
+ol.rail > li::before { content: ""; position: absolute; left: calc(1.125rem - 1px); top: 2.25rem; bottom: 0; width: 2px; background: var(--line); }
+ol.rail > li:last-child::before { display: none; }
+.num { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-family: var(--font-head); font-weight: 600; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+.step { min-width: 0; display: flex; flex-direction: column; gap: .35rem; padding-top: .3rem; }
+.meta { display: flex; flex-wrap: wrap; gap: .4rem .8rem; font-size: .84rem; color: var(--muted); }
+.when { font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; }
+.chip { display: inline-block; font-size: .74rem; letter-spacing: .03em; padding: .1rem .5rem; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.chip.you { border-color: color-mix(in srgb, var(--you) 50%, transparent); color: var(--you); }
+.aside { border-left: 3px solid var(--line); padding: .2rem 0 .2rem 1rem; display: flex; flex-direction: column; gap: .5rem; }
+.aside ul, .plain ul, .step ul { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: .4rem; }
+.week { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+th, td { text-align: left; vertical-align: top; padding: .75rem .6rem; border-top: 1px solid var(--line); }
+th { font-family: var(--font-head); font-weight: 600; white-space: nowrap; width: 7.5rem; }
+th small { display: block; font-family: var(--font-body); font-weight: 400; color: var(--muted); font-size: .8rem; }
+code { font-size: .88em; background: var(--accent-soft); padding: .05rem .3rem; border-radius: 4px; overflow-wrap: anywhere; }
+.note { font-size: .88rem; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <header>
+    <p class="byline">Draft from the planner · 4 December 2026</p>
+    <h1>Bringing Amy onto crew</h1>
+    <p class="lede">Amy runs a drive on Amy's own machine, using crew as it is, and goes through the whole planning cycle: an idea becomes a change, a bolt on a card, built, read in a batch, and landed. A small group follows once Amy's first week shows what to fix.</p>
+  </header>
+
+  <div class="waits" role="note">
+    <h2>Waiting on you</h2>
+    <ul>
+      <li><strong>Accept the design in Boom:</strong> "A developer runs a drive of their own" and the four rules it includes, and crew's own rule that crew names no host. The design agent queues the work the moment you do, and I propose the bolt at once.</li>
+    </ul>
+  </div>
+
+  <section>
+    <h2>One bolt, then Amy</h2>
+    <p class="note">Each step starts the moment the one before it is done. The days are forecasts, based on today's quick run, where a small change took 43 minutes from your approval to landing.</p>
+    <ol class="rail">
+      <li><span class="num">1</span><div class="step">
+        <h3>The design is accepted</h3>
+        <p>You accept the batch in Boom. The design agent queues three changes in crew, and I propose them as one bolt on a card.</p>
+        <div class="meta"><span class="when">Today, Fri 4 Dec</span><span class="chip you">yours</span></div>
+      </div></li>
+      <li><span class="num">2</span><div class="step">
+        <h3>crew's bolt: crew runs on Amy's machine</h3>
+        <p>Three changes in crew, the first two built side by side and the third once they are in:</p>
+        <ul>
+          <li><strong>crew names no host of ours.</strong> A host's values, such as the name its review links open on (localhost or a Tailscale name), become settings. Its standing agents read the host's own steps from Flume's instructions. Reviews open in crit, not Plannotator. A drive has no deployer unless its owner adds one.</li>
+          <li><strong>crew's flake gives a crew host module.</strong> It takes Boomdrive's set and adds crew, recutils, the runner, crit, portless, Pending You, and crew's two background services (the one that follows the plan and the one that brings agents back after a restart).</li>
+          <li><strong>The setup skill,</strong> in crew's plugin. The agent writes the Mac's own nix-darwin flake with that module, switches to it, and keeps it from then on. The person only signs in, chooses the repository and names the drive.</li>
+        </ul>
+        <div class="meta"><span class="when">Built and landed within about a day of your approval</span><span class="chip">crew</span></div>
+      </div></li>
+      <li><span class="num">3</span><div class="step">
+        <h3>crew's release, tried on a clean machine</h3>
+        <p>crew's release carries the bolt. The same day, someone gives the one line to an agent on a clean Apple silicon Mac and goes through one planning cycle. Whatever breaks is fixed before Amy sees it.</p>
+        <div class="meta"><span class="when">Sat 5 – Sun 6 Dec</span></div>
+      </div></li>
+      <li><span class="num">4</span><div class="step">
+        <h3>Amy starts</h3>
+        <p>You give Amy the one line.</p>
+        <div class="meta"><span class="when">Mon 7 Dec</span><span class="chip you">your day to confirm</span></div>
+      </div></li>
+    </ol>
+
+    <div class="aside">
+      <h3>Beside the bolt, not on Amy's path</h3>
+      <ul>
+        <li>Boomdrive's set and its install stop carrying crew and the runner, since crew's host module adds them, and Boomdrive's quick start page becomes the one line. This lands only once crew's release is out, in the same window as ops moves deneb and mac-studio onto crew's flake, so no host is left without crew or the runner. I propose it with crew's bolt, held until you send it in that window.</li>
+      </ul>
+      <h3>After Amy starts</h3>
+      <ul>
+        <li>crew's design agent and planner work from Boom: they name rules by their Boom names, and the person accepts them on Boom's waiting page.</li>
+        <li>Clearer proposal cards. You said, "we could improve what we do now here, yes".</li>
+      </ul>
+      <p>Amy takes these as a new release by asking the agent, which Amy should try in the first week anyway.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2>Amy's first week</h2>
+    <div class="week">
+      <table>
+        <tr><th>Monday<small>7 Dec</small></th><td>Amy gives the one line to the agent, signs in where a browser asks, picks a repository and names the drive. crew brings up Amy's four agents: the design agent, the planner, ops and the operator. Then Amy tells the design agent one small idea. The planner puts a bolt on a card, Amy approves it, Flume builds it, Amy reads it on a batch card, and it lands.</td></tr>
+        <tr><th>Tuesday<small>8 Dec</small></th><td>A bolt of two or three changes. Amy answers a change that stops with a question on a card, and sends a batch back with a note, which becomes a fix.</td></tr>
+        <tr><th>Wednesday<small>9 Dec</small></th><td>An idea from Amy's own work, end to end, at Amy's pace, with the operator as the one agent Amy talks to.</td></tr>
+        <tr><th>Thursday<small>10 Dec</small></th><td>A new release. Amy asks the agent to take the newest crew; the agent edits the flake and switches.</td></tr>
+        <tr><th>Friday<small>11 Dec</small></th><td>Half an hour with you: what confused Amy, what was slow, what Amy would change. Amy's words go to the design agent as findings, and whatever would block the next people is fixed first.</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section class="plain">
+    <h2>After Amy</h2>
+    <p>The small group gets the same one line once Amy's blocking findings are fixed, likely the week after Amy starts. Each person runs a drive of their own, as Amy does.</p>
+  </section>
+
+  <section class="plain">
+    <h2>Left as it is</h2>
+    <ul>
+      <li>crew keeps its plan in recutils files on git. Nothing moves it into Boom's store; a drive moves to Boomdrive Cloud's planning by hand, later.</li>
+      <li>Taking the daily release stays a step someone asks for.</li>
+      <li>Flume's kinds ship inside flume.</li>
+      <li>A "how to try it" line in each change's check step stays out for now. Amy's first week shows whether it is needed.</li>
+    </ul>
+  </section>
+</div>
+</body>
+</html>
