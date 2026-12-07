@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where each deploy runs</title>
+<style>
+/* Tokens and component styles from the Boomdrive Cloud design system (tokens.css and components/bundle.css: bd-console, bd-csec, bd-table, bd-btn). Fonts fall back to the system's: the page makes no external request. */
+:root, [data-theme="light"] {
+  --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
+  --ap-fg:#0e1116; --ap-fg-1:#1b1f27; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
+  --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b; --ap-accent:#7d6110;
+  --page:var(--ap-bg); --ground:var(--ap-bg-2); --card:var(--ap-bg); --well:var(--ap-bg-3);
+  --control:#80868f; --on-accent:var(--ap-bg); --accent-soft:#f0e7cc;
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+  --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --well:var(--ap-bg-2);
+  --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+    --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+    --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+    --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --well:var(--ap-bg-2);
+    --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415;
+    color-scheme:dark;
+  }
+}
+:root {
+  --radius-sm:6px; --radius-md:8px; --radius-lg:12px;
+  --font-sans:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display:'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html { background:var(--ap-bg-2); }
+body { margin:0; background:var(--ap-bg-2); color:var(--ap-fg-2); font:400 13.5px/20px var(--font-sans); -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+:focus-visible { outline:2px solid var(--ap-accent); outline-offset:2px; }
+a { color:var(--ap-accent); }
+
+/* ---------- the cloud's page, from the design system ---------- */
+.bd-top { display:flex; align-items:center; gap:10px; height:46px; padding:0 14px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+.bd-top .name { font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-top .mk { width:18px; height:18px; border-radius:50%; border:3px solid var(--ap-accent); }
+.bd-top .acct { font:400 11px/1 var(--font-mono); padding:3px 6px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); color:var(--ap-fg-3); }
+.bd-top .me { margin-left:auto; display:inline-flex; align-items:center; gap:8px; height:30px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); font:600 12.5px/1 var(--font-sans); color:var(--ap-fg); }
+.bd-top .me .av { font:500 10px/1 var(--font-mono); color:var(--ap-fg-3); }
+
+.bd-console { display:grid; grid-template-columns:220px minmax(0,1fr); background:var(--ground); min-height:640px; }
+.bd-console nav { padding:14px 8px; background:var(--page); border-right:1px solid var(--ap-line); }
+.bd-console nav .acct { display:block; padding:4px 10px 12px; margin-bottom:8px; border-bottom:1px solid var(--ap-line-soft); }
+.bd-console nav .acct b { display:block; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+.bd-console nav a { display:flex; align-items:center; justify-content:space-between; padding:5px 10px; margin-bottom:1px; font-size:13px; color:var(--ap-fg-2); text-decoration:none; border-radius:var(--radius-sm); }
+.bd-console nav a .c { font:400 11px/1 var(--font-mono); color:var(--ap-fg-3); }
+.bd-console nav a[aria-current] { color:var(--ap-fg); font-weight:600; background:var(--accent-soft); }
+.bd-console .picker { display:none; }
+.bd-console main { padding:18px 24px 32px; min-width:0; }
+.bd-console main .ph { margin-bottom:14px; }
+.bd-console main h1 { margin:0; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-console main .lede { margin:2px 0 0; font-size:13px; color:var(--ap-fg-3); }
+
+.bd-csec { margin-bottom:16px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.bd-csec .sh { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; padding:10px 14px; border-bottom:1px solid var(--ap-line); }
+.bd-csec .sh h2 { margin:0; font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-csec .sh h2 .cnt { margin-left:6px; font:400 12px/1 var(--font-mono); color:var(--ap-fg-3); }
+.bd-csec .sh .sa { margin-left:auto; }
+.bd-csec .sh .sub { flex-basis:100%; margin:0; font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+.bd-csec .sb { padding:12px 14px; }
+.bd-csec .sb.flush { padding:0; }
+.bd-csec .sb p { margin:0; color:var(--ap-fg-2); }
+.bd-csec .foot { padding:9px 14px; border-top:1px solid var(--ap-line-soft); font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+.bd-csec .foot a { color:var(--ap-fg-2); }
+
+.bd-table { width:100%; border-collapse:collapse; font-size:13px; }
+.bd-table th { text-align:left; padding:8px 14px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); border-bottom:1px solid var(--ap-line); background:var(--well); }
+.bd-table td { padding:9px 14px; vertical-align:top; color:var(--ap-fg-2); border-bottom:1px solid var(--ap-line-soft); }
+.bd-table tr:last-child td { border-bottom:0; }
+.bd-table td .nm { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.bd-table td small { display:block; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.bd-table .act { text-align:right; white-space:nowrap; }
+.bd-table .act a { font-size:12.5px; }
+
+.bd-btn { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 9px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); white-space:nowrap; text-decoration:none; }
+.bd-btn:hover { border-color:var(--ap-fg-3); color:var(--ap-fg); }
+.bd-btn.primary { background:var(--ap-accent); border-color:var(--ap-accent); color:var(--on-accent); }
+.bd-btn .ext { font:400 11px/1 var(--font-mono); opacity:.8; }
+
+/* the console at a phone's width: the side list becomes a picker */
+@media (max-width:760px) {
+  .bd-console { grid-template-columns:minmax(0,1fr); }
+  .bd-console nav { display:none; }
+  .bd-console .picker { display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+  .bd-console .picker b { font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+  .bd-console .picker .sel { margin-left:auto; display:inline-flex; align-items:center; height:32px; padding:0 10px; font:600 13.5px/1 var(--font-sans); color:var(--ap-fg); border:1px solid var(--control); border-radius:var(--radius-sm); }
+  .bd-console main { padding:14px 16px 24px; }
+  .bd-top .acct { display:none; }
+  .bd-table .hide-sm { display:none; }
+}
+/* ---------- the mockup's own frame ---------- */
+.intro { max-width:1180px; margin:0 auto; padding:20px 16px 0; }
+.intro h1 { margin:0 0 4px; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.intro p { margin:0 0 6px; max-width:76ch; }
+.intro .cite { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); overflow-wrap:anywhere; }
+.ctl { max-width:1180px; margin:12px auto 0; padding:0 16px; }
+.ctl .box { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:10px 12px; border:1px dashed var(--ap-fg-4); border-radius:var(--radius-md); background:var(--ap-bg-3); }
+.ctl .k { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.seg { display:inline-flex; flex-wrap:wrap; gap:4px; }
+.seg button { height:28px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); }
+.seg button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--ap-accent); color:var(--ap-fg); }
+.frame { max-width:1180px; margin:12px auto 0; padding:0 16px; }
+.window { border:1px solid var(--ap-line); border-radius:var(--radius-lg); overflow:hidden; background:var(--page); }
+.label { max-width:1180px; margin:18px auto 0; padding:0 16px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+
+/* the sequence: who does what, one step lit */
+.seq { padding:14px 16px 6px; background:var(--card); }
+.seq svg { display:block; width:100%; height:auto; color:var(--ap-fg-3); }
+.seq .lane-h { font:700 12.5px/1 var(--font-sans); fill:var(--ap-fg); }
+.seq .lane-s { font:400 10.5px/1 var(--font-mono); fill:var(--ap-fg-3); }
+.seq .lane { stroke:var(--ap-line); stroke-width:1; stroke-dasharray:3 4; }
+.seq .msg line, .seq .msg path { stroke:var(--ap-fg-4); stroke-width:1.5; fill:none; }
+.seq .msg text { font:500 11.5px/1 var(--font-sans); fill:var(--ap-fg-4); }
+.seq .msg .n { font:600 10.5px/1 var(--font-mono); }
+.seq .msg.past line, .seq .msg.past path { stroke:var(--ap-fg-3); }
+.seq .msg.past text { fill:var(--ap-fg-3); }
+.seq .msg.now line, .seq .msg.now path { stroke:var(--ap-accent); stroke-width:2.5; }
+.seq .msg.now text { fill:var(--ap-fg); font-weight:700; }
+.seq marker path { fill:currentColor; stroke:none; }
+.note { padding:12px 16px; border-top:1px solid var(--ap-line); background:var(--well); }
+.note .who { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-accent); }
+.note p { margin:4px 0 0; max-width:90ch; color:var(--ap-fg-1); }
+.note .ref { display:block; margin-top:4px; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); overflow-wrap:anywhere; }
+.steps { display:flex; align-items:center; gap:8px; padding:10px 16px; border-top:1px solid var(--ap-line); background:var(--page); }
+.steps .at { font:400 12px/1 var(--font-mono); color:var(--ap-fg-3); }
+
+/* the cloud's page beside it: Operation, and the rail */
+.with-rail { display:grid; grid-template-columns:minmax(0,1fr) 260px; gap:16px; align-items:start; }
+.rail { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.rail h3 { margin:0; padding:10px 12px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); border-bottom:1px solid var(--ap-line); }
+.rail .card { padding:12px; }
+.rail .card b { display:block; color:var(--ap-fg); font-weight:600; }
+.rail .card p { margin:4px 0 8px; font-size:12.5px; line-height:18px; color:var(--ap-fg-2); }
+.rail .card .row { display:flex; gap:6px; flex-wrap:wrap; }
+.rail .empty { padding:12px; font-size:12.5px; color:var(--ap-fg-3); }
+.st { display:inline-flex; align-items:center; gap:6px; font:600 12px/18px var(--font-sans); color:var(--ap-fg-1); }
+.st::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--ap-fg-4); flex:none; }
+.st.ok::before { background:var(--ap-ok); }
+.st.go::before { background:var(--ap-accent); box-shadow:0 0 0 3px var(--accent-soft); }
+.st.wait::before { background:var(--ap-warn); }
+.ver { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.ver .was { color:var(--ap-fg-4); text-decoration:line-through; margin-right:6px; }
+tr.lit td { background:var(--accent-soft); }
+.notes { max-width:1180px; margin:16px auto 40px; padding:0 16px; }
+.notes h2 { margin:0 0 6px; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+.notes ol, .notes ul { margin:0 0 12px; padding-left:20px; max-width:84ch; }
+.notes li { margin-bottom:6px; }
+.notes b { color:var(--ap-fg); font-weight:600; }
+.notes code { font:500 12px/1 var(--font-mono); color:var(--ap-fg); }
+@media (max-width:900px) { .with-rail { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body>
+
+<header class="intro">
+  <h1>Where each deploy runs</h1>
+  <p>What happens, step by step, when a channel moves: who starts which deploy, through which binding, and what the cloud's page shows. Each environment's timber policy names where its apply runs; the host that moves a channel starts the apply of each environment that follows it; the cloud starts nothing and only shows it.</p>
+  <p class="cite">an-apply-runs-wherever-the-operator-binds-it@f97b574db7f6 · a-github-job-deploys-each-stage-with-that-stages-key-alone@a2d2e1f94f07 · staging-follows-beta-and-production-follows-stable@7c52b78cde6f · the settings beside this page: boomdrive-cloud.timber.toml, flume.timber.toml, deploy.yml</p>
+</header>
+
+<div class="ctl"><div class="box">
+  <span class="k">Case</span>
+  <div class="seg" id="cases" role="group" aria-label="Case"></div>
+  <span class="k">Theme</span>
+  <div class="seg" id="theme" role="group" aria-label="Theme">
+    <button type="button" data-t="" aria-pressed="true">System</button>
+    <button type="button" data-t="light" aria-pressed="false">Light</button>
+    <button type="button" data-t="dark" aria-pressed="false">Dark</button>
+  </div>
+</div></div>
+
+<div class="label">What happens</div>
+<div class="frame"><div class="window">
+  <div class="seq"><svg id="seq" role="img" aria-label="The steps of the case, each an arrow between who acts"></svg></div>
+  <div class="note"><div class="who" id="who"></div><p id="what"></p><span class="ref" id="ref"></span></div>
+  <div class="steps">
+    <button type="button" class="bd-btn" id="prev">Back</button>
+    <button type="button" class="bd-btn primary" id="next">Next step</button>
+    <span class="at" id="at"></span>
+  </div>
+</div></div>
+
+<div class="label">What the cloud shows at this step</div>
+<div class="frame"><div class="window">
+  <div class="bd-top"><span class="mk" aria-hidden="true"></span><span class="name">Boomdrive</span><span class="acct">boomdrive · production</span><span class="me"><span class="av">CS</span>Chuck</span></div>
+  <div class="bd-console">
+    <nav aria-label="Drive">
+      <span class="acct"><b>boomdrive</b></span>
+      <a href="#">Intake</a><a href="#">Design</a><a href="#">Construction</a>
+      <a href="#" aria-current="page">Operation</a>
+    </nav>
+    <div class="picker"><b>boomdrive</b><span class="sel">Operation</span></div>
+    <main>
+      <div class="ph"><h1>Operation</h1><p class="lede">Each channel, the version it holds, and each environment that follows it.</p></div>
+      <div class="with-rail">
+        <section class="bd-csec">
+          <div class="sh"><h2 id="comp"></h2><p class="sub" id="compsub"></p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Channel</th><th>Version</th><th>Environment</th><th class="hide-sm">Runs on</th><th>State</th></tr></thead>
+              <tbody id="rows"></tbody>
+            </table>
+          </div>
+          <div class="foot" id="foot"></div>
+        </section>
+        <aside class="rail" aria-label="Waiting on you"><h3>Waiting on you</h3><div id="rail"></div></aside>
+      </div>
+    </main>
+  </div>
+</div></div>
+
+<section class="notes">
+  <h2>What to look at</h2>
+  <ol>
+    <li><b>The binding is in the repository.</b> Each environment's table in <code>.config/timber.toml</code> names where its apply runs: <code>runs.github</code> (a job) or <code>runs.kind</code> (a Flume place on a host). The cloud reads it from timber's store and shows it in "Runs on".</li>
+    <li><b>The host that moves the channel starts the deploy.</b> deneb holds the gate, so deneb moves beta and stable, and deneb starts each following environment's apply: a repository dispatch with its own token for a GitHub job, or a place of the kind on the binding's host.</li>
+    <li><b>Your yes is the only person's act.</b> You sign it with your key on the rail; the gate checks it against the policy and signs the promotion. Nothing else asks you.</li>
+    <li><b>The cloud starts nothing.</b> It holds no deploy key and makes no write to GitHub. It shows each step from timber's store: the yes, the promotion, the deploy started, the report.</li>
+  </ol>
+  <h2>Open points for your notes</h2>
+  <ul>
+    <li>Whether "Runs on" belongs in the Operation table, or only in the environment's drawer.</li>
+    <li>Whether the rail's card should show staging's report and the claims checked, or only the version.</li>
+    <li>The word for the binding: <code>runs</code> here; the timber unit settles it.</li>
+  </ul>
+</section>
+
+<script>
+const CASES = {
+  yes: {
+    label: "Your yes moves stable",
+    comp: "control-plane", compsub: "boomdrive-cloud · two stages, each deployed by the GitHub job its policy names",
+    lanes: [["You","security key"],["Cloud","boomdrive · production"],["deneb","holds the gate"],["GitHub job","deploy.yml"],["Cloudflare","production's account"]],
+    steps: [
+      { from:0, to:1, label:"Yes, signed with your key",
+        who:"You, on the rail",
+        what:"The rail shows that stable can move to control-plane-v0.42.0, which staging has run since its landing. You press Yes and touch your key. The yes is an event of timber's store for the drive, signed by you.",
+        ref:"a-channel-takes-a-members-signed-yes · policy: production is manual, approvers = [\"chuck\"]",
+        rows:{stable:["v0.41.3","","wait","your yes is signed"], production:["v0.41.3","","ok","runs v0.41.3"]},
+        lit:"production", rail:"signed" },
+      { from:1, to:2, label:"The yes syncs to deneb",
+        who:"timber's store",
+        what:"timber's store for the drive syncs through the cloud. deneb, the host that holds the gate, receives your yes.",
+        ref:"timbers-records-live-in-its-store-for-each-drive",
+        rows:{stable:["v0.41.3","","wait","your yes reached the gate"], production:["v0.41.3","","ok","runs v0.41.3"]},
+        lit:"production", rail:"signed" },
+      { from:2, to:2, label:"Gate checks, signs the promotion",
+        who:"deneb's gate",
+        what:"The gate checks the policy: you are an approver of production; staging reported running v0.42.0 (production comes after staging); the version's acceptance holds. It signs the promotion, and stable moves to v0.42.0 once the promotion is in the ledger.",
+        ref:"a-promotion-is-in-the-ledger-before-the-channel-reads-as-moved · the-ledger-is-a-signed-chain-held-behind-a-seam",
+        rows:{stable:["v0.42.0","v0.41.3","ok","moved by your yes"], production:["v0.41.3","","wait","should run v0.42.0"]},
+        lit:"production", rail:"moving" },
+      { from:2, to:3, label:"Repository dispatch: timber-apply production",
+        who:"deneb",
+        what:"deneb moved stable, so deneb starts the apply of each environment that follows it. production's binding is runs.github: deploy.yml in GitHub's environment production. deneb sends a repository dispatch with its own token.",
+        ref:"POST /repos/boomdrivedev/boomdrive-cloud/dispatches · needs Contents: write, which the App already holds",
+        rows:{stable:["v0.42.0","v0.41.3","ok","moved by your yes"], production:["v0.41.3","","go","deploy started by deneb · run #813"]},
+        lit:"production", rail:"moving" },
+      { from:3, to:4, label:"timber apply → alchemy deploy --stage production",
+        who:"the GitHub job",
+        what:"The job runs in GitHub's environment production, which deploys from main alone and holds production's 1Password token alone. timber checks the claims the channel requires, then runs Alchemy's deploy on the version's own files. It builds nothing.",
+        ref:"production-runs-only-the-bundle-its-checks-built-and-tested",
+        rows:{stable:["v0.42.0","v0.41.3","ok","moved by your yes"], production:["v0.41.3","","go","deploying v0.42.0 · run #813"]},
+        lit:"production", rail:"moving" },
+      { from:3, to:1, label:"Report signed beside the index",
+        who:"the GitHub job",
+        what:"The job signs the report of what it applied, and the report reaches the cloud through timber's store. Production now reads as running v0.42.0, and the rail's card closes.",
+        ref:"a-report-is-signed-only-by-the-applying-host-beside-its-index",
+        rows:{stable:["v0.42.0","","ok","moved by your yes"], production:["v0.42.0","v0.41.3","ok","runs v0.42.0 · report by deploy-production"]},
+        lit:"production", rail:"none" }
+    ],
+    base:{ beta:["v0.42.0","","ok","moved by the landing"], staging:["v0.42.0","","ok","runs v0.42.0 · report by deploy-staging"] },
+    table: [["beta","staging","GitHub job · staging"],["stable","production","GitHub job · production"]]
+  },
+  landing: {
+    label: "A landing moves beta",
+    comp: "control-plane", compsub: "boomdrive-cloud · two stages, each deployed by the GitHub job its policy names",
+    lanes: [["sluice","main, on deneb"],["deneb","holds the gate"],["GitHub job","deploy.yml"],["Cloudflare","staging's account"],["Cloud","boomdrive · production"]],
+    steps: [
+      { from:0, to:1, label:"Landing published, provenance signed",
+        who:"sluice and deneb",
+        what:"sluice lands a change on main. deneb's checks built and tested the Worker bundle, and deneb publishes it as control-plane-v0.42.0 with its provenance.",
+        ref:"production-runs-only-landed-commits-by-an-automated-step",
+        rows:{beta:["v0.41.3","","ok","holds v0.41.3"], staging:["v0.41.3","","ok","runs v0.41.3"]},
+        lit:"staging", rail:"none" },
+      { from:1, to:1, label:"Gate accepts; beta moves",
+        who:"deneb's gate",
+        what:"The gate accepts the publish, and beta moves to v0.42.0 on each accepted publish. No person is asked.",
+        ref:"staging-follows-beta-and-production-follows-stable",
+        rows:{beta:["v0.42.0","v0.41.3","ok","moved by the landing"], staging:["v0.41.3","","wait","should run v0.42.0"]},
+        lit:"staging", rail:"none" },
+      { from:1, to:2, label:"Repository dispatch: timber-apply staging",
+        who:"deneb",
+        what:"deneb moved beta, so deneb starts staging's apply through its binding: deploy.yml in GitHub's environment staging, by a repository dispatch with its own token.",
+        ref:"an-apply-runs-wherever-the-operator-binds-it",
+        rows:{beta:["v0.42.0","v0.41.3","ok","moved by the landing"], staging:["v0.41.3","","go","deploy started by deneb · run #812"]},
+        lit:"staging", rail:"none" },
+      { from:2, to:3, label:"timber apply → alchemy deploy --stage staging",
+        who:"the GitHub job",
+        what:"The job holds staging's token alone. timber checks the claims and runs Alchemy's deploy of the version's files into staging's Cloudflare account.",
+        ref:"each-stages-vault-holds-the-keys-that-pick-its-vendor-accounts",
+        rows:{beta:["v0.42.0","","ok","moved by the landing"], staging:["v0.41.3","","go","deploying v0.42.0 · run #812"]},
+        lit:"staging", rail:"none" },
+      { from:2, to:4, label:"Report; stable can move",
+        who:"the GitHub job",
+        what:"The job signs staging's report. Staging reads as running v0.42.0, and since production comes after staging, the rail now asks you whether stable moves to v0.42.0.",
+        ref:"policy: production after = [\"staging\"]",
+        rows:{beta:["v0.42.0","","ok","moved by the landing"], staging:["v0.42.0","v0.41.3","ok","runs v0.42.0 · report by deploy-staging"]},
+        lit:"stable", rail:"ask" }
+    ],
+    base:{ stable:["v0.41.3","","ok","holds v0.41.3"], production:["v0.41.3","","ok","runs v0.41.3"] },
+    table: [["beta","staging","GitHub job · staging"],["stable","production","GitHub job · production"]]
+  },
+  kind: {
+    label: "flume's cache, by a kind on a host",
+    comp: "flume", compsub: "flume · the fleet's Nix cache, applied by a Flume place on deneb",
+    lanes: [["sluice","main, on deneb"],["deneb","holds the gate"],["deneb's runner","Flume"],["attic","fleet:boomdrive"],["Cloud","boomdrive · production"]],
+    steps: [
+      { from:0, to:1, label:"Landing published",
+        who:"sluice and deneb",
+        what:"A change lands on flume's main. deneb's checks built flume's package, and deneb publishes it as v0.47.0.",
+        ref:"",
+        rows:{beta:["v0.46.2","","ok","holds v0.46.2"], cache:["v0.46.2","","ok","holds v0.46.2"]},
+        lit:"cache", rail:"none" },
+      { from:1, to:1, label:"Gate accepts; beta moves",
+        who:"deneb's gate",
+        what:"The gate accepts it, and beta moves to v0.47.0.",
+        ref:"",
+        rows:{beta:["v0.47.0","v0.46.2","ok","moved by the landing"], cache:["v0.46.2","","wait","should hold v0.47.0"]},
+        lit:"cache", rail:"none" },
+      { from:1, to:2, label:"Start a place: timber/apply flume/cache",
+        who:"deneb",
+        what:"The cache's binding is runs.kind: a place of the kind timber/apply on deneb. deneb moved beta and is the binding's host, so its runner starts the place. Were the binding's host another, deneb would offer the launch to that host instead.",
+        ref:"a-launch-is-offered-only-to-hosts-that-can-take-it",
+        rows:{beta:["v0.47.0","v0.46.2","ok","moved by the landing"], cache:["v0.46.2","","go","place timber-apply--flume-cache on deneb"]},
+        lit:"cache", rail:"none" },
+      { from:2, to:3, label:"timber apply → attic push",
+        who:"the place on deneb",
+        what:"The place runs timber apply, which checks the claims and pushes the version's closure into the cache, with the credential deneb's own bindings file names.",
+        ref:"a-targets-credential-is-a-file-the-host-names",
+        rows:{beta:["v0.47.0","","ok","moved by the landing"], cache:["v0.46.2","","go","pushing v0.47.0"]},
+        lit:"cache", rail:"none" },
+      { from:2, to:4, label:"Report",
+        who:"the place on deneb",
+        what:"deneb signs the report, and the cloud shows the cache holding v0.47.0. The place ends and is tidied, as every place is.",
+        ref:"",
+        rows:{beta:["v0.47.0","","ok","moved by the landing"], cache:["v0.47.0","v0.46.2","ok","holds v0.47.0 · report by deneb"]},
+        lit:"cache", rail:"none" }
+    ],
+    base:{},
+    table: [["beta","cache","Flume place · timber/apply on deneb"]]
+  }
+};
+
+let caseKey = "yes", at = 0;
+const $ = (id) => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+const el = (n, a = {}, t) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; return e; };
+
+function drawSeq(c) {
+  const svg = $("seq"); svg.replaceChildren();
+  const W = 1100, lx = (i) => 110 + i * 220, top = 46, rowH = 46, H = top + c.steps.length * rowH + 20;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const defs = el("defs"); const m = el("marker", { id:"arr", viewBox:"0 0 10 10", refX:"9", refY:"5", markerWidth:"7", markerHeight:"7", orient:"auto-start-reverse" });
+  m.appendChild(el("path", { d:"M0,0 L10,5 L0,10 z" })); defs.appendChild(m); svg.appendChild(defs);
+  c.lanes.forEach(([h, s], i) => {
+    svg.appendChild(el("text", { x:lx(i), y:16, "text-anchor":"middle", class:"lane-h" }, h));
+    svg.appendChild(el("text", { x:lx(i), y:32, "text-anchor":"middle", class:"lane-s" }, s));
+    svg.appendChild(el("line", { x1:lx(i), y1:top - 6, x2:lx(i), y2:H - 6, class:"lane" }));
+  });
+  c.steps.forEach((s, i) => {
+    const y = top + 18 + i * rowH, g = el("g", { class:"msg " + (i < at ? "past" : i === at ? "now" : "") });
+    g.style.color = i === at ? "var(--ap-accent)" : i < at ? "var(--ap-fg-3)" : "var(--ap-fg-4)";
+    if (s.from === s.to) {
+      const x = lx(s.from);
+      g.appendChild(el("path", { d:`M${x},${y - 8} h38 v16 h-34`, "marker-end":"url(#arr)" }));
+      g.appendChild(el("text", { x:x + 46, y:y + 4 }, ""));
+      g.lastChild.appendChild(el("tspan", { class:"n" }, `${i + 1}  `)); g.lastChild.appendChild(el("tspan", {}, s.label));
+    } else {
+      const x1 = lx(s.from), x2 = lx(s.to), dir = x2 > x1 ? 1 : -1;
+      g.appendChild(el("line", { x1:x1 + dir * 4, y1:y, x2:x2 - dir * 4, y2:y, "marker-end":"url(#arr)" }));
+      const tx = Math.min(x1, x2) + 8;
+      const t = el("text", { x:tx, y:y - 7 }); t.appendChild(el("tspan", { class:"n" }, `${i + 1}  `)); t.appendChild(el("tspan", {}, s.label)); g.appendChild(t);
+    }
+    svg.appendChild(g);
+  });
+  svg.setAttribute("aria-label", c.steps.map((s, i) => `${i + 1}: ${c.lanes[s.from][0]} to ${c.lanes[s.to][0]}, ${s.label}`).join("; "));
+}
+
+function drawPage(c) {
+  const s = c.steps[at], state = Object.assign({}, c.base, s.rows);
+  $("comp").textContent = c.comp; $("compsub").textContent = c.compsub;
+  $("rows").replaceChildren(...c.table.map(([ch, env, runs]) => {
+    const [cv, cwas, , cnote] = state[ch] || ["", "", "", ""], [ev, ewas, es, et] = state[env] || ["", "", "ok", ""];
+    const tr = document.createElement("tr"); if (s.lit === env || s.lit === ch) tr.className = "lit";
+    tr.innerHTML = `<td><span class="nm">${ch}</span></td>
+      <td><span class="ver">${cwas ? `<span class="was">${cwas}</span>` : ""}${cv}</span><small>${cnote}</small></td>
+      <td><span class="nm">${env}</span><small>${ewas ? `was ${ewas}` : ""}</small></td>
+      <td class="hide-sm">${runs}<small>from .config/timber.toml</small></td>
+      <td><span class="st ${es}">${et}</span></td>`;
+    return tr;
+  }));
+  $("foot").textContent = c.comp === "flume" ? "Each row is read from timber's store for the drive. The cloud started none of it." : "Each row is read from timber's store for the drive. The cloud starts no deploy and holds no deploy key.";
+  const r = $("rail");
+  const card = (b, p, btns) => `<div class="card"><b>${b}</b><p>${p}</p><div class="row">${btns}</div></div>`;
+  r.innerHTML = {
+    none: `<div class="empty">Nothing waits on you.</div>`,
+    ask: card("Move stable to control-plane-v0.42.0?", "Staging has run it since run #812. Production will deploy it by the GitHub job.", `<button class="bd-btn primary" type="button">Yes, with my key</button><button class="bd-btn" type="button">Not now</button>`),
+    signed: card("Move stable to control-plane-v0.42.0?", "Your yes is signed. Waiting for deneb's gate.", `<span class="st wait">signed by you</span>`),
+    moving: card("Production is moving to v0.42.0", "Stable moved on your yes. deneb started production's deploy.", `<a class="bd-btn" href="#">Open run #813 <span class="ext">↗</span></a>`)
+  }[s.rail];
+  $("who").textContent = `Step ${at + 1} · ${s.who}`; $("what").textContent = s.what; $("ref").textContent = s.ref;
+  $("at").textContent = `${at + 1} of ${c.steps.length}`;
+  $("prev").disabled = at === 0; $("next").disabled = at === c.steps.length - 1;
+}
+
+function render() { const c = CASES[caseKey]; drawSeq(c); drawPage(c); }
+
+$("cases").replaceChildren(...Object.entries(CASES).map(([k, c]) => {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = c.label; b.setAttribute("aria-pressed", String(k === caseKey));
+  b.onclick = () => { caseKey = k; at = 0; [...$("cases").children].forEach((x) => x.setAttribute("aria-pressed", String(x === b))); render(); };
+  return b;
+}));
+$("prev").onclick = () => { if (at > 0) { at--; render(); } };
+$("next").onclick = () => { if (at < CASES[caseKey].steps.length - 1) { at++; render(); } };
+document.querySelectorAll("#theme button").forEach((b) => b.onclick = () => {
+  const t = b.dataset.t; if (t) document.documentElement.setAttribute("data-theme", t); else document.documentElement.removeAttribute("data-theme");
+  document.querySelectorAll("#theme button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+});
+render();
+</script>
+</body>
+</html>
