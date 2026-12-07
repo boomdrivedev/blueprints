@@ -207,13 +207,28 @@ open command line still works with no cloud at all, on one host.
 The [timber on its own mockup](2026-12-07-timber-on-its-own.html) shows
 the console pages alone and inside Boomdrive.
 
-An Account subscribes to timber, to Boomdrive, or to both, each one
-item of its one Stripe subscription, and adds the other at any time with
-the same sign-in and records. What each account sees comes from its
-plan's Stripe entitlements, which WorkOS puts in each member's sign-in
-and the account keeps from Stripe's webhook, as your accepted rules
-already say. Without timber, Operation shows landed work with no
-channels; without Boomdrive, the account has no drive page.
+An Account holds one plan from one ladder. Each level has a timber plan
+and a Boomdrive plan, and each Boomdrive plan includes timber at the
+same level, so an upgrade of one is an upgrade of both.
+
+| Level | timber alone | Boomdrive |
+|---|---|---|
+| Free | one person; every repository, host and agent; synced records, Releases, your own yes | one person; drives, the rail and the board, and everything in timber's Free |
+| Team | from a second person: one asks to move a channel, another says yes | from a second person: roles and shared decisions, and everything in timber's Team |
+| Enterprise | sign-in through the company's own provider, as the accepted rules give it | the same |
+
+Hosts and agents are never counted. Sign-up at timber.dev starts on
+timber's Free, and sign-up at boomdrive.dev on Boomdrive's Free. A move
+between them changes the plan and keeps the account, its sign-in and
+its records. What each account sees comes from its plan's Stripe
+entitlements, which WorkOS puts in each member's sign-in and the
+account keeps from Stripe's webhook. Prices and limits stay with the
+plans ruling in boomdrive-cloud's `design/plans.md`.
+
+The strategy repository's sample pricing page in the mill-run brand
+spike offers a paid Boomdrive without timber, and a bundle of the two.
+This ladder has no such mix: the design agent carries that to the
+strategy repository.
 
 ## 4. The Operation column, built around channels
 
@@ -329,6 +344,7 @@ The design agent records each afterwards where it belongs.
 5. **timber.dev and Boomdrive are one codebase.** timber's records are
    timber's store for a drive in Boomdrive Cloud, and timber.dev is a
    way into the same cloud for people who use timber alone.
-6. **An account adds timber and Boomdrive in either order.** Each is a
-   product of the account's one Stripe subscription, and each product's
-   entitlements show or hide its pages.
+6. **One ladder of plans, and every Boomdrive plan includes timber at
+   the same level.** Upgrading one upgrades both. Free is one person, and
+   Team begins at a second person. An account moves between timber and
+   Boomdrive by changing its plan, and keeps its sign-in and records.
