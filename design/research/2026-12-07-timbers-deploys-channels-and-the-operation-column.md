@@ -207,6 +207,14 @@ open command line still works with no cloud at all, on one host.
 The [timber on its own mockup](2026-12-07-timber-on-its-own.html) shows
 the console pages alone and inside Boomdrive.
 
+An Account subscribes to timber, to Boomdrive, or to both, each one
+item of its one Stripe subscription, and adds the other at any time with
+the same sign-in and records. What each account sees comes from its
+plan's Stripe entitlements, which WorkOS puts in each member's sign-in
+and the account keeps from Stripe's webhook, as your accepted rules
+already say. Without timber, Operation shows landed work with no
+channels; without Boomdrive, the account has no drive page.
+
 ## 4. The Operation column, built around channels
 
 ```mermaid
@@ -321,3 +329,6 @@ The design agent records each afterwards where it belongs.
 5. **timber.dev and Boomdrive are one codebase.** timber's records are
    timber's store for a drive in Boomdrive Cloud, and timber.dev is a
    way into the same cloud for people who use timber alone.
+6. **An account adds timber and Boomdrive in either order.** Each is a
+   product of the account's one Stripe subscription, and each product's
+   entitlements show or hide its pages.
