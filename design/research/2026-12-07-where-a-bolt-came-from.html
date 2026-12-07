@@ -170,6 +170,9 @@ body[data-read="today"] .designed, body[data-read="designed"] .today { display:n
 .rm { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:4px; min-width:0; }
 .rm .who { font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); white-space:nowrap; }
 .rm .id { flex:1 1 120px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.rm .id[data-copy] { cursor:copy; }
+.rm .id[data-copy]:hover { color:var(--ap-fg-1); }
+.rm .id.copied { color:var(--ap-ok); }
 .rm .why { flex-basis:100%; font-size:12.5px; line-height:18px; color:var(--ap-fg-1); }
 .hrow .pic { display:block; width:100%; max-width:300px; height:92px; margin:6px 0 0; border:1px solid var(--ap-line); background:
   linear-gradient(var(--ap-line-soft),var(--ap-line-soft)) 0 0/100% 12px no-repeat,
@@ -277,26 +280,26 @@ body[data-read="today"] .designed, body[data-read="designed"] .today { display:n
             <ol class="hist designed">
               <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Nov 27, 23:34</time><span class="go">›</span></div>
                 <p class="t">Each customer is one account, which holds its members, drives, hosts and GitHub installs.</p>
-                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id">one-account-object-holds-each-customers-members-drives-hosts-and-installations @608e675d</span></div></li>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">one-account-object-holds-each-customers-members-drives-hosts-and-installations @608e675d</span></div></li>
               <li class="hrow"><div class="rh"><span class="k">Your words</span><time>Dec 7, 01:52</time><span class="go">›</span></div>
                 <p class="t"><span class="bd-quote">It should be going to a place, even if it is just a skeleton to begin with</span></p>
-                <div class="rm"><span class="id">the conversation · opens on deneb</span></div></li>
+                <div class="rm"><span class="id">the conversation · kept on deneb</span></div></li>
               <li class="hrow" data-go="D"><div class="rh"><span class="k">Decision</span><time>Dec 7, 02:26</time><span class="go">›</span></div>
                 <p class="t">An account's page is its console, with Overview, People, Machines, Repositories and Plan each a page of its own.</p>
-                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id">an-accounts-page-is-its-console @28363d6b</span></div></li>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">an-accounts-page-is-its-console @28363d6b</span></div></li>
               <li class="hrow"><div class="rh"><span class="k">Your words</span><time>Dec 7, 18:17</time><span class="go">›</span></div>
                 <p class="t"><span class="bd-quote">The buttons for the GitHub apps and the repositories just don't seem quite right here</span></p>
-                <div class="rm"><span class="id">the conversation · opens on deneb</span></div></li>
+                <div class="rm"><span class="id">the conversation · kept on deneb</span></div></li>
               <li class="hrow"><div class="rh"><span class="k">Mockup</span><time>Dec 7, 18:19</time><span class="go">↗</span></div>
                 <p class="t">The Repositories page, with GitHub once at the top and one pick per drive.</p>
                 <span class="pic" role="img" aria-label="The Repositories page mockup at commit 80b71b44"></span>
-                <div class="rm"><span class="id">boomdrive-cloud design/repositories-page.html @80b71b44</span></div></li>
+                <div class="rm"><span class="id" data-copy title="Copy">boomdrive-cloud design/repositories-page.html @80b71b44</span></div></li>
               <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 18:19</time><span class="go">›</span></div>
                 <p class="t">The Repositories page shows GitHub's installs once, and each drive one pick of its repositories. <span class="ex">example</span></p>
-                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id">the-repositories-page-shows-github-once @b41e07d2</span></div></li>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">the-repositories-page-shows-github-once @b41e07d2</span></div></li>
               <li class="hrow"><div class="rh"><span class="k">Plan</span><time>Dec 7, 18:20</time><span class="go">›</span></div>
                 <p class="t">Approved, covering the decisions above.</p>
-                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id">plan · sha256 3f9a0c41</span></div></li>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">plan · sha256 3f9a0c41</span></div></li>
               <li class="hrow here"><div class="rh"><span class="k">This unit</span><time>Dec 7, 18:21</time></div>
                 <span class="bd-steps"><span class="s done"><span class="g">✓</span>build</span><span class="s now"><span class="g">●</span>check 16/16</span><span class="s todo"><span class="g">○</span>merge</span></span></li>
               <li class="hrow later"><div class="rh"><span class="k">Merged</span></div><p class="t">Once its checks pass.</p></li>
@@ -306,10 +309,10 @@ body[data-read="today"] .designed, body[data-read="designed"] .today { display:n
             <ol class="hist today">
               <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Nov 27, 23:34</time><span class="go">›</span></div>
                 <p class="t">Each customer is one account, which holds its members, drives, hosts and GitHub installs.</p>
-                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id">one-account-object-holds-each-customers-members-drives-hosts-and-installations @608e675d</span></div></li>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">one-account-object-holds-each-customers-members-drives-hosts-and-installations @608e675d</span></div></li>
               <li class="hrow" data-go="D"><div class="rh"><span class="k">Decision</span><time>Dec 7, 02:26</time><span class="go">›</span></div>
                 <p class="t">An account's page is its console, with Overview, People, Machines, Repositories and Plan each a page of its own.</p>
-                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id">an-accounts-page-is-its-console @28363d6b</span></div></li>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">an-accounts-page-is-its-console @28363d6b</span></div></li>
               <li class="hrow gap"><div class="rh"><span class="k">Your words</span><time>Dec 7, 18:17</time><span class="go">›</span></div>
                 <p class="t"><span class="bd-quote">The buttons for the GitHub apps and the repositories just don't seem quite right here</span></p>
                 <div class="rm"><span class="tag warn">Can change</span><span class="why">Kept in crew's record; the conversation is a file on deneb, named by its path.</span></div></li>
@@ -340,7 +343,7 @@ body[data-read="today"] .designed, body[data-read="designed"] .today { display:n
             <ol class="hist designed">
               <li class="hrow"><div class="rh"><span class="k">Your words</span><time>Dec 7, 01:52</time><span class="go">›</span></div>
                 <p class="t"><span class="bd-quote">It should be going to a place, even if it is just a skeleton to begin with</span></p>
-                <div class="rm"><span class="id">the conversation, on the account menu on staging · opens on deneb</span></div></li>
+                <div class="rm"><span class="id">the conversation, on the account menu on staging · kept on deneb</span></div></li>
               <li class="hrow"><div class="rh"><span class="k">Your request</span><time>Dec 7, 01:55</time><span class="go">›</span></div>
                 <p class="t">Account settings opens a page of its own. <span class="ex">example</span></p>
                 <div class="rm"><span class="id">your yes</span></div></li>
@@ -352,7 +355,7 @@ body[data-read="today"] .designed, body[data-read="designed"] .today { display:n
                 <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span></div></li>
               <li class="hrow"><div class="rh"><span class="k">Plan</span><time>Dec 7, 18:20</time><span class="go">›</span></div>
                 <p class="t">Approved, covering this decision and two others.</p>
-                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id">plan · sha256 3f9a0c41</span></div></li>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">plan · sha256 3f9a0c41</span></div></li>
               <li class="hrow" data-go="R"><div class="rh"><span class="k">Unit</span><time>Dec 7, 18:21</time><span class="go">›</span></div>
                 <p class="t">The Repositories page shows GitHub once, and one pick per drive.</p>
                 <span class="bd-steps"><span class="s done"><span class="g">✓</span>build</span><span class="s now"><span class="g">●</span>check 16/16</span><span class="s todo"><span class="g">○</span>merge</span></span></li>
@@ -390,22 +393,22 @@ body[data-read="today"] .designed, body[data-read="designed"] .today { display:n
               <li class="hrow"><div class="rh"><span class="k">Mockup</span><time>Nov 17</time><span class="go">↗</span></div>
                 <p class="t">The first run from an empty account.</p>
                 <span class="pic" role="img" aria-label="The first-run mockup at commit c2a9b90a"></span>
-                <div class="rm"><span class="id">boomdrive-cloud design/the-first-run-from-an-empty-account.html @c2a9b90a</span></div></li>
+                <div class="rm"><span class="id" data-copy title="Copy">boomdrive-cloud design/the-first-run-from-an-empty-account.html @c2a9b90a</span></div></li>
               <li class="hrow"><div class="rh"><span class="k">Your words</span><time>Dec 7</time><span class="go">›</span></div>
                 <p class="t"><span class="bd-quote">The end result is that I want a few minutes to set up and I want her to have her BoomDrive account set up</span></p>
-                <div class="rm"><span class="id">the conversation, relayed by the operator · opens on deneb</span></div></li>
+                <div class="rm"><span class="id">the conversation, relayed by the operator · kept on deneb</span></div></li>
               <li class="hrow"><div class="rh"><span class="k">Your request</span><time>Dec 7</time><span class="go">›</span></div>
                 <p class="t">Amy gets set up through Boomdrive Cloud in a few minutes.</p>
                 <div class="rm"><span class="id">your yes</span></div></li>
               <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 18:36</time><span class="go">›</span></div>
                 <p class="t">The first run's machine step gives one line for your coding agent, with a fresh attach code.</p>
-                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id">the-first-runs-machine-step-gives-the-agents-line-with-an-attach-code @a12a5131</span></div></li>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">the-first-runs-machine-step-gives-the-agents-line-with-an-attach-code @a12a5131</span></div></li>
               <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 18:36</time><span class="go">›</span></div>
                 <p class="t">A developer runs a drive of their own.</p>
-                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id">a-developer-runs-a-drive-of-their-own @ef320b93</span></div></li>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">a-developer-runs-a-drive-of-their-own @ef320b93</span></div></li>
               <li class="hrow"><div class="rh"><span class="k">Plan</span><time>Dec 7, 18:40</time><span class="go">›</span></div>
                 <p class="t">Approved, covering the two decisions above.</p>
-                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id">plan · sha256 9c2e5a17</span></div></li>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">plan · sha256 9c2e5a17</span></div></li>
               <li class="hrow here"><div class="rh"><span class="k">This unit</span><time>Dec 7, 18:41</time></div>
                 <span class="bd-steps"><span class="s done"><span class="g">✓</span>build</span><span class="s now"><span class="g">●</span>check 8/8</span><span class="s todo"><span class="g">○</span>merge</span></span></li>
               <li class="hrow later"><div class="rh"><span class="k">Merged</span></div><p class="t">Once its checks pass.</p></li>
@@ -415,10 +418,10 @@ body[data-read="today"] .designed, body[data-read="designed"] .today { display:n
             <ol class="hist today">
               <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 18:36</time><span class="go">›</span></div>
                 <p class="t">The first run's machine step gives one line for your coding agent, with a fresh attach code.</p>
-                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id">the-first-runs-machine-step-gives-the-agents-line-with-an-attach-code @a12a5131</span></div></li>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">the-first-runs-machine-step-gives-the-agents-line-with-an-attach-code @a12a5131</span></div></li>
               <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 18:36</time><span class="go">›</span></div>
                 <p class="t">A developer runs a drive of their own.</p>
-                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id">a-developer-runs-a-drive-of-their-own @ef320b93</span></div></li>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">a-developer-runs-a-drive-of-their-own @ef320b93</span></div></li>
               <li class="hrow"><div class="rh"><span class="k">Plan</span><span class="go">›</span></div>
                 <p class="t">You approved the bolt on its card, without your key.</p></li>
               <li class="hrow here"><div class="rh"><span class="k">This unit</span></div>
@@ -440,7 +443,7 @@ body[data-read="today"] .designed, body[data-read="designed"] .today { display:n
             <ol class="hist designed">
               <li class="hrow"><div class="rh"><span class="k">Your words</span><time>Dec 7</time><span class="go">›</span></div>
                 <p class="t" style="color:var(--ap-fg-3)">Your words on staging invites. <span class="ex">example</span></p>
-                <div class="rm"><span class="id">the conversation · opens on deneb</span></div></li>
+                <div class="rm"><span class="id">the conversation · kept on deneb</span></div></li>
               <li class="hrow"><div class="rh"><span class="k">Your request</span><time>Dec 7</time><span class="go">›</span></div>
                 <p class="t">Each person invited to staging gets their vault lists. <span class="ex">example</span></p>
                 <div class="rm"><span class="id">your yes</span></div></li>
@@ -473,7 +476,7 @@ body[data-read="today"] .designed, body[data-read="designed"] .today { display:n
         </div>
         <h4>Rows</h4>
         <ol class="hist">
-          <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 02:26</time><span class="go">›</span></div><p class="t">An account's page is its console.</p><div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id">an-accounts-page-is-its-console @28363d6b</span></div></li>
+          <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 02:26</time><span class="go">›</span></div><p class="t">An account's page is its console.</p><div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">an-accounts-page-is-its-console @28363d6b</span></div></li>
           <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Nov 26, 22:32</time><span class="go">›</span></div><p class="t">Proposals reach you in batches of three shapes.</p><div class="rm"><span class="tag ok">Verified</span><span class="tag warn">Moved on</span><span class="why">The unit built @5bc6e05f; @21638793 stands now.</span></div></li>
           <li class="hrow gap"><div class="rh"><span class="k">Mockup</span><span class="go">↗</span></div><p class="t">design/repositories-page.html</p><div class="rm"><span class="tag warn">Can change</span><span class="why">Named by its path.</span></div></li>
           <li class="hrow here"><div class="rh"><span class="k">This unit</span><time>Dec 7, 18:21</time></div><span class="bd-steps"><span class="s done"><span class="g">✓</span>build</span><span class="s now"><span class="g">●</span>check</span><span class="s todo"><span class="g">○</span>merge</span></span></li>
@@ -493,7 +496,7 @@ body[data-read="today"] .designed, body[data-read="designed"] .today { display:n
         </div>
         <h4>Rows</h4>
         <ol class="hist">
-          <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 02:26</time><span class="go">›</span></div><p class="t">An account's page is its console.</p><div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id">an-accounts-page-is-its-console @28363d6b</span></div></li>
+          <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 02:26</time><span class="go">›</span></div><p class="t">An account's page is its console.</p><div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">an-accounts-page-is-its-console @28363d6b</span></div></li>
           <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Nov 26, 22:32</time><span class="go">›</span></div><p class="t">Proposals reach you in batches of three shapes.</p><div class="rm"><span class="tag ok">Verified</span><span class="tag warn">Moved on</span><span class="why">The unit built @5bc6e05f; @21638793 stands now.</span></div></li>
           <li class="hrow gap"><div class="rh"><span class="k">Mockup</span><span class="go">↗</span></div><p class="t">design/repositories-page.html</p><div class="rm"><span class="tag warn">Can change</span><span class="why">Named by its path.</span></div></li>
           <li class="hrow here"><div class="rh"><span class="k">This unit</span><time>Dec 7, 18:21</time></div><span class="bd-steps"><span class="s done"><span class="g">✓</span>build</span><span class="s now"><span class="g">●</span>check</span><span class="s todo"><span class="g">○</span>merge</span></span></li>
@@ -544,6 +547,14 @@ body[data-read="today"] .designed, body[data-read="designed"] .today { display:n
   document.querySelectorAll("[data-unit]").forEach(function (u) { u.addEventListener("click", function () { show(u.getAttribute("data-unit")); }); });
   document.querySelectorAll("[data-go]").forEach(function (r) { r.addEventListener("click", function () { show(r.getAttribute("data-go")); }); });
   document.querySelectorAll("[data-show]").forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-show")); }); });
+  document.querySelectorAll("[data-copy]").forEach(function (s) {
+    s.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (navigator.clipboard) navigator.clipboard.writeText(s.textContent.replace(" @", "@"));
+      s.classList.add("copied"); s.title = "Copied";
+      setTimeout(function () { s.classList.remove("copied"); s.title = "Copy"; }, 1200);
+    });
+  });
   /* #view=board&open=D&read=today&theme=dark opens the page in that state */
   var q = new URLSearchParams(location.hash.slice(1));
   [["view", "[data-view='%']"], ["read", "button[data-read='%']"], ["theme", "[data-theme-set='%']"]].forEach(function (p) {

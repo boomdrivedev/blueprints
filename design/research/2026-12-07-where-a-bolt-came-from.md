@@ -39,6 +39,11 @@ below it the plans that cover it, the units that build it, the merge and
 the release. A decision that cites another decision is no step of the
 chain, so the history leaves that out.
 
+A row of your words opens them where you said them, among the rest of
+what you said then; the whole conversation stays on the host that holds
+it, and the row says which host. A row's name and version, or a file
+and its commit, is something you copy, never a link.
+
 The tags, each a word in a small rounded outline:
 
 | Tag | Means |
@@ -95,20 +100,24 @@ each one; the work is to build it and to keep to it.
 | Rows carry no step labels such as "came from" or "made in"; each row is named for what the item is. | The person, 2026-12-07, on the labels: "It's just jargony and I don't like it." The history list that replaces them is the design agent's proposal, in the mockup. |
 | The history uses the panel's full width, with no columns for the time and the row's type. | The person, 2026-12-07: "I don't know that I agree with the sparse-looking columns for the time and the type." |
 | A row that a person signed carries a Verified tag, with whose key and when. Only signed rows carry a mark. | The person, 2026-12-07, choosing among a padlock, a Verified tag, a key and words alone, after a blank square for signing "is not at all intuitive". |
+| The history as the third mockup draws it: in the side panel of any unit, chore or decision; full-width rows on one thin line, your item lit where it sits; a unit's build, check and merge steps; a row that opens its item's own history; a decision's history holding only its own chain. | The person, 2026-12-07, on the third mockup: "yes. i like this". |
 | A decision names the mockup or page it was written from, at its commit, and a unit names only decisions. | Boom's accepted rules `a-claim-links-to-its-origin` and `an-elaboration-ends-with-its-findings-in-boom` already require it. |
+| A row of your words opens them where you said them, and the whole conversation stays on its host. | The cloud's accepted rules `a-signal-is-part-of-its-capture` and `an-unreadable-capture-is-an-attention-line`, and `a-tools-store-holds-no-repository-content`. |
+| A name and version shows only as something you copy. | The cloud's accepted rule `every-item-has-one-computed-name`. |
 
-## Proposed, in the mockup
+## Proposed: who checks the links
 
-- The history shows in the side panel of any unit, chore or decision.
-- The line at the top says "every link checked here" with the time.
-  The page checks each fingerprint, the cloud's signed heads and each
-  security-key signature itself, with no button, since the page holds a
-  copy of each record it shows. It turns amber only for a link that can
-  change or a check that fails, and says which and why. The cost is
-  code in the page for those checks, and each tool's record must carry
-  what the check reads.
-- The conversation behind your words opens only on the host that holds
-  it; in the cloud its row shows the quote and "opens on deneb".
+When a history opens, something checks that each link holds: each
+fingerprint, each security-key signature, and the cloud's signed head
+over each tool's record. The line at the top of the history says it was
+done, and when. It turns amber only for a link that can change or a
+check that fails, and says which and why.
+
+| Option | What you see | Cost |
+|---|---|---|
+| **Your browser checks each link as the history opens** (recommended) | "every link checked here" with the time, and nothing to press | The page already runs Boom's own checker (`booms-judge-is-one-crate-that-the-page-runs-as-webassembly`). It runs timber's open checker too, the one that checks a download of your drive (`a-drives-export-is-verified-by-timbers-verify`), built for the page the same way. So one checker answers in the page and on your own computer. Each tool's record carries what that checker reads. |
+| The cloud checks each record as it takes it | the same line, as the cloud's word | Less code in the page. You take the cloud's word, and a download of your drive is checked by other code. |
+| A Check button in the history | nothing until you press it | The same code as the first option, and one more step. A history nobody checked looks the same as one that passed. |
 
 ## Where I read it, 2026-12-07
 
@@ -137,6 +146,13 @@ each one; the work is to build it and to keep to it.
 - crew: `crew bolts --label boomdrive` for both bolts' units and what
   each names, and `crew signal show` for your words on the Repositories
   page.
+- Boom, accepted for the cloud: `an-item-opens-in-one-drawer-that-walks-the-rail@b4484be50a2e`,
+  `a-signal-is-part-of-its-capture@83ed6cce80cb`,
+  `an-unreadable-capture-is-an-attention-line@c837d36d271a`,
+  `every-item-has-one-computed-name@a6925c0d3519`,
+  `a-launchs-history-names-what-it-made-by-revision@58d78bf77313`,
+  `booms-judge-is-one-crate-that-the-page-runs-as-webassembly@ffba457dd6e9`,
+  `a-drives-export-is-verified-by-timbers-verify@7cfe22fa97ee`.
 - boomdrive-cloud main at `15b7877`: the specs `store-chain`,
   `store-tree`, `event-chain` and `boom-store`; the design system's
   README, tokens and forms; `design/repositories-page.html`.
