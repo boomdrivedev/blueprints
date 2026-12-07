@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>timber on its own</title>
+<style>
+/* Tokens and component styles from the Boomdrive Cloud design system (tokens.css and components/bundle.css: bd-console, bd-csec, bd-table, bd-btn, bd-dc, bd-chip). Fonts fall back to the system's: the page makes no external request. */
+:root, [data-theme="light"] {
+  --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
+  --ap-fg:#0e1116; --ap-fg-1:#1b1f27; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
+  --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b; --ap-accent:#7d6110;
+  --page:var(--ap-bg); --ground:var(--ap-bg-2); --card:var(--ap-bg); --well:var(--ap-bg-3);
+  --control:#80868f; --on-accent:var(--ap-bg); --accent-soft:#f0e7cc; --ok-soft:#e3f1e8; --warn-soft:#f6ead2;
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+  --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --well:var(--ap-bg-2);
+  --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+    --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+    --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+    --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --well:var(--ap-bg-2);
+    --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412;
+    color-scheme:dark;
+  }
+}
+:root {
+  --radius-xs:3px; --radius-sm:6px; --radius-md:8px; --radius-lg:12px; --radius-pill:999px;
+  --font-sans:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display:'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html, body { background:var(--ap-bg-2); }
+body { margin:0; color:var(--ap-fg-2); font:400 13.5px/20px var(--font-sans); -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+:focus-visible { outline:2px solid var(--ap-accent); outline-offset:2px; }
+a { color:var(--ap-accent); }
+
+/* ---------- the mockup's own frame ---------- */
+.intro { max-width:1180px; margin:0 auto; padding:20px 16px 0; }
+.intro h1 { margin:0 0 4px; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.intro p { margin:0 0 6px; max-width:80ch; }
+.intro .cite { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); overflow-wrap:anywhere; }
+.ctl { max-width:1180px; margin:12px auto 0; padding:0 16px; }
+.ctl .box { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:10px 12px; border:1px dashed var(--ap-fg-4); border-radius:var(--radius-md); background:var(--ap-bg-3); }
+.ctl .k { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.seg { display:inline-flex; flex-wrap:wrap; gap:4px; }
+.seg button { height:28px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); }
+.seg button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--ap-accent); color:var(--ap-fg); }
+.frame { max-width:1180px; margin:12px auto 0; padding:0 16px; }
+.window { border:1px solid var(--ap-line); border-radius:var(--radius-lg); overflow:hidden; background:var(--page); }
+.notes { max-width:1180px; margin:16px auto 40px; padding:0 16px; }
+.notes h2 { margin:0 0 6px; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+.notes ol { margin:0; padding-left:20px; max-width:90ch; }
+.notes li { margin-bottom:6px; }
+.notes b { color:var(--ap-fg); font-weight:600; }
+
+/* ---------- the console, from the design system ---------- */
+.bd-top { display:flex; align-items:center; gap:10px; height:46px; padding:0 14px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+.bd-top .name { font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-top .mk { width:18px; height:18px; border-radius:50%; border:3px solid var(--ap-accent); }
+.bd-top .mk.t { border-radius:3px; border-width:2px; background:repeating-linear-gradient(0deg, var(--ap-accent) 0 2px, transparent 2px 5px); }
+.bd-top .acct { font:400 11px/1 var(--font-mono); padding:3px 6px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); color:var(--ap-fg-3); }
+.bd-top .me { margin-left:auto; display:inline-grid; place-items:center; width:28px; height:28px; border:1px solid var(--control); border-radius:50%; font:500 10px/1 var(--font-mono); color:var(--ap-fg-2); }
+.bd-console { display:grid; grid-template-columns:220px minmax(0,1fr); background:var(--ground); min-height:620px; }
+.bd-console nav { padding:14px 8px; background:var(--page); border-right:1px solid var(--ap-line); }
+.bd-console nav .acct { display:block; padding:4px 10px 12px; margin-bottom:8px; border-bottom:1px solid var(--ap-line-soft); }
+.bd-console nav .acct b { display:block; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+.bd-console nav .acct small { font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-console nav a { display:flex; align-items:center; justify-content:space-between; padding:5px 10px; margin-bottom:1px; font-size:13px; color:var(--ap-fg-2); text-decoration:none; border-radius:var(--radius-sm); }
+.bd-console nav a .c { font:400 11px/1 var(--font-mono); color:var(--ap-fg-3); }
+.bd-console nav a .c.you { color:var(--ap-warn); }
+.bd-console nav a[aria-current] { color:var(--ap-fg); font-weight:600; background:var(--accent-soft); }
+.bd-console nav .grp { margin:12px 10px 4px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-console main { padding:18px 24px 32px; min-width:0; }
+.bd-console main .ph { margin-bottom:14px; }
+.bd-console main h1 { margin:0; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-console main .lede { margin:2px 0 0; font-size:13px; color:var(--ap-fg-3); }
+.bd-console .picker { display:none; }
+
+.bd-csec { margin-bottom:16px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.bd-csec .sh { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; padding:10px 14px; border-bottom:1px solid var(--ap-line); }
+.bd-csec .sh h2 { margin:0; font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-csec .sh h2 .cnt { margin-left:6px; font:400 12px/1 var(--font-mono); color:var(--ap-fg-3); }
+.bd-csec .sh .sa { margin-left:auto; }
+.bd-csec .sh .sub { flex-basis:100%; margin:0; font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+.bd-csec .sb { padding:12px 14px; }
+.bd-csec .sb.flush { padding:0; }
+.bd-csec .foot { padding:9px 14px; border-top:1px solid var(--ap-line-soft); font-size:12px; color:var(--ap-fg-3); }
+.bd-csec.you { border-color:var(--ap-warn); }
+
+.bd-table { width:100%; border-collapse:collapse; font-size:13px; }
+.bd-table th { text-align:left; padding:8px 14px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); border-bottom:1px solid var(--ap-line); background:var(--well); }
+.bd-table td { padding:9px 14px; vertical-align:top; color:var(--ap-fg-2); border-bottom:1px solid var(--ap-line-soft); }
+.bd-table tr:last-child td { border-bottom:0; }
+.bd-table .nm { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.bd-table small { display:block; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.bd-table .act { text-align:right; white-space:nowrap; }
+.bd-table .drift td { background:var(--warn-soft); }
+
+.bd-btn { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 9px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); white-space:nowrap; text-decoration:none; }
+.bd-btn.yes { border-color:var(--ap-accent); color:var(--ap-accent); background:var(--accent-soft); }
+.bd-btn .ext { font:400 11px/1 var(--font-mono); opacity:.8; }
+.bd-key { display:inline-flex; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 3px; font:500 10px/1 var(--font-mono); color:var(--ap-fg-3); background:var(--well); border:1px solid var(--ap-line); border-bottom-width:2px; border-radius:3px; }
+.bd-chip { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 7px; font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-pill); white-space:nowrap; }
+.bd-chip.run { color:var(--ap-ok); border-color:var(--ap-ok); background:var(--ok-soft); }
+.bd-chip.wait { color:var(--ap-warn); border-color:var(--ap-warn); background:var(--warn-soft); }
+.proof { display:inline-flex; flex-wrap:wrap; gap:4px; }
+
+/* a decision card, the one form with answers */
+.bd-dc { padding:10px 12px 12px; background:var(--card); border:2px solid var(--ap-accent); border-radius:var(--radius-sm); }
+.bd-dc .h { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--ap-fg-3); }
+.bd-dc .h .n { font:500 13px/18px var(--font-mono); color:var(--ap-fg); }
+.bd-dc .title { font:700 16px/22px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); margin-top:2px; }
+.bd-dc .tail { font-size:12.5px; line-height:18px; color:var(--ap-fg-2); margin-top:2px; }
+.bd-dc .acts { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+
+/* the channel ladder, read across */
+.ladder { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.ladder .rung { display:inline-flex; align-items:baseline; gap:6px; padding:5px 9px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--well); }
+.ladder .rung b { font:700 13px/18px var(--font-display); color:var(--ap-fg); }
+.ladder .rung span { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.ladder .arrow { font:400 12px/1 var(--font-mono); color:var(--ap-fg-4); }
+
+.tl { margin:0; padding:0; list-style:none; }
+.tl li { display:grid; grid-template-columns:72px 1fr auto; gap:10px; padding:7px 14px; font-size:12.5px; line-height:18px; border-bottom:1px solid var(--ap-line-soft); }
+.tl li:last-child { border-bottom:0; }
+.tl .t { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); }
+.tl .who { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); text-align:right; }
+
+@media (max-width:760px) {
+  .bd-console { grid-template-columns:minmax(0,1fr); }
+  .bd-console nav { display:none; }
+  .bd-console .picker { display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+  .bd-console .picker b { font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+  .bd-console .picker .sel { margin-left:auto; display:inline-flex; align-items:center; height:32px; padding:0 10px; font:600 13.5px/1 var(--font-sans); color:var(--ap-fg); border:1px solid var(--control); border-radius:var(--radius-sm); }
+  .bd-console main { padding:14px 16px 24px; }
+  .bd-top .acct, .bd-table .hide-sm { display:none; }
+  .tl li { grid-template-columns:56px 1fr; }
+  .tl .who { display:none; }
+}
+</style>
+</head>
+<body>
+
+<header class="intro">
+  <h1>timber on its own, and inside Boomdrive</h1>
+  <p>A rough mockup for the research talk on timber's deploys. One codebase and one store serve both. Someone who signs up for timber alone gets these console pages and nothing else. Someone on Boomdrive gets the same pages under their account, and their drive's page draws the same records in Operation and on the rail.</p>
+  <p class="cite">rests on the-ledger-holds-one-promotion-claim-per-event-in-timbers-store · a-store-syncs-only-through-boomdrive-cloud · boomdrive-cloud-and-timber-need-no-part-of-each-other · the design system's Console, Section, DataTable and DecisionCard · beside: 2026-12-07-the-operation-column-by-channel.html</p>
+</header>
+
+<div class="ctl">
+  <div class="box">
+    <span class="k">show</span>
+    <span class="seg" role="group" aria-label="What the mockup shows">
+      <button type="button" data-view="releases" aria-pressed="true">timber alone: releases</button>
+      <button type="button" data-view="repo" aria-pressed="false">timber alone: one repository</button>
+      <button type="button" data-view="inside" aria-pressed="false">inside Boomdrive</button>
+    </span>
+    <span class="k">theme</span>
+    <span class="seg" role="group" aria-label="Theme">
+      <button type="button" data-theme-set="" aria-pressed="true">reader's</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">dark</button>
+    </span>
+  </div>
+</div>
+
+<div class="frame">
+  <div class="window">
+    <div class="bd-top">
+      <span class="mk t" data-when="releases repo" aria-hidden="true"></span>
+      <span class="name" data-when="releases repo">timber</span>
+      <span class="mk" data-when="inside" aria-hidden="true"></span>
+      <span class="name" data-when="inside">Boomdrive</span>
+      <span class="acct">Charles Swanberg</span>
+      <span class="me">CS</span>
+    </div>
+    <div class="bd-console">
+      <nav aria-label="Account">
+        <span class="acct"><b>Charles Swanberg</b><small data-when="releases repo">timber.dev</small><small data-when="inside">boomdrive.dev</small></span>
+        <div data-when="releases repo">
+          <a href="#" data-nav="releases">Releases <span class="c">4</span></a>
+          <a href="#">Waiting on you <span class="c you">1</span></a>
+          <a href="#">Environments <span class="c">2</span></a>
+          <a href="#">History</a>
+          <a href="#">Signers and policy</a>
+          <a href="#">People</a>
+        </div>
+        <div data-when="inside">
+          <a href="#">Overview</a>
+          <a href="#">People</a>
+          <a href="#">Machines</a>
+          <a href="#">Repositories <span class="c">18</span></a>
+          <a href="#" aria-current="page">Releases <span class="c">4</span></a>
+          <a href="#">Plan</a>
+          <div class="grp">drives</div>
+          <a href="#">boomdrive <span class="c">staging</span></a>
+          <a href="#">willdan</a>
+          <a href="#">afterthought</a>
+        </div>
+      </nav>
+      <div class="picker"><b>Charles Swanberg</b><span class="sel">Releases ▾</span></div>
+
+      <!-- timber alone, and inside Boomdrive: the releases page is the same page -->
+      <main data-when="releases inside">
+        <div class="ph">
+          <h1>Releases</h1>
+          <p class="lede">Every repository that publishes through timber: each channel's version, and what runs where.</p>
+        </div>
+
+        <section class="bd-csec you" aria-labelledby="w-h">
+          <div class="sh"><h2 id="w-h">Waiting on you<span class="cnt">1</span></h2></div>
+          <div class="sb">
+            <div class="bd-dc">
+              <div class="h"><span class="n">512</span><span>boomdrive-cloud · production</span></div>
+              <div class="title">Move production to 0.43.0?</div>
+              <div class="tail">from 0.41.2 · 3 changes · staging has run it for 2h with nothing back</div>
+              <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><span class="bd-btn">later <span class="bd-key">l</span></span><a class="bd-btn" href="#">what changed</a></div>
+            </div>
+          </div>
+          <div class="foot" data-when="inside">The same decision is on the boomdrive drive's rail. Answering either answers both.</div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="r1-h">
+          <div class="sh">
+            <h2 id="r1-h">boomdrive-cloud</h2>
+            <span class="sa"><button type="button" class="bd-btn" data-go="repo">Open</button></span>
+            <p class="sub">2 channels · deploys to staging and production</p>
+          </div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Channel</th><th>Version</th><th>Runs it</th><th class="hide-sm">Moved</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">stable</span><small>moves on your yes</small></td><td><span class="nm">0.41.2</span></td><td><span class="bd-chip run">● production</span></td><td class="hide-sm">3 days ago, by you</td></tr>
+                <tr><td><span class="nm">beta</span><small>moves on every landing</small></td><td><span class="nm">0.43.0</span></td><td><span class="bd-chip run">● staging</span></td><td class="hide-sm">12m ago</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="r2-h">
+          <div class="sh"><h2 id="r2-h">sluice</h2><span class="sa"><button type="button" class="bd-btn">Open</button></span><p class="sub">2 channels · no deploy: each host installs a version itself</p></div>
+          <div class="sb"><div class="ladder"><span class="rung"><b>stable</b><span>0.116.8</span></span><span class="arrow">←</span><span class="rung"><b>beta</b><span>0.117.0</span></span></div></div>
+        </section>
+        <section class="bd-csec" aria-labelledby="r3-h">
+          <div class="sh"><h2 id="r3-h">flume</h2><span class="sa"><button type="button" class="bd-btn">Open</button></span><p class="sub">2 channels · no deploy</p></div>
+          <div class="sb"><div class="ladder"><span class="rung"><b>stable</b><span>0.29.0</span></span><span class="arrow">←</span><span class="rung"><b>beta</b><span>0.29.0</span></span></div></div>
+        </section>
+      </main>
+
+      <!-- timber alone: one repository opened -->
+      <main data-when="repo">
+        <div class="ph">
+          <h1>boomdrive-cloud</h1>
+          <p class="lede">The control plane · published from main by your hosts after each merge · checked by your gate</p>
+        </div>
+
+        <section class="bd-csec" aria-labelledby="e-h">
+          <div class="sh"><h2 id="e-h">Where it runs<span class="cnt">2</span></h2><p class="sub">What each place should run, what it reports it runs, and a way in.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Environment</th><th>Follows</th><th>Should run</th><th>Runs</th><th class="hide-sm">Deployed</th><th class="act"></th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">staging</span></td><td>beta</td><td><span class="nm">0.43.0</span></td><td><span class="nm">0.43.0</span></td><td class="hide-sm">12m ago · <a href="#">the job's run ↗</a></td><td class="act"><a class="bd-btn" href="#">Open <span class="ext">↗</span></a></td></tr>
+                <tr><td><span class="nm">production</span></td><td>stable</td><td><span class="nm">0.41.2</span></td><td><span class="nm">0.41.2</span></td><td class="hide-sm">3 days ago · <a href="#">the job's run ↗</a></td><td class="act"><a class="bd-btn" href="#">Open <span class="ext">↗</span></a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="v-h">
+          <div class="sh"><h2 id="v-h">Versions</h2><p class="sub">Newest first. Each is the bytes the checks built, named after they passed.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Version</th><th>Changes</th><th class="hide-sm">Proof</th><th>On</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">0.43.0</span><small>today 14:04</small></td><td>the account's records become plain tables<small>PR #215</small></td><td class="hide-sm"><span class="proof"><span class="bd-chip run">checks passed</span><span class="bd-chip run">signed</span><span class="bd-chip run">accepted</span></span></td><td><span class="bd-chip">beta</span></td></tr>
+                <tr><td><span class="nm">0.42.0</span><small>yesterday</small></td><td>a refused push is recorded once<small>PR #212 · PR #218</small></td><td class="hide-sm"><span class="proof"><span class="bd-chip run">checks passed</span><span class="bd-chip run">signed</span><span class="bd-chip run">accepted</span></span></td><td></td></tr>
+                <tr><td><span class="nm">0.41.2</span><small>3 days ago</small></td><td>the WorkOS endpoint takes only events WorkOS supports<small>PR #209</small></td><td class="hide-sm"><span class="proof"><span class="bd-chip run">checks passed</span><span class="bd-chip run">signed</span><span class="bd-chip run">accepted</span></span></td><td><span class="bd-chip">stable</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="foot">A version's page has its files, their digests, every signature and the notes. Anyone can check a version offline with <code>timber verify</code>.</div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="h-h">
+          <div class="sh"><h2 id="h-h">History</h2><p class="sub">Every move of a channel, who asked, and who signed it. Nothing here is ever rewritten.</p></div>
+          <ul class="tl">
+            <li><span class="t">14:16</span><span>staging deployed 0.43.0</span><span class="who">the deploy job</span></li>
+            <li><span class="t">14:04</span><span>beta moved 0.42.0 → 0.43.0</span><span class="who">the gate, on publish</span></li>
+            <li><span class="t">yday</span><span>beta moved 0.41.2 → 0.42.0</span><span class="who">the gate, on publish</span></li>
+            <li><span class="t">3d</span><span>stable moved 0.41.0 → 0.41.2</span><span class="who">you asked · the gate signed</span></li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+
+<section class="notes" aria-labelledby="notes-h">
+  <h2 id="notes-h">What the page shows</h2>
+  <ol>
+    <li><b>timber on its own is a console, not a board.</b> timber has no planning, so it needs no rail and no lanes. Its pages are Releases, Waiting on you, Environments, History, and its signers and policy. The design system's console, sections, tables and decision card draw all of them.</li>
+    <li><b>Your yes is the same decision card in both.</b> On timber alone it sits at the top of Releases and on its own page. Inside Boomdrive it is also on the rail of the drive that holds the repository, and answering one answers both.</li>
+    <li><b>Inside Boomdrive, the same pages sit under the account</b>, as Releases beside Repositories and Machines. The drive page adds what timber alone has no place for: Operation draws each repository's channels beside the work that landed into them, and a landed bolt shows how far it has gone (<a href="2026-12-07-the-operation-column-by-channel.html">the Operation column mockup</a>).</li>
+    <li><b>Without timber, Boomdrive's Operation shows landed work as it does today.</b> With timber, it groups that work by channel. Nothing else on the drive page changes.</li>
+    <li><b>One repository opened</b> shows where it runs, with should-run beside runs, then its versions with their proof, then the history of every move. A row whose two versions differ turns amber.</li>
+    <li><b>What an account sees comes from its plan.</b> An account holds one plan: timber alone, or Boomdrive, which includes timber at the same level. Its entitlements show or hide each page, and a move between the two keeps the same sign-in and records.</li>
+    <li><b>The versions, the dates and the numbers are made up</b> for the mockup.</li>
+  </ol>
+</section>
+
+<script>
+  function setView(view) {
+    document.querySelectorAll('[data-when]').forEach(el => { el.hidden = !el.dataset.when.split(' ').includes(view); });
+    document.querySelectorAll('[data-nav="releases"]').forEach(a => { if (view === 'releases') a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  }
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => setView(b.dataset.go)));
+
+  function setTheme(theme) {
+    if (theme) document.documentElement.dataset.theme = theme; else delete document.documentElement.dataset.theme;
+    document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === theme)));
+  }
+  document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
+
+  const params = new URLSearchParams(location.search);
+  setView(['repo', 'inside'].includes(params.get('view')) ? params.get('view') : 'releases');
+  setTheme(params.get('theme') || '');
+</script>
+</body>
+</html>
