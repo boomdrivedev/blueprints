@@ -1,0 +1,679 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where a bolt came from</title>
+<style>
+/* Tokens from boomdrive-cloud packages/design-system/tokens.css at 15b7877, and the forms of src/components.css this page draws (bd-top, bd-drawer, bd-sec, bd-bolt, bd-uc, bd-unit, bd-quote, bd-eyebrow, bd-kinds). The new forms this page proposes are under "proposed": bd-ln, bd-mk, bd-trace, bd-proof, bd-fan. Fonts fall back to the system's: the page makes no external request. */
+:root, [data-theme="light"] {
+  --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
+  --ap-fg:#0e1116; --ap-fg-1:#1b1f27; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
+  --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b; --ap-accent:#7d6110;
+  --page:var(--ap-bg); --ground:var(--ap-bg-2); --card:var(--ap-bg); --raised:var(--ap-bg); --well:var(--ap-bg-3);
+  --control:#80868f; --on-accent:var(--ap-bg); --accent-soft:#f0e7cc; --ok-soft:#e3f1e8; --warn-soft:#f6ead2;
+  --scrim:rgba(14,17,22,0.32); --shadow-float:0 10px 30px rgba(14,17,22,0.16);
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+  --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+  --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#14261b; --warn-soft:#2b2312;
+  --scrim:rgba(0,0,0,0.5); --shadow-float:0 10px 30px rgba(0,0,0,0.5);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+    --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+    --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+    --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+    --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#14261b; --warn-soft:#2b2312;
+    --scrim:rgba(0,0,0,0.5); --shadow-float:0 10px 30px rgba(0,0,0,0.5);
+    color-scheme:dark;
+  }
+}
+:root {
+  --radius-xs:3px; --radius-sm:6px; --radius-md:8px; --radius-lg:12px; --radius-pill:999px;
+  --font-sans:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display:'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+  --drawer-width:452px;
+}
+*, *::before, *::after { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html { background:var(--ap-bg-2); }
+body { margin:0; background:var(--ap-bg-2); color:var(--ap-fg-2); font:400 13.5px/20px var(--font-sans); -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+:focus-visible { outline:2px solid var(--ap-accent); outline-offset:2px; }
+a { color:var(--ap-accent); }
+
+/* ---------- the mockup's own frame ---------- */
+.intro { max-width:1180px; margin:0 auto; padding:20px 16px 0; }
+.intro h1 { margin:0 0 4px; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.intro p { margin:0 0 6px; max-width:76ch; color:var(--ap-fg-2); }
+.intro .cite { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); overflow-wrap:anywhere; }
+.ctl { max-width:1180px; margin:12px auto 0; padding:0 16px; }
+.ctl .box { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:10px 12px; border:1px dashed var(--ap-fg-4); border-radius:var(--radius-md); background:var(--ap-bg-3); }
+.ctl .k { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.seg { display:inline-flex; flex-wrap:wrap; gap:4px; }
+.seg button { height:28px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); }
+.seg button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--ap-accent); color:var(--ap-fg); }
+.frame { max-width:1180px; margin:12px auto 0; padding:0 16px; }
+.window { border:1px solid var(--ap-line); border-radius:var(--radius-lg); overflow:hidden; background:var(--page); }
+.notes { max-width:1180px; margin:16px auto 40px; padding:0 16px; }
+.notes h2 { margin:0 0 6px; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+.notes ol { margin:0; padding-left:20px; max-width:82ch; }
+.notes li { margin-bottom:6px; }
+.notes b { color:var(--ap-fg); font-weight:600; }
+.ex { display:inline-flex; align-items:center; height:15px; padding:0 4px; margin-left:4px; font:400 9.5px/1 var(--font-mono); color:var(--ap-fg-3); border:1px dashed var(--ap-fg-4); border-radius:var(--radius-xs); vertical-align:1px; }
+body[data-read="today"] .designed, body[data-read="designed"] .today { display:none !important; }
+
+/* ---------- the cloud's page, from the design system ---------- */
+.bd-eyebrow { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-meta { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-quote { font:italic 400 13px/19px var(--font-sans); color:var(--ap-fg); }
+.bd-quote::before { content:"\201C"; } .bd-quote::after { content:"\201D"; }
+.bd-top { display:flex; align-items:center; gap:10px; height:46px; padding:0 14px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+.bd-top .name { font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-top .mk { width:18px; height:18px; border-radius:50%; border:3px solid var(--ap-accent); }
+.bd-top .drv { font:400 11px/1 var(--font-mono); padding:3px 6px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); color:var(--ap-fg-3); }
+.bd-top .me { margin-left:auto; font:600 12.5px/1 var(--font-sans); color:var(--ap-fg); }
+
+.stage { position:relative; display:grid; grid-template-columns:minmax(0,1fr) var(--drawer-width); min-height:720px; background:var(--ground); }
+.stage .board { padding:14px 16px; opacity:.55; }
+.stage .board .lane-h { display:flex; align-items:baseline; gap:8px; margin-bottom:10px; }
+.stage .board .lane-h b { font:700 14px/18px var(--font-display); color:var(--ap-fg); }
+
+.bd-bolt { margin-bottom:10px; background:var(--well); border:1px solid var(--ap-fg-3); font-size:12px; max-width:520px; }
+.bd-bolt .bh { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px; padding:6px 9px; background:var(--card); border-bottom:1px solid var(--ap-fg-3); font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); overflow-wrap:anywhere; }
+.bd-bolt .bh .repo { font-weight:400; color:var(--ap-fg-3); }
+.bd-bolt .chain { display:flex; flex-wrap:wrap; gap:0 6px; padding:8px 7px 2px; }
+.bd-bolt .foot { display:flex; flex-wrap:wrap; gap:6px 10px; padding:6px 9px; background:var(--card); border-top:1px solid var(--ap-fg-3); font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-unit { display:inline-flex; align-items:center; height:22px; padding:0 7px; margin:0 0 6px; font:400 11.5px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--card); border:1px solid var(--ap-line); white-space:nowrap; }
+.bd-unit.merged { background:transparent; color:var(--ap-fg-3); }
+.bd-unit.merged::before { content:"\2713\00a0"; color:var(--ap-ok); }
+.bd-uc { flex-basis:100%; min-width:0; margin:0 0 6px; padding:6px 8px 7px; background:var(--card); border:1.5px solid var(--ap-accent); font:400 11.5px/16px var(--font-mono); color:var(--ap-fg); overflow-wrap:anywhere; }
+.bd-uc.lit { background:var(--accent-soft); box-shadow:0 0 0 1px var(--ap-accent); }
+.bd-uc .ut { color:var(--ap-fg-3); }
+
+.bd-drawer { display:flex; flex-direction:column; width:var(--drawer-width); max-width:100%; background:var(--raised); border-left:1px solid var(--ap-line); box-shadow:var(--shadow-float); }
+.bd-drawer .dh { padding:12px 16px; border-bottom:1px solid var(--ap-line); }
+.bd-drawer .dh .row { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ap-fg-3); }
+.bd-drawer .dh .row .kind { font-weight:600; color:var(--ap-fg-2); }
+.bd-drawer .dh .row .nav { margin-left:auto; display:inline-flex; gap:8px; font:400 11px/1 var(--font-mono); }
+.bd-drawer .dh h2 { margin:6px 0 4px; font:700 18px/24px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-drawer .db { flex:1; overflow:auto; padding:4px 16px 20px; }
+.bd-sec { padding:12px 0; border-bottom:1px solid var(--ap-line-soft); }
+.bd-sec:last-child { border-bottom:0; }
+.bd-sec > h3 { display:flex; align-items:baseline; gap:8px; margin:0 0 8px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-sec > h3 .r { margin-left:auto; letter-spacing:0; text-transform:none; font:400 12px/16px var(--font-sans); }
+.bd-sec .prose { max-width:62ch; margin:0; font:400 14px/22px var(--font-sans); color:var(--ap-fg-1); }
+
+.bd-kinds { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; padding:8px 14px; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); border-top:1px solid var(--ap-line); background:var(--page); }
+.bd-kinds span { display:inline-flex; align-items:center; gap:6px; }
+
+/* ---------- proposed: the link and its mark ---------- */
+/* The mark: how a link is held. A shape and a word, never colour alone. */
+.bd-mk { display:inline-block; flex:none; width:10px; height:10px; vertical-align:-1px; }
+.bd-mk.signed { background:var(--ap-fg); border:1.5px solid var(--ap-fg); }
+.bd-mk.kept { background:transparent; border:1.5px solid var(--ap-fg-2); }
+/* proposed: only the four corners of the square, a frame that waits for its fill */
+.bd-mk.proposed { --c:var(--ap-fg-2); background:
+  linear-gradient(var(--c),var(--c)) 0 0/4px 1.5px, linear-gradient(var(--c),var(--c)) 0 0/1.5px 4px,
+  linear-gradient(var(--c),var(--c)) 100% 0/4px 1.5px, linear-gradient(var(--c),var(--c)) 100% 0/1.5px 4px,
+  linear-gradient(var(--c),var(--c)) 0 100%/4px 1.5px, linear-gradient(var(--c),var(--c)) 0 100%/1.5px 4px,
+  linear-gradient(var(--c),var(--c)) 100% 100%/4px 1.5px, linear-gradient(var(--c),var(--c)) 100% 100%/1.5px 4px;
+  background-repeat:no-repeat; }
+.bd-mk.loose { width:9px; height:9px; margin:0 1px; background:transparent; border:1.5px solid var(--ap-warn); transform:rotate(45deg); }
+
+/* The link: mark, what it names, its version. The same form wherever it shows. */
+.bd-ln { display:inline-flex; align-items:center; gap:6px; max-width:100%; min-height:20px; padding:1px 6px 1px 5px; font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-1); background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-xs); text-decoration:none; vertical-align:middle; }
+.bd-ln .n { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bd-ln .v { flex:none; color:var(--ap-fg-3); }
+.bd-ln .out { flex:none; color:var(--ap-fg-3); }
+.bd-ln:hover { border-color:var(--ap-accent); color:var(--ap-fg); }
+.bd-ln.loose { border-color:var(--ap-warn); border-style:dashed; }
+.bd-ln.moved .v { color:var(--ap-warn); text-decoration:line-through; }
+.bd-ln.none { color:var(--ap-fg-3); border-style:dashed; background:transparent; }
+.bd-moved { display:inline-flex; align-items:center; gap:4px; font:500 10.5px/16px var(--font-mono); color:var(--ap-warn); white-space:nowrap; }
+.bd-moved::before { content:"\2192"; }
+
+/* The walk: each step a row on one line. The line is solid while every link of the step is held, and dashed amber where one is loose. */
+.bd-proof { display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; padding:8px 10px; margin-bottom:10px; background:var(--well); border:1px solid var(--ap-line-soft); border-radius:var(--radius-sm); font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-2); }
+.bd-proof span { display:inline-flex; align-items:center; gap:6px; }
+.bd-proof .ok { color:var(--ap-fg-2); }
+.bd-proof .ok::before { content:"\2713"; color:var(--ap-ok); font-weight:600; }
+.bd-proof.gap { background:var(--warn-soft); border-color:var(--ap-warn); }
+.bd-proof .gapw { flex-basis:100%; font-family:var(--font-sans); font-size:12.5px; color:var(--ap-fg-1); }
+
+.bd-trace { list-style:none; margin:0; padding:0; }
+.bd-trace > li { position:relative; padding:0 0 14px 22px; }
+.bd-trace > li::before { content:""; position:absolute; left:5px; top:12px; bottom:-2px; border-left:1.5px solid var(--ap-fg-3); }
+.bd-trace > li:last-child::before { display:none; }
+.bd-trace > li.gap::before { border-left:1.5px dashed var(--ap-warn); }
+.bd-trace > li::after { content:""; position:absolute; left:1px; top:4px; width:10px; height:10px; border-radius:50%; background:var(--raised); border:1.5px solid var(--ap-fg-3); }
+.bd-trace > li.gap::after { border-color:var(--ap-warn); }
+.bd-trace .st { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); margin-bottom:3px; }
+.bd-trace .it { color:var(--ap-fg-1); margin:0 0 4px; }
+.bd-trace .lns { display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+.bd-trace .by { font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); margin-top:3px; }
+.bd-trace .warnw { font-size:12.5px; color:var(--ap-fg-1); margin-top:4px; }
+.bd-trace .warnw::before { content:"\25C7\00a0"; color:var(--ap-warn); }
+.bd-trace .pic { display:block; width:220px; max-width:100%; height:118px; margin:6px 0 2px; border:1px solid var(--ap-line); background:
+  linear-gradient(var(--ap-line-soft),var(--ap-line-soft)) 0 0/100% 16px no-repeat,
+  linear-gradient(var(--ap-line-soft),var(--ap-line-soft)) 10px 28px/60% 8px no-repeat,
+  linear-gradient(var(--ap-line-soft),var(--ap-line-soft)) 10px 44px/80% 30px no-repeat,
+  linear-gradient(var(--ap-line-soft),var(--ap-line-soft)) 10px 82px/80% 26px no-repeat,
+  var(--card); }
+.bd-trace .sub { margin:6px 0 0; padding:0; list-style:none; display:flex; flex-direction:column; gap:8px; }
+.bd-trace .sub li { padding-left:0; }
+.bd-trace .sub .it { font-size:13px; line-height:19px; }
+
+/* A bolt's own page: the steps back as rows, every link once, fanned in from its units. */
+.bpage { padding:16px 18px 20px; background:var(--ground); min-height:720px; }
+.bpage .bh { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 10px; padding:10px 12px; background:var(--card); border:1px solid var(--ap-fg-3); }
+.bpage .bh .nm { font:500 14px/20px var(--font-mono); color:var(--ap-fg); overflow-wrap:anywhere; }
+.bpage .bh .goal { flex-basis:100%; color:var(--ap-fg-2); }
+.bpage .bh .act { margin-left:auto; }
+.bd-fan { margin-top:12px; background:var(--card); border:1px solid var(--ap-line); }
+.bd-fan .row { display:grid; grid-template-columns:150px minmax(0,1fr); border-bottom:1px solid var(--ap-line-soft); }
+.bd-fan .row:last-child { border-bottom:0; }
+.bd-fan .row > .k { padding:10px 12px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); background:var(--well); border-right:1px solid var(--ap-line-soft); }
+.bd-fan .row > .k small { display:block; margin-top:3px; letter-spacing:0; text-transform:none; font:400 11px/15px var(--font-sans); color:var(--ap-fg-3); }
+.bd-fan .row > .c { display:flex; flex-wrap:wrap; gap:8px; padding:10px 12px; min-width:0; }
+.bd-fan .cell { display:flex; flex-direction:column; gap:3px; min-width:0; max-width:100%; padding:6px 8px; border:1px solid transparent; border-radius:var(--radius-sm); }
+.bd-fan .cell .it { font-size:12.5px; line-height:18px; color:var(--ap-fg-1); max-width:46ch; }
+.bd-fan .cell .by { font:400 10.5px/14px var(--font-mono); color:var(--ap-fg-3); }
+.bd-fan .cell.lit { background:var(--accent-soft); border-color:var(--ap-accent); }
+.bd-fan .cell.dim { opacity:.35; }
+.bd-fan .cell.gapc { border:1px dashed var(--ap-warn); background:var(--warn-soft); }
+.bd-fan .cell.gapc .it::before { content:"\25C7\00a0"; color:var(--ap-warn); }
+.bd-fan button.cell { text-align:left; cursor:pointer; border-color:var(--ap-line); }
+.bd-fan button.cell[aria-pressed="true"] { border-color:var(--ap-accent); box-shadow:0 0 0 1px var(--ap-accent); }
+
+/* The marks, light and dark side by side. */
+.sets { display:grid; grid-template-columns:1fr 1fr; gap:0; }
+.set { padding:18px 18px 22px; background:var(--page); color:var(--ap-fg-2); }
+.set + .set { border-left:1px solid var(--ap-line); }
+.set h3 { margin:0 0 12px; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+.set h4 { margin:18px 0 8px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.marks { display:grid; grid-template-columns:22px auto minmax(0,1fr); gap:8px 10px; align-items:center; }
+.marks .w { font:500 12px/16px var(--font-mono); color:var(--ap-fg); }
+.marks .d { font-size:12.5px; color:var(--ap-fg-2); }
+.marks .big { display:grid; place-items:center; }
+.marks .big .bd-mk { transform:scale(1.5); }
+.marks .big .bd-mk.loose { transform:scale(1.5) rotate(45deg); }
+.uses { display:flex; flex-direction:column; gap:10px; }
+.uses .u { padding:10px; background:var(--ground); border:1px solid var(--ap-line-soft); border-radius:var(--radius-sm); }
+.uses .u .cap { font:400 10.5px/14px var(--font-mono); color:var(--ap-fg-3); margin-bottom:6px; }
+.uses p { margin:0; color:var(--ap-fg-1); }
+.mini { list-style:none; margin:0; padding:0; }
+
+@media (max-width:860px) {
+  .stage { grid-template-columns:minmax(0,1fr); }
+  .stage .board { display:none; }
+  .bd-drawer { width:100%; border-left:0; box-shadow:none; }
+  .sets { grid-template-columns:minmax(0,1fr); }
+  .set + .set { border-left:0; border-top:1px solid var(--ap-line); }
+  .bd-fan .row { grid-template-columns:minmax(0,1fr); }
+  .bd-fan .row > .k { border-right:0; border-bottom:1px solid var(--ap-line-soft); }
+}
+</style>
+</head>
+<body data-read="designed">
+
+<header class="intro">
+  <h1>Where a bolt came from</h1>
+  <p>From any bolt, unit or decision, you walk back to the decisions and rules it builds, the design work and what it made, and your own words, and forward to what came of it. Each link carries one small mark for how it is held. Two readings of the same items: <b>As designed</b> is what the page shows once the design is built; <b>Today</b> is what the same items hold, read on December 7, 2026.</p>
+  <p class="cite">real items: unit the-repositories-page-draws-github-once-and-one-pick-per-drive · bolt a-developer-goes-from-staging-invite-to-claude-code · decision a-waiting-proposal-is-a-card-on-the-rail@21638793e194 · read from crew bolts and Boom on 2026-12-07 · items tagged <span class="ex">example</span> stand in for what the design adds</p>
+</header>
+
+<div class="ctl">
+  <div class="box">
+    <span class="k">view</span>
+    <span class="seg" role="group" aria-label="View">
+      <button type="button" data-view="unit" aria-pressed="true">a unit, back</button>
+      <button type="button" data-view="bolt" aria-pressed="false">a bolt, back</button>
+      <button type="button" data-view="decision" aria-pressed="false">a decision, forward</button>
+      <button type="button" data-view="marks" aria-pressed="false">the link and its marks</button>
+    </span>
+    <span class="k">reading</span>
+    <span class="seg" role="group" aria-label="Reading">
+      <button type="button" data-read="designed" aria-pressed="true">as designed</button>
+      <button type="button" data-read="today" aria-pressed="false">today, Dec 7</button>
+    </span>
+    <span class="k">theme</span>
+    <span class="seg" role="group" aria-label="Theme">
+      <button type="button" data-theme-set="" aria-pressed="true">reader's</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">dark</button>
+    </span>
+  </div>
+</div>
+
+<div class="frame">
+<div class="window">
+  <div class="bd-top">
+    <span class="mk" aria-hidden="true"></span><span class="name">Boomdrive</span><span class="drv">boomdrive</span>
+    <span class="me">You</span>
+  </div>
+
+  <!-- ===================== A unit, walked back ===================== -->
+  <section data-pane="unit">
+    <div class="stage">
+      <div class="board" aria-hidden="true">
+        <div class="lane-h"><b>Construction</b><span class="bd-meta">3 bolts</span></div>
+        <div class="bd-bolt">
+          <div class="bh">the-repositories-page-shows-github-once <span class="repo">boomdrive-cloud</span></div>
+          <div class="chain">
+            <div class="bd-uc lit">the-repositories-page-draws-github-once-and-one-pick-per-drive <span class="ut">· verify · 16/16</span></div>
+          </div>
+          <div class="foot">1 unit · verify</div>
+        </div>
+        <div class="bd-bolt">
+          <div class="bh">a-developer-goes-from-staging-invite-to-claude-code <span class="repo">boomdrive-cloud</span></div>
+          <div class="chain"><span class="bd-unit merged">staging-invites-each-person-its-vault-lists</span><span class="bd-unit">the-first-runs-last-step-gives-a-line-for-claude-code</span></div>
+          <div class="foot">2 units · 1 merged</div>
+        </div>
+      </div>
+
+      <aside class="bd-drawer" aria-label="Unit">
+        <div class="dh">
+          <div class="row"><span class="kind">Unit</span><span>boomdrive-cloud</span><span class="nav"><span>esc</span><span>×</span></span></div>
+          <h2>The Repositories page shows GitHub once, and one pick per drive</h2>
+          <div class="bd-meta">the-repositories-page-draws-github-once-and-one-pick-per-drive · in bolt the-repositories-page-shows-github-once · verify</div>
+        </div>
+        <div class="db">
+          <div class="bd-sec">
+            <h3>Came from <span class="r designed">5 steps back to your words</span><span class="r today">4 steps back</span></h3>
+
+            <!-- as designed -->
+            <div class="bd-proof designed">
+              <span><i class="bd-mk signed"></i>4 signed by you</span>
+              <span><i class="bd-mk kept"></i>4 kept</span>
+              <span class="ok">every step checked here · 14:02</span>
+            </div>
+            <ol class="bd-trace designed">
+              <li>
+                <div class="st">Approved</div>
+                <p class="it">The plan this unit belongs to, with the decisions it covers.</p>
+                <div class="lns"><a class="bd-ln" href="#"><i class="bd-mk signed" aria-label="signed"></i><span class="n">plan of Dec 7</span><span class="v">sha256 3f9a0c41</span></a></div>
+                <div class="by">signed with your key · Dec 7, 18:20</div>
+              </li>
+              <li>
+                <div class="st">Builds</div>
+                <ul class="sub">
+                  <li><p class="it">The Repositories page shows GitHub's installs once, and each drive one pick of its repositories. <span class="ex">example</span></p>
+                    <a class="bd-ln" href="#"><i class="bd-mk signed"></i><span class="n">the-repositories-page-shows-github-once</span><span class="v">@b41e07d2</span></a>
+                    <div class="by">signed with your key · Dec 7, 18:19</div></li>
+                  <li><p class="it">An account's page is its console, with Overview, People, Machines, Repositories and Plan each a page of its own.</p>
+                    <a class="bd-ln" href="#"><i class="bd-mk signed"></i><span class="n">an-accounts-page-is-its-console</span><span class="v">@28363d6b</span></a>
+                    <div class="by">signed with your key · Dec 7, 02:26</div></li>
+                  <li><p class="it">Each customer is one account, which holds its members, drives, hosts and GitHub installs.</p>
+                    <a class="bd-ln" href="#"><i class="bd-mk signed"></i><span class="n">one-account-object-holds-each-customers-members-drives-hosts-and-installations</span><span class="v">@608e675d</span></a>
+                    <div class="by">signed with your key · Nov 27, 23:34</div></li>
+                </ul>
+              </li>
+              <li>
+                <div class="st">Made in</div>
+                <p class="it">The design agent's session on the Repositories page, and the mockup it made.</p>
+                <div class="lns">
+                  <a class="bd-ln" href="#"><i class="bd-mk kept"></i><span class="n">design session · boomdrive-design</span><span class="v">Dec 7, 18:17</span></a>
+                  <a class="bd-ln" href="#"><i class="bd-mk kept"></i><span class="n">design/repositories-page.html</span><span class="v">@80b71b44</span><span class="out">↗</span></a>
+                </div>
+                <span class="pic" role="img" aria-label="The Repositories page mockup at commit 80b71b44"></span>
+                <div class="by">kept by its fingerprint · boomdrive-cloud</div>
+              </li>
+              <li>
+                <div class="st">Asked for</div>
+                <p class="it">The Repositories page's GitHub buttons: one place for the install, one pick per drive.</p>
+                <a class="bd-ln" href="#"><i class="bd-mk kept"></i><span class="n">your yes</span><span class="v">Dec 7, 18:18</span></a>
+              </li>
+              <li>
+                <div class="st">Your words</div>
+                <p class="it"><span class="bd-quote">The buttons for the GitHub apps and the repositories just don't seem quite right here</span></p>
+                <a class="bd-ln" href="#"><i class="bd-mk kept"></i><span class="n">the conversation · design pane</span><span class="v">Dec 7, 18:17</span></a>
+                <div class="by">kept by its fingerprint, word for word</div>
+              </li>
+            </ol>
+
+            <!-- today -->
+            <div class="bd-proof gap today">
+              <span><i class="bd-mk signed"></i>2 signed by you</span>
+              <span><i class="bd-mk kept"></i>2 kept</span>
+              <span><i class="bd-mk loose"></i>2 loose</span>
+              <span class="gapw">Two steps can change unseen: the mockup is named by its path, and the conversation is a file on one host.</span>
+            </div>
+            <ol class="bd-trace today">
+              <li>
+                <div class="st">Approved</div>
+                <p class="it">You approved the bolt on its card.</p>
+                <a class="bd-ln" href="#"><i class="bd-mk kept"></i><span class="n">proposal 235 · your card</span><span class="v">Dec 7, 18:20</span></a>
+                <div class="by">kept in crew's record · not signed with your key</div>
+              </li>
+              <li>
+                <div class="st">Builds</div>
+                <ul class="sub">
+                  <li><p class="it">An account's page is its console, with Overview, People, Machines, Repositories and Plan each a page of its own.</p>
+                    <a class="bd-ln" href="#"><i class="bd-mk signed"></i><span class="n">an-accounts-page-is-its-console</span><span class="v">@28363d6b</span></a>
+                    <div class="by">signed with your key · Dec 7, 02:26</div></li>
+                  <li><p class="it">Each customer is one account, which holds its members, drives, hosts and GitHub installs.</p>
+                    <a class="bd-ln" href="#"><i class="bd-mk signed"></i><span class="n">one-account-object-holds-each-customers-members-drives-hosts-and-installations</span><span class="v">@608e675d</span></a>
+                    <div class="by">signed with your key · Nov 27, 23:34</div></li>
+                </ul>
+              </li>
+              <li class="gap">
+                <div class="st">A mockup</div>
+                <a class="bd-ln loose" href="#"><i class="bd-mk loose"></i><span class="n">boomdrive-cloud: design/repositories-page.html</span><span class="out">↗</span></a>
+                <p class="warnw">Named by its path, so it shows whatever the file holds now. No decision names it.</p>
+              </li>
+              <li>
+                <div class="st">Your words</div>
+                <p class="it"><span class="bd-quote">The buttons for the GitHub apps and the repositories just don't seem quite right here</span></p>
+                <a class="bd-ln" href="#"><i class="bd-mk kept"></i><span class="n">crew's record of your words</span><span class="v">Dec 7, 18:17</span></a>
+                <a class="bd-ln loose" href="#" style="margin-top:4px"><i class="bd-mk loose"></i><span class="n">the conversation · deneb:~/.local/state/crew/…jsonl</span></a>
+              </li>
+            </ol>
+          </div>
+
+          <div class="bd-sec">
+            <h3>Led to <span class="r">not merged yet</span></h3>
+            <ol class="bd-trace">
+              <li><div class="st">Bolt</div><a class="bd-ln" href="#"><i class="bd-mk kept"></i><span class="n">the-repositories-page-shows-github-once</span></a></li>
+              <li><div class="st">Merged</div><span class="bd-ln none"><i class="bd-mk proposed"></i><span class="n">once its checks pass</span></span></li>
+              <li><div class="st">Released</div><span class="bd-ln none"><i class="bd-mk proposed"></i><span class="n">once timber publishes it</span></span></li>
+            </ol>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== A bolt, walked back ===================== -->
+  <section data-pane="bolt" hidden>
+    <div class="bpage">
+      <div class="bh">
+        <span class="bd-eyebrow">Bolt</span>
+        <span class="nm">a-developer-goes-from-staging-invite-to-claude-code</span>
+        <span class="bd-meta">boomdrive-cloud · 2 units · 1 merged</span>
+        <span class="goal">A developer invited to staging goes from the first run to a line for Claude Code.</span>
+      </div>
+
+      <div class="bd-proof designed" style="margin-top:12px">
+        <span><i class="bd-mk signed"></i>3 signed by you</span>
+        <span><i class="bd-mk kept"></i>6 kept</span>
+        <span class="ok">every step checked here · 14:02</span>
+        <span class="bd-meta" style="margin-left:auto">pick a unit to light its path</span>
+      </div>
+      <div class="bd-proof gap today" style="margin-top:12px">
+        <span><i class="bd-mk signed"></i>2 signed by you</span>
+        <span><i class="bd-mk kept"></i>1 kept</span>
+        <span><i class="bd-mk loose"></i>3 loose</span>
+        <span class="gapw">One unit names nothing to walk back to. The other reaches your words only inside a decision's note, and its mockup is not named.</span>
+      </div>
+
+      <div class="bd-fan" id="fan">
+        <div class="row">
+          <div class="k">Units<small>pick one</small></div>
+          <div class="c">
+            <button type="button" class="cell" data-pick="a" aria-pressed="false"><span class="bd-ln"><i class="bd-mk kept"></i><span class="n">the-first-runs-last-step-gives-a-line-for-claude-code</span></span><span class="by">unit · verify</span></button>
+            <button type="button" class="cell" data-pick="b" aria-pressed="false"><span class="bd-ln"><i class="bd-mk kept"></i><span class="n">staging-invites-each-person-its-vault-lists</span></span><span class="by">chore · merged ✓</span></button>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="k">Approved<small>each unit's own plan</small></div>
+          <div class="c designed">
+            <div class="cell" data-u="a"><span class="bd-ln"><i class="bd-mk signed"></i><span class="n">plan of Dec 7</span><span class="v">sha256 9c2e5a17</span></span><span class="by">signed with your key · Dec 7, 18:40</span></div>
+            <div class="cell" data-u="b"><span class="it">A chore has no plan: it goes straight from your yes to its work.</span></div>
+          </div>
+          <div class="c today">
+            <div class="cell" data-u="a b"><span class="bd-ln"><i class="bd-mk kept"></i><span class="n">the bolt's proposal · your card</span></span><span class="by">kept in crew's record · not signed with your key</span></div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="k">Builds<small>decisions and rules</small></div>
+          <div class="c">
+            <div class="cell" data-u="a"><span class="it">The first run's machine step gives one line for your coding agent, with a fresh attach code.</span><span class="bd-ln"><i class="bd-mk signed"></i><span class="n">the-first-runs-machine-step-gives-the-agents-line-with-an-attach-code</span><span class="v">@a12a5131</span></span><span class="by">signed with your key · Dec 7, 18:36</span></div>
+            <div class="cell" data-u="a"><span class="it">A developer runs a drive of their own.</span><span class="bd-ln"><i class="bd-mk signed"></i><span class="n">a-developer-runs-a-drive-of-their-own</span><span class="v">@ef320b93</span></span><span class="by">signed with your key · Dec 7, 18:36</span></div>
+            <div class="cell gapc today" data-u="b"><span class="it">Names no decision, rule or words. Nothing to walk back to.</span></div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="k">Made in<small>design work and its files</small></div>
+          <div class="c designed">
+            <div class="cell" data-u="a"><span class="bd-ln"><i class="bd-mk kept"></i><span class="n">design session · Amy's first run</span><span class="v">Dec 7</span></span><span class="by">boomdrive-design</span></div>
+            <div class="cell" data-u="a"><span class="bd-ln"><i class="bd-mk kept"></i><span class="n">design/the-first-run-from-an-empty-account.html</span><span class="v">@c2a9b90a</span><span class="out">↗</span></span><span class="by">the mockup · kept by its fingerprint</span></div>
+          </div>
+          <div class="c today">
+            <div class="cell gapc" data-u="a"><span class="it">The first-run mockup exists in boomdrive-cloud, but no decision names it.</span></div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="k">Asked for<small>what you said yes to</small></div>
+          <div class="c designed">
+            <div class="cell" data-u="a"><span class="it">Amy gets set up through Boomdrive Cloud in a few minutes.</span><span class="bd-ln"><i class="bd-mk kept"></i><span class="n">your yes</span><span class="v">Dec 7</span></span></div>
+            <div class="cell" data-u="b"><span class="it">Each person invited to staging gets their vault lists. <span class="ex">example</span></span><span class="bd-ln"><i class="bd-mk kept"></i><span class="n">your yes</span><span class="v">Dec 7</span></span></div>
+          </div>
+          <div class="c today">
+            <div class="cell" data-u="a"><span class="it" style="color:var(--ap-fg-3)">Not kept on its own: the request sits in the operator's message.</span></div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="k">Your words</div>
+          <div class="c designed">
+            <div class="cell" data-u="a"><span class="it"><span class="bd-quote">The end result is that I want a few minutes to set up and I want her to have her BoomDrive account set up</span></span><span class="bd-ln"><i class="bd-mk kept"></i><span class="n">the conversation · relayed by the operator</span><span class="v">Dec 7</span></span></div>
+            <div class="cell" data-u="b"><span class="it" style="color:var(--ap-fg-3)">Your words on staging invites <span class="ex">example</span></span><span class="bd-ln"><i class="bd-mk kept"></i><span class="n">the conversation</span></span></div>
+          </div>
+          <div class="c today">
+            <div class="cell gapc" data-u="a"><span class="it">Your words are only in the decision's note, as a quote. Nothing links the conversation.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== A decision, walked forward ===================== -->
+  <section data-pane="decision" hidden>
+    <div class="stage">
+      <div class="board" aria-hidden="true">
+        <div class="lane-h"><b>Construction</b><span class="bd-meta">3 bolts</span></div>
+        <div class="bd-bolt">
+          <div class="bh">the-drives-page-shows-booms-waiting-batches <span class="repo">boomdrive-cloud</span></div>
+          <div class="chain"><span class="bd-unit merged">the-page-builds-booms-tables-with-booms-own-judge</span><span class="bd-unit merged">a-waiting-boom-batch-shows-in-the-approve-group</span>
+            <div class="bd-uc lit">a-boom-batchs-card-opens-to-its-narrative <span class="ut">· waits</span></div></div>
+          <div class="foot">3 units · 2 merged</div>
+        </div>
+      </div>
+
+      <aside class="bd-drawer" aria-label="Decision">
+        <div class="dh">
+          <div class="row"><span class="kind">Decision</span><span>the whole system</span><span class="nav"><span>esc</span><span>×</span></span></div>
+          <h2>A proposal that waits on you is one card on the list of what waits, for each batch</h2>
+          <a class="bd-ln" href="#"><i class="bd-mk signed"></i><span class="n">a-waiting-proposal-is-a-card-on-the-rail</span><span class="v">@21638793</span></a>
+          <div class="bd-meta" style="margin-top:4px">signed with your key · Nov 27, 20:48</div>
+        </div>
+        <div class="db">
+          <div class="bd-sec">
+            <h3>Came from <span class="r">walk back ↓</span></h3>
+            <div class="bd-meta">rests on <a class="bd-ln" href="#"><i class="bd-mk signed"></i><span class="n">boom-keeps-the-persons-key-in-its-own-settings</span><span class="v">@f39b91a1</span></a></div>
+          </div>
+          <div class="bd-sec">
+            <h3>Led to <span class="r">4 decisions · 2 units · 1 bolt</span></h3>
+            <ol class="bd-trace">
+              <li>
+                <div class="st">Rests on it</div>
+                <ul class="sub">
+                  <li><p class="it">A batch of Boom's that waits on you is one card with no number, after the numbered approve cards.</p>
+                    <a class="bd-ln" href="#"><i class="bd-mk signed"></i><span class="n">a-waiting-boom-batch-is-an-unnumbered-card-after-the-numbered-approve-cards</span><span class="v">@473bd902</span></a></li>
+                  <li><p class="it">Boom gives you only an accept command that its judge takes.</p>
+                    <a class="bd-ln" href="#"><i class="bd-mk signed"></i><span class="n">boom-gives-only-an-accept-command-that-the-judge-takes</span><span class="v">@121f489e</span></a></li>
+                  <li><p class="it">A batch's card opens its design page in the side panel.</p>
+                    <a class="bd-ln" href="#"><i class="bd-mk proposed"></i><span class="n">a-narrative-batchs-card-opens-its-narratives-page-in-the-drawer</span><span class="v">@c8131a2f</span></a>
+                    <div class="by">proposed · waits for your key</div></li>
+                  <li><p class="it">Proposals reach you in batches of three shapes, each signed once.</p>
+                    <a class="bd-ln moved" href="#"><i class="bd-mk signed"></i><span class="n">proposals-reach-the-person-in-batches-a-narrative-a-ruling-or-a-revision</span><span class="v">meant @5bc6e05f</span></a>
+                    <div class="bd-moved">moved on: this decision is now @21638793</div></li>
+                </ul>
+              </li>
+              <li>
+                <div class="st">Built by</div>
+                <div class="lns">
+                  <a class="bd-ln" href="#"><i class="bd-mk kept"></i><span class="n">a-waiting-boom-batch-shows-in-the-approve-group</span><span class="v">merged ✓</span></a>
+                  <a class="bd-ln" href="#"><i class="bd-mk kept"></i><span class="n">a-boom-batchs-card-opens-to-its-narrative</span><span class="v">waits</span></a>
+                </div>
+                <div class="by today">found by name in crew's plan; Boom's walk forward finds none today</div>
+                <div class="by designed">each unit's plan approval names this decision at @21638793</div>
+              </li>
+              <li>
+                <div class="st">In bolt</div>
+                <a class="bd-ln" href="#"><i class="bd-mk kept"></i><span class="n">the-drives-page-shows-booms-waiting-batches</span></a>
+              </li>
+              <li>
+                <div class="st">Merged</div>
+                <a class="bd-ln designed" href="#"><i class="bd-mk kept"></i><span class="n">a-waiting-boom-batch-shows-in-the-approve-group · with its checks</span><span class="ex">example</span></a>
+                <span class="bd-meta today">merged, as flume reports it; sluice's record of the merge does not name the unit's change yet</span>
+              </li>
+              <li>
+                <div class="st">Released</div>
+                <a class="bd-ln designed" href="#"><i class="bd-mk kept"></i><span class="n">boomdrive-cloud release on staging</span><span class="ex">example</span></a>
+                <span class="bd-meta today">not walked: timber's link to the merge is decided, not built</span>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== The link and its marks ===================== -->
+  <section data-pane="marks" hidden>
+    <div class="sets">
+      <div class="set" data-theme="light">
+        <h3>Light</h3>
+        <div class="marks">
+          <span class="big"><i class="bd-mk signed"></i></span><span class="w">signed</span><span class="d">You, or another person, put a security key on it.</span>
+          <span class="big"><i class="bd-mk kept"></i></span><span class="w">kept</span><span class="d">Held by its fingerprint: any change to it shows.</span>
+          <span class="big"><i class="bd-mk proposed"></i></span><span class="w">proposed</span><span class="d">Written, and waits for your key.</span>
+          <span class="big"><i class="bd-mk loose"></i></span><span class="w">loose</span><span class="d">Named by a path or in words, so it can change unseen.</span>
+          <span></span><span class="bd-moved">moved on</span><span class="d">Meant a version that a newer one replaced.</span>
+        </div>
+        <h4>The link, in three places</h4>
+        <div class="uses">
+          <div class="u"><div class="cap">on the board, in a bolt</div><a class="bd-ln" href="#"><i class="bd-mk signed"></i><span class="n">an-accounts-page-is-its-console</span><span class="v">@28363d6b</span></a></div>
+          <div class="u"><div class="cap">in the side panel, one step of the walk</div>
+            <ol class="bd-trace mini"><li><div class="st">Made in</div><a class="bd-ln" href="#"><i class="bd-mk kept"></i><span class="n">design/repositories-page.html</span><span class="v">@80b71b44</span><span class="out">↗</span></a><div class="by">kept by its fingerprint · boomdrive-cloud</div></li></ol></div>
+          <div class="u"><div class="cap">in a sentence</div><p>This unit builds <a class="bd-ln" href="#"><i class="bd-mk signed"></i><span class="n">an-accounts-page-is-its-console</span><span class="v">@28363d6b</span></a> from the mockup <a class="bd-ln loose" href="#"><i class="bd-mk loose"></i><span class="n">design/repositories-page.html</span></a>.</p></div>
+        </div>
+        <h4>The line at the top of each walk</h4>
+        <div class="bd-proof"><span><i class="bd-mk signed"></i>4 signed by you</span><span><i class="bd-mk kept"></i>4 kept</span><span class="ok">every step checked here · 14:02</span></div>
+        <div class="bd-proof gap"><span><i class="bd-mk signed"></i>2 signed by you</span><span><i class="bd-mk loose"></i>1 loose</span><span class="gapw">One step can change unseen: a mockup named by its path.</span></div>
+        <h4>The walk's line</h4>
+        <ol class="bd-trace mini">
+          <li><div class="st">held</div><span class="bd-meta">a solid line: every link of the step is signed or kept</span></li>
+          <li class="gap"><div class="st">loose</div><span class="bd-meta">a dashed amber line: a link below can change unseen</span></li>
+          <li><div class="st">your words</div></li>
+        </ol>
+      </div>
+
+      <div class="set" data-theme="dark">
+        <h3>Dark</h3>
+        <div class="marks">
+          <span class="big"><i class="bd-mk signed"></i></span><span class="w">signed</span><span class="d">You, or another person, put a security key on it.</span>
+          <span class="big"><i class="bd-mk kept"></i></span><span class="w">kept</span><span class="d">Held by its fingerprint: any change to it shows.</span>
+          <span class="big"><i class="bd-mk proposed"></i></span><span class="w">proposed</span><span class="d">Written, and waits for your key.</span>
+          <span class="big"><i class="bd-mk loose"></i></span><span class="w">loose</span><span class="d">Named by a path or in words, so it can change unseen.</span>
+          <span></span><span class="bd-moved">moved on</span><span class="d">Meant a version that a newer one replaced.</span>
+        </div>
+        <h4>The link, in three places</h4>
+        <div class="uses">
+          <div class="u"><div class="cap">on the board, in a bolt</div><a class="bd-ln" href="#"><i class="bd-mk signed"></i><span class="n">an-accounts-page-is-its-console</span><span class="v">@28363d6b</span></a></div>
+          <div class="u"><div class="cap">in the side panel, one step of the walk</div>
+            <ol class="bd-trace mini"><li><div class="st">Made in</div><a class="bd-ln" href="#"><i class="bd-mk kept"></i><span class="n">design/repositories-page.html</span><span class="v">@80b71b44</span><span class="out">↗</span></a><div class="by">kept by its fingerprint · boomdrive-cloud</div></li></ol></div>
+          <div class="u"><div class="cap">in a sentence</div><p>This unit builds <a class="bd-ln" href="#"><i class="bd-mk signed"></i><span class="n">an-accounts-page-is-its-console</span><span class="v">@28363d6b</span></a> from the mockup <a class="bd-ln loose" href="#"><i class="bd-mk loose"></i><span class="n">design/repositories-page.html</span></a>.</p></div>
+        </div>
+        <h4>The line at the top of each walk</h4>
+        <div class="bd-proof"><span><i class="bd-mk signed"></i>4 signed by you</span><span><i class="bd-mk kept"></i>4 kept</span><span class="ok">every step checked here · 14:02</span></div>
+        <div class="bd-proof gap"><span><i class="bd-mk signed"></i>2 signed by you</span><span><i class="bd-mk loose"></i>1 loose</span><span class="gapw">One step can change unseen: a mockup named by its path.</span></div>
+        <h4>The walk's line</h4>
+        <ol class="bd-trace mini">
+          <li><div class="st">held</div><span class="bd-meta">a solid line: every link of the step is signed or kept</span></li>
+          <li class="gap"><div class="st">loose</div><span class="bd-meta">a dashed amber line: a link below can change unseen</span></li>
+          <li><div class="st">your words</div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <div class="bd-kinds" aria-label="Key">
+    <span><i class="bd-mk signed"></i>signed by a person's key</span>
+    <span><i class="bd-mk kept"></i>kept by its fingerprint</span>
+    <span><i class="bd-mk proposed"></i>proposed, waits for your key</span>
+    <span><i class="bd-mk loose"></i>loose, can change unseen</span>
+    <span class="bd-moved">moved on</span>
+  </div>
+</div>
+</div>
+
+<section class="notes">
+  <h2>What each view shows</h2>
+  <ol>
+    <li><b>A unit, back.</b> The side panel's two sections, <i>Came from</i> and <i>Led to</i>. Each step is one row on one line, and each link opens its item in the same panel, so you walk by clicking and come back with esc. The line at the top counts the marks and says when the page last checked every fingerprint and signature itself.</li>
+    <li><b>A bolt, back.</b> A bolt has a page of its own, because its units come from different plans and requests. Each row is one step back; each item shows once, however many units share it. Picking a unit lights its path, as a focused card lights its marker on the board.</li>
+    <li><b>A decision, forward.</b> What rests on the decision, the units that build it, their bolt, the merge and the release. A link that meant an older version shows <i>moved on</i>, in amber, with the version it meant.</li>
+    <li><b>The link and its marks.</b> Four marks and one amber note, drawn from the design system's tokens: shape and word, never colour alone, both themes. The mark sits at the left of the link, the version at the right, and the link looks the same on the board, in the panel and in a sentence.</li>
+    <li><b>Today, Dec 7.</b> The same items as their records hold them now. The gaps are real: a mockup named by its path, words kept only inside a note, a chore that names nothing, and approvals answered on a card without your key.</li>
+  </ol>
+</section>
+
+<script>
+(function () {
+  var root = document.documentElement, body = document.body;
+  function press(group, btn) { group.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); }); }
+  document.querySelectorAll("[data-view]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      press(b.parentNode, b);
+      document.querySelectorAll("[data-pane]").forEach(function (p) { p.hidden = p.getAttribute("data-pane") !== b.getAttribute("data-view"); });
+    });
+  });
+  document.querySelectorAll("button[data-read]").forEach(function (b) {
+    b.addEventListener("click", function () { press(b.parentNode, b); body.setAttribute("data-read", b.getAttribute("data-read")); });
+  });
+  document.querySelectorAll("[data-theme-set]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      press(b.parentNode, b);
+      var t = b.getAttribute("data-theme-set");
+      if (t) root.setAttribute("data-theme", t); else root.removeAttribute("data-theme");
+    });
+  });
+  var fan = document.getElementById("fan");
+  fan.querySelectorAll("[data-pick]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var on = b.getAttribute("aria-pressed") !== "true";
+      fan.querySelectorAll("[data-pick]").forEach(function (o) { o.setAttribute("aria-pressed", String(on && o === b)); });
+      var u = b.getAttribute("data-pick");
+      fan.querySelectorAll("[data-u]").forEach(function (c) {
+        var mine = c.getAttribute("data-u").split(" ").indexOf(u) >= 0;
+        c.classList.toggle("lit", on && mine);
+        c.classList.toggle("dim", on && !mine);
+      });
+    });
+  });
+  document.querySelectorAll("a[href='#']").forEach(function (a) { a.addEventListener("click", function (e) { e.preventDefault(); }); });
+  /* #view=bolt&read=today&theme=dark opens the page in that state */
+  var q = new URLSearchParams(location.hash.slice(1));
+  [["view", "[data-view='%']"], ["read", "button[data-read='%']"], ["theme", "[data-theme-set='%']"], ["pick", "[data-pick='%']"]].forEach(function (p) {
+    var v = q.get(p[0]); if (v === null) return;
+    var b = document.querySelector(p[1].replace("%", v)); if (b) b.click();
+  });
+})();
+</script>
+</body>
+</html>
