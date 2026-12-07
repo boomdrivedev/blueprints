@@ -1,0 +1,58 @@
+# Example: boomdrive-cloud's .github/workflows/deploy.yml, the one job
+# that both stages bind (a-github-job-deploys-each-stage-with-that-stages-key-alone).
+#
+# Nothing in the cloud starts it. The host that moves a channel sends a
+# repository dispatch with its own token, which the Boomdrive App's
+# permission to write contents allows (an-apply-runs-wherever-the-operator-binds-it):
+#
+#   POST /repos/boomdrivedev/boomdrive-cloud/dispatches
+#   { "event_type": "timber-apply",
+#     "client_payload": { "component": "control-plane",
+#                         "environment": "production",
+#                         "version": "control-plane-v0.42.0",
+#                         "index": "sha256:9f1c…" } }
+#
+# The flags below show the shape. timber's own words settle them.
+
+name: deploy
+
+on:
+  repository_dispatch:
+    types: [timber-apply]
+
+# One deploy of a stage at a time; a second waits, and none is cancelled.
+concurrency:
+  group: deploy-${{ github.event.client_payload.environment }}
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    # GitHub's environment of the same name: staging, or production, which
+    # deploys from main alone. Each holds its stage's token and nothing else.
+    environment: ${{ github.event.client_payload.environment }}
+    permissions:
+      contents: read
+    steps:
+      - uses: DeterminateSystems/nix-installer-action@v16
+
+      # The token goes to a file for this one run. timber hands the file's
+      # path to the target's own tool and reads none of it.
+      - name: Bind the stage's 1Password key
+        env:
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+        run: |
+          umask 077
+          printf '%s' "$OP_SERVICE_ACCOUNT_TOKEN" > "$RUNNER_TEMP/onepassword"
+          printf '[credentials]\nonepassword = "%s"\n' "$RUNNER_TEMP/onepassword" > "$RUNNER_TEMP/bindings.toml"
+
+      # timber checks the claims the channel's policy requires of the
+      # version, runs `alchemy deploy --stage <environment>` on the
+      # version's own files, and signs the report beside the index.
+      - name: Apply
+        env:
+          ENVIRONMENT: ${{ github.event.client_payload.environment }}
+          INDEX: ${{ github.event.client_payload.index }}
+        run: |
+          nix run github:boomdrivedev/timber -- apply "control-plane/$ENVIRONMENT" \
+            --index "$INDEX" --bindings "$RUNNER_TEMP/bindings.toml"
