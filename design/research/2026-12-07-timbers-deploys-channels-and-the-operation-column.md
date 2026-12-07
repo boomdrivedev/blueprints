@@ -250,9 +250,15 @@ Each is proposed, for the design agent to turn into records and units:
 - **timber:** the deploy that runs a tool's own command line, as its
   statement describes.
 - **boomdrive-cloud:** the timber policy file; a build that leaves the
-  bundled Worker, which the deploy then runs unchanged; the deploy job;
-  staging's Alchemy state moved into Cloudflare; production's first
-  stage, its state store and its 1Password keys, which ops sets up.
+  bundled Worker and the UI's files, which the checks test and the
+  deploy hands to Cloudflare unchanged through Alchemy's
+  `bundle: false` (read in `@alchemy.run/cloudflare` 2.0.0-beta.88, the
+  version the cloud pins); the deploy job; staging's Alchemy state
+  moved into Cloudflare; production's first stage, its state store and
+  its 1Password keys, which ops sets up.
+- **ops:** each real drive drained on staging and added again on
+  production. Whether flume's and Boom's records on your machines sync a
+  drive's past up to production by themselves is still to read.
 - **boomdrive-cloud:** the Operation column by channel, the channel's
   drawer, the production card, and a preview started from the drawer.
 - **timber and boomdrive-cloud:** timber's store for each drive, already
@@ -263,5 +269,19 @@ Each is proposed, for the design agent to turn into records and units:
 
 ## What was decided
 
-Nothing yet. Each decision you make in the talk is written here, with
-who made it; the design agent records it afterwards where it belongs.
+Each decision below is the person's, made in this talk on 2026-12-07.
+The design agent records each afterwards where it belongs.
+
+1. **Your yes to production is a card on production's own page.** A
+   bad release is moved back from your Mac with
+   `timber promote --back --to stable` and `gh workflow run`, which
+   need no deploy key, since the job holds it.
+2. **Production runs only the bundle that the checks built and tested,
+   from its first deploy.** The build leaves the bundled Worker and the
+   UI's files, timber publishes them as one version, and the deploy
+   hands them to Cloudflare unchanged. No deploy builds anything.
+3. **Real drives move to production and start fresh there, once their
+   work on staging has drained.** No new work starts on staging, bolts
+   in flight merge and open questions are answered, then your machines
+   send the drive's work to production. Its history stays readable on
+   staging.
