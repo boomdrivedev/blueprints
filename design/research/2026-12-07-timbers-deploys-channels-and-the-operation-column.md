@@ -168,26 +168,44 @@ still holds the key, and your Mac never does.
 | Your Mac | works today | refused by the accepted rule | Your Mac must be awake; Alchemy asks you each time |
 | A host such as deneb | allowed | refused: any agent there could read the key | No new service |
 | **A GitHub job, one environment per stage** | allowed | allowed: GitHub holds the key, no machine does | A workflow to write; a few minutes of GitHub's time per deploy; staging's Alchemy state moves into Cloudflare beside production's |
-| A hosted timber | allowed | allowed | A service to build and run, which timber's roadmap holds back until people outside the family ask |
+| A deploy host of your own: no agents, the keys alone | allowed | allowed: it is no person's machine | A machine to keep; timber on it follows the channels and deploys when one moves, so nothing has to start it |
 
-**Recommendation: the GitHub job, for both stages.** Production's path
-then runs on every landing, through staging, so its first deploy is not
-the first time that path runs. No machine of yours holds a deploy key,
-and the production state store the records already decided is the one
-a job needs.
+**The GitHub job deploys both stages.** It plays the part of a deploy
+host: the one place that holds a stage's keys and runs no agents.
+Production's path runs on every landing, through staging, so its first
+deploy is not the first time that path runs. A deploy host of your own
+takes the job's place by moving the keys, and nothing else changes.
 
 The question open on your rail since 2026-11-19, how a deploy key
 reaches timber, closes for this path: the job writes the key to a file
 for the one run, and timber hands its path to Alchemy, which is the way
 timber's statement already gives. The SecretSpec way is not needed here.
 
-## 3. A hosted timber
+## 3. timber on its own, and timber.dev
 
-**Recommendation: no hosted timber now.** timber stays the open command
-line, and the job runs it. Boomdrive Cloud shows what timber did and
-never runs timber itself, as the accepted rule that keeps the two apart
-says. A hosted timber comes back when someone outside the family asks
-for one.
+```mermaid
+flowchart TB
+  TD["timber.dev<br/>timber alone"] --> C
+  BD["boomdrive.dev<br/>all of Boomdrive"] --> C
+  subgraph C["Boomdrive Cloud: one codebase"]
+    TS[("timber's store")]
+    FS[("flume's store")]
+    MS[("millpond's store")]
+  end
+  H["timber on any host"] -->|syncs| TS
+```
+
+timber's records of versions, channel moves and deploys are timber's
+store for a drive, built like flume's and millpond's. timber.dev is a
+way into the same cloud for people who use timber alone. Their drive
+holds timber's store and nothing else, and they see console pages:
+Releases, Waiting on you, Environments, History, and Signers and policy.
+On Boomdrive, the same pages sit under the account as Releases, and the
+drive's page draws the same records in Operation and on the rail. The
+open command line still works with no cloud at all, on one host.
+
+The [timber on its own mockup](2026-12-07-timber-on-its-own.html) shows
+the console pages alone and inside Boomdrive.
 
 ## 4. The Operation column, built around channels
 
@@ -269,7 +287,9 @@ Each is proposed, for the design agent to turn into records and units:
 - **boomdrive-cloud:** the Operation column by channel, the channel's
   drawer, the production card, and a preview started from the drawer.
 - **timber and boomdrive-cloud:** timber's store for each drive, already
-  on the road.
+  on the road. timber's console pages, Releases, Waiting on you,
+  Environments, History, and Signers and policy, for an account that
+  holds timber alone and under Releases for a Boomdrive account.
 - **flume and boomdrive-cloud:** the publish after each landing, run by
   a kind the cloud launches on a host.
 - **sluice:** a preview at the cloud's asking.
@@ -295,3 +315,9 @@ The design agent records each afterwards where it belongs.
    bolts in flight merge and open questions are answered, then your
    machines send its work to production. Its history stays readable on
    staging.
+4. **A GitHub job deploys both stages.** It holds each stage's keys,
+   one GitHub environment per stage, and runs `timber apply` for the
+   stage.
+5. **timber.dev and Boomdrive are one codebase.** timber's records are
+   timber's store for a drive in Boomdrive Cloud, and timber.dev is a
+   way into the same cloud for people who use timber alone.

@@ -232,6 +232,11 @@ a { color:var(--ap-accent); }
       <button type="button" data-view="landed" aria-pressed="false">a preview of landed work</button>
       <button type="button" data-view="bolt" aria-pressed="false">a preview of a bolt not merged</button>
     </span>
+    <span class="k">timber</span>
+    <span class="seg" role="group" aria-label="timber">
+      <button type="button" data-timber-set="on" aria-pressed="true">on</button>
+      <button type="button" data-timber-set="off" aria-pressed="false">off</button>
+    </span>
     <span class="k">theme</span>
     <span class="seg" role="group" aria-label="Theme">
       <button type="button" data-theme-set="" aria-pressed="true">reader's</button>
@@ -294,9 +299,17 @@ a { color:var(--ap-accent); }
           <section class="bd-lane" aria-labelledby="l-op">
             <div class="bd-lane-h">
               <h2 id="l-op">Operation</h2><span class="n">7 days</span>
-              <span class="sub">Each repository's channels: the version on each, where it runs, and the work that landed into it.</span>
+              <span class="sub" data-timber="on">Each repository's channels: the version on each, where it runs, and the work that landed into it.</span><span class="sub" data-timber="off">What landed, and what comes back of it.</span>
             </div>
 
+            <div data-timber="off">
+              <div class="bd-landed"><div class="h"><span class="nm">boomdrive-cloud / repositories-page-mockup</span><span class="at">14:31</span></div><span class="bd-stamp">PR #85 · merged</span></div>
+              <div class="bd-landed"><div class="h"><span class="nm">boomdrive-cloud / the-accounts-records-become-plain-tables</span><span class="at">14:02</span></div><span class="bd-stamp">PR #215 · merged</span><div class="env">staging, by your hand</div></div>
+              <div class="bd-landed"><div class="h"><span class="nm">boomdrive-cloud / a-refused-push-is-recorded-once-for-each-copy-and-event</span><span class="at">yesterday</span></div><span class="bd-stamp">PR #212 · merged</span></div>
+              <div class="bd-landed"><div class="h"><span class="nm">sluice / each-interval-job-ends-a-hung-run</span><span class="at">yesterday</span></div><span class="bd-stamp">PR #640 · merged</span></div>
+              <p style="margin:10px 2px 0;font-size:12px;color:var(--ap-fg-3)">Without timber, Operation lists what merged, newest first, and what came back of it. No channel, no version, and nothing says where a bolt runs.</p>
+            </div>
+            <div data-timber="on">
             <div class="repo-h"><span class="nm">boomdrive-cloud</span><span class="sub">2 channels · 2 places it runs</span></div>
             <div class="ladder">
               <div class="rung">
@@ -346,6 +359,7 @@ a { color:var(--ap-accent); }
             <div class="tool"><b>stable</b> 0.116.8 · <b>beta</b> 0.117.0</div>
             <div class="repo-h"><span class="nm">flume</span><span class="sub">2 channels · no deploy</span></div>
             <div class="tool"><b>stable</b> 0.29.0 · <b>beta</b> 0.29.0</div>
+          </div>
           </section>
         </div>
 
@@ -515,6 +529,15 @@ a { color:var(--ap-accent); }
   document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
   document.querySelectorAll('[data-open="channel"]').forEach(b => b.addEventListener('click', () => setView('channel')));
 
+  function setTimber(on) {
+    document.querySelectorAll('[data-timber]').forEach(el => { el.hidden = el.dataset.timber !== on; });
+    document.querySelectorAll('[data-timber-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.timberSet === on)));
+    document.querySelectorAll('.bd-drawer, .bd-dc.next, .ahead').forEach(el => { if (on === 'off') el.dataset.hiddenByTimber = '1'; });
+    if (on === 'off') { setView('lane'); document.querySelectorAll('.bd-dc.next').forEach(el => el.hidden = true); }
+    else document.querySelectorAll('.bd-dc.next').forEach(el => el.hidden = false);
+  }
+  document.querySelectorAll('[data-timber-set]').forEach(b => b.addEventListener('click', () => setTimber(b.dataset.timberSet)));
+
   function setTheme(theme) {
     if (theme) document.documentElement.dataset.theme = theme; else delete document.documentElement.dataset.theme;
     document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === theme)));
@@ -523,6 +546,7 @@ a { color:var(--ap-accent); }
 
   const params = new URLSearchParams(location.search);
   setView(['channel', 'landed', 'bolt'].includes(params.get('view')) ? params.get('view') : 'lane');
+  setTimber(params.get('timber') === 'off' ? 'off' : 'on');
   setTheme(params.get('theme') || '');
 </script>
 </body>
