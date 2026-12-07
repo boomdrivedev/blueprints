@@ -288,8 +288,8 @@ production.
 | **A. sluice's preview on a host, asked for by the cloud** | The preview's address opens only where the host can be reached, such as your own network. |
 | B. A channel for each bolt in timber, each deployed to a Cloudflare stage of its own | A full stage per bolt: its own Worker, sign-in setup and keys, made and removed each time. |
 
-**Recommendation: A**, as decided. Only B gives a preview that opens from
-anywhere, and it costs a sealed stage per bolt.
+**A**, as decided. Only B gives a preview that opens from anywhere, and it
+costs a sealed stage per bolt.
 
 ## What it takes
 
@@ -348,3 +348,9 @@ The design agent records each afterwards where it belongs.
    the same level.** Upgrading one upgrades both. Free is one person, and
    Team begins at a second person. An account moves between timber and
    Boomdrive by changing its plan, and keeps its sign-in and records.
+7. **A preview starts from the drawer** of a landed bolt or of a bolt
+   still building, on a host you pick. It runs there with a stand-in
+   sign-in, and opens where that host can be reached.
+8. **timber alone is a console of Releases, Waiting on you,
+   Environments, History, and Signers and policy.** It has no rail and
+   no board, and shows no work that is not a version yet.
