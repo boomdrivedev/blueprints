@@ -104,8 +104,9 @@ each one; the work is to build it and to keep to it.
 | A decision names the mockup or page it was written from, at its commit, and a unit names only decisions. | Boom's accepted rules `a-claim-links-to-its-origin` and `an-elaboration-ends-with-its-findings-in-boom` already require it. |
 | A row of your words opens them where you said them, and the whole conversation stays on its host. | The cloud's accepted rules `a-signal-is-part-of-its-capture` and `an-unreadable-capture-is-an-attention-line`, and `a-tools-store-holds-no-repository-content`. |
 | A name and version shows only as something you copy. | The cloud's accepted rule `every-item-has-one-computed-name`. |
+| Your browser checks each link as the history opens, with the same checker that checks a download of your drive. | The person, 2026-12-07, choosing among the three options below. |
 
-## Proposed: who checks the links
+## Who checks the links
 
 When a history opens, something checks that each link holds: each
 fingerprint, each security-key signature, and the cloud's signed head
@@ -115,9 +116,22 @@ check that fails, and says which and why.
 
 | Option | What you see | Cost |
 |---|---|---|
-| **Your browser checks each link as the history opens** (recommended) | "every link checked here" with the time, and nothing to press | The page already runs Boom's own checker (`booms-judge-is-one-crate-that-the-page-runs-as-webassembly`). It runs timber's open checker too, the one that checks a download of your drive (`a-drives-export-is-verified-by-timbers-verify`), built for the page the same way. So one checker answers in the page and on your own computer. Each tool's record carries what that checker reads. |
+| **Your browser checks each link as the history opens** (the person's choice) | "every link checked here" with the time, and nothing to press | The page already runs Boom's own checker (`booms-judge-is-one-crate-that-the-page-runs-as-webassembly`). It runs timber's open checker too, the one that checks a download of your drive (`a-drives-export-is-verified-by-timbers-verify`), built for the page the same way. So one checker answers in the page and on your own computer. Each tool's record carries what that checker reads. |
 | The cloud checks each record as it takes it | the same line, as the cloud's word | Less code in the page. You take the cloud's word, and a download of your drive is checked by other code. |
 | A Check button in the history | nothing until you press it | The same code as the first option, and one more step. A history nobody checked looks the same as one that passed. |
+
+## In Boom
+
+On the person's yes of 2026-12-07, the design went to Boom as the
+cloud's narrative `where-an-item-came-from@21b1467f9d4c`, read with
+`boom page where-an-item-came-from`. It includes five proposed claims,
+each waiting for the person's key:
+
+- `an-items-history-runs-from-the-words-that-asked-for-it-to-its-release@5dfd40bee8fc`
+- `a-decisions-history-holds-only-its-own-chain@493342d20ab9`
+- `only-a-row-a-member-signed-carries-verified@61efb5e2f4f9`
+- `a-history-row-that-needs-a-look-says-why-in-amber@8f4190566cba`
+- `the-page-checks-each-link-of-a-history-as-it-opens@2629b3853068`
 
 ## Where I read it, 2026-12-07
 
