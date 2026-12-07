@@ -1,14 +1,14 @@
 # Where a bolt came from
 
-Open any unit or decision in Boomdrive Cloud and its **History** lists
-everything it came from and everything that came of it. The oldest row
-sits at the top, the item you opened in the middle, and what came later
-below. A bolt lists its units, and each unit opens the same history as
-any other unit. Every row opens what it names. A row that a person
-signed with a security key carries a **Verified** tag with whose key it
-was. A row that needs a look says why, in amber words. Every other row
-stays plain, and a line at the top of the history says the page checked
-every link itself.
+Click any unit in a bolt on the board, and its **History** opens beside
+the board: one chain from your words to the release, oldest at the top,
+the unit lit where it sits. A thin line joins the rows. Each row names
+what it is and when, on one small line over its text, and the whole row
+opens that item's own history: the same chain, lit at that item. A row
+that a person signed with a security key carries a **Verified** tag with
+whose key it was. A row that needs a look says why, in amber words.
+Every other row stays plain, and a line at the top of the history says
+the page checked every link itself.
 
 The mockups are in
 [2026-12-07-where-a-bolt-came-from.html](2026-12-07-where-a-bolt-came-from.html),
@@ -30,11 +30,14 @@ flowchart TB
   class unit here
 ```
 
-Each row is named for what it is: your words, your request, a mockup or
-a page, a decision, the plan, the unit, merged, released. A decision's
-history has the same shape, with the decision in the middle: the
-decisions it builds on above it, and below it the decisions that build
-on it, the units that build it, the merge and the release.
+Each row is named for what it is: your words, your request, design
+work, a mockup or a page, a decision, the plan, the unit, merged,
+released. A unit's place in the chain shows its steps: build, check,
+merge. A decision opened from a unit's history shows its own chain: your
+words, your request and the design work it came from above it, and
+below it the plans that cover it, the units that build it, the merge and
+the release. A decision that cites another decision is no step of the
+chain, so the history leaves that out.
 
 The tags, each a word in a small rounded outline:
 
@@ -88,8 +91,9 @@ each one; the work is to build it and to keep to it.
 
 | Settled | Who settled it |
 |---|---|
-| A bolt lists its units, and each unit traces the way any other unit does; a bolt has no history view of its own. | The person, 2026-12-07: "for a bolt, I would just be able to trace each unit in a bolt the way I would trace any other unit". |
+| A bolt opens no screen of its own: each unit in the bolt on the board opens its history, the same as any unit. | The person, 2026-12-07: "for a bolt, I would just be able to trace each unit in a bolt the way I would trace any other unit", and of the bolt screens drawn: "I also don't love the bolt screen." |
 | Rows carry no step labels such as "came from" or "made in"; each row is named for what the item is. | The person, 2026-12-07, on the labels: "It's just jargony and I don't like it." The history list that replaces them is the design agent's proposal, in the mockup. |
+| The history uses the panel's full width, with no columns for the time and the row's type. | The person, 2026-12-07: "I don't know that I agree with the sparse-looking columns for the time and the type." |
 | A row that a person signed carries a Verified tag, with whose key and when. Only signed rows carry a mark. | The person, 2026-12-07, choosing among a padlock, a Verified tag, a key and words alone, after a blank square for signing "is not at all intuitive". |
 | A decision names the mockup or page it was written from, at its commit, and a unit names only decisions. | Boom's accepted rules `a-claim-links-to-its-origin` and `an-elaboration-ends-with-its-findings-in-boom` already require it. |
 
