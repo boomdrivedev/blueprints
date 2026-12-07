@@ -50,34 +50,41 @@ else.
 flowchart LR
   mac["your Mac"]
   deneb["deneb"]
-  subgraph staging["staging.boomdrive.dev"]
-    t["a test drive"]
-  end
-  subgraph production["app.boomdrive.dev"]
+  subgraph staging["staging.boomdrive.dev: beta"]
     b["boomdrive"]
-    a["afterthought"]
+  end
+  subgraph production["app.boomdrive.dev: stable"]
     w["willdan"]
+    a["afterthought"]
+    m["madswan"]
   end
   mac --> staging
   mac --> production
   deneb --> staging
   deneb --> production
+  staging -- "your yes" --> production
 ```
 
 Each machine is attached to both clouds, one attachment each, as
 `flume host attach` already allows. Each drive lives in one cloud.
 Nothing syncs between them, because nothing is shared.
 
+The boomdrive drive, which builds Boomdrive itself, lives on staging. Every
+new version meets the heaviest real work there before your yes, and
+you feel a bad version first, on the work that made it. Work for others,
+and anyone who joins after, lives on production and runs only what you
+said yes to.
+
 | Option | What it costs |
 |---|---|
-| **A. One test drive on staging; every real drive on production** | Your daily page runs one yes behind staging. Your drives start fresh on production: their history stays on staging, since no data crosses. |
-| B. Every drive on both clouds | Each machine reports all work twice. The two copies of a drive drift, and you answer each question in one cloud while the other still shows it. |
-| C. One cloud until the first customer; previews stand in for staging | Every landing reaches the cloud you work in before anyone tried it on a real drive. |
+| **A. boomdrive on staging; every other drive on production** | A bad landing interrupts your own work on Boomdrive until its fix deploys. That work still runs on your machines, and the deploy never goes through staging. |
+| B. A small test drive on staging; every real drive on production | A new version meets a few places a day before your yes, and the full weight of your work only after it. |
+| C. Every drive on both clouds | Each machine reports all work twice. The two copies of a drive drift, and you answer each question in one cloud while the other still shows it. |
+| D. One cloud until the first customer; previews stand in for staging | Every landing reaches the cloud you work in before anyone tried it on a real drive. |
 
-**Recommendation: A.** Staging stays a place that can break, your real
-work runs only what you said yes to, and nothing needs syncing. The
-test drive should hold one small real repository, so staging always has
-live work to show.
+Production's card, "Move production to 0.43.0?", sits on the boomdrive
+drive's page, on staging, where boomdrive-cloud's channels are drawn.
+When production breaks, the card is still up to move it back.
 
 ## 2. From a landing to staging, and from your yes to production
 
@@ -256,8 +263,8 @@ Each is proposed, for the design agent to turn into records and units:
   version the cloud pins); the deploy job; staging's Alchemy state
   moved into Cloudflare; production's first stage, its state store and
   its 1Password keys, which ops sets up.
-- **ops:** each real drive drained on staging and added again on
-  production. Whether flume's and Boom's records on your machines sync a
+- **ops:** willdan, afterthought and madswan each drained on staging
+  and added again on production. Whether flume's and Boom's records on your machines sync a
   drive's past up to production by themselves is still to read.
 - **boomdrive-cloud:** the Operation column by channel, the channel's
   drawer, the production card, and a preview started from the drawer.
@@ -272,16 +279,19 @@ Each is proposed, for the design agent to turn into records and units:
 Each decision below is the person's, made in this talk on 2026-12-07.
 The design agent records each afterwards where it belongs.
 
-1. **Your yes to production is a card on production's own page.** A
-   bad release is moved back from your Mac with
-   `timber promote --back --to stable` and `gh workflow run`, which
+1. **Your yes to production is a card on the boomdrive drive's page,
+   on staging.** It stays up when production breaks. When staging
+   breaks, you move production from your Mac with
+   `timber promote <version> --to stable` or
+   `timber promote --back --to stable`, and `gh workflow run`, which
    need no deploy key, since the job holds it.
 2. **Production runs only the bundle that the checks built and tested,
    from its first deploy.** The build leaves the bundled Worker and the
    UI's files, timber publishes them as one version, and the deploy
    hands them to Cloudflare unchanged. No deploy builds anything.
-3. **Real drives move to production and start fresh there, once their
-   work on staging has drained.** No new work starts on staging, bolts
-   in flight merge and open questions are answered, then your machines
-   send the drive's work to production. Its history stays readable on
+3. **The boomdrive drive stays on staging; willdan, afterthought and
+   madswan move to production and start fresh there, once their work
+   on staging has drained.** No new work starts on a moving drive,
+   bolts in flight merge and open questions are answered, then your
+   machines send its work to production. Its history stays readable on
    staging.
