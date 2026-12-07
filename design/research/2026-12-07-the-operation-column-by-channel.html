@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operation by channel</title>
+<style>
+/* Tokens and component styles from the Boomdrive Cloud design system (tokens.css and components/bundle.css: bd-top, bd-rail, bd-dc, bd-lanes, bd-lane, bd-landed, bd-stamp, bd-drawer, bd-kv, bd-marker, bd-chip, bd-btn). Fonts fall back to the system's: the page makes no external request. */
+:root, [data-theme="light"] {
+  --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
+  --ap-fg:#0e1116; --ap-fg-1:#1b1f27; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
+  --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b; --ap-accent:#7d6110;
+  --page:var(--ap-bg); --ground:var(--ap-bg-2); --card:var(--ap-bg); --raised:var(--ap-bg); --well:var(--ap-bg-3);
+  --control:#80868f; --on-accent:var(--ap-bg); --accent-soft:#f0e7cc; --ok-soft:#e3f1e8; --warn-soft:#f6ead2;
+  --shadow-float:0 10px 30px rgba(14,17,22,.16);
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+  --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+  --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412;
+  --shadow-float:0 10px 30px rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+    --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+    --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+    --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+    --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412;
+    --shadow-float:0 10px 30px rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+:root {
+  --radius-xs:3px; --radius-sm:6px; --radius-md:8px; --radius-lg:12px; --radius-pill:999px;
+  --font-sans:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display:'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html { background:var(--ap-bg-2); }
+body { margin:0; background:var(--ap-bg-2); color:var(--ap-fg-2); font:400 13.5px/20px var(--font-sans); -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+:focus-visible { outline:2px solid var(--ap-accent); outline-offset:2px; }
+a { color:var(--ap-accent); }
+
+/* ---------- the mockup's own frame ---------- */
+.intro { max-width:1440px; margin:0 auto; padding:20px 16px 0; }
+.intro h1 { margin:0 0 4px; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.intro p { margin:0 0 6px; max-width:80ch; color:var(--ap-fg-2); }
+.intro .cite { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); overflow-wrap:anywhere; }
+.ctl { max-width:1440px; margin:12px auto 0; padding:0 16px; }
+.ctl .box { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:10px 12px; border:1px dashed var(--ap-fg-4); border-radius:var(--radius-md); background:var(--ap-bg-3); }
+.ctl .k { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.seg { display:inline-flex; flex-wrap:wrap; gap:4px; }
+.seg button { height:28px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); }
+.seg button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--ap-accent); color:var(--ap-fg); }
+.frame { max-width:1440px; margin:12px auto 0; padding:0 16px; }
+.window { position:relative; border:1px solid var(--ap-line); border-radius:var(--radius-lg); overflow:hidden; background:var(--page); }
+.notes { max-width:1440px; margin:16px auto 40px; padding:0 16px; }
+.notes h2 { margin:0 0 6px; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+.notes ol { margin:0; padding-left:20px; max-width:90ch; }
+.notes li { margin-bottom:6px; }
+.notes b { color:var(--ap-fg); font-weight:600; }
+.notes .st { font:500 10px/14px var(--font-mono); letter-spacing:.06em; text-transform:uppercase; padding:0 5px; border:1px solid var(--ap-line); border-radius:var(--radius-xs); color:var(--ap-fg-3); }
+.notes .st.built { color:var(--ap-ok); border-color:var(--ap-ok); }
+.notes .st.decided { color:var(--ap-accent); border-color:var(--ap-accent); }
+.notes .st.proposed { color:var(--ap-warn); border-color:var(--ap-warn); border-style:dashed; }
+
+/* ---------- the cloud's page, from the design system ---------- */
+.bd-top { display:flex; align-items:center; gap:14px; height:46px; padding:0 14px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+.bd-top .mk { width:18px; height:18px; border-radius:50%; border:3px solid var(--ap-accent); flex:none; }
+.bd-top .drive { font:500 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-top .sep { width:1px; height:20px; background:var(--ap-line); }
+.bd-top .waiting { display:inline-flex; align-items:baseline; gap:6px; font-size:12.5px; color:var(--ap-fg-3); }
+.bd-top .waiting b { font:500 20px/24px var(--font-mono); color:var(--ap-fg); }
+.bd-top .grow { flex:1; }
+.bd-top .cloud { font:400 11px/1 var(--font-mono); padding:4px 7px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); color:var(--ap-fg-3); }
+.bd-top .me { display:inline-grid; place-items:center; width:28px; height:28px; border:1px solid var(--control); border-radius:50%; font:500 10px/1 var(--font-mono); color:var(--ap-fg-2); }
+
+.body { display:grid; grid-template-columns:300px minmax(0,1fr); min-height:720px; }
+.bd-rail { background:var(--page); padding:12px 12px 40px; border-right:1px solid var(--ap-line); }
+.bd-rail-h { display:flex; align-items:baseline; gap:8px; margin:0 2px 12px; }
+.bd-rail-h h2 { margin:0; font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-rail-h .sub { font-size:12px; color:var(--ap-fg-3); }
+.bd-eyebrow { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-rail-then { margin:14px 2px 6px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-dc { position:relative; padding:9px 10px 9px 11px; margin-bottom:6px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
+.bd-dc .h { display:flex; align-items:center; gap:7px; margin-bottom:2px; }
+.bd-dc .n { font:500 13px/18px var(--font-mono); color:var(--ap-fg); }
+.bd-dc .kind { font-size:12px; color:var(--ap-fg-3); }
+.bd-dc .h .end { margin-left:auto; }
+.bd-dc .title { font:600 13.5px/19px var(--font-sans); color:var(--ap-fg); }
+.bd-dc .tail { font-size:12px; line-height:17px; color:var(--ap-fg-2); margin-top:2px; }
+.bd-dc .acts { display:flex; flex-wrap:wrap; gap:6px; margin-top:9px; }
+.bd-dc.next { padding:10px 12px 12px; border:2px solid var(--ap-accent); }
+.bd-dc.next .nx { display:flex; align-items:baseline; gap:8px; margin-bottom:6px; }
+.bd-dc.next .nx .bd-eyebrow { color:var(--ap-accent); }
+.bd-dc.next .title { font:700 16px/22px var(--font-display); letter-spacing:-.015em; }
+.bd-dc.next .tail { font-size:12.5px; line-height:18px; }
+.bd-tag { display:inline-flex; align-items:center; height:16px; padding:0 5px; font:500 10px/1 var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ap-accent); border:1px solid var(--ap-accent); border-radius:var(--radius-xs); white-space:nowrap; }
+.bd-key { display:inline-flex; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 3px; font:500 10px/1 var(--font-mono); color:var(--ap-fg-3); background:var(--well); border:1px solid var(--ap-line); border-bottom-width:2px; border-radius:3px; }
+.bd-btn { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 9px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); white-space:nowrap; text-decoration:none; }
+.bd-btn.primary { background:var(--ap-accent); border-color:var(--ap-accent); color:var(--on-accent); }
+.bd-btn.yes { border-color:var(--ap-accent); color:var(--ap-accent); background:var(--accent-soft); }
+.bd-btn .ext { font:400 11px/1 var(--font-mono); opacity:.8; }
+.bd-marker { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 5px; font:500 11px/1 var(--font-mono); color:var(--ap-warn); background:var(--card); border:1px solid var(--ap-warn); border-radius:var(--radius-xs); white-space:nowrap; }
+.bd-marker::before { content:"#"; }
+.bd-chip { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 7px; font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-pill); white-space:nowrap; }
+.bd-chip.run { color:var(--ap-ok); border-color:var(--ap-ok); background:var(--ok-soft); }
+
+.board { position:relative; background:var(--ground); min-width:0; }
+.bd-lanes { display:grid; grid-template-columns:minmax(150px,.6fr) minmax(150px,.6fr) minmax(220px,1fr) minmax(330px,1.5fr); min-height:100%; }
+.bd-lane { padding:12px 10px 40px; border-right:1px solid var(--ap-line); min-width:0; }
+.bd-lane:last-child { border-right:0; }
+.bd-lane.gate { background:var(--ap-bg-3); box-shadow:inset 0 0 0 1px var(--ap-line); }
+.bd-lane-h { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; margin:0 2px 10px; }
+.bd-lane-h h2 { margin:0; font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-lane-h .n { margin-left:auto; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-lane-h .sub { flex-basis:100%; font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+.quiet-card { padding:8px 10px; margin-bottom:6px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); font:500 12px/17px var(--font-mono); color:var(--ap-fg-2); opacity:.75; }
+.quiet-card small { display:block; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+
+/* the Operation lane, by repository and channel */
+.repo-h { display:flex; align-items:baseline; gap:8px; margin:6px 2px 6px; }
+.repo-h .nm { font:600 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.repo-h .sub { margin-left:auto; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.ladder { position:relative; margin:0 0 14px; padding-left:16px; }
+.ladder::before { content:""; position:absolute; left:5px; top:12px; bottom:14px; width:2px; background:var(--ap-line); }
+.rung { position:relative; margin-bottom:6px; }
+.rung > .dot { position:absolute; left:-15px; top:9px; width:10px; height:10px; border-radius:50%; background:var(--ap-ok); box-shadow:0 0 0 3px var(--ground); }
+.rung.pending > .dot { background:var(--ground); border:2px solid var(--ap-fg-4); }
+.ch { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; width:100%; padding:7px 9px; text-align:left; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
+.ch:hover { border-color:var(--ap-fg-3); }
+.ch.open { border-color:var(--ap-accent); box-shadow:0 0 0 1px var(--ap-accent); background:var(--accent-soft); }
+.ch .cn { font:700 14px/18px var(--font-display); color:var(--ap-fg); min-width:44px; }
+.ch .ver { font:500 13px/18px var(--font-mono); color:var(--ap-fg); }
+.ch .env { margin-left:auto; display:inline-flex; align-items:center; gap:6px; }
+.ch .how { flex-basis:100%; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.ahead { display:flex; align-items:center; gap:6px; margin:2px 0 8px 2px; font-size:12px; color:var(--ap-fg-3); }
+.ahead b { color:var(--ap-fg-2); font-weight:600; }
+.bd-landed { padding:7px 4px 8px; border-bottom:1px solid var(--ap-line-soft); }
+.bd-landed:last-child { border-bottom:0; }
+.bd-landed .h { display:flex; align-items:baseline; gap:8px; }
+.bd-landed .nm { font:500 12px/17px var(--font-mono); color:var(--ap-fg-2); overflow-wrap:anywhere; }
+.bd-landed .at { margin-left:auto; font:400 10.5px/16px var(--font-mono); color:var(--ap-fg-3); white-space:nowrap; }
+.bd-landed .kind { font:400 10.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-landed .env { font:400 10.5px/15px var(--font-mono); color:var(--ap-fg-3); margin-top:2px; }
+.bd-landed.lit { background:var(--accent-soft); outline:1px solid var(--ap-accent); border-radius:var(--radius-xs); }
+.bd-stamp { display:inline-block; margin:4px 0 0; padding:0 6px; font:500 10px/15px var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ap-fg-3); border:1.5px solid var(--ap-fg-3); border-radius:var(--radius-xs); }
+.bd-stamp.run { color:var(--ap-warn); border-color:var(--ap-warn); }
+.under { margin:4px 0 2px 2px; padding-left:8px; border-left:1px dashed var(--ap-line); }
+.tool { margin:0 0 8px; padding:7px 9px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); font:400 11.5px/17px var(--font-mono); color:var(--ap-fg-3); }
+.tool b { color:var(--ap-fg); font-weight:500; }
+
+/* the drawer, over the board */
+.bd-drawer { position:absolute; top:0; right:0; bottom:0; display:flex; flex-direction:column; width:min(560px, 100%); background:var(--raised); border-left:1px solid var(--ap-line); box-shadow:var(--shadow-float); }
+.bd-drawer .dh { padding:12px 16px; border-bottom:1px solid var(--ap-line); }
+.bd-drawer .dh .row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; font-size:12px; color:var(--ap-fg-3); }
+.bd-drawer .dh .row .kind { font-weight:600; color:var(--ap-fg-2); }
+.bd-drawer .dh .row .x { margin-left:auto; width:24px; height:24px; display:inline-grid; place-items:center; font-size:16px; color:var(--ap-fg-3); }
+.bd-drawer .dh h2 { margin:6px 0 2px; font:700 18px/24px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); overflow-wrap:anywhere; }
+.bd-drawer .dh .meta { font:400 12px/17px var(--font-mono); color:var(--ap-fg-3); }
+.bd-drawer .answers { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:10px; }
+.bd-drawer .answers .note { font-size:12px; color:var(--ap-fg-3); }
+.bd-drawer .db { flex:1; overflow:auto; padding:4px 16px 24px; }
+.sec { padding:12px 0; border-bottom:1px solid var(--ap-line-soft); }
+.sec:last-child { border-bottom:0; }
+.sec > .bd-eyebrow { display:block; margin-bottom:8px; }
+.sec p { margin:0 0 6px; font-size:13px; color:var(--ap-fg-2); }
+.envrow { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:8px 10px; margin-bottom:6px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
+.envrow .en { font:600 13px/18px var(--font-sans); color:var(--ap-fg); min-width:84px; }
+.envrow .ev { font:400 12px/17px var(--font-mono); color:var(--ap-fg-2); }
+.envrow .bd-btn { margin-left:auto; }
+.envrow .why { flex-basis:100%; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.vers { margin:0; padding:0; list-style:none; }
+.vers > li { padding:8px 0 10px; border-bottom:1px dashed var(--ap-line-soft); }
+.vers > li:last-child { border-bottom:0; }
+.vers .vh { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; }
+.vers .vn { font:600 14px/18px var(--font-mono); color:var(--ap-fg); }
+.vers .va { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+.vers .vh .bd-chip { margin-left:auto; }
+.vers .work { margin:6px 0 0; padding:0; list-style:none; }
+.vers .work li { display:flex; gap:8px; align-items:baseline; padding:2px 0; font:400 12px/17px var(--font-mono); color:var(--ap-fg-2); }
+.vers .work li .k { width:38px; flex:none; color:var(--ap-fg-3); }
+.vers .work li .pr { margin-left:auto; color:var(--ap-fg-3); white-space:nowrap; }
+.vers .proof { margin-top:4px; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.tl { margin:0; padding:0; list-style:none; }
+.tl li { display:grid; grid-template-columns:56px 1fr; gap:10px; padding:4px 0; font-size:12.5px; line-height:18px; border-bottom:1px solid var(--ap-line-soft); }
+.tl li:last-child { border-bottom:0; }
+.tl li .t { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); }
+.hosts { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 8px; }
+.hosts button { height:28px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); font:500 12px/1 var(--font-mono); color:var(--ap-fg-2); }
+.hosts button[aria-pressed="true"] { border-color:var(--ap-accent); background:var(--accent-soft); color:var(--ap-fg); }
+.hosts button small { color:var(--ap-fg-3); font-weight:400; }
+.pv { display:grid; gap:6px; padding:10px; background:var(--ok-soft); border:1px solid var(--ap-ok); border-radius:var(--radius-sm); }
+.pv .l1 { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; }
+.pv .addr { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); overflow-wrap:anywhere; }
+.pv .l1 .bd-btn:first-of-type { margin-left:auto; }
+.pv small { font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+
+/* the page at a phone's width: lanes stack, the drawer is the whole screen */
+@media (max-width:900px) {
+  .body { grid-template-columns:minmax(0,1fr); }
+  .bd-rail { border-right:0; border-bottom:1px solid var(--ap-line); }
+  .bd-lanes { grid-template-columns:minmax(0,1fr); }
+  .bd-lane { border-right:0; border-bottom:1px solid var(--ap-line); padding-bottom:16px; }
+  .bd-drawer { position:fixed; width:100%; z-index:5; }
+  .bd-top .cloud, .bd-top .waiting span { display:none; }
+}
+</style>
+</head>
+<body>
+
+<header class="intro">
+  <h1>The Operation column, by channel</h1>
+  <p>A mockup for the research talk on timber's deploys. The boomdrive drive's page on Boomdrive Cloud, once the cloud itself is deployed through timber: staging follows beta and moves on every landing, production follows stable and moves only on your yes. The Operation column shows each repository's channels, the version on each, where that version runs, and the work that landed into it. Opening a channel or a landed bolt opens the drawer, where a preview starts.</p>
+  <p class="cite">rests on the-page-is-a-header-instrument-rail-board-and-drawer · no-move-is-made-on-the-board · boomdrive-cloud-and-timber-need-no-part-of-each-other · sluice-starts-a-preview-only-at-the-clouds-asking · the design system's Rail, Lane, LandedBolt and Drawer · page: 2026-12-07-timbers-deploys-channels-and-the-operation-column.md</p>
+</header>
+
+<div class="ctl">
+  <div class="box">
+    <span class="k">show</span>
+    <span class="seg" role="group" aria-label="What the mockup shows">
+      <button type="button" data-view="lane" aria-pressed="true">the column</button>
+      <button type="button" data-view="channel" aria-pressed="false">beta opened</button>
+      <button type="button" data-view="landed" aria-pressed="false">a preview of landed work</button>
+      <button type="button" data-view="bolt" aria-pressed="false">a preview of a bolt not merged</button>
+    </span>
+    <span class="k">theme</span>
+    <span class="seg" role="group" aria-label="Theme">
+      <button type="button" data-theme-set="" aria-pressed="true">reader's</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">dark</button>
+    </span>
+  </div>
+</div>
+
+<div class="frame">
+  <div class="window">
+    <div class="bd-top">
+      <span class="mk" aria-hidden="true"></span>
+      <span class="drive">boomdrive</span>
+      <span class="sep" aria-hidden="true"></span>
+      <span class="waiting"><b>2</b><span>decisions wait on you</span></span>
+      <span class="grow"></span>
+      <span class="cloud">app.boomdrive.dev</span>
+      <span class="me">CS</span>
+    </div>
+
+    <div class="body">
+      <!-- the rail: the promotion is a decision like any other -->
+      <aside class="bd-rail" aria-labelledby="rail-h">
+        <div class="bd-rail-h"><h2 id="rail-h">Decisions</h2><span class="sub">2 wait on you</span></div>
+        <div class="bd-dc next">
+          <div class="nx"><span class="bd-eyebrow">next</span><span class="bd-eyebrow" style="color:var(--ap-fg-3)">1 of 2 · approve</span></div>
+          <div class="h"><span class="n">512</span><span class="kind">production</span><span class="end"><span class="bd-tag">operation</span></span></div>
+          <div class="title">Move production to 0.43.0?</div>
+          <div class="tail">boomdrive-cloud · from 0.41.2 · 2 bolts, 1 chore · staging has run it for 2h with nothing back</div>
+          <div class="acts">
+            <span class="bd-btn yes">yes <span class="bd-key">y</span></span>
+            <span class="bd-btn">later <span class="bd-key">l</span></span>
+          </div>
+        </div>
+        <div class="bd-rail-then">then</div>
+        <div class="bd-dc">
+          <div class="h"><span class="n">509</span><span class="kind">proposal</span></div>
+          <div class="title">the cloud's deploy job</div>
+          <div class="tail">1 bolt · 3 units</div>
+        </div>
+      </aside>
+
+      <div class="board">
+        <div class="bd-lanes">
+          <section class="bd-lane" aria-labelledby="l-in">
+            <div class="bd-lane-h"><h2 id="l-in">Inception</h2><span class="n">1</span></div>
+            <div class="quiet-card">timber-deploys-the-cloud<small>intent · 3 signals</small></div>
+          </section>
+          <section class="bd-lane gate" aria-labelledby="l-bp">
+            <div class="bd-lane-h"><h2 id="l-bp">Bolt plan</h2><span class="n">1</span></div>
+            <div class="quiet-card">the cloud's deploy job<small>proposal · waits for a yes</small></div>
+          </section>
+          <section class="bd-lane" aria-labelledby="l-co">
+            <div class="bd-lane-h"><h2 id="l-co">Construction</h2><span class="n">1</span></div>
+            <div class="quiet-card" id="bolt-card">operation-column-by-channel<small>boomdrive-cloud · 2 of 4 units merged</small><small data-when="bolt" style="color:var(--ap-ok)">preview up · deneb</small></div>
+          </section>
+
+          <!-- Operation: each repository that publishes, its channels as a ladder -->
+          <section class="bd-lane" aria-labelledby="l-op">
+            <div class="bd-lane-h">
+              <h2 id="l-op">Operation</h2><span class="n">7 days</span>
+              <span class="sub">Each repository's channels: the version on each, where it runs, and the work that landed into it.</span>
+            </div>
+
+            <div class="repo-h"><span class="nm">boomdrive-cloud</span><span class="sub">2 channels · 2 places it runs</span></div>
+            <div class="ladder">
+              <div class="rung">
+                <span class="dot" aria-hidden="true"></span>
+                <button type="button" class="ch" data-open="channel-stable">
+                  <span class="cn">stable</span><span class="ver">0.41.2</span>
+                  <span class="env"><span class="bd-chip run">● production · 3d</span></span>
+                  <span class="how">moves on your yes</span>
+                </button>
+              </div>
+              <div class="ahead"><span class="bd-marker">512</span><span><b>0.43.0</b> waits for your yes</span></div>
+              <div class="rung">
+                <span class="dot" aria-hidden="true"></span>
+                <button type="button" class="ch" id="ch-beta" data-open="channel">
+                  <span class="cn">beta</span><span class="ver">0.43.0</span>
+                  <span class="env"><span class="bd-chip run">● staging · 12m</span></span>
+                  <span class="how">moves on every landing · 2 versions ahead of stable</span>
+                </button>
+                <div class="under">
+                  <div class="bd-landed" id="landed-215">
+                    <div class="h"><span class="nm">the-accounts-records-become-plain-tables</span><span class="at">14:02</span></div>
+                    <span class="bd-stamp">PR #215 · merged</span>
+                    <div class="env">0.43.0 · staging ✓ · production waits<span data-when="landed" style="color:var(--ap-ok)"> · preview up · deneb</span></div>
+                  </div>
+                  <div class="bd-landed">
+                    <div class="h"><span class="nm">a-refused-push-is-recorded-once-for-each-copy-and-event</span><span class="at">yesterday</span></div>
+                    <span class="bd-stamp">PR #212 · merged</span>
+                    <div class="env">0.42.0 · staging ✓ · production waits</div>
+                  </div>
+                  <div class="bd-landed">
+                    <div class="h"><span class="nm">the-store-code-is-shared-once</span><span class="kind">chore</span><span class="at">yesterday</span></div>
+                    <div class="env">0.42.0 · staging ✓ · production waits</div>
+                  </div>
+                </div>
+              </div>
+              <div class="rung pending">
+                <span class="dot" aria-hidden="true"></span>
+                <div class="bd-landed" style="padding-left:2px">
+                  <div class="h"><span class="nm">repositories-page-mockup</span><span class="at">14:31</span></div>
+                  <span class="bd-stamp run">PR #85 · publishing</span>
+                  <div class="env">landed · not a version yet</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="repo-h"><span class="nm">sluice</span><span class="sub">2 channels · no deploy</span></div>
+            <div class="tool"><b>stable</b> 0.116.8 · <b>beta</b> 0.117.0</div>
+            <div class="repo-h"><span class="nm">flume</span><span class="sub">2 channels · no deploy</span></div>
+            <div class="tool"><b>stable</b> 0.29.0 · <b>beta</b> 0.29.0</div>
+          </section>
+        </div>
+
+        <!-- one channel opened -->
+        <aside class="bd-drawer" data-when="channel" aria-labelledby="d-ch">
+          <div class="dh">
+            <div class="row"><span class="kind">channel</span><span>boomdrive-cloud</span><span class="x">×</span></div>
+            <h2 id="d-ch">beta</h2>
+            <div class="meta">0.43.0 · moves on every landing that passes its checks · staging follows it</div>
+            <div class="answers">
+              <span class="bd-btn yes">Move production to 0.43.0 <span class="bd-key">y</span></span>
+              <span class="note">the same decision as 512 on the rail</span>
+            </div>
+          </div>
+          <div class="db">
+            <div class="sec">
+              <span class="bd-eyebrow">where it runs</span>
+              <div class="envrow">
+                <span class="en">staging</span><span class="ev">0.43.0 · deployed 12m ago</span>
+                <a class="bd-btn" href="#">Open staging <span class="ext">↗</span></a>
+                <span class="why">Deployed by the cloud's deploy job, which holds staging's keys. Nothing came back from it.</span>
+              </div>
+              <div class="envrow">
+                <span class="en">production</span><span class="ev">0.41.2 · follows stable</span>
+                <a class="bd-btn" href="#">Open the app <span class="ext">↗</span></a>
+                <span class="why">Gets 0.43.0 when you say yes. Back one version is always safe: no release drops what the one before reads.</span>
+              </div>
+            </div>
+            <div class="sec">
+              <span class="bd-eyebrow">versions, newest first</span>
+              <ul class="vers">
+                <li>
+                  <div class="vh"><span class="vn">0.43.0</span><span class="va">today 14:04</span><span class="bd-chip run">staging</span></div>
+                  <ul class="work"><li><span class="k">bolt</span>the-accounts-records-become-plain-tables<span class="pr">PR #215</span></li></ul>
+                  <div class="proof">checks passed on deneb · signed · <a href="#">notes</a> · <a href="#">start a preview</a></div>
+                </li>
+                <li>
+                  <div class="vh"><span class="vn">0.42.0</span><span class="va">yesterday 17:40</span></div>
+                  <ul class="work">
+                    <li><span class="k">bolt</span>a-refused-push-is-recorded-once-for-each-copy-and-event<span class="pr">PR #212</span></li>
+                    <li><span class="k">chore</span>the-store-code-is-shared-once<span class="pr">PR #218</span></li>
+                  </ul>
+                  <div class="proof">checks passed on deneb · signed · <a href="#">notes</a></div>
+                </li>
+                <li>
+                  <div class="vh"><span class="vn">0.41.2</span><span class="va">3 days ago</span><span class="bd-chip run">production</span></div>
+                  <ul class="work"><li><span class="k">fix</span>the-workos-endpoint-takes-only-events-workos-supports<span class="pr">PR #209</span></li></ul>
+                  <div class="proof">on stable since you said yes, 3 days ago</div>
+                </li>
+              </ul>
+            </div>
+            <div class="sec">
+              <span class="bd-eyebrow">what happened</span>
+              <ul class="tl">
+                <li><span class="t">14:16</span><span>staging deployed 0.43.0 · <a href="#">the job's run ↗</a></span></li>
+                <li><span class="t">14:04</span><span>beta moved to 0.43.0 when PR #215 landed</span></li>
+                <li><span class="t">yday</span><span>beta moved to 0.42.0 · staging deployed it</span></li>
+                <li><span class="t">3d</span><span>stable moved to 0.41.2 on your yes · production deployed it</span></li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+
+        <!-- a landed bolt opened: start a preview -->
+        <aside class="bd-drawer" data-when="landed" aria-labelledby="d-lb">
+          <div class="dh">
+            <div class="row"><span class="kind">landed bolt</span><span>boomdrive-cloud · 0.43.0</span><span class="x">×</span></div>
+            <h2 id="d-lb">the-accounts-records-become-plain-tables</h2>
+            <div class="meta">PR #215 · merged 14:02 · on staging · production waits for your yes</div>
+            <div class="answers">
+              <button type="button" class="bd-btn primary" data-pv="off" id="pv-start">Start a preview</button>
+              <span class="note" data-pv="off">on a host of yours, from what merged</span>
+              <span class="note" data-pv="on">a preview is up, below</span>
+            </div>
+          </div>
+          <div class="db">
+            <div class="sec">
+              <span class="bd-eyebrow">preview</span>
+              <div data-pv="off">
+                <p>A preview runs the cloud as it was when this bolt merged, on one of your hosts, with a stand-in sign-in. It needs no key, touches neither staging nor production, and stays up until you stop it.</p>
+                <div class="hosts" role="group" aria-label="Host">
+                  <button type="button" aria-pressed="true">deneb <small>room for 2</small></button>
+                  <button type="button" aria-pressed="false">your Mac <small>room for 1</small></button>
+                </div>
+              </div>
+              <div class="pv" data-pv="on">
+                <div class="l1"><span class="bd-chip run">● up</span><span class="addr">deneb:4317</span><a class="bd-btn" href="#">Open <span class="ext">↗</span></a><button type="button" class="bd-btn" id="pv-stop">Stop</button></div>
+                <small>main at 9f3c1e2 · on deneb · started 2m ago · signed in as the preview's stand-in member</small>
+              </div>
+            </div>
+            <div class="sec">
+              <span class="bd-eyebrow">where it runs</span>
+              <dl style="display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0;font-size:12.5px">
+                <dt style="font:400 11.5px/18px var(--font-mono);color:var(--ap-fg-3)">staging</dt><dd style="margin:0">0.43.0 · deployed 12m ago</dd>
+                <dt style="font:400 11.5px/18px var(--font-mono);color:var(--ap-fg-3)">production</dt><dd style="margin:0">0.41.2 · gets this bolt when you move it to 0.43.0</dd>
+              </dl>
+            </div>
+            <div class="sec">
+              <span class="bd-eyebrow">what it changed</span>
+              <p>The account's records become plain tables. 3 units, each merged on its proof.</p>
+            </div>
+          </div>
+        </aside>
+
+        <!-- a bolt not merged yet: the same answer, from its branch -->
+        <aside class="bd-drawer" data-when="bolt" aria-labelledby="d-bo">
+          <div class="dh">
+            <div class="row"><span class="kind">bolt</span><span>boomdrive-cloud · building</span><span class="x">×</span></div>
+            <h2 id="d-bo">operation-column-by-channel</h2>
+            <div class="meta">2 of 4 units merged on its branch · not on main</div>
+            <div class="answers">
+              <span class="note">a preview is up, below</span>
+            </div>
+          </div>
+          <div class="db">
+            <div class="sec">
+              <span class="bd-eyebrow">preview</span>
+              <div class="pv">
+                <div class="l1"><span class="bd-chip run">● up</span><span class="addr">deneb:4322</span><a class="bd-btn" href="#">Open <span class="ext">↗</span></a><span class="bd-btn">Stop</span></div>
+                <small>the bolt's branch at a41d07b, its 2 merged units · on deneb · started 6m ago</small>
+              </div>
+              <p style="margin-top:8px">The preview shows the bolt's units that merged on its branch so far. A unit still being built is not in it.</p>
+            </div>
+            <div class="sec">
+              <span class="bd-eyebrow">units</span>
+              <ul class="tl">
+                <li><span class="t">merged</span><span>the column groups landed work by channel</span></li>
+                <li><span class="t">merged</span><span>a channel opens in the drawer</span></li>
+                <li><span class="t">building</span><span>production's move is a decision on the rail</span></li>
+                <li><span class="t">queued</span><span>a preview starts from the drawer</span></li>
+              </ul>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section class="notes" aria-labelledby="notes-h">
+  <h2 id="notes-h">What the page shows</h2>
+  <ol>
+    <li><b>Operation groups landed work by repository, and each repository that deploys draws its channels as a ladder</b>, highest first: stable, then beta, then work that landed and is not a version yet. Each channel shows its version and the places that run it, with how long ago they took it. <span class="st proposed">proposed</span></li>
+    <li><b>A landed bolt sits under the newest channel it has reached</b>, and says where it runs: staging, production, or waiting. It leaves the column once stable carries it and its window ends, as landed work leaves today. <span class="st built">built: the column, the landed bolt's form</span> <span class="st proposed">proposed: grouping by channel</span></li>
+    <li><b>Moving production is a decision on the rail</b>, never a button on the board: "Move production to 0.43.0?" with yes and later. The ladder shows its marker where the version waits. Your yes moves stable, and production follows. <span class="st decided">decided: no move on the board; timber's yes is a move of the channel</span></li>
+    <li><b>Opening a channel</b> shows where it runs, with a way into each, then its versions newest first, each with the bolts and chores that landed into it, and what happened. <span class="st proposed">proposed</span></li>
+    <li><b>A preview starts from the drawer</b> of a landed bolt or of a bolt still building, on a host you pick. It runs on that host with a stand-in sign-in and needs no key. The board only shows that a preview is up. <span class="st built">built: sluice brings up a preview of any branch's merged revision</span> <span class="st decided">decided: the cloud asks sluice for it</span></li>
+    <li><b>Tools with no deploy</b>, such as sluice and flume, show only their two channels on one line. <span class="st proposed">proposed</span></li>
+    <li><b>The versions, the dates and the numbers are made up</b> for the mockup.</li>
+  </ol>
+</section>
+
+<script>
+  function setView(view) {
+    document.querySelectorAll('[data-when]').forEach(el => { el.hidden = el.dataset.when !== view; });
+    document.getElementById('ch-beta').classList.toggle('open', view === 'channel');
+    document.getElementById('landed-215').classList.toggle('lit', view === 'landed');
+    setPreview(false);
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  }
+  function setPreview(on) {
+    document.querySelectorAll('[data-pv]').forEach(el => { el.hidden = el.dataset.pv !== (on ? 'on' : 'off'); });
+    document.querySelectorAll('[data-when="landed"]').forEach(el => { if (el.closest('.bd-landed')) el.hidden = !on || el.hidden; });
+  }
+  document.getElementById('pv-start').addEventListener('click', () => setPreview(true));
+  document.getElementById('pv-stop').addEventListener('click', () => setPreview(false));
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  document.querySelectorAll('[data-open="channel"]').forEach(b => b.addEventListener('click', () => setView('channel')));
+
+  function setTheme(theme) {
+    if (theme) document.documentElement.dataset.theme = theme; else delete document.documentElement.dataset.theme;
+    document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === theme)));
+  }
+  document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
+
+  const params = new URLSearchParams(location.search);
+  setView(['channel', 'landed', 'bolt'].includes(params.get('view')) ? params.get('view') : 'lane');
+  setTheme(params.get('theme') || '');
+</script>
+</body>
+</html>

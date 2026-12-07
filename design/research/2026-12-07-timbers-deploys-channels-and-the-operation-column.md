@@ -1,0 +1,267 @@
+# Deploys through timber, and the Operation column built around them
+
+A research talk, 2026-12-07, held with the person by the design
+agent's researcher. The mockups are on
+[the Operation column, by channel](2026-12-07-the-operation-column-by-channel.html):
+open it in a browser and switch between its four views.
+
+## What this designs
+
+Boomdrive Cloud gets a production cloud beside staging, and timber
+deploys both: staging on every landing, production on your yes. The
+Operation column of a drive's page shows each repository's channels, the
+version on each, where that version runs, and the work that landed into
+it, and a preview starts from any landed work or from a bolt still
+being built.
+
+## Where things stand
+
+Read on main of each repository and in Boom on 2026-12-07.
+
+| What | State | Where it was read |
+|---|---|---|
+| timber publishes a landing as a version, moves beta on each version, moves stable by a signed promotion, rolls back by a promotion back, deploys a Nix cache or one machine of a fleet, and shows each channel's history | built | timber `README.md` and its roadmap page |
+| timber deploys by running any tool's own command line, as it would run Alchemy | decided, not built | timber's statement, its list of deploy targets (blueprints `design/timber/requirements.md`) |
+| A deploy that waits for a named person's yes, the yes being a move of the channel | decided; the policy file reads it | timber's statement; timber's policy file code |
+| No repository of the family has a timber policy file yet | read | main of each repository under boomdrivedev |
+| The cloud is one Alchemy program; staging is deployed only by its apply task, from your Mac, with Alchemy asking first | built | boomdrive-cloud `openspec/specs/deploys/spec.md` |
+| Production runs only what sluice landed, deployed by an automated step whose keys no person's machine holds | decided, accepted | Boom: `production-runs-only-landed-commits-by-an-automated-step` |
+| Production keeps its Alchemy state in Cloudflare, read by a 1Password service account in a pipeline | decided, accepted | Boom: `production-keeps-its-alchemy-state-in-a-cloudflare-state-store-of-its-own` |
+| Where production's pipeline runs | open: "chosen before the first customer" | boomdrive-cloud `design/roadmap.md` |
+| Production at `app.boomdrive.dev`, staging at `staging.boomdrive.dev` | decided, accepted | Boom: `boomdrive-dev-serves-the-site-at-its-apex-and-each-live-stage-at-a-name-under-it` |
+| No data crosses between staging and production | decided, accepted | Boom: `each-environment-is-a-sealed-alchemy-stage` |
+| One host attached to several cloud accounts at once, with a key for each | built | `flume host attach --help` |
+| The cloud and timber need nothing of each other; the cloud keeps timber's results by their digests | decided, accepted | Boom: `boomdrive-cloud-and-timber-need-no-part-of-each-other` |
+| The Operation column holds what landed and what came back of it | built | boomdrive-cloud `packages/ui/src/components/board.tsx` |
+| timber's records kept as a store, each publish shown under Operation | decided: your order of 2026-12-07 | boomdrive-cloud `design/from-crew-to-boomdrive.html`, step 3 |
+| No move is made on the board: each move is an answer on the rail, in the drawer or in the palette | decided, accepted | Boom: `no-move-is-made-on-the-board` |
+| sluice brings up a preview of any branch's merged revision on its host | built | `sluice preview --help`, sluice 0.116.8 |
+| A preview of the cloud is the cloud on the host with a stand-in sign-in, and needs no key | decided, accepted | Boom: `preview-the-control-plane-locally-with-a-stand-in-sign-in-and-the-hosts-own-tools` |
+| sluice starts a preview when the cloud asks | decided, not built | Boom: `sluice-starts-a-preview-only-at-the-clouds-asking` |
+
+One accepted rule changes the starting design: production can't be
+deployed from your Mac, or from any machine you or your agents work on.
+So production's deploy runs somewhere that holds its keys and nothing
+else.
+
+## 1. Two clouds, and where each drive lives
+
+```mermaid
+flowchart LR
+  mac["your Mac"]
+  deneb["deneb"]
+  subgraph staging["staging.boomdrive.dev"]
+    t["a test drive"]
+  end
+  subgraph production["app.boomdrive.dev"]
+    b["boomdrive"]
+    a["afterthought"]
+    w["willdan"]
+  end
+  mac --> staging
+  mac --> production
+  deneb --> staging
+  deneb --> production
+```
+
+Each machine is attached to both clouds, one attachment each, as
+`flume host attach` already allows. Each drive lives in one cloud.
+Nothing syncs between them, because nothing is shared.
+
+| Option | What it costs |
+|---|---|
+| **A. One test drive on staging; every real drive on production** | Your daily page runs one yes behind staging. Your drives start fresh on production: their history stays on staging, since no data crosses. |
+| B. Every drive on both clouds | Each machine reports all work twice. The two copies of a drive drift, and you answer each question in one cloud while the other still shows it. |
+| C. One cloud until the first customer; previews stand in for staging | Every landing reaches the cloud you work in before anyone tried it on a real drive. |
+
+**Recommendation: A.** Staging stays a place that can break, your real
+work runs only what you said yes to, and nothing needs syncing. The
+test drive should hold one small real repository, so staging always has
+live work to show.
+
+## 2. From a landing to staging, and from your yes to production
+
+```mermaid
+flowchart LR
+  L["merged on main"] --> P["timber publishes<br/>0.43.0"]
+  P --> B(("beta"))
+  B --> S["staging deploys"]
+  Y["your yes<br/>on a card"] --> ST(("stable"))
+  B -.-> ST
+  ST --> PR["production deploys"]
+```
+
+| Step | State |
+|---|---|
+| sluice merges a bolt on main | built |
+| timber publishes it as a version, and beta moves to it | built in timber; started after each landing by a kind the cloud launches on a host: decided, not built |
+| staging deploys what beta names | proposed |
+| a card on the rail asks "Move production to 0.43.0?" | proposed |
+| your yes moves stable to 0.43.0 | built in timber (a promotion) |
+| production deploys what stable names | proposed |
+| a wrong version is undone by moving the channel back, and one version back is always safe | built in timber; safe by the accepted rule `a-release-never-drops-what-the-one-before-reads` |
+
+### The configuration
+
+The cloud's timber policy, proposed for `boomdrive-cloud/.config/timber.toml`.
+timber gives beta and stable without a line; the file names who may move
+stable and where each channel deploys.
+
+```toml
+# The cloud publishes one thing: the built control plane and its program.
+[components.control-plane]
+paths = ["workers/control-plane", "packages"]
+
+[channels.control-plane.stable]
+approvers = ["chuck"]                  # only your yes moves stable
+
+[environments.control-plane.staging]
+channel = "beta"                       # moves on every landing
+target.command = { tool = "alchemy", stage = "staging", credential = "op-staging" }
+
+[environments.control-plane.production]
+channel = "stable"
+target.command = { tool = "alchemy", stage = "production", credential = "op-production" }
+```
+
+The deploy itself, proposed for
+`boomdrive-cloud/.github/workflows/deploy.yml`: one job, run for one
+stage at a time, each stage's 1Password key kept in its own GitHub
+environment.
+
+```yaml
+on:
+  workflow_dispatch:
+    inputs:
+      stage: { type: choice, options: [staging, production] }
+concurrency: deploy-${{ inputs.stage }}   # one deploy of a stage at a time
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.stage }}      # holds that stage's 1Password key, nothing else
+    steps:
+      - run: nix profile install github:boomdrivedev/timber
+      - run: timber apply ${{ inputs.stage }}
+        # timber checks the version's signatures, then runs
+        # `alchemy deploy --stage <stage>` on the version's own files,
+        # handing it the key by its path; Alchemy reads the rest of the
+        # stage's keys from 1Password itself.
+```
+
+The machine that moved the channel starts the job: the host after its
+publish moves beta, and the host that carries your yes after stable
+moves. When production itself is down, you move stable from your Mac
+with `timber promote <version> --to stable` and start the job with `gh workflow run`: the job
+still holds the key, and your Mac never does.
+
+### Where the deploy runs
+
+| Option | Staging | Production | What it costs |
+|---|---|---|---|
+| Your Mac | works today | refused by the accepted rule | Your Mac must be awake; Alchemy asks you each time |
+| A host such as deneb | allowed | refused: any agent there could read the key | No new service |
+| **A GitHub job, one environment per stage** | allowed | allowed: GitHub holds the key, no machine does | A workflow to write; a few minutes of GitHub's time per deploy; staging's Alchemy state moves into Cloudflare beside production's |
+| A hosted timber | allowed | allowed | A service to build and run, which timber's roadmap holds back until people outside the family ask |
+
+**Recommendation: the GitHub job, for both stages.** Production's path
+then runs on every landing, through staging, so its first deploy is not
+the first time that path runs. No machine of yours holds a deploy key,
+and the production state store the records already decided is the one
+a job needs.
+
+The question open on your rail since 2026-11-19, how a deploy key
+reaches timber, closes for this path: the job writes the key to a file
+for the one run, and timber hands its path to Alchemy, which is the way
+timber's statement already gives. The SecretSpec way is not needed here.
+
+## 3. A hosted timber
+
+**Recommendation: no hosted timber now.** timber stays the open command
+line, and the job runs it. Boomdrive Cloud shows what timber did and
+never runs timber itself, as the accepted rule that keeps the two apart
+says. A hosted timber comes back when someone outside the family asks
+for one.
+
+## 4. The Operation column, built around channels
+
+```mermaid
+flowchart LR
+  T["timber on a host<br/>or in the job"] -->|"each publish,<br/>move and deploy"| S[("timber's store<br/>for the drive")]
+  S --> O["Operation column"]
+  T -->|"a refused publish,<br/>a failed deploy"| I["the drive's inbox"]
+  I --> R["a card on the rail"]
+```
+
+| Option | What it costs |
+|---|---|
+| **A. timber's records as a store of the drive, read by the page** | A store like flume's, following the store pattern you approved. Your order of 2026-12-07 already puts it on the road. |
+| B. timber as one more source of the inbox, like GitHub's checks and telemetry | The column would rebuild where each channel stands from inbox items, which are made to be handled and put away. |
+| C. Both, each for its own job | The store for what the column draws; the inbox only for what needs you. |
+
+**Recommendation: C.** The column draws channels, versions and deploys
+from timber's store. A refused publish or a failed deploy also reaches
+the inbox, as a failed GitHub check does, so it can become a card or
+start a fix.
+
+The [mockup](2026-12-07-the-operation-column-by-channel.html) shows:
+
+1. **The column**, by repository. A repository that deploys draws its
+   channels highest first: stable, then beta, then work that landed and
+   is not a version yet. Each channel shows its version and where it
+   runs, and each landed bolt shows how far it has gone.
+2. **Your yes as a card.** "Move production to 0.43.0?" sits on the
+   rail with yes and later, and its marker sits on the column where the
+   version waits.
+3. **One channel opened.** Where it runs, with a way into each; its
+   versions, newest first, each with the bolts and chores in it; and
+   what happened.
+4. **A preview started** from a landed bolt, or from a bolt still being
+   built, in the drawer, on a host you pick.
+
+## 5. Previews
+
+```mermaid
+flowchart LR
+  D["the drawer:<br/>Start a preview"] --> C["the cloud asks"]
+  C --> H["sluice on deneb"]
+  H --> V["the cloud as it was,<br/>stand-in sign-in"]
+  V --> O["Open ↗"]
+```
+
+A preview of landed work is a preview of main at the revision that
+merged. A preview of a bolt not yet merged is a preview of the bolt's
+branch at its newest merged unit. sluice does both today on the host,
+and the cloud asking for one is decided. The preview runs on the host
+with a stand-in sign-in, needs no key, and touches neither staging nor
+production.
+
+| Option | What it costs |
+|---|---|
+| **A. sluice's preview on a host, asked for by the cloud** | The preview's address opens only where the host can be reached, such as your own network. |
+| B. A channel for each bolt in timber, each deployed to a Cloudflare stage of its own | A full stage per bolt: its own Worker, sign-in setup and keys, made and removed each time. |
+
+**Recommendation: A**, as decided. Only B gives a preview that opens from
+anywhere, and it costs a sealed stage per bolt.
+
+## What it takes
+
+Each is proposed, for the design agent to turn into records and units:
+
+- **timber:** the deploy that runs a tool's own command line, as its
+  statement describes.
+- **boomdrive-cloud:** the timber policy file; a build that leaves the
+  bundled Worker, which the deploy then runs unchanged; the deploy job;
+  staging's Alchemy state moved into Cloudflare; production's first
+  stage, its state store and its 1Password keys, which ops sets up.
+- **boomdrive-cloud:** the Operation column by channel, the channel's
+  drawer, the production card, and a preview started from the drawer.
+- **timber and boomdrive-cloud:** timber's store for each drive, already
+  on the road.
+- **flume and boomdrive-cloud:** the publish after each landing, run by
+  a kind the cloud launches on a host.
+- **sluice:** a preview at the cloud's asking.
+
+## What was decided
+
+Nothing yet. Each decision you make in the talk is written here, with
+who made it; the design agent records it afterwards where it belongs.
