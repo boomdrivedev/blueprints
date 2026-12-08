@@ -202,7 +202,7 @@ reads it.
 |---|---|---|
 | The page ends no round | Notes are entries with no key, and nothing turns them into a send back. | Under each batch, the page shows Accept, Send back with *n* notes, and Drop. Send back signs one rejection that names each open note, with one touch of your key. |
 | Nothing reads your act | flume has no stage that proposes, so no place waits on Boom. | flume's stage that proposes waits on Boom, and `boom wait` gives flume, or any agent, the act on a version when it comes. |
-| This talk proposed outside that flow | The research kind's talk stage declares no proposals, so its place never waits on Boom. | The research kind's last stage proposes, as an elaboration's does, so a talk that ends in Boom waits for your round. |
+| This talk proposed outside that flow | The research kind's talk stage declares no proposals, so its place never waits on Boom. | No new decision: `an-elaboration-is-a-flume-kind-that-proposes-claims-to-boom` lets any kind name what it proposes. The research kind in this repository's `.config/flume.toml` names it once flume reads it. |
 | No one is told a proposal waits | `boom page` shows Waiting on you only to whoever opens it. | The notice that links to Waiting on you, which `a-waiting-proposal-is-a-card-on-the-rail` names, is decided and not built. |
 
 ## What the talk settled
@@ -219,6 +219,7 @@ reads it.
 | A Signal row opens its capture at that signal, and the capture's raw material stays on its host. | The cloud's accepted rules `a-signal-is-part-of-its-capture` and `an-unreadable-capture-is-an-attention-line`, and `a-tools-store-holds-no-repository-content`. |
 | A name and version shows only as something you copy. | The cloud's accepted rule `every-item-has-one-computed-name`. |
 | Your browser checks each link as the history opens, with the same checker that checks a download of your drive. | The person, 2026-12-07, choosing among the three options below. |
+| A proposal's round is designed within the flow from a meeting to your accept: you end it with Accept, Send back or Drop, each signed, and flume reads the act by `boom wait` and resumes or ends the stage. | The person, 2026-12-07: "I'd like you to design it, not just pass through my design"; "I think you need to be thinking about it within a certain flow to understand how to put the tools together"; then, on the flow drawn, "Yes, propose the fixes". |
 
 ## Who checks the links
 
@@ -248,6 +249,16 @@ and includes six proposed claims, each waiting for the person's key:
 - `only-a-row-a-member-signed-carries-verified@27bc96dd4a3e`
 - `a-history-row-that-needs-a-look-says-why-in-amber@7351b80397df`
 - `the-page-checks-each-link-of-a-history-as-it-opens@2629b3853068`
+
+The round went to Boom on the person's yes of 2026-12-07 as the
+narrative `a-proposals-round@7e2b61e89cfc`, for the whole system, read
+with `boom page a-proposals-round`. It includes three proposed decisions
+and a new version of an accepted one, each waiting for the person's key:
+
+- `a-persons-round-on-a-batch-ends-in-accept-send-back-or-drop@5081b96760be`, for Boom
+- `boom-wait-returns-when-the-persons-round-ends@14c140b63be4`, for Boom
+- `a-stage-that-proposes-waits-on-the-persons-round-in-boom@1bb83d5e4340`, for flume
+- `a-note-on-a-narrative-reopens-the-elaboration-that-made-it@a04d1d05bf2e`, which names flume where its accepted version names sounding
 
 ## Where I read it, 2026-12-07
 
@@ -291,3 +302,7 @@ and includes six proposed claims, each waiting for the person's key:
   `store-tree`, `event-chain` and `boom-store`; the design system's
   README, tokens and forms; `design/repositories-page.html`. Its
   glossary at `073418dd`.
+- blueprints: `design/millpond/requirements.md` (inquiries and
+  conclusions), `design/eddy/requirements.md` and
+  `design/sounding/requirements.md`; `.config/flume.toml`'s research
+  kind. flume main at `cbb36c215`: no stage reads `proposes`.
