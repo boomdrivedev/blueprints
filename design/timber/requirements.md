@@ -632,10 +632,12 @@ redefine these.
 60. Asking what timber holds reaches no store, no signer and no
     target, and writes nothing. Asking a channel's chain, or whether a
     revision landed, is a read of the ledger or the landing (61, 77): it
-    fetches the ledger, or the landing's branch, into the host's copy
-    where the remote answers, a store's or a git remote's, and answers
-    from the copy saying when where it does not, an empty channel as any
-    other answer, with the time the copy was read. Asking what an
+    reads the chain from the host's copy of timber's store for the drive,
+    which syncs through the cloud where the drive has one (C.13), and
+    fetches the landing's branch into the host's copy where its git
+    remote answers. Where the cloud or the remote does not answer, it
+    answers from the copy saying when the copy was read, an empty
+    channel as any other answer. Asking what an
     environment runs is a read of its reports the same way (43, 91, 98).
     It fetches the reports attached to the versions its channel's chain
     moved to into the host's copy where the store answers, and answers
@@ -882,13 +884,13 @@ redefine these.
     layout on disk under the user's own data directory (C.2), its signer
     a host key made on first use (C.8), its landing the branch (C.6) or
     sluice where the repository's `HEAD` commit holds sluice's policy
-    file (C.5), and its ledger the git ref (C.13) on the landing's own
-    remote, pushed to and fetched from it as the branch is, so two
-    machines of one repository read one ledger with nothing written, and
-    a repository with no remote keeps its ledger where it keeps its
-    branch; so a person on a laptop, and every plugin, works with
-    nothing written, and the file is for pointing a host at a registry,
-    a key service or a shared ledger.
+    file (C.5), and its ledger the chain held as events of timber's store
+    for the drive (C.13): the drive `local` on a host with no cloud, and
+    a store that syncs through the cloud where the drive has one, so two
+    machines of one drive read one ledger with nothing written; so a
+    person on a laptop, and every plugin, works with nothing written,
+    and the file is for pointing a host at a registry or a key
+    service.
     Its `[credentials]` names each credential a target needs, by the
     name the environment's target table gives it, in one of two ways:
     the absolute path of a file that holds only that credential, or a
@@ -1240,23 +1242,29 @@ registry's listing, a stack's recorded version, a watcher's report or
 a machine's answer, or where its apply reconciles across versions, as
 Dash0's removes the dashboards a later version no longer holds.
 
-### C.13 The ledger: a git ref
+### C.13 The ledger: timber's store for the drive
 
-One ref per channel in the repository, `refs/timber/ledger/<channel>`,
-or `refs/timber/ledger/<component>/<channel>` where the repository
-declares components (125), each commit holding one promotion claim; `append` is a push that fast-
-forwards, and a push the remote refuses is a predecessor that is not the head, read again and answered naming the head where it moved, or the remote's own refusal in its words where it did not (59). Whoever made the move pushes the commit that holds
-its claim. Asking reads the refs the repository holds,
-fetched where the remote answers, a fetch being a read of the remote
-into the repository's own copy, and answers from the refs as last
-fetched where it does not, saying when (60).
+Each channel's chain of promotion claims, one claim to an event of
+timber's store for the drive, each signed by whoever made the move and
+naming its predecessor's digest (105). The store is made with weir, as
+every tool's store is: on a host with no cloud it is the drive `local`,
+and with the cloud it syncs through the cloud. `append` commits one
+promotion event only after the claim it names as its predecessor is the
+chain's head, and refuses it otherwise, naming the claim at the head
+(35, 120). The store keeps the order of the promotions and signs none,
+and a channel's head is read from its chain. The same claims are
+attached in the artifact store to the versions they move to, and where
+the artifact store disagrees with the chain, it is written again from
+the chain (106). Asking reads the chain from the host's copy of the
+store, saying when the copy was read where the cloud does not answer
+(60).
 
 ### C.14 The ledger: the store
 
 The chain as the promotion claims attached to the versions they move
 to, walked by predecessor from the channel's tag, `channel/<channel>`,
 or `channel/<component>/<channel>` where the repository declares
-components (125), for a store the operator can trust to retain them: a registry whose retention rules expire untagged artifacts by age is not one. A move the store refuses leaves the claim attached before it, which a later walk reports as the fork it is (105), so a store whose names take no condition serves a chain that one host appends to, and several hosts share a chain through the git ref (C.13). Asking reads the chain
+components (125), for a store the operator can trust to retain them: a registry whose retention rules expire untagged artifacts by age is not one. A move the store refuses leaves the claim attached before it, which a later walk reports as the fork it is (105), so a store whose names take no condition serves a chain that one host appends to, and several hosts share a chain through timber's store for the drive (C.13). Asking reads the chain
 from the store where it answers and from the chain the host last read
 where it does not, saying when (60, 61).
 
@@ -1387,9 +1395,9 @@ The rest of the stack, which a model builds on unless it says why not:
   before anything is offered.
 - The store is an OCI registry; on a developer's host, an OCI layout on
   disk synced to one.
-- The ledger is a git ref, each claim pushed by whoever made the move,
-  and the same claims are attached in the store; the store alone holds
-  the ledger only where it retains referrers.
+- The ledger is the chain of promotion claims held as events of
+  timber's store for the drive, made with weir, and the same claims are
+  attached in the artifact store to the versions they move to.
 - Signing is a key in a key service or a host key first, keyless once a
   private issuer stands.
 - Five surfaces answer from one core: a command line; a web page the
@@ -1403,7 +1411,8 @@ The rest of the stack, which a model builds on unless it says why not:
   publish and each refusal, for millpond.
 - The profiles of Part C: an OCI registry and an OCI layout, moon and a
   declared command, sluice and a git branch, a key service, a host key
-  and keyless, the policy file, the git ref and the store as ledgers,
+  and keyless, the policy file, timber's store for the drive and the
+  artifact store as ledgers,
   the nine projections and the seven targets, in that order of
   building.
 
