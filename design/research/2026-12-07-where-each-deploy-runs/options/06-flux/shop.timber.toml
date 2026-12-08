@@ -1,0 +1,54 @@
+# Example of option 6, Kubernetes with Flux: the .config/timber.toml of a
+# repository whose Kubernetes manifests deploy a shop.
+#
+# The version holds the shop's rendered manifests as one OCI artifact whose
+# one layer is a tar+gzip of them. When the gate accepts a version, it signs
+# that artifact with cosign. When the gate moves a channel, its host also
+# moves the channel's tag on the artifact in the registry each flux table
+# names, with the push credential that host's bindings hold for it.
+# Flux in the cluster follows the tag, checks the gate's signature and
+# applies; timber starts nothing. No credential of timber's reaches the
+# cluster's writes.
+
+[[component]]
+name = "shop"
+outputs = ["manifests"]
+paths = ["deploy/**"]
+prefix = "shop-v"
+
+# deploy/ rendered by kustomize build, as one tar+gzip.
+[build.outputs.manifests]
+task = "shop:manifests"
+
+[signers.gate]
+ssh = "ssh-ed25519 GGGG… gate@deneb"
+kinds = ["acceptance", "promotion"]
+
+# deneb publishes, and its watcher signs what it reads the cluster run.
+[signers.deneb]
+ssh = "ssh-ed25519 DDDD… host@deneb"
+kinds = ["provenance", "report"]
+
+[signers.chuck]
+passkey = "chuck@acme"
+kinds = ["promotion"]
+
+[acceptance]
+require = [{ kind = "provenance", signers = ["deneb"] }]
+
+# production waits on a yes, so it follows a channel of its own, named
+# production, bound to stable. Its tag in the registry is production.
+[environments.shop.production]
+channel = "stable"
+policy = "manual"
+approvers = ["chuck"]
+runs = "self"
+
+# credential is a kubeconfig that may read Kustomizations and nothing else,
+# for the watcher that reports what runs.
+[environments.shop.production.target.flux]
+registry = "ghcr.io"
+repository = "acme/shop-manifests"
+kustomization = "shop"
+namespace = "flux-system"
+credential = "shop-production-flux-read"

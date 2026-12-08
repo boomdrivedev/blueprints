@@ -1,0 +1,68 @@
+# Example of option 4, Terraform from timber's apply: the .config/timber.toml
+# of a repository whose root module, infra/network, builds a network on AWS.
+#
+# The version holds the root module and its lock file as the checks built
+# them, one file artifact. Each environment names the terraform adapter and
+# its settings, and no command line. Its binding here is "ci", the same job
+# as boomdrive-cloud's deploy.yml. The adapter runs the same under a kind
+# on a host of the drive (option 2) or on the operator's own clock (option 3).
+
+[[component]]
+name = "network"
+outputs = ["module"]
+paths = ["infra/network/**"]
+prefix = "network-v"
+
+# infra/network with its .terraform.lock.hcl, its backend files and its
+# variable files, packed as the checks tested them.
+[build.outputs.module]
+task = "network:module"
+
+[signers.gate]
+ssh = "ssh-ed25519 GGGG… gate@deneb"
+kinds = ["acceptance", "promotion"]
+
+[signers.deneb]
+ssh = "ssh-ed25519 DDDD… host@deneb"
+kinds = ["provenance"]
+
+[signers.chuck]
+passkey = "chuck@acme"
+kinds = ["promotion"]
+
+[signers.ci-staging]
+ssh = "ssh-ed25519 SSSS… ci@staging"
+kinds = ["report"]
+
+[signers.ci-production]
+ssh = "ssh-ed25519 PPPP… ci@production"
+kinds = ["report"]
+
+[acceptance]
+require = [{ kind = "provenance", signers = ["deneb"] }]
+
+[environments.network.staging]
+channel = "beta"
+runs = "ci"
+
+# Paths are inside the version's files. Each credential is the name the
+# host's bindings give a file; timber hands its path to Terraform in the
+# variable named here.
+[environments.network.staging.target.terraform]
+module = "infra/network"
+backend = "infra/network/backend/staging.hcl"
+var_file = "infra/network/staging.tfvars"
+credentials = { AWS_SHARED_CREDENTIALS_FILE = "network-staging-aws" }
+
+[environments.network.production]
+channel = "stable"
+policy = "manual"
+approvers = ["chuck"]
+after = ["staging"]
+runs = "ci"
+
+[environments.network.production.target.terraform]
+module = "infra/network"
+backend = "infra/network/backend/production.hcl"
+var_file = "infra/network/production.tfvars"
+credentials = { AWS_SHARED_CREDENTIALS_FILE = "network-production-aws" }

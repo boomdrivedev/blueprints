@@ -1,0 +1,94 @@
+# Example of option 7, Kubernetes with Argo CD: the Argo CD objects in the
+# repository that configures the production cluster's Argo CD (for example
+# acme/fleet, argocd/). They apply the deploy repository's production/ path
+# only when the gate signed its head commit.
+#
+# shop-production applies production/, which holds one Application, shop
+# (production-shop.yaml). The project requires the gate's GnuPG signature on
+# the deploy repository's commits; it requires none on the OCI artifact,
+# which shop pulls by the digest the signed commit names.
+#
+#   Source integrity, GnuPG  https://argo-cd.readthedocs.io/en/stable/user-guide/source-integrity-git-gpg/
+#   Projects                 https://argo-cd.readthedocs.io/en/stable/user-guide/projects/
+#   Applications             https://argo-cd.readthedocs.io/en/stable/operator-manual/declarative-setup/
+#   Local accounts           https://argo-cd.readthedocs.io/en/stable/operator-manual/user-management/
+#   RBAC                     https://argo-cd.readthedocs.io/en/stable/operator-manual/rbac/
+
+# Source integrity is Argo CD 3.5's. mode head checks the signature of the
+# commit at the target revision.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: shop
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://github.com/acme/shop-deploy.git
+    - oci://ghcr.io/acme/shop-manifests
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+    - server: https://kubernetes.default.svc
+      namespace: shop
+  sourceIntegrity:
+    git:
+      policies:
+        - repos:
+            - url: https://github.com/acme/shop-deploy.git
+          gpg:
+            mode: head
+            keys:
+              - A1B2C3D4E5F60718
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: shop-production
+  namespace: argocd
+spec:
+  project: shop
+  source:
+    repoURL: https://github.com/acme/shop-deploy.git
+    targetRevision: main
+    path: production
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+---
+# The gate's GnuPG public key, by its key ID.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-gpg-keys-cm
+  namespace: argocd
+data:
+  A1B2C3D4E5F60718: |
+    -----BEGIN PGP PUBLIC KEY BLOCK-----
+    …
+    -----END PGP PUBLIC KEY BLOCK-----
+---
+# The line this option adds to argocd-cm: a local account for timber's
+# watcher, which may make API keys. Its token comes from
+# `argocd account generate-token --account timber-watcher`.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+  namespace: argocd
+data:
+  accounts.timber-watcher: apiKey
+---
+# The line this option adds to argocd-rbac-cm: the watcher reads, and
+# changes nothing.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+data:
+  policy.csv: |
+    g, timber-watcher, role:readonly

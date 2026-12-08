@@ -1,0 +1,28 @@
+# Example of option 7, Kubernetes with Argo CD: the one file the gate's host
+# writes in the deploy repository, acme/shop-deploy, at production/shop.yaml.
+#
+# The host commits it each time production's channel moves, signed with the
+# gate's GnuPG key. It names the version's manifests artifact by digest, so
+# the signed commit fixes the bytes Argo CD pulls. Only targetRevision
+# changes from one commit to the next.
+#
+#   OCI sources  https://argo-cd.readthedocs.io/en/stable/user-guide/oci/
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: shop
+  namespace: argocd
+spec:
+  project: shop
+  source:
+    repoURL: oci://ghcr.io/acme/shop-manifests
+    targetRevision: sha256:4f1c…9e02
+    path: .
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: shop
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

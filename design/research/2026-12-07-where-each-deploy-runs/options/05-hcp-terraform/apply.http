@@ -1,0 +1,54 @@
+# Example of option 5, an HCP Terraform workspace: the calls the
+# hcp_terraform adapter makes for one apply and one read, as it would make
+# them from timber (boomdrivedev/timber). Nothing here lives in the
+# operator's repository; the workspace itself is configured in HCP Terraform.
+#
+# Each call carries the team token as a bearer token. A run cannot be made
+# with an organization token, only with a user or team token.
+#   Workspaces              https://developer.hashicorp.com/terraform/cloud-docs/api-docs/workspaces
+#   Configuration versions  https://developer.hashicorp.com/terraform/cloud-docs/api-docs/configuration-versions
+#   Runs                    https://developer.hashicorp.com/terraform/cloud-docs/api-docs/run
+#   State version outputs   https://developer.hashicorp.com/terraform/cloud-docs/api-docs/state-version-outputs
+#   The API-driven workflow https://developer.hashicorp.com/terraform/cloud-docs/run/api
+
+### 1. The workspace's id, from its organization and name.
+GET https://app.terraform.io/api/v2/organizations/acme/workspaces/network-production
+Authorization: Bearer {{team token}}
+
+### 2. A configuration version that queues no run of its own on upload.
+POST https://app.terraform.io/api/v2/workspaces/{{workspace id}}/configuration-versions
+Authorization: Bearer {{team token}}
+Content-Type: application/vnd.api+json
+
+{"data": {"type": "configuration-versions", "attributes": {"auto-queue-runs": false}}}
+
+### 3. The version's infra/network folder, as a tar.gz with the folder's
+### files at its root, put to the upload-url the answer to 2 gave.
+PUT {{upload-url}}
+Content-Type: application/octet-stream
+
+< network-module.tar.gz
+
+### 4. A run of that configuration version that applies once its plan
+### succeeds. A run variable's value is an HCL literal, so the version's
+### name is quoted inside the string.
+POST https://app.terraform.io/api/v2/runs
+Authorization: Bearer {{team token}}
+Content-Type: application/vnd.api+json
+
+{"data": {"type": "runs",
+  "attributes": {"auto-apply": true, "message": "timber: network-v1.4.0",
+    "variables": [{"key": "timber_version", "value": "\"network-v1.4.0\""}]},
+  "relationships": {
+    "workspace": {"data": {"type": "workspaces", "id": "{{workspace id}}"}},
+    "configuration-version": {"data": {"type": "configuration-versions", "id": "{{configuration version id}}"}}}}}
+
+### 5. The run, read until it is final: applied, or planned_and_finished
+### with nothing to change, is the apply done; errored, discarded or
+### canceled is what stopped it.
+GET https://app.terraform.io/api/v2/runs/{{run id}}
+Authorization: Bearer {{team token}}
+
+### 6. What runs: the timber_version output of the workspace's current state.
+GET https://app.terraform.io/api/v2/workspaces/{{workspace id}}/current-state-version-outputs
+Authorization: Bearer {{team token}}

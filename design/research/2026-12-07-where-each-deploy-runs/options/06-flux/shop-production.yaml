@@ -1,0 +1,59 @@
+# Example of option 6, Kubernetes with Flux: the Flux objects that follow
+# production's tag and apply it, in the repository Flux bootstraps the
+# production cluster from (for example acme/fleet, clusters/production/).
+#
+# The OCIRepository follows the tag production and verifies each artifact's
+# cosign signature against the gate's public key before Flux reads it. The
+# Kustomization applies what the OCIRepository holds. timber's watcher reads
+# the Kustomization's .status.lastAppliedRevision, the artifact's tag and
+# digest, with a kubeconfig that only reads.
+#
+#   OCIRepository  https://fluxcd.io/flux/components/source/ocirepositories/
+#   Kustomization  https://fluxcd.io/flux/components/kustomize/kustomizations/
+#   Signing        https://fluxcd.io/flux/cheatsheets/oci-artifacts/
+
+# The gate's cosign public key. Flux tries each key in the Secret whose
+# name ends in .pub.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: timber-gate-cosign
+  namespace: flux-system
+type: Opaque
+stringData:
+  gate.pub: |
+    -----BEGIN PUBLIC KEY-----
+    MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE…
+    -----END PUBLIC KEY-----
+---
+# A private registry adds spec.secretRef, naming a docker-registry Secret.
+# With no layerSelector, Flux reads the artifact's first layer, which must
+# be a tar+gzip.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: shop
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: oci://ghcr.io/acme/shop-manifests
+  ref:
+    tag: production
+  verify:
+    provider: cosign
+    secretRef:
+      name: timber-gate-cosign
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: shop
+  namespace: flux-system
+spec:
+  interval: 10m
+  sourceRef:
+    kind: OCIRepository
+    name: shop
+  prune: true
+  wait: true
+  targetNamespace: shop

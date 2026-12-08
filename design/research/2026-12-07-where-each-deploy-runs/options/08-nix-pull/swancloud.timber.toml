@@ -1,0 +1,44 @@
+# Example of option 8, a Nix machine on its own timer: the .config/timber.toml
+# of a fleet's flake, madswan-dev/swancloud, whose machines pull.
+#
+# Each machine follows its channel. On its own timer it reads the channel's
+# tag in timber's store with its own credential and verifies the gate's
+# claim. Then it realises the version's store paths from the fleet's cache
+# and switches. Its system profile is its marker, and it signs its own
+# report with its host key. timber starts nothing on any other host.
+
+[[component]]
+name = "swancloud"
+outputs = ["swancloud-srv"]
+paths = ["**"]
+prefix = "v"
+
+# The file naming the machine's closure root, as the clan adapter reads it.
+[build.outputs.swancloud-srv]
+task = "swancloud:closure-srv"
+
+[signers.gate]
+ssh = "ssh-ed25519 GGGG… gate@deneb"
+kinds = ["acceptance", "promotion"]
+
+[signers.deneb]
+ssh = "ssh-ed25519 DDDD… host@deneb"
+kinds = ["provenance"]
+
+# The machine signs the report of what it switched to.
+[signers.swancloud-srv]
+ssh = "ssh-ed25519 MMMM… host@swancloud-srv"
+kinds = ["report"]
+
+[acceptance]
+require = [{ kind = "provenance", signers = ["deneb"] }]
+
+[environments.swancloud.srv]
+channel = "stable"
+runs = "self"
+
+# The same two settings as the clan push adapter: the machine, and the
+# output whose file names its closure.
+[environments.swancloud.srv.target.nix_pull]
+machine = "swancloud-srv"
+closure = "swancloud-srv"
