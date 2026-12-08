@@ -212,14 +212,47 @@ a { color:var(--ap-accent); }
   .dp .rail { border-right:0; border-bottom:1px solid var(--ap-line); }
   .dp .board { grid-template-columns:repeat(4, minmax(150px,1fr)); }
 }
+/* an intent: a drawn thread with no box, its elaborations beads along it */
+.thread { position:relative; margin:0 0 12px; padding:2px 0 2px 16px; }
+.thread::before { content:""; position:absolute; left:4px; top:4px; bottom:4px; width:2px; border-radius:2px; background:var(--ap-accent); }
+.thread b { display:block; font:600 12.5px/17px var(--font-sans); color:var(--ap-fg); }
+.thread small { display:block; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bead { position:relative; display:flex; align-items:center; gap:6px; margin-top:5px; font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-2); }
+.bead::before { content:""; position:absolute; left:-16px; width:10px; height:10px; border-radius:50%; background:var(--card); border:2px solid var(--ap-accent); }
+.bead.done::before { background:var(--ap-accent); }
+.bead.wait::before { border-color:var(--ap-warn); }
+/* the route a proposed intent's card offers */
+.route { display:grid; gap:6px; margin-top:8px; }
+.route label { display:grid; grid-template-columns:18px 1fr; gap:6px; align-items:start; padding:7px 9px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--card); font-size:12.5px; line-height:17px; color:var(--ap-fg-2); }
+.route label b { color:var(--ap-fg); font-weight:600; }
+.route label small { display:block; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.route label.on { border-color:var(--ap-accent); background:var(--accent-soft); }
+.route .dot { width:12px; height:12px; margin-top:2px; border-radius:50%; border:2px solid var(--control); }
+.route label.on .dot { border-color:var(--ap-accent); background:var(--ap-accent); }
+.route .k { margin-top:4px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-dc .route { margin-top:8px; }
+.bd-dc .via { margin-top:6px; font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-dc .via b { color:var(--ap-fg); font-weight:500; }
+.drawer { display:grid; grid-template-columns:300px minmax(0,1fr); background:var(--ground); min-height:520px; }
+.drawer .under { padding:14px 12px; background:var(--page); border-right:1px solid var(--ap-line); opacity:.5; }
+.drawer .sheet { padding:18px 22px 26px; background:var(--card); min-width:0; }
+.drawer .sheet h1 { margin:0; font:700 20px/26px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.drawer .sheet .lede { margin:2px 0 12px; font-size:12.5px; color:var(--ap-fg-3); }
+.drawer .rec { margin-top:12px; font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+.drawer .rec code { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg); }
+@media (max-width:760px) {
+  .drawer { grid-template-columns:minmax(0,1fr); }
+  .drawer .under { display:none; }
+  .drawer .sheet { padding:14px 16px 22px; }
+}
 </style>
 </head>
 <body>
 
 <header class="intro">
   <h1>millpond in the console, and on the drive's page</h1>
-  <p>A rough mockup for the research talk on millpond's place in the drive. The drive's page stays the daily view: the rail asks, the board shows work being shaped and the updates that ran. The account's console gains an Inbox section, where you read a drive's inbox in detail: everything that came in, each source and its runs, and the updates that run by themselves. Both read millpond's store for the drive.</p>
-  <p class="cite">rests on a-drive-copies-one-inbox-whole · each-tool-keeps-its-own-store-for-each-drive · the-console-answers-no-decision · an-accounts-page-is-its-console · millponds-rules-launch-through-flume-and-the-board-shows-the-update-ladder · an-unreadable-capture-is-an-attention-line · the design system's Console, Section, DataTable and DecisionCard · beside: 2026-12-07-millponds-console-and-its-place-in-the-drive.md</p>
+  <p>A rough mockup for the research talk on millpond's place in the drive. The drive's page stays the daily view: the rail asks, and Inception draws each intent as a thread with its elaborations as beads. A proposed intent's card answers what it is and how to work it at once: an elaboration of a kind, or a chore. The account's console gains an Inbox section, where you read a drive's inbox in detail: its captures and their signals, its sources and their runs, and its rules. Both read millpond's store for the drive.</p>
+  <p class="cite">rests on the-lineage · a-drive-copies-one-inbox-whole · each-sorts-form-is-fixed · what-a-member-makes-is-approved-by-their-act · an-intent-has-at-most-one-elaboration-awaiting-approval · the-console-answers-no-decision · millponds-rules-launch-through-flume-and-the-board-shows-the-update-ladder · an-unreadable-capture-is-an-attention-line · the design system's Console, Section, DataTable and DecisionCard · beside: 2026-12-07-millponds-console-and-its-place-in-the-drive.md</p>
 </header>
 
 <div class="ctl">
@@ -227,10 +260,11 @@ a { color:var(--ap-accent); }
     <span class="k">show</span>
     <span class="seg" role="group" aria-label="What the mockup shows">
       <button type="button" data-view="drive" aria-pressed="false">the drive's page</button>
-      <button type="button" data-view="came" aria-pressed="true">What came in</button>
-      <button type="button" data-view="one" aria-pressed="false">one opened</button>
+      <button type="button" data-view="card" aria-pressed="false">a proposed intent</button>
+      <button type="button" data-view="came" aria-pressed="true">Captures</button>
+      <button type="button" data-view="one" aria-pressed="false">one capture</button>
       <button type="button" data-view="sources" aria-pressed="false">Sources</button>
-      <button type="button" data-view="auto" aria-pressed="false">Automatic updates</button>
+      <button type="button" data-view="auto" aria-pressed="false">Rules</button>
     </span>
     <span class="k">theme</span>
     <span class="seg" role="group" aria-label="Theme">
@@ -246,39 +280,85 @@ a { color:var(--ap-accent); }
     <div class="bd-top">
       <span class="mk" aria-hidden="true"></span>
       <span class="name">Boomdrive</span>
-      <span class="acct" data-when="drive">boomdrive</span>
+      <span class="acct" data-when="drive card">boomdrive</span>
       <span class="acct" data-when="came one sources auto">Charles Swanberg</span>
       <span class="me">CS</span>
     </div>
 
-    <!-- the drive's page, cut down to the rail and the board's first column -->
+    <!-- the drive's page, cut down to the rail and the board -->
     <div class="dp" data-when="drive">
       <aside class="rail" aria-label="Waiting on you">
         <span class="k">waiting on you · 3</span>
         <div class="bd-dc">
-          <div class="h"><span class="n">523</span><span>from a meeting</span></div>
-          <div class="title">Start work on Amy's first cloud run?</div>
-          <div class="tail">2 quotes from "Weekly with Amy", today 12:00</div>
-          <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><span class="bd-btn">drop <span class="bd-key">d</span></span><span class="bd-btn">later <span class="bd-key">l</span></span></div>
+          <div class="h"><span class="n">525</span><span>intent proposed · curation</span></div>
+          <div class="title">The console shows each source's runs</div>
+          <div class="tail">2 signals: the palette, Weekly with Amy</div>
+          <div class="via">work it as <b>mockup@1</b>, an elaboration · boomdrive-cloud</div>
+          <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><button type="button" class="bd-btn" data-go="card">route <span class="bd-key">r</span></button><span class="bd-btn">split <span class="bd-key">s</span></span><span class="bd-btn">drop <span class="bd-key">d</span></span></div>
         </div>
         <div class="bd-dc">
-          <div class="h"><span class="n">524</span><span>from timber</span></div>
-          <div class="title">Look into why staging refused 0.43.0?</div>
-          <div class="tail">boomdrive-cloud · staging's deploy failed at 11:30</div>
-          <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><span class="bd-btn">drop <span class="bd-key">d</span></span><span class="bd-btn">later <span class="bd-key">l</span></span></div>
+          <div class="h"><span class="n">526</span><span>intent proposed · curation</span></div>
+          <div class="title">millpond's README says what main holds</div>
+          <div class="tail">1 signal: a research talk's finding</div>
+          <div class="via">work it as <b>chore@3</b> on millpond · no elaboration</div>
+          <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><span class="bd-btn">route <span class="bd-key">r</span></span><span class="bd-btn">drop <span class="bd-key">d</span></span></div>
         </div>
-        <div class="att"><b>Zoom meetings stopped coming in.</b> Its run on vega failed at 08:00: the Zoom sign-in expired. Sign in again on vega.</div>
+        <div class="att"><b>Source meetings, Zoom failed on vega.</b> Its run at 08:00 failed: the Zoom sign-in expired. Sign in again on vega.</div>
       </aside>
       <div class="board">
         <div class="col">
           <h3>Inception</h3>
-          <a class="inboxlink" href="#" data-go="came">Inbox · 6 new <span>↗</span></a>
-          <div class="card"><b>The console shows each source's runs</b><small>shaping · 2 quotes</small></div>
-          <div class="card"><b>Pending You cards carry the exact words</b><small>shaping · 1 quote</small></div>
+          <a class="inboxlink" href="#" data-go="came">Inbox · 6 unmoved <span>↗</span></a>
+          <div class="thread"><b>Pending You cards carry the exact words</b><small>intent 517 · 3 signals</small>
+            <div class="bead done">research@1 · claims accepted</div>
+            <div class="bead">mockup@1 · working</div>
+          </div>
+          <div class="thread"><b>flume's held stages</b><small>intent 509 · 4 signals</small>
+            <div class="bead wait">research@1 · 5 claims wait on you</div>
+          </div>
         </div>
-        <div class="col faint"><h3>Bolt plan</h3><div class="card"><b>timber's store for each drive</b><small>3 units</small></div></div>
+        <div class="col faint"><h3>Bolt plan</h3><div class="card"><b>timber's store for each drive</b><small>intent 488 · 3 units</small></div></div>
         <div class="col faint"><h3>Construction</h3><div class="card"><b>The account's records become plain tables</b><small>unit 2 of 3</small></div></div>
-        <div class="col faint"><h3>Operation</h3><div class="card"><b>Updates this week</b><small>14 launched · 12 merged with no agent</small></div></div>
+        <div class="col faint"><h3>Operation</h3><div class="card"><b>Updates this week</b><small>14 launched by rules · 12 landed with no agent</small></div></div>
+      </div>
+    </div>
+
+    <!-- a proposed intent, opened in the drawer -->
+    <div class="drawer" data-when="card">
+      <div class="under" aria-hidden="true"><div class="bd-dc"><div class="h"><span class="n">525</span><span>intent proposed</span></div><div class="title">The console shows each source's runs</div></div></div>
+      <div class="sheet">
+        <h1>The console shows each source's runs</h1>
+        <p class="lede">Intent 525 · proposed by curation at 13:31 · repository boomdrive-cloud</p>
+
+        <section class="bd-csec" aria-labelledby="sig-h">
+          <div class="sh"><h2 id="sig-h">Signals<span class="cnt">2</span></h2><p class="sub">Each one opens its capture at that signal.</p></div>
+          <div class="q">
+            <blockquote>the console should show each source's runs</blockquote>
+            <div class="meta"><span>you · the palette · 12:48</span></div>
+          </div>
+          <div class="q">
+            <blockquote>I want to see when a meeting source stopped, without waiting for nothing to come in.</blockquote>
+            <div class="meta"><span>you · Weekly with Amy · line 92</span></div>
+          </div>
+        </section>
+
+        <section class="bd-csec you" aria-labelledby="rt-h">
+          <div class="sh"><h2 id="rt-h">How to work it</h2><p class="sub">Curation proposes one. The kinds are those that take an intent and that a host of this drive holds.</p></div>
+          <div class="sb">
+            <div class="route" role="radiogroup" aria-label="How to work it">
+              <span class="k">an elaboration: proposes claims to Boom</span>
+              <label class="on"><span class="dot"></span><span><b>mockup@1</b> · curation's proposal<small>makes a page you open and try, then proposes its claims</small></span></label>
+              <label><span class="dot"></span><span><b>research@1</b><small>a talk with you, ended when you say it is done</small></span></label>
+              <label><span class="dot"></span><span><b>explore@1</b><small>reads and writes what it finds, then ends itself</small></span></label>
+              <span class="k">a chore: lands with no elaboration and no plan</span>
+              <label><span class="dot"></span><span><b>chore@3</b> on boomdrive-cloud ▾<small>a change that needs no design, landed by sluice</small></span></label>
+              <span class="k">another intent</span>
+              <label><span class="dot"></span><span><b>add its signals to an open intent</b> ▾<small>intent 517 · Pending You cards carry the exact words</small></span></label>
+            </div>
+            <div class="acts" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px"><span class="bd-btn yes">yes, as mockup@1 <span class="bd-key">y</span></span><span class="bd-btn">split <span class="bd-key">s</span></span><span class="bd-btn">drop <span class="bd-key">d</span></span></div>
+            <p class="rec">Your yes records <code>intent-answered</code> and <code>routed</code> in millpond's store, and flume launches mockup@1 with the intent as its input. A chore's yes records the same two, and flume launches chore@3. Adding the signals to another intent drops this one and attaches each signal there.</p>
+          </div>
+        </section>
       </div>
     </div>
 
@@ -289,10 +369,10 @@ a { color:var(--ap-accent); }
         <a href="#">People</a>
         <a href="#">Machines</a>
         <a href="#">Repositories <span class="c">18</span></a>
-        <a href="#" data-go="came">Inbox <span class="c you">6 new</span></a>
-        <a href="#" class="sub" data-nav="came one" data-go="came">What came in</a>
+        <a href="#" data-go="came">Inbox <span class="c you">6 unmoved</span></a>
+        <a href="#" class="sub" data-nav="came one" data-go="came">Captures</a>
         <a href="#" class="sub" data-nav="sources" data-go="sources">Sources <span class="c bad">1 failed</span></a>
-        <a href="#" class="sub" data-nav="auto" data-go="auto">Automatic updates <span class="c">4</span></a>
+        <a href="#" class="sub" data-nav="auto" data-go="auto">Rules <span class="c">4</span></a>
         <a href="#">Releases <span class="c">4</span></a>
         <a href="#">Plan</a>
         <div class="grp">drives</div>
@@ -302,110 +382,99 @@ a { color:var(--ap-accent); }
       </nav>
       <div class="picker"><b>Charles Swanberg</b><span class="sel">Inbox ▾</span></div>
 
-      <!-- What came in -->
+      <!-- Captures -->
       <main data-when="came">
         <div class="phx">
           <div class="t">
-            <h1>What came in</h1>
-            <p class="lede">Everything that reached this drive's inbox, newest first, and what became of it. Answers are given on the drive's page.</p>
+            <h1>Captures</h1>
+            <p class="lede">Each event that reached this drive's inbox, newest first, with its signals and the move each one took. Answers are given on the drive's page.</p>
           </div>
           <span class="drv">boomdrive <small>drive ▾</small></span>
         </div>
 
         <div class="counts" aria-label="This week">
-          <div class="n"><b>6</b><span>new, not yet sorted</span></div>
-          <div class="n you"><b>2</b><span>waiting on you</span></div>
-          <div class="n"><b>14</b><span>launched by itself</span></div>
-          <div class="n"><b>5</b><span>joined to work</span></div>
+          <div class="n"><b>6</b><span>signals unmoved</span></div>
+          <div class="n you"><b>2</b><span>in proposed intents</span></div>
+          <div class="n"><b>14</b><span>launched by a rule</span></div>
+          <div class="n"><b>5</b><span>attached to an intent</span></div>
           <div class="n"><b>9</b><span>dropped</span></div>
-          <div class="n bad"><b>1</b><span>unread: no machine can reach it</span></div>
+          <div class="n bad"><b>1</b><span>capture unread</span></div>
         </div>
 
-        <section class="bd-csec" aria-label="Everything that came in">
+        <section class="bd-csec" aria-label="Captures">
           <div class="filters">
             <span class="k">source</span>
             <span class="f"><span aria-pressed="true">all</span><span>releases</span><span>meetings</span><span>palette and channels</span><span>timber</span><span>folder</span><span>Boom</span></span>
-            <span class="k">became</span>
-            <span class="f"><span aria-pressed="true">anything</span><span>new</span><span>waiting on you</span><span>launched</span><span>joined</span><span>dropped</span><span>unread</span></span>
+            <span class="k">move</span>
+            <span class="f"><span aria-pressed="true">any</span><span>unmoved</span><span>proposed</span><span>rule</span><span>attached</span><span>dropped</span><span>unread</span></span>
           </div>
           <div class="sb flush">
             <table class="bd-table">
-              <thead><tr><th>When</th><th class="hide-sm">Source</th><th>What came in</th><th>What became of it</th><th class="act"></th></tr></thead>
+              <thead><tr><th>Event</th><th class="hide-sm">Source</th><th>Capture</th><th>Signals and their moves</th><th class="act"></th></tr></thead>
               <tbody>
-                <tr><td><span class="nm">14:20</span></td><td class="src hide-sm">releases</td><td>tokio 1.43.0<small>pinned by sluice and flume</small></td><td><div class="became"><span class="bd-chip run">launched</span><small>update place on sluice · merged 14:41, no agent</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
-                <tr><td><span class="nm">13:05</span></td><td class="src hide-sm">meetings</td><td>Weekly with Amy<small>Wispr Flow · 45 min · you, Amy</small></td><td><div class="became"><span class="bd-chip wait">waiting on you</span><small>"Start work on Amy's first cloud run?" on the rail</small></div></td><td class="act"><button type="button" class="bd-btn" data-go="one">Open</button></td></tr>
-                <tr><td><span class="nm">12:48</span></td><td class="src hide-sm">palette</td><td>"the console should show each source's runs"<small>typed by you on the boomdrive drive</small></td><td><div class="became"><span class="bd-chip">joined</span><small>The console shows each source's runs, in Inception</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
-                <tr><td><span class="nm">11:30</span></td><td class="src hide-sm">timber</td><td>staging refused boomdrive-cloud 0.43.0<small>the deploy job · its apply failed</small></td><td><div class="became"><span class="bd-chip wait">waiting on you</span><small>"Look into why staging refused 0.43.0?" on the rail</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
-                <tr><td><span class="nm">10:02</span></td><td class="src hide-sm">releases</td><td>react 19.0.1<small>pinned by boomdrive-cloud</small></td><td><div class="became"><span class="bd-chip done">dropped</span><small>the React 19 update under way already takes it</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
-                <tr><td><span class="nm">09:15</span></td><td class="src hide-sm">folder</td><td>notes-from-the-call.pdf<small>dropped in vega's inbox folder</small></td><td><div class="became"><span class="bd-chip bad">unread</span><small>its file is on vega, and no machine that reads the inbox can reach vega</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
-                <tr><td><span class="nm">yday</span></td><td class="src hide-sm">meetings</td><td>Design review<small>Wispr Flow · 30 min · you</small></td><td><div class="became"><span class="bd-chip">new</span><small>Claude sorts the inbox when 8 are new, or at 18:00</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
-                <tr><td><span class="nm">yday</span></td><td class="src hide-sm">releases</td><td>sluice 0.117.0<small>pinned by the Boomdrive set</small></td><td><div class="became"><span class="bd-chip run">launched</span><small>update place on boomdrive · merged after an agent fixed one test</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
-                <tr><td><span class="nm">yday</span></td><td class="src hide-sm">Boom</td><td>flume's model and code disagree on a held stage<small>after the landing of flume 0.29.1</small></td><td><div class="became"><span class="bd-chip">joined</span><small>flume's held stages, in Bolt plan</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">14:20</span></td><td class="src hide-sm">releases</td><td>tokio 1.43.0<small>pinned by sluice and flume</small></td><td><div class="became"><span class="bd-chip run">rule family</span><small>1 signal · launched update@2 on sluice · landed 14:41, no agent</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">13:05</span></td><td class="src hide-sm">meetings</td><td>Weekly with Amy<small>Wispr Flow · 45 min · you, Amy</small></td><td><div class="became"><span class="bd-chip wait">proposed</span><small>3 signals · 2 in intent 523, 1 in intent 525, waiting on you</small></div></td><td class="act"><button type="button" class="bd-btn" data-go="one">Open</button></td></tr>
+                <tr><td><span class="nm">12:48</span></td><td class="src hide-sm">palette</td><td>"the console should show each source's runs"<small>typed by you on the boomdrive drive</small></td><td><div class="became"><span class="bd-chip wait">proposed</span><small>1 signal · in intent 525, waiting on you</small></div></td><td class="act"><button type="button" class="bd-btn" data-go="card">Open</button></td></tr>
+                <tr><td><span class="nm">11:30</span></td><td class="src hide-sm">timber</td><td>staging refused boomdrive-cloud 0.43.0<small>the deploy job · its apply failed</small></td><td><div class="became"><span class="bd-chip">attached</span><small>1 signal · to intent 520, the staging deploy</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">10:02</span></td><td class="src hide-sm">releases</td><td>react 19.0.1<small>pinned by boomdrive-cloud</small></td><td><div class="became"><span class="bd-chip done">dropped</span><small>1 signal · intent 498, React 19, takes it</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">09:15</span></td><td class="src hide-sm">folder</td><td>notes-from-the-call.pdf<small>dropped in vega's inbox folder</small></td><td><div class="became"><span class="bd-chip bad">unread</span><small>its raw file is on vega, which no host that reads the inbox reaches</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">yday</span></td><td class="src hide-sm">meetings</td><td>Design review<small>Wispr Flow · 30 min · you</small></td><td><div class="became"><span class="bd-chip">unmoved</span><small>4 signals · curation runs at 8 unmoved, or at 18:00</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">yday</span></td><td class="src hide-sm">releases</td><td>sluice 0.117.0<small>pinned by the Boomdrive set</small></td><td><div class="became"><span class="bd-chip run">rule family</span><small>1 signal · launched update@2 on boomdrive · landed after an agent fixed one test</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">yday</span></td><td class="src hide-sm">Boom</td><td>flume's model and code disagree on a held stage<small>after the landing of flume 0.29.1</small></td><td><div class="became"><span class="bd-chip">attached</span><small>1 signal · to intent 509, flume's held stages</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
               </tbody>
             </table>
           </div>
-          <div class="foot">Each row opens what came in. "Open on the drive" in it opens the same thing in the drive's drawer, where the rail's answers are given.</div>
+          <div class="foot">Each row opens its capture. "Open on the drive" there opens the same capture in the drive's drawer, where the rail's answers are given.</div>
         </section>
       </main>
 
-      <!-- one opened -->
+      <!-- one capture -->
       <main data-when="one">
         <div class="phx">
           <div class="t">
             <h1>Weekly with Amy</h1>
-            <p class="lede">A meeting · from Wispr Flow by eddy · happened today 12:00 to 12:45 · came in at 13:05 on deneb</p>
+            <p class="lede">A capture · source meetings, Wispr Flow · the event at 12:00 to 12:45 · taken at 13:05 on deneb</p>
           </div>
           <a class="bd-btn" href="#">Open on the drive <span class="ext">↗</span></a>
         </div>
 
-        <section class="bd-csec you" aria-labelledby="b-h">
-          <div class="sh"><h2 id="b-h">What became of it</h2></div>
-          <div class="sb">
-            <div class="bd-dc">
-              <div class="h"><span class="n">523</span><span>on the boomdrive drive's rail</span></div>
-              <div class="title">Start work on Amy's first cloud run?</div>
-              <div class="tail">Two of its quotes, below. Your answer is given on the drive's page.</div>
-            </div>
-          </div>
-        </section>
-
         <div class="two">
           <section class="bd-csec" aria-labelledby="q-h">
-            <div class="sh"><h2 id="q-h">What Claude took from it<span class="cnt">3</span></h2><p class="sub">Each quote stands word for word in the transcript, at the line given.</p></div>
+            <div class="sh"><h2 id="q-h">Signals<span class="cnt">3</span></h2><p class="sub">Each quote stands word for word in the raw material, at the line given.</p></div>
             <div class="q">
               <blockquote>Amy should be able to sign up and run her first drive without me sitting next to her.</blockquote>
-              <div class="meta"><span>you · line 41</span><span class="bd-chip wait">in "Amy's first cloud run"</span></div>
+              <div class="meta"><span>ask · you · line 41</span><span class="bd-chip wait">intent 523, proposed</span></div>
             </div>
             <div class="q">
               <blockquote>The part I got stuck on was attaching the Mac. I didn't know which command to run.</blockquote>
-              <div class="meta"><span>Amy · line 58</span><span class="bd-chip wait">in "Amy's first cloud run"</span></div>
+              <div class="meta"><span>reaction · Amy · line 58</span><span class="bd-chip wait">intent 523, proposed</span></div>
             </div>
             <div class="q">
-              <blockquote>Let's not change the pricing page until the plans settle.</blockquote>
-              <div class="meta"><span>you · line 77</span><span class="bd-chip done">dropped: the plans work already holds it</span></div>
+              <blockquote>I want to see when a meeting source stopped, without waiting for nothing to come in.</blockquote>
+              <div class="meta"><span>ask · you · line 92</span><span class="bd-chip wait">intent 525, proposed</span></div>
             </div>
           </section>
 
           <div>
             <section class="bd-csec" aria-labelledby="f-h">
-              <div class="sh"><h2 id="f-h">What it is</h2></div>
+              <div class="sh"><h2 id="f-h">Capture</h2></div>
               <div class="sb">
                 <dl class="facts">
-                  <dt>Who was there</dt><dd>you, Amy</dd>
-                  <dt>Service</dt><dd>Wispr Flow</dd>
-                  <dt>Raw file</dt><dd><code>deneb: …/millpond/raw/boomdrive/meeting/wispr/8f2c/transcript.md</code></dd>
+                  <dt>Attendees</dt><dd>you, Amy</dd>
+                  <dt>Source</dt><dd>meetings, Wispr Flow</dd>
+                  <dt>Raw material</dt><dd><code>deneb: …/millpond/raw/boomdrive/meeting/wispr/8f2c/transcript.md</code></dd>
                 </dl>
               </div>
-              <div class="foot">The transcript stays on deneb and never reaches the cloud. The cloud holds the quotes alone.</div>
+              <div class="foot">The raw material stays on deneb and never reaches the cloud. The cloud holds the signals' quotes alone.</div>
             </section>
 
             <section class="bd-csec" aria-labelledby="s-h">
-              <div class="sh"><h2 id="s-h">Since it came in</h2></div>
+              <div class="sh"><h2 id="s-h">Lineage</h2></div>
               <ul class="tl">
-                <li><span class="t">13:05</span><span>came in from eddy</span><span class="who">deneb</span></li>
-                <li><span class="t">13:20</span><span>Claude read it: 3 quotes</span><span class="who">deneb</span></li>
-                <li><span class="t">13:31</span><span>sorted: 2 into new work, 1 dropped</span><span class="who">Claude</span></li>
-                <li><span class="t">13:31</span><span>on the rail, waiting on you</span><span class="who">#523</span></li>
+                <li><span class="t">13:05</span><span>captured from eddy</span><span class="who">deneb</span></li>
+                <li><span class="t">13:20</span><span>read: 3 signals</span><span class="who">deneb</span></li>
+                <li><span class="t">13:31</span><span>curation: 2 joined to intent 523, 1 to intent 525</span><span class="who">curation</span></li>
+                <li><span class="t">13:31</span><span>intents 523 and 525 on the rail</span><span class="who">waiting on you</span></li>
               </ul>
             </section>
           </div>
@@ -417,67 +486,67 @@ a { color:var(--ap-accent); }
         <div class="phx">
           <div class="t">
             <h1>Sources</h1>
-            <p class="lede">What this drive's inbox listens to, where each one runs, and how its last runs went.</p>
+            <p class="lede">What this drive's inbox listens to, where each source runs, and how its last runs went.</p>
           </div>
           <span class="drv">boomdrive <small>drive ▾</small></span>
         </div>
 
         <section class="bd-csec" aria-labelledby="src-h">
-          <div class="sh"><h2 id="src-h">Sources<span class="cnt">7</span></h2><p class="sub">A source that fails also raises a line on the drive's rail.</p></div>
+          <div class="sh"><h2 id="src-h">Sources<span class="cnt">7</span></h2><p class="sub">A source whose run fails raises a line on the drive's rail.</p></div>
           <div class="sb flush">
             <table class="bd-table">
-              <thead><tr><th>Source</th><th class="hide-sm">Runs on</th><th class="hide-sm">How often</th><th>Last run</th><th class="num">This week</th></tr></thead>
+              <thead><tr><th>Source</th><th class="hide-sm">Host</th><th class="hide-sm">Schedule</th><th>Last run</th><th class="num">This week</th></tr></thead>
               <tbody>
-                <tr><td><span class="nm">releases</span><small>headwater · what the drive's 15 repositories pin</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every 30 min</td><td><span class="bd-chip run">14:00 · ok</span><small>2 new, 40 already in</small></td><td class="num">31 new</td></tr>
-                <tr><td><span class="nm">meetings, Wispr Flow</span><small>eddy · your recorded meetings</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every hour</td><td><span class="bd-chip run">13:00 · ok</span><small>1 new</small></td><td class="num">6 new</td></tr>
-                <tr class="failed"><td><span class="nm">meetings, Zoom</span><small>eddy · your Zoom recordings</small></td><td class="hide-sm">vega</td><td class="hide-sm">every hour</td><td><span class="bd-chip bad">08:00 · failed</span><small>5 runs failed since</small></td><td class="num">0 new</td></tr>
-                <tr><td><span class="nm">folder</span><small>files dropped in <code>~/Inbox/boomdrive</code></small></td><td class="hide-sm">vega</td><td class="hide-sm">every 5 min</td><td><span class="bd-chip run">14:25 · ok</span><small>nothing new</small></td><td class="num">1 new</td></tr>
-                <tr><td><span class="nm">palette and channels</span><small>what you type that answers nothing</small></td><td class="hide-sm">the cloud</td><td class="hide-sm">as it comes</td><td><small>last at 12:48</small></td><td class="num">4 new</td></tr>
-                <tr><td><span class="nm">timber</span><small>versions refused and deploys failed</small></td><td class="hide-sm">deneb, the deploy job</td><td class="hide-sm">as it comes</td><td><small>last at 11:30</small></td><td class="num">1 new</td></tr>
-                <tr><td><span class="nm">Boom</span><small>where a model and its code disagree, after each landing</small></td><td class="hide-sm">deneb</td><td class="hide-sm">after each landing</td><td><small>last yesterday</small></td><td class="num">2 new</td></tr>
+                <tr><td><span class="nm">releases</span><small>headwater · what the drive's 15 repositories pin</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every 30 min</td><td><span class="bd-chip run">14:00 · ok</span><small>2 taken, 40 held</small></td><td class="num">31 captures</td></tr>
+                <tr><td><span class="nm">meetings, Wispr Flow</span><small>eddy · your recorded meetings</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every hour</td><td><span class="bd-chip run">13:00 · ok</span><small>1 taken</small></td><td class="num">6 captures</td></tr>
+                <tr class="failed"><td><span class="nm">meetings, Zoom</span><small>eddy · your Zoom recordings</small></td><td class="hide-sm">vega</td><td class="hide-sm">every hour</td><td><span class="bd-chip bad">08:00 · failed</span><small>5 runs failed since</small></td><td class="num">0 captures</td></tr>
+                <tr><td><span class="nm">folder</span><small>files dropped in <code>~/Inbox/boomdrive</code></small></td><td class="hide-sm">vega</td><td class="hide-sm">every 5 min</td><td><span class="bd-chip run">14:25 · ok</span><small>nothing new</small></td><td class="num">1 capture</td></tr>
+                <tr><td><span class="nm">palette and channels</span><small>what you type that answers nothing</small></td><td class="hide-sm">the cloud</td><td class="hide-sm">as it comes</td><td><small>last at 12:48</small></td><td class="num">4 captures</td></tr>
+                <tr><td><span class="nm">timber</span><small>versions refused and deploys failed</small></td><td class="hide-sm">deneb, the deploy job</td><td class="hide-sm">as it comes</td><td><small>last at 11:30</small></td><td class="num">1 capture</td></tr>
+                <tr><td><span class="nm">Boom</span><small>where a model and its code disagree, after each landing</small></td><td class="hide-sm">deneb</td><td class="hide-sm">after each landing</td><td><small>last yesterday</small></td><td class="num">2 captures</td></tr>
               </tbody>
             </table>
           </div>
         </section>
 
         <section class="bd-csec" aria-labelledby="zr-h">
-          <div class="sh"><h2 id="zr-h">meetings, Zoom: its last runs</h2><p class="sub">Each run's end, as vega recorded it. What a failed run printed has every secret taken out.</p></div>
+          <div class="sh"><h2 id="zr-h">meetings, Zoom: its last runs</h2><p class="sub">Each run's end, as millpond recorded it in its store. What a failed run printed has every secret taken out.</p></div>
           <ul class="tl">
             <li><span class="t">13:00</span><span>failed after 2 s</span><span class="who">vega</span></li>
             <li><span class="t">12:00</span><span>failed after 2 s</span><span class="who">vega</span></li>
             <li><span class="t">08:00</span><span>failed after 3 s: the first to fail</span><span class="who">vega</span></li>
-            <li><span class="t">07:00</span><span>ok · 1 new</span><span class="who">vega</span></li>
-            <li><span class="t">06:00</span><span>ok · nothing new</span><span class="who">vega</span></li>
+            <li><span class="t">07:00</span><span>done · 1 taken</span><span class="who">vega</span></li>
+            <li><span class="t">06:00</span><span>done · nothing new</span><span class="who">vega</span></li>
           </ul>
           <pre class="printed">eddy zoom: the sign-in for Zoom has expired
 eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
         </section>
       </main>
 
-      <!-- Automatic updates -->
+      <!-- Rules -->
       <main data-when="auto">
         <div class="phx">
           <div class="t">
-            <h1>Automatic updates</h1>
-            <p class="lede">What this drive launches by itself, with no question to you, and how it went this week.</p>
+            <h1>Rules</h1>
+            <p class="lede">The drive's policy: what each rule matches, what it launches with no question to you, and how its launches went this week.</p>
           </div>
           <span class="drv">boomdrive <small>drive ▾</small></span>
         </div>
 
         <section class="bd-csec" aria-labelledby="au-h">
-          <div class="sh"><h2 id="au-h">Settings<span class="cnt">4</span></h2><span class="sa"><a class="bd-btn" href="#">Change</a></span><p class="sub">Read from <code>.config/millpond.toml</code> in boomdrivedev/boomdrive. Change raises a chore on the drive's rail, and a change takes effect once sluice merges it.</p></div>
+          <div class="sh"><h2 id="au-h">Rules<span class="cnt">4</span></h2><span class="sa"><a class="bd-btn" href="#">Change</a></span><p class="sub">Read from <code>.config/millpond.toml</code> in boomdrivedev/boomdrive. Change raises a chore on the drive's rail, and a change holds once sluice lands it.</p></div>
           <div class="sb flush">
             <table class="bd-table">
-              <thead><tr><th>Setting</th><th class="hide-sm">Launches</th><th class="hide-sm">Gathers for</th><th class="num">Launched</th><th class="num">No agent</th><th class="num">Agent</th><th class="num">Waits</th></tr></thead>
+              <thead><tr><th>Rule</th><th class="hide-sm">Launches</th><th class="hide-sm">Window</th><th class="num">Launched</th><th class="num">No agent</th><th class="num">Agent</th><th class="num">Waits</th></tr></thead>
               <tbody>
-                <tr><td><span class="nm">family</span><small>a release of one of the family's own tools</small></td><td class="hide-sm">an update, in each repository that pins it</td><td class="hide-sm">10 min</td><td class="num">6</td><td class="num">5</td><td class="num">1</td><td class="num">0</td></tr>
-                <tr><td><span class="nm">point-releases</span><small>a patch release of anything pinned</small></td><td class="hide-sm">an update, in each repository that pins it</td><td class="hide-sm">1 hour</td><td class="num">7</td><td class="num">7</td><td class="num">0</td><td class="num">0</td></tr>
-                <tr><td><span class="nm">advisory</span><small>a security advisory for anything pinned</small></td><td class="hide-sm">an update, urgent</td><td class="hide-sm">none: at once</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr>
-                <tr><td><span class="nm">majors</span><small>a major release of anything pinned</small></td><td class="hide-sm">nothing: it waits on you on the rail</td><td class="hide-sm">1 day</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">2</td></tr>
+                <tr><td><span class="nm">family</span><small>a release of one of the family's own repositories</small></td><td class="hide-sm">update@2, in each repository that pins it</td><td class="hide-sm">10 min</td><td class="num">6</td><td class="num">5</td><td class="num">1</td><td class="num">0</td></tr>
+                <tr><td><span class="nm">point-releases</span><small>a patch release of anything pinned</small></td><td class="hide-sm">update@2, in each repository that pins it</td><td class="hide-sm">1 hour</td><td class="num">7</td><td class="num">7</td><td class="num">0</td><td class="num">0</td></tr>
+                <tr><td><span class="nm">advisory</span><small>a security advisory for anything pinned</small></td><td class="hide-sm">update@2, priority urgent</td><td class="hide-sm">none</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr>
+                <tr><td><span class="nm">majors</span><small>a major release of anything pinned</small></td><td class="hide-sm">nothing: a person's turn, on the rail</td><td class="hide-sm">1 day</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">2</td></tr>
               </tbody>
             </table>
           </div>
-          <div class="foot">No agent: merged with nothing changed by an agent. Agent: an agent stepped in. Waits: waiting on you. Each launch shows in Operation's updates panel on the drive's page.</div>
+          <div class="foot">No agent: landed with nothing changed by an agent. Agent: an agent stepped in. Waits: a person's turn on the rail. Each launch shows in Operation's updates panel on the drive's page.</div>
         </section>
       </main>
     </div>
@@ -487,12 +556,13 @@ eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
 <section class="notes" aria-labelledby="notes-h">
   <h2 id="notes-h">What the page shows</h2>
   <ol>
-    <li><b>The drive's page stays the daily view.</b> The rail asks: start work that came from a meeting, look into a refused version, sign in again where a source stopped. The board's Inception column holds work being shaped, and its head counts what is new and opens the console.</li>
-    <li><b>The console's Inbox reads the same inbox in detail.</b> It sits between Repositories and Releases, with a drive picker, since each drive has one inbox. It answers nothing: each row has "Open on the drive", and the answer is given there.</li>
-    <li><b>What came in</b> lists everything, including what was launched, joined, dropped or never read, and why. A row opens to the quotes Claude took, the facts, where the raw file is, and each step since it came in.</li>
-    <li><b>Sources</b> shows each source's machine, how often it runs, and its last runs, with what a failed run printed. That needs each run's end as a record in millpond's store; today only the last run is kept, on the machine.</li>
-    <li><b>Automatic updates</b> shows each setting that launches work by itself and how its launches went. The settings live in a file in one repository of the drive, and a change is a chore that sluice merges.</li>
-    <li><b>The names, dates and numbers are made up</b> for the mockup.</li>
+    <li><b>The drive's page stays the daily view.</b> The rail asks, and the board's Inception column draws each open intent as a thread with its elaborations as beads. Its head counts the unmoved signals and opens the console's Captures for the drive. No capture or signal is a card on the board.</li>
+    <li><b>A proposed intent's card answers what it is and how to work it at once.</b> Curation proposes the route: an elaboration of a kind, or a chore. The card names it, and its yes records both answers. "route" opens the drawer, where you pick another kind, a chore on another repository, or an open intent to add the signals to.</li>
+    <li><b>The console's Inbox reads the same inbox in detail.</b> It sits between Repositories and Releases, with a drive picker, since each drive has one inbox. It answers nothing: each capture has "Open on the drive", and the answer is given there.</li>
+    <li><b>Captures</b> lists each event with its signals and their moves, including what a rule launched, what was attached or dropped, and what no host could read. A capture opens to its signals, its facts, where its raw material lies, and its lineage.</li>
+    <li><b>Sources</b> shows each source's host, schedule and last runs, with what a failed run printed. millpond records each run's end in its store for the drive.</li>
+    <li><b>Rules</b> shows each rule of the drive's policy and how its launches went. The policy lives in a file in one repository that the drive names, and a change is a chore that sluice lands.</li>
+    <li><b>The names, kinds, dates and numbers are made up</b> for the mockup, except research@1 and chore@3, which are kinds that exist.</li>
   </ol>
 </section>
 
@@ -512,7 +582,7 @@ eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
   document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
 
   const params = new URLSearchParams(location.search);
-  const views = ['drive', 'came', 'one', 'sources', 'auto'];
+  const views = ['drive', 'card', 'came', 'one', 'sources', 'auto'];
   setView(views.includes(params.get('view')) ? params.get('view') : 'came');
   setTheme(params.get('theme') || '');
 </script>

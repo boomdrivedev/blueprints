@@ -9,11 +9,13 @@ open it in a browser and switch between its views.
 
 The rail and the board stay the daily view of a drive: what waits for
 you, and the work under way. The account's console gains an Inbox
-section, where you read a drive's inbox in detail: everything that came
-in and what became of it, each source with its runs, and the settings
+section, where you read a drive's inbox in detail: each capture and
+its signals with their moves, each source with its runs, and the rules
 that launch work by themselves. millpond has no hosted product and no
 service of its own; the section reads millpond's store for the drive,
-as the board does.
+as the board does. A proposed intent's card on the rail answers what
+the signals become and how to work them, in one answer: an elaboration
+of a kind, or a chore.
 
 ## Where things stand
 
@@ -21,7 +23,7 @@ Read on main of each repository and in Boom on 2026-12-07.
 
 | What | State | Where it was read |
 |---|---|---|
-| millpond takes each event once, keeps its raw files on the machine that took it, runs its sources on a timer, and launches what an automatic setting matches | built: `land`, `run`, `tick`, `status` and `items` | millpond `crates/millpond/src/main.rs`, `openspec/specs/` |
+| millpond takes each event once, keeps its raw files on the machine that took it, runs its sources on a timer, and launches what a rule matches | built: `land`, `run`, `tick`, `status` and `items` | millpond `crates/millpond/src/main.rs`, `openspec/specs/` |
 | Claude reads and sorts what came in through millpond's tools, millpond sends work to flume, and a herdr panel shows what waits | decided, not built | blueprints `design/millpond/requirements.md`, parts A.6 to A.9 and section 9; millpond's site roadmap, steps P4 to P6 |
 | millpond's README says no code exists | out of date: the code above is on main | millpond `README.md` |
 | The inbox is a shared git branch, with its settings in `.config/millpond.toml` at that branch's root | built | millpond `crates/millpond/src/settings.rs` |
@@ -45,27 +47,31 @@ flowchart LR
   S --> C["the console's Inbox<br/>in detail"]
   D --> R["rail: what waits for you"]
   D --> B["board: work being shaped,<br/>updates that ran"]
-  C --> W["What came in"]
+  C --> W["Captures"]
   C --> SO["Sources"]
-  C --> A["Automatic updates"]
+  C --> A["Rules"]
 ```
 
 Both views read the same store. The drive's page shows only what needs
 you or is moving. The console shows all of it, including what was
-handled, dropped or never arrived.
+handled, dropped or never arrived. The pages use the domain's words,
+as the lineage names them: capture, signal, intent, elaboration, rule
+and source.
 
 | What came in | On the drive's page | In the console's Inbox |
 |---|---|---|
-| A release an automatic setting matches | Operation's updates panel, as decided | Its row, marked "launched", with the place it started and whether that merged |
-| Something Claude sorts into proposed work | A card on the rail: "Start work on this?" Your yes puts it in Inception. | Its row, marked "waiting on you", with the quote Claude took |
-| Something that adds to work already under way | A quote on that work's card in the drawer | Its row, naming the work it joined |
-| Something still to be sorted | The count at the head of Inception | Its row, marked "new" |
-| Something dropped | Nothing | Its row, with why it was dropped |
-| Something no machine can read | A line on the rail that names the machine | Its row, marked "unread", naming the machine that holds the file |
+| A release a rule matches | Operation's updates panel, as decided | Its capture, its signal marked with the rule, the place it launched and whether that landed |
+| Signals curation joins into a proposed intent | A card on the rail that names the intent and how to work it (section 5). Your yes puts the intent in Inception. | Its capture, each signal marked "proposed", with the intent |
+| A signal attached to an open intent | A quote on that intent in the drawer | Its capture, the signal marked "attached", with the intent |
+| Signals still unmoved | The count at the head of Inception | Its capture, each signal marked "unmoved" |
+| A signal dropped | Nothing | Its capture, the signal marked "dropped", with why |
+| A capture no host can read | A line on the rail that names the host | Its capture, marked "unread", naming the host that holds its raw material |
 | A source whose run failed | A line on the rail | The source's row on Sources, red, with what the run printed |
 
-The head of the Inception column shows the inbox's count, "Inbox · 6
-new", and opens the console's What came in for this drive.
+The Inception column draws each open intent as a thread with its
+elaborations as beads, the form the accepted rule gives it. Its head
+shows the inbox's count, "Inbox · 6 unmoved", and opens the console's
+Captures for this drive. No capture or signal is a card on the board.
 
 ## 2. The console's Inbox section
 
@@ -76,9 +82,9 @@ in the drive's drawer, where the rail's answers are given.
 
 | Page | What it shows |
 |---|---|
-| **What came in** | Every event, newest first: when it happened, its source, its title, and what became of it. Filters by source and by what became of it: new, waiting on you, launched, joined, dropped and unread. A row opens to the quotes Claude took, the facts read from it such as a version or the people in a meeting, the machine and folder that hold its raw file, and each step since it came in. |
-| **Sources** | Each source: what it listens to, the machine it runs on, how often, its last run and whether it failed, how many new events it brought this week, and its last ten runs. The cloud's own words, from the palette and channels, show as a source with no machine. |
-| **Automatic updates** | Each setting that launches work by itself: what it matches, in plain words, the work it launches and on which repository, how long it gathers before it launches, and this week's count of launched, merged with no agent, needed an agent and waiting on you. It links to the file that holds it, and "Change" raises a chore on the rail. |
+| **Captures** | Each capture, newest first: its event's time, its source, its title, and its signals with the move each took. Filters by source and by move: unmoved, proposed, rule, attached, dropped and unread. A capture opens to its signals with their quotes, the facts read from it such as a version or a meeting's attendees, the host and path of its raw material, and its lineage. |
+| **Sources** | Each source: what it listens to, its host, its schedule, its last run and whether it failed, its captures this week, and its last runs. The cloud's own words, from the palette and channels, show as a source with no host. |
+| **Rules** | Each rule of the drive's policy: what it matches, the kind it launches and in which repository, its window, and this week's count of launches, those that landed with no agent, those an agent stepped into, and those that wait on a person. It links to the file that holds the policy, and "Change" raises a chore on the rail. |
 
 | Option | What it costs |
 |---|---|
@@ -116,7 +122,7 @@ has no branch to sit on.
 | C. The policy machine's own settings | One drive's settings live on one machine, and move when that machine changes. |
 
 **Recommendation: A.** A setting that launches agents is reviewed and
-checked like any other change, and Automatic updates links to it. The
+checked like any other change, and the Rules page links to it. The
 file keeps the shape millpond reads today:
 
 ```toml
@@ -140,28 +146,108 @@ priority = "normal"
 window = "*/10 * * * *"       # gathers what matched in 10 minutes into one launch
 ```
 
+
+## 5. A proposed intent's card: what the signals become, and how to work them
+
+```mermaid
+flowchart LR
+  sig["signals, unmoved"] --> cur["curation"]
+  cur --> card["a card on the rail:<br/>intent proposed,<br/>with how to work it"]
+  card -->|"yes: an elaboration kind"| el["elaboration<br/>mockup, research, explore"]
+  card -->|"yes: a chore kind"| ch["chore<br/>lands, no plan"]
+  card -->|"route: an open intent"| at["signals attached there"]
+  card -->|"split"| two["two proposed intents"]
+  card -->|"drop"| dr["signals dropped"]
+  el --> cl["claims proposed to Boom"]
+```
+
+The accepted lineage gives the person two acts on new work: the
+intent's yes, drop or split, and how to work it, which millpond records
+as `intent-answered` and `routed`. Curation already knows enough to
+propose both. So the card that proposes an intent also names the route:
+an elaboration kind, such as a mockup or a research talk, or a chore
+kind on one repository. A yes answers both, and millpond records both.
+"route" opens the drawer to pick another kind, a chore on another
+repository, or an open intent to add the signals to. The mockup's "a
+proposed intent" view draws it.
+
+| Option | What it costs |
+|---|---|
+| **A. One card answers the intent and its route; a chore is an intent whose route is a chore kind** | Two accepted cloud invariants let curation raise a chore with no intent. Each takes a new version, and the chore keeps an intent behind it, so its history reads from its signals. |
+| B. Two cards in turn: the intent's yes, then its route | Every new piece of work waits on two answers, the second asked only after the first. |
+| C. Curation routes a signal straight to a chore with no intent, and an intent's card names only elaborations | The accepted lineage puts every chore after an intent's route, and changes. A chore's history skips from its signal to its landing. |
+
+**Recommendation: A.** It keeps the lineage as accepted, and asks you
+once. Chores that curation proposes for one repository still fold into
+one card, one row each.
+
+The kinds the card offers are those that take an intent, as each kind
+declares its input, and that a host of the drive holds. A kind that no
+host holds is never offered, as the accepted rule on kinds gives it.
+
+## 6. What the earlier designs hold for Inception
+
+Read in Flywheel Next's `definitions/` (agentplot/flywheel-next at
+f2ce8e3, kept for reference) and in Boom on 2026-12-07.
+
+| What | State | Where it was read |
+|---|---|---|
+| An intent is a thread of design work about one subject, with many elaborations over its life; its card answers yes, drop or split | decided, accepted | Boom `the-lineage`, `a-split-intent-reads-split`; Flywheel Next `intent.yaml` |
+| An intent has at most one elaboration waiting for approval; while the intent is proposed, its elaboration's decision folds into the intent's card | decided, accepted | Boom `an-intent-has-at-most-one-elaboration-awaiting-approval` |
+| One elaboration can cover several intents, with one decision | decided, accepted | Boom `an-elaboration-over-several-intents-is-one-item` |
+| An elaboration is a flume kind whose last stage proposes claims to Boom | decided, accepted | Boom `an-elaboration-is-a-flume-kind-that-proposes-claims-to-boom` |
+| Flywheel Next's elaboration types each carried a label and one line for the picker: prototype, conversation, research | built in Flywheel Next | Flywheel Next `elaboration-types/standing@3.yaml`, `with-operator@4.yaml`, `self-closing@3.yaml` |
+| An intent draws as a thread with no box, its elaborations as beads | decided, accepted | Boom `each-sorts-form-is-fixed` |
+| A larger feature is an intent with several bolts; a plan takes one intent, and a bolt can hold units of several plans | decided, accepted; the plan's part waits on you | Boom `a-bolt-ships-alone-and-holds-no-bolts-and-a-larger-feature-is-an-intent-with-several-bolts`, `a-plan-takes-one-intent-and-a-bolt-batches-units-of-several-plans` |
+| Curation routes a signal to a chore with no intent | decided, accepted, and at odds with the lineage | Boom `a-curation-run-opens-no-intent-and-starts-no-work`, `a-chore-with-no-bolt-is-proposed-on-its-repository` |
+| The page shows captures and signals in Inception | in the cloud's roadmap, change 3.6 | boomdrive-cloud `design/roadmap.md` |
+
+Three things are not designed anywhere yet:
+
+1. **Where a kind's one line on the card comes from.** Flywheel Next
+   kept a label and a line on each type. A flume kind has no such field
+   in any claim.
+2. **How an intent draws once its work moves on.** Boom fixes the
+   thread and its beads in Inception, and that a larger feature is an
+   intent with several bolts. Nothing says whether the thread runs on
+   into Bolt plan and Construction, or how its bolts show it.
+3. **The roadmap's change 3.6** puts captures and signals in Inception,
+   where this design puts them in the console.
+
+The second needs a talk of its own, on the Inception column and how an
+intent nests its elaborations, plans and bolts.
+
 ## What it takes
 
-Each is proposed, for the design agent to turn into records and units
-once the person decides:
+Each is proposed, for the design agent to turn into units once you
+accept the claims:
 
-- **boomdrive-cloud:** the console's Inbox section, with What came in,
-  Sources and Automatic updates, and the count at the head of
-  Inception that opens it.
-- **boomdrive-cloud:** the rail's "Start work on this?" and its line
-  for a source whose run failed, inside the roadmap's change 3.7.
+- **boomdrive-cloud:** the console's Inbox section, with Captures,
+  Sources and Rules, and the count at the head of Inception that opens
+  it.
+- **boomdrive-cloud:** a proposed intent's card that names its route,
+  the drawer to change it, and the rail's line for a source whose run
+  failed.
 - **millpond:** the end of each run as a record in its store for the
-  drive, inside the roadmap's change 3.1.
-- **millpond:** its settings read from a file in the repository a drive
+  drive, and its policy read from a file in the repository a drive
   names, inside the roadmap's change 3.1.
 - **millpond:** its README brought up to what main holds.
+- **the planner:** change 3.6 of the cloud's roadmap says the console's
+  Captures, not Inception, shows captures and signals.
 
 ## What was decided
 
-Each decision below is the person's, made in this talk on 2026-12-07.
-The design agent records each afterwards where it belongs.
+Each decision below is the person's, made in this talk on 2026-12-07
+and 2026-12-08. The claims that hold them wait in Boom for the person's
+accept.
 
 1. **The account's console holds a section for a drive's inbox and its
    sources, read in detail; the rail and the board stay the daily
    view.** millpond has no hosted product and no service of its own:
    the section reads millpond's store for the drive.
+2. **A card about new signals decides what they become: an intent with
+   an elaboration, such as a mockup, or a chore.** Section 5 gives the
+   design, and its recommendation is in Boom as a proposed decision.
+3. **The mockup is the design of the console's Inbox section and of the
+   proposed intent's card.** Its sections 3 and 4, the runs and where
+   the policy lives, are in Boom as proposed decisions.
