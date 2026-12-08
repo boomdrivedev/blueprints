@@ -271,9 +271,9 @@ flowchart TB
    `a-launch-reads-only-its-brief`. A note on something no elaboration
    made goes to millpond as a signal, decided in the same ruling.
 5. **The answer comes back as a batch.** The new versions answer each
-   note, and wait on you as a card on the rail. Your notes are the
-   Signals in the new versions' history, so the lineage shows why each
-   one changed.
+   note, and wait on you as a card on the rail. The history of each new
+   version runs back to your notes, so the lineage shows why each one
+   changed.
 
 ### What the cloud lacks for it
 
@@ -347,15 +347,21 @@ and includes six proposed claims, each waiting for the person's key:
 - `a-history-row-that-needs-a-look-says-why-in-amber@7351b80397df`
 - `the-page-checks-each-link-of-a-history-as-it-opens@2629b3853068`
 
-The round went to Boom on the person's yes of 2026-12-07 as the
-narrative `a-proposals-round@7e2b61e89cfc`, for the whole system, read
-with `boom page a-proposals-round`. It includes three proposed decisions
-and a new version of an accepted one, each waiting for the person's key:
+The round, and the notes in the cloud, went to Boom on the person's
+yeses of 2026-12-07 as the narrative `a-proposals-round@6ea87535414e`,
+for the whole system, read with `boom page a-proposals-round`. It
+includes eight proposed decisions and a new version of an accepted one,
+each waiting for the person's key:
 
 - `a-persons-round-on-a-batch-ends-in-accept-send-back-or-drop@5081b96760be`, for Boom
 - `boom-wait-returns-when-the-persons-round-ends@14c140b63be4`, for Boom
 - `a-stage-that-proposes-waits-on-the-persons-round-in-boom@1bb83d5e4340`, for flume
-- `a-note-on-a-narrative-reopens-the-elaboration-that-made-it@a04d1d05bf2e`, which names flume where its accepted version names sounding
+- `a-note-is-on-a-paragraph-of-any-claims-version@f0f028401d19`, for Boom
+- `the-person-sends-the-notes-written-outside-a-round-in-one-act@f92003b6f51e`, for Boom
+- `flume-launches-an-elaboration-again-for-the-notes-sent-on-its-work@c08c36392f8e`, for flume
+- `the-book-and-the-drawer-take-notes-and-send-them@12aa2fdee62f`, for boomdrive-cloud
+- `the-page-selects-words-with-recogitos-text-annotator@4dc6c1a8889d`, for boomdrive-cloud
+- `a-note-on-a-narrative-reopens-the-elaboration-that-made-it@d4a41b852ef9`, which names flume where its accepted version names sounding, and adds the send of notes read in the book and notes on any claim
 
 ## Where I read it, 2026-12-07
 
