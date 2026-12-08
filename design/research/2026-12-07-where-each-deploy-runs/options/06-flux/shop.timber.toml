@@ -1,14 +1,16 @@
 # Example of option 6, Kubernetes with Flux: the .config/timber.toml of a
-# repository whose Kubernetes manifests deploy a shop.
+# repository whose Kubernetes manifests deploy a shop, acme/shop.
 #
 # The version holds the shop's rendered manifests as one OCI artifact whose
-# one layer is a tar+gzip of them. When the gate accepts a version, it signs
-# that artifact with cosign. When the gate moves a channel, its host also
-# moves the channel's tag on the artifact in the registry each flux table
-# names, with the push credential that host's bindings hold for it.
-# Flux in the cluster follows the tag, checks the gate's signature and
-# applies; timber starts nothing. No credential of timber's reaches the
-# cluster's writes.
+# one layer is a tar+gzip of them. main's CI job signs that artifact with
+# cosign, keyless, as its own workflow identity on main.
+#
+# Production's binding is { ci = "github-actions" }, and its adapter is a
+# pointer: timber's job checks the move, then moves the tag production on
+# the version's artifact in the registry. Flux in the cluster follows that
+# tag, checks the artifact's signature against main's workflow identity and
+# applies. The job then reads what Flux applied, with a kubeconfig that only
+# reads. Nothing of timber's writes to the cluster.
 
 [[component]]
 name = "shop"
@@ -20,35 +22,43 @@ prefix = "shop-v"
 [build.outputs.manifests]
 task = "shop:manifests"
 
-[signers.gate]
-ssh = "ssh-ed25519 GGGG… gate@deneb"
-kinds = ["acceptance", "promotion"]
-
-# deneb publishes, and its watcher signs what it reads the cluster run.
-[signers.deneb]
-ssh = "ssh-ed25519 DDDD… host@deneb"
-kinds = ["provenance", "report"]
+# main's CI job, by its workflow identity on main: it builds, signs and
+# publishes each version, and moves beta.
+[signers.main]
+keyless.issuer = "https://token.actions.githubusercontent.com"
+keyless.identity = "https://github.com/acme/shop/.github/workflows/ci.yml@refs/heads/main"
+kinds = ["provenance", "promotion"]
 
 [signers.chuck]
 passkey = "chuck@acme"
 kinds = ["promotion"]
 
-[acceptance]
-require = [{ kind = "provenance", signers = ["deneb"] }]
+[signers.timber-job]
+keyless.issuer = "https://token.actions.githubusercontent.com"
+keyless.identity = "https://github.com/acme/shop/.github/workflows/timber.yml@refs/heads/main"
+kinds = ["report"]
 
-# production waits on a yes, so it follows a channel of its own, named
-# production, bound to stable. Its tag in the registry is production.
+[channels.shop.beta]
+moved_by = ["main"]
+require = [{ kind = "provenance", signers = ["main"] }]
+
+[channels.shop.stable]
+moved_by = ["chuck"]
+
 [environments.shop.production]
 channel = "stable"
-policy = "manual"
-approvers = ["chuck"]
-runs = "self"
+runs = { ci = "github-actions" }
 
-# credential is a kubeconfig that may read Kustomizations and nothing else,
-# for the watcher that reports what runs.
+# tag: the tag the apply moves, which Flux's OCIRepository follows.
+# push_credential: may move tags in that repository of the registry.
+# read_credential: a kubeconfig that may read Kustomizations and nothing
+# else. Both are files timber's action writes from the secrets of GitHub's
+# environment of the same name.
 [environments.shop.production.target.flux]
 registry = "ghcr.io"
 repository = "acme/shop-manifests"
+tag = "production"
 kustomization = "shop"
 namespace = "flux-system"
-credential = "shop-production-flux-read"
+push_credential = "shop-registry-push"
+read_credential = "shop-production-flux-read"

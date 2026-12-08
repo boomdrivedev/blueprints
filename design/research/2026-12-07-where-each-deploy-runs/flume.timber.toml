@@ -1,13 +1,13 @@
-# Example of option 2, a host of the drive as a Flume kind: flume's
-# .config/timber.toml, in boomdrivedev/flume. Its apply runs on a host of
-# the drive, by a Flume kind, and in no CI.
+# Example of option 2, a host of the drive, by a Flume kind: flume's
+# .config/timber.toml, in boomdrivedev/flume.
 #
-# Each landing's publish moves beta. The fleet's Nix cache follows beta.
-# deneb holds the gate and the cache's credential. On each pass, and at
-# once when beta moves, deneb compares the cache's last signed report with
-# beta's head. While they differ, deneb's runner starts a place of the kind
-# `timber/apply` on deneb, which pushes the version's closure into the
-# cache. Decision: an-apply-runs-wherever-the-operator-binds-it.
+# main's CI job builds and tests each landing, publishes it and moves beta.
+# The fleet's Nix cache follows beta. Its binding is
+# { kind = "timber/apply" }: while the cache does not report holding the
+# version beta names, the cloud offers a launch of that kind to the drive's
+# hosts. Any host that holds the cache's token takes it and runs timber's
+# apply in a place, which pushes the version's closures into the cache. A
+# host that cannot take it declines, naming what it lacks. No host is named.
 
 [[component]]
 name = "flume"
@@ -18,22 +18,39 @@ prefix = "v"
 [build.outputs.cli]
 task = "flume:package"
 
-[signers.gate]
-ssh = "ssh-ed25519 GGGG… gate@deneb"
-kinds = ["acceptance", "promotion"]
+# main's CI job, by its workflow identity on main: it publishes each version
+# and moves beta.
+[signers.main]
+keyless.issuer = "https://token.actions.githubusercontent.com"
+keyless.identity = "https://github.com/boomdrivedev/flume/.github/workflows/ci.yml@refs/heads/main"
+kinds = ["provenance", "promotion"]
 
-[signers.deneb]
-ssh = "ssh-ed25519 DDDD… host@deneb"
-kinds = ["provenance", "report"]
+[signers.chuck]
+passkey = "chuck@boomdrive-production"
+kinds = ["promotion"]
 
-[acceptance]
-require = [{ kind = "provenance", signers = ["deneb"] }]
+# The hosts that hold the cache's token. Whichever takes the launch signs
+# the report of the apply it ran.
+[signers.host-a]
+ssh = "ssh-ed25519 AAAA… host@host-a"
+kinds = ["report"]
+
+[signers.host-b]
+ssh = "ssh-ed25519 BBBB… host@host-b"
+kinds = ["report"]
+
+[channels.flume.beta]
+moved_by = ["main"]
+require = [{ kind = "provenance", signers = ["main"] }]
+
+[channels.flume.stable]
+moved_by = ["chuck"]
 
 # The fleet's binary cache: follows beta, pushed by timber's nix_cache
-# adapter, on deneb.
+# adapter, on whichever host takes the launch.
 [environments.flume.cache]
 channel = "beta"
-runs = { kind = "timber/apply", host = "deneb" }
+runs = { kind = "timber/apply" }
 
 [environments.flume.cache.target.nix_cache]
 attic = "fleet:boomdrive"

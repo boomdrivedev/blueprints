@@ -1,46 +1,43 @@
-# Example of option 3, Dagu on its own clock: the close repository's
-# .config/timber.toml, in madswan-dev/close.
+# Example of option 3, Dagu on the operator's own clock: the close
+# repository's .config/timber.toml, in madswan-dev/close.
 #
-# The close's version is the figure set the operator approves: the sheet
-# and one manifest per act (Paymaster records 40 and 41). The accounting
-# system, Zoho Books, is the environment. Its binding is "self": timber
-# starts nothing, and a Dagu DAG runs `timber apply zoho` every five
-# minutes (close-reconcile.yaml beside this file).
+# The version is an approved figure set: the sheet and one manifest per act
+# (Paymaster records 40 and 41). The environment is the accounting system,
+# Zoho Books. Its adapter is paymaster: Paymaster's own pass, which makes
+# Zoho match the figure set. Its binding is { schedule = "dagu" }: Dagu runs
+# `timber apply zoho` every five minutes with Paymaster's credentials, the
+# same role GitHub Actions plays for option 1, on the operator's own machine
+# (close-reconcile.yaml beside this file).
 
 # The figure set Paymaster's plan computed: the sheet and its manifests,
 # one file artifact.
 [build.outputs.figures]
 task = "close:figures"
 
-[signers.gate]
-ssh = "ssh-ed25519 GGGG… gate@swancloud-srv"
-kinds = ["acceptance", "promotion"]
-
-# The Dagu guest's host key. It publishes each figure set and signs the
-# report of each apply it runs.
+# The Dagu guest's host key. It publishes each figure set Paymaster
+# computes, and signs the report of each apply it runs.
 [signers.dagu]
 ssh = "ssh-ed25519 DDDD… host@dagu"
 kinds = ["provenance", "report"]
 
-# The operator, by their security key.
+# The operator, by their security key. Their yes is their signature over
+# the move.
 [signers.operator]
 passkey = "operator@madswan"
 kinds = ["promotion"]
 
-[acceptance]
+# The close: moved only by the operator's yes, to a figure set the Dagu
+# guest published.
+[channels.close]
+moved_by = ["operator"]
 require = [{ kind = "provenance", signers = ["dagu"] }]
 
-# zoho waits on a yes: `policy = "manual"` gives it a channel of its own,
-# bound to beta, which only the operator's yes moves. That channel is the
-# close.
 [environments.zoho]
-channel = "beta"
-policy = "manual"
-approvers = ["operator"]
-runs = "self"
+channel = "close"
+runs = { schedule = "dagu" }
 
 # A pool adapter. Apply is Paymaster's own pass over the version's acts,
 # with Paymaster's own credentials. What runs is read from Paymaster's
-# ledger: the version whose every act the ledger records as done.
+# ledger: the figure set whose every act the ledger records as done.
 [environments.zoho.target.paymaster]
 ledger = "/var/lib/paymaster/ledger.db"

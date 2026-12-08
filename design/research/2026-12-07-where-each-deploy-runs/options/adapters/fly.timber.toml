@@ -37,7 +37,7 @@ prefix = "web-v"
 
 [environments.web.production]
 channel = "stable"
-runs = "ci"
+runs = { ci = "github-actions" }
 
 [environments.web.production.target.fly]
 app = "acme-web"

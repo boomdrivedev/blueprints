@@ -1,24 +1,22 @@
-# Example of option 1, GitHub Actions through timber's own action:
+# Example of option 1, GitHub Actions through timber's own job:
 # boomdrive-cloud's .config/timber.toml, in boomdrivedev/boomdrive-cloud,
 # with the control plane's two stages as timber environments.
 #
-# Each environment follows a channel and answers two questions:
-#   target   what it deploys to: its adapter, the one key of its target
-#            table, with the adapter's settings. Here `alchemy`, timber's
-#            adapter for a stage of an Alchemy program, beside its
-#            adapters for a Nix cache, a clan machine, a GitHub release
-#            and Dash0.
-#   runs     what converges it: "ci", the repository's own CI; a kind on a
-#            host of the drive; or "self", the operator's own reconciler.
-#            "ci" names no workflow: the repository's CI job that runs
-#            timber's action takes the dispatch.
+# Whoever makes a channel move signs it, and nothing countersigns it:
+#   beta     moves on each version main's CI job built and tested. The job
+#            signs the move, and it counts only where GitHub's signed build
+#            record of the version names that workflow on main.
+#   stable   moves only on your yes, which your passkey signs.
 #
-# The host that holds the gate compares each environment's channel head
-# with its last signed report on each pass. While the two differ, it sends
-# the dispatch, one apply at a time for each environment, and a channel's
-# move makes it compare at once. Decisions:
-# an-apply-runs-wherever-the-operator-binds-it; adapters are timber's
-# statement, C.12.
+# Each environment names its channel and answers two questions:
+#   target   what the apply does: its adapter, the one key of its target
+#            table, with the adapter's settings. Here `alchemy`, which
+#            pushes one stage of an Alchemy program.
+#   runs     where timber's apply runs. { ci = "github-actions" }: the cloud
+#            starts timber's job, .github/workflows/timber.yml, by GitHub's
+#            workflow dispatch while the environment should run a version it
+#            does not report running. The policy names no workflow file and
+#            no token.
 
 [[component]]
 name = "control-plane"
@@ -31,48 +29,47 @@ prefix = "control-plane-v"
 [build.outputs.worker]
 task = "control-plane:bundle"
 
-[signers.gate]
-ssh = "ssh-ed25519 GGGG… gate@deneb"
-kinds = ["acceptance", "promotion"]
+# main's CI job, by its workflow identity on main. It builds and tests each
+# version, publishes it, and moves beta. The same workflow on another
+# branch, or another workflow, is a different identity and counts for
+# nothing here.
+[signers.main]
+keyless.issuer = "https://token.actions.githubusercontent.com"
+keyless.identity = "https://github.com/boomdrivedev/boomdrive-cloud/.github/workflows/ci.yml@refs/heads/main"
+kinds = ["provenance", "promotion"]
 
-[signers.deneb]
-ssh = "ssh-ed25519 DDDD… host@deneb"
-kinds = ["provenance"]
-
-# The person, by their security key (a-channel-takes-a-members-signed-yes).
+# You, by your security key.
 [signers.chuck]
 passkey = "chuck@boomdrive-production"
 kinds = ["promotion"]
 
-# Each stage's CI job signs the report of the apply it ran
-# (a-report-is-signed-only-by-the-applying-host-beside-its-index).
-[signers.ci-staging]
-ssh = "ssh-ed25519 SSSS… ci@staging"
+# timber's job signs the report of each apply it runs, with its own identity.
+[signers.timber-job]
+keyless.issuer = "https://token.actions.githubusercontent.com"
+keyless.identity = "https://github.com/boomdrivedev/boomdrive-cloud/.github/workflows/timber.yml@refs/heads/main"
 kinds = ["report"]
 
-[signers.ci-production]
-ssh = "ssh-ed25519 PPPP… ci@production"
-kinds = ["report"]
+# beta: moved by main's job, to a version whose build record main's job
+# signed.
+[channels.control-plane.beta]
+moved_by = ["main"]
+require = [{ kind = "provenance", signers = ["main"] }]
 
-[acceptance]
-require = [{ kind = "provenance", signers = ["deneb"] }]
+# stable: moved only by your yes, and only to a version that beta held.
+[channels.control-plane.stable]
+moved_by = ["chuck"]
+bound_to = "beta"
 
-# staging: follows beta, which the gate moves on each accepted publish.
 [environments.control-plane.staging]
 channel = "beta"
-runs = "ci"
+runs = { ci = "github-actions" }
 
 [environments.control-plane.staging.target.alchemy]
 stage = "staging"
 
-# production: follows stable, which moves only on the person's yes, and
-# only to a version that staging has reported running.
 [environments.control-plane.production]
 channel = "stable"
-policy = "manual"
-approvers = ["chuck"]
-after = ["staging"]
-runs = "ci"
+runs = { ci = "github-actions" }
 
 [environments.control-plane.production.target.alchemy]
 stage = "production"

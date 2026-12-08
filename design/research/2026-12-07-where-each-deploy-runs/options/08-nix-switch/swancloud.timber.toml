@@ -1,0 +1,54 @@
+# Example of option 8, a Nix machine on its own timer: the .config/timber.toml
+# of a fleet's flake, madswan-dev/swancloud, whose machines switch
+# themselves.
+#
+# Each machine's binding is { schedule = "systemd" }: its own systemd timer
+# runs `timber apply srv` on the machine every five minutes. Its adapter,
+# nix_switch, switches the machine it runs on. The apply reads the channel's
+# head with the machine's own credential and checks the move's signature.
+# Then it realises the version's store paths from the fleet's cache and
+# switches. The machine's system profile is its marker, and the machine
+# signs its own report with its host key.
+
+[[component]]
+name = "swancloud"
+outputs = ["swancloud-srv"]
+paths = ["**"]
+prefix = "v"
+
+# The file naming the machine's closure root, as the clan adapter reads it.
+[build.outputs.swancloud-srv]
+task = "swancloud:closure-srv"
+
+# main's CI job, by its workflow identity on main: it builds each machine's
+# closure, pushes it to the cache, publishes the version and moves beta.
+[signers.main]
+keyless.issuer = "https://token.actions.githubusercontent.com"
+keyless.identity = "https://github.com/madswan-dev/swancloud/.github/workflows/ci.yml@refs/heads/main"
+kinds = ["provenance", "promotion"]
+
+[signers.operator]
+passkey = "operator@madswan"
+kinds = ["promotion"]
+
+# The machine signs the report of what it switched to.
+[signers.swancloud-srv]
+ssh = "ssh-ed25519 MMMM… host@swancloud-srv"
+kinds = ["report"]
+
+[channels.swancloud.beta]
+moved_by = ["main"]
+require = [{ kind = "provenance", signers = ["main"] }]
+
+[channels.swancloud.stable]
+moved_by = ["operator"]
+
+[environments.swancloud.srv]
+channel = "stable"
+runs = { schedule = "systemd" }
+
+# The same two settings as the clan push adapter: the machine, and the
+# output whose file names its closure.
+[environments.swancloud.srv.target.nix_switch]
+machine = "swancloud-srv"
+closure = "swancloud-srv"

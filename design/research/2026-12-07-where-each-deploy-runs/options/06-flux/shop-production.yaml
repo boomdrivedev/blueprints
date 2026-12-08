@@ -2,33 +2,21 @@
 # production's tag and apply it, in the repository Flux bootstraps the
 # production cluster from (for example acme/fleet, clusters/production/).
 #
-# The OCIRepository follows the tag production and verifies each artifact's
-# cosign signature against the gate's public key before Flux reads it. The
-# Kustomization applies what the OCIRepository holds. timber's watcher reads
-# the Kustomization's .status.lastAppliedRevision, the artifact's tag and
-# digest, with a kubeconfig that only reads.
+# The OCIRepository follows the tag production. Before Flux reads an
+# artifact, it checks the artifact's keyless cosign signature: the
+# certificate must come from GitHub Actions' token issuer and name main's
+# CI workflow on main. The Kustomization applies what the OCIRepository
+# holds. timber's job reads the Kustomization's .status.lastAppliedRevision,
+# the artifact's tag and digest, with a kubeconfig that only reads.
 #
 #   OCIRepository  https://fluxcd.io/flux/components/source/ocirepositories/
 #   Kustomization  https://fluxcd.io/flux/components/kustomize/kustomizations/
-#   Signing        https://fluxcd.io/flux/cheatsheets/oci-artifacts/
+#   The identity   https://docs.sigstore.dev/quickstart/quickstart-ci/
 
-# The gate's cosign public key. Flux tries each key in the Secret whose
-# name ends in .pub.
-apiVersion: v1
-kind: Secret
-metadata:
-  name: timber-gate-cosign
-  namespace: flux-system
-type: Opaque
-stringData:
-  gate.pub: |
-    -----BEGIN PUBLIC KEY-----
-    MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE…
-    -----END PUBLIC KEY-----
----
 # A private registry adds spec.secretRef, naming a docker-registry Secret.
 # With no layerSelector, Flux reads the artifact's first layer, which must
-# be a tar+gzip.
+# be a tar+gzip. With no secretRef under verify, Flux checks a keyless
+# signature against the public Sigstore instance.
 apiVersion: source.toolkit.fluxcd.io/v1
 kind: OCIRepository
 metadata:
@@ -41,8 +29,9 @@ spec:
     tag: production
   verify:
     provider: cosign
-    secretRef:
-      name: timber-gate-cosign
+    matchOIDCIdentity:
+      - issuer: "^https://token\\.actions\\.githubusercontent\\.com$"
+        subject: "^https://github\\.com/acme/shop/\\.github/workflows/ci\\.yml@refs/heads/main$"
 ---
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
