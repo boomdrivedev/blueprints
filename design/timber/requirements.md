@@ -29,8 +29,9 @@ timber carries what a build left into a store the owner controls, and
 from there to everyone and everything that runs it. After a landing, it
 packages what the build left, names each piece by its content, attaches
 to each piece the claims made about it, and offers the set as one
-version. A gate accepts what the claims and the policy admit; a
-promotion moves a channel to an accepted version and records the move;
+version. A version is accepted when its claims satisfy the policy, as
+each apply checks them; a promotion, signed by whoever makes the move,
+moves a channel to an accepted version and records the move;
 an environment that follows the channel converges on it. A consumer
 reads an artifact in its ecosystem's own form, and only one the policy
 admits. The same content-addressed store holds a build's cache, the
@@ -46,12 +47,12 @@ twice to make them so.
 |---|---|---|
 | **the repository's authors** | which components the repository publishes, what each holds and in which ecosystem's form, how a version is derived from history, which claims a version must carry and from which signers, which channels exist and which environments follow each, and whether an environment moves on its own or waits for a person | they never decide what a build left, what a digest is, or that a claim was made by a signer that did not make it |
 | **a publisher** (a person, an agent or a host that runs a publish) | when to publish a landed revision | it never publishes a revision that has not landed, never moves a channel, and never makes a claim in another signer's name |
-| **a signer** (an identity that makes claims: a build host, a gate, a reviewer, a verifier, a person's agent) | what it claims of a digest | it never claims beyond what the policy lets that signer claim, and never alters a claim it made |
-| **the gate** (the one party that accepts and promotes, not the landing gate) | whether an offered artifact is accepted, as the policy fixes it; when a channel moves, within what the policy and a person allow | it never builds, never changes bytes, never accepts what the policy refuses, and never deploys |
-| **an approver** (a person the policy names) | whether a promotion the policy holds for a person proceeds, which is also how an environment that waits is let move (97) | it never approves a version that is not accepted |
+| **a signer** (an identity that makes claims: a build host, main's CI job, a reviewer, a verifier, a person's agent, a person's passkey) | what it claims of a digest | it never claims beyond what the policy lets that signer claim, and never alters a claim it made |
+| **main's CI job** (the repository's workflow on its main branch) | when a channel the policy moves on its own moves, to a version the job built and tested on main, a move it signs itself | it never moves a channel that waits on a person, never moves a channel to a version built anywhere else, and never changes bytes |
+| **an approver** (a person the policy names) | whether a channel the policy holds for a person moves, a move the person signs with their passkey and nothing countersigns, which is also how an environment that waits is let move (97) | it never moves a channel to a version that is not accepted |
 | **a consumer** (a person, an agent, a build, a surface or a target that reads) | which artifact and version to ask for | it never reads a version the policy it reads under refuses, and never changes what the store holds |
 | **a target** (where an environment runs) | how it is converged, by its own reconciler | it never decides which version it should run |
-| **the operator** | everything the repository's authors and the policy do not settle; which signers a host trusts | it never makes a landing that skipped the gate count as accepted |
+| **the operator** | everything the repository's authors and the policy do not settle; which signers a host trusts | it never makes a version count as accepted whose claims the policy finds wanting |
 | **timber** | the digest of every artifact, which version a landing becomes as the authors' rule fixes it, which projections to render, and what it keeps to answer again | it never builds, never rewrites bytes, never moves a channel on its own, never counts a claim whose signer the policy does not name, and never keeps a credential |
 
 <!-- ANCHOR_END: actors -->
@@ -64,8 +65,8 @@ redefine these.
 - **repository**: the checkouts that share one git history.
 - **revision**: one commit of a repository.
 - **landing**: the event by which a revision reaches a branch through
-  the repository's own landing gate, sluice or its like, which is not
-  timber's gate. A revision is **landed** on a branch once that branch
+  the repository's own landing gate, sluice or its like. A revision is
+  **landed** on a branch once that branch
   holds it.
 - **build**: a run of the repository's own commands over one revision
   that leaves outputs. Its **build identity** is the name the build
@@ -99,7 +100,7 @@ redefine these.
 - **claim**: a statement about one digest by one signer: that a build
   produced it from a revision, that checks passed on a build, that a
   test ran, that a reviewer approved, that a verifier rebuilt it and
-  the digests matched, that a gate accepted it.
+  the digests matched, that a channel moved to it.
 - **attestation**: a claim signed by its signer and attached to the
   digest it is about.
 - **signer**: an identity that signs claims, and the means to tell that
@@ -113,22 +114,23 @@ redefine these.
   signed, against which it checks every certificate and inclusion proof
   it verifies.
 - **policy**: the repository's authors' rule for one audience: which
-  claims a version must carry, from which signers, before the gate
-  accepts it, a channel takes it, or a consumer reads it.
+  claims a version must carry, from which signers, before it is
+  accepted, a channel takes it, or a consumer reads it.
 - **verdict**: timber's answer whether a digest satisfies a policy:
   satisfied, refused naming the first claim found wanting, or unreadable
   naming what could not be read.
 - **offered**: the state of an artifact a publisher has put in the
-  store and no gate has judged.
-- **accepted**: the state of an artifact the gate has judged to satisfy
-  the policy for acceptance.
+  store. An offer moves no channel.
+- **accepted**: the state of an offered artifact whose attached claims
+  satisfy the policy for acceptance, as each apply checks them. No key
+  signs an acceptance.
 - **released**: the state of a version a channel names.
 - **channel**: a named pointer to one accepted version, which only a
   promotion moves.
 - **promotion**: the act that moves a channel to a version, and the
   record of that move.
 - **ledger**: the chain of a channel's promotions, each a claim the
-  gate signs that names the promotion it follows, which nothing
+  whoever made the move signs, naming the promotion it follows, which nothing
   removes; and the seam that holds it, appending a promotion only
   after the one that promotion names and answering the chain.
 - **environment**: one target, the channel it follows, and whether it
@@ -208,7 +210,7 @@ redefine these.
 11. timber signs only in the identity of the host or the party that
     runs it, and what it signs is what that party observed: a publish
     it ran, a verdict it reached, a copy it made. It never signs in a
-    builder's, a reviewer's or a gate's name on their behalf.
+    builder's, a reviewer's or a person's name on their behalf.
 12. A claim another party made is carried as that party made it,
     signature and all, inside the carrier's own claim that says where
     it was found. The carrier never re-signs another's claim as its
@@ -256,8 +258,8 @@ redefine these.
     digest, the version, each artifact's digest and ecosystem name, and
     where each claim is attached.
 20. A publish offers; it never accepts, releases, promotes or deploys.
-    Nothing a publisher can do moves a channel or reaches an
-    environment.
+    An offer moves no channel and reaches no environment: a channel
+    moves only by a promotion of its own (32).
 144. Every publish has a link, a claim timber signs about the version's
      index (7, 11). The link names the index and the step before it, the
      landing. It names the landing by the landed revision and the digest
@@ -310,7 +312,7 @@ redefine these.
     no build, so no build verdict is asked of it: the acceptance policy
     names what a built artifact requires, its verdicts and the
     publisher's provenance, and what a rendered artifact requires, the
-    publisher's provenance alone, and the gate judges each artifact
+    publisher's provenance alone, and each apply judges each artifact
     against the claims required of artifacts made its way (25, 28). A surface shows a version's notes beside
     it and, between what an environment runs and what it should, the
     notes of every version between (98, 132); a channel's changelog is
@@ -324,46 +326,50 @@ redefine these.
 
 ### A.5 Acceptance
 
-25. An offered artifact is accepted only by the gate, and only when the
-    claims attached to it satisfy the policy for acceptance.
+25. An offered artifact is accepted only when the claims attached to it
+    satisfy the policy for acceptance, and each apply checks this before
+    it deploys (42). No key signs an acceptance, and nothing countersigns
+    a move.
 94. Nothing accepted is ever un-accepted; a version a channel leaves
     stays accepted (38).
 117. A claim that counted at acceptance keeps counting after its
     signer's identity expires (81, 94); a policy for a layout that
     requires a signature still valid when the layout renders says so,
     and refuses naming the claim.
-95. The gate judges an offered version on being told of it by a
-    publish's answer or asked by an approver or a rule the policy names,
-    under the accepting credential, in a place no offering credential
-    reaches. A publish's telling carries the digest its answer named,
-    and a name that resolves to another digest when the gate reads it is
-    unreadable naming both, before anything else is read or written.
+95. Main's CI job makes the policy's own moves of a channel, on a
+    publish's answer or on the reports that a channel an `after` makes
+    reads (91), and a person makes each move that waits on them (97). A move on a publish's answer carries
+    the digest the answer named, and a name that resolves to another
+    digest when the move reads it is unreadable naming both, before
+    anything else is read or written.
 26. Acceptance changes no bytes: the accepted artifact has the digest
-    it was offered with, and the gate's acceptance is itself a claim
-    attached to it.
-27. A party that can offer never accepts, releases or promotes: the
-    credential that offers and the credential that accepts are never
-    the same, apart from the one host 108 admits.
-96. No host that builds holds the accepting credential, apart from the
-    one host 108 admits.
-108. A policy may name one host as both the offerer and the gate of a
-    repository with one publisher; the acceptance claim then says the
-    host accepted what it offered, so a reader tells a one-host
-    acceptance from a separated one, and a policy for a channel may
-    require a separated one.
+    it was offered with, and no claim records the acceptance. Each apply
+    reads the claims and the policy (25, 29).
+27. Any host may offer, and an offer moves no channel. A build anywhere
+    but main's workflow never moves a channel, and a move that waits on
+    a person is signed only by that person.
+96. No machine holds a key that accepts or promotes. Main's CI job,
+    which built and tested the version on the repository's main branch,
+    signs a move that the policy makes, and the move counts only where
+    the forge's signed build record of the version names the workflow on
+    the repository's main branch.
+108. A repository with one publisher needs no second machine: main's
+    CI job publishes and signs each move that the policy makes, a person
+    signs each move that waits on them, and no setup needs a machine
+    that is always up.
 28. Acceptance of a version is acceptance of its index and every
     digest it names; a version one of whose artifacts is refused is
     refused whole, naming the artifact.
-29. The gate judges only by the claims attached, the landing and the
+29. Each apply judges only by the claims attached, the landing and the
     policy; it never rebuilds, never inspects bytes beyond their
     digest, and asks nothing else whether to accept.
-107. The gate reads the policy for acceptance and for a channel at the
+107. Each apply reads the policy for acceptance and for a channel at the
     governed branch's landed head at the moment it judges, so a landed
     change of policy binds every judgment after it and none before.
 30. Where the policy for a channel asks for an independent rebuild, the
     rebuild is made by a signer other than the one that made the
     offered build, from the same revision (55), and its claim says the
-    digests matched or did not. The gate counts the
+    digests matched or did not. The check counts the
     claim; it never makes the rebuild.
 112. A verifier compares the digests of outputs, since packing need not
     be reproducible (87); it compares packed artifacts as well only
@@ -390,11 +396,17 @@ redefine these.
     the channel and the tag it would share, so a component's versions
     and its channels never meet in one name wherever a store keeps both
     as tags of one repository (138, C.14).
-32. A channel moves only by a promotion, and a promotion is made only by
-    the gate, at the asking of a party the policy lets ask: a rule that
-    follows each publish, or an approver. A channel declared by hand is
-    promoted by the signers its line names as able to claim a promotion
-    (C.10), the gate of that channel.
+32. A channel moves only by a promotion, and a promotion is signed by
+    whoever makes the move: main's CI job for a move that the policy
+    makes, on each publish or on the reports that a channel an `after`
+    makes reads (91), and a person's passkey for a move that the person
+    asks for (97). Its signer is one that the channel's policy names for
+    the move's kind, and nothing countersigns it. Each promotion claim
+    names its asker's kind, a person or main's CI job, and a move that
+    the policy makes names its cause: the publish it follows, by its
+    revision and its index, or the reports it moved on, by their
+    digests. A channel declared by hand is promoted by the signers its
+    line names as able to claim a promotion (C.10).
 33. Every promotion is recorded in the ledger before the channel is
     read as moved: the channel, the version it moves from and to, who
     asked, which policy was satisfied by which claims, and when. A
@@ -410,7 +422,7 @@ redefine these.
     not the chain's head is refused (35), and two promotions naming one
     predecessor are a fork, reported and never resolved by choosing.
 109. Where a store cannot move a name against the digest it is expected
-    to be at, the gate moves the name, reads it back, and reports a name
+    to be at, whoever made the move moves the name, reads it back, and reports a name
     found elsewhere as a lost race it repairs from the ledger, never
     retried blind.
 36. A channel resolves to exactly one version for every reader (71):
@@ -442,7 +454,7 @@ redefine these.
     store: the version stays accepted and readable by digest, and only
     the channel's name has left it.
 39. Every promotion is a claim about the version it moves to, signed by
-    the gate and attached to its index, so a store that holds the
+    whoever made the move and attached to its index, so a store that holds the
     version holds the proof of each channel it was ever on.
 101. For every state a channel can be in, exactly one record is its
     source of truth; every other place that reflects it, a tag, a
@@ -460,7 +472,7 @@ redefine these.
     accepted publish and its `stable` waits for a promotion, and
     neither is read as undeclared.
 103. A version copied to another store carries every attestation
-    attached to its digests, acceptance and promotions among them (8);
+    attached to its digests, its promotions among them (8);
     a channel is the repository's, never a store's, and resolves to one
     version whichever store answers.
 104. A signer is one identity under the landing's policy and under
@@ -477,7 +489,8 @@ redefine these.
     to the one it waits on (37), and converges when an approver promotes
     it.
 97. An approval is a promotion (32): an approver's yes to an environment
-    moves the channel that environment follows, the ledger records it
+    is their passkey's signature over the move of the channel that
+    environment follows, which nothing countersigns; the ledger records it
     like every promotion, and an environment never converges on a yes
     the ledger does not hold.
 42. Converging an environment changes nothing in the store and nothing
@@ -588,8 +601,8 @@ redefine these.
     task, as a step of the repository's own workflow after the queue's
     run step, which the queue's template leaves room for and never
     names, with a credential of the job's own that writes cache entries
-    and nothing else in the store, so no job that builds can offer,
-    accept or move a name (96, core.14); which entries, the build seam
+    and nothing else in the store, so that credential can neither offer
+    nor move a name (96, core.14); which entries, the build seam
     answers (139). A publish on a host that holds none of the outputs reads them
     from the store as the cache entries whose build identities the
     landing's verdicts name, and offers those bytes; it never builds to
@@ -650,17 +663,15 @@ redefine these.
     what they should, how many are behind, how many wait on a person and
     how many cannot be read, and each repository alone at its own path
     with the whole; a pane shows the two the same way.
-129. The ledger names an asker by an identity the gate verified at the
-    moment of asking, issued by the owner's identity provider, never by
-    the asker's own word; a surface that asks on a person's behalf
-    carries the person's own token, and the gate records the person.
-    The gate refuses an asking it cannot verify and names what it could
-    not read. Where no identity provider stands, the asker recorded is
-    the signer of the host that asked, and the record says it names a
-    host and no person, so a reader tells the two apart as 108 lets a
-    reader tell a one-host acceptance. A promotion the gate makes on a
-    publish (95) records the gate's own signer as the asker and the
-    publish as its cause; an asker is always a signer, never a phrase.
+129. The ledger names an asker by the signer of its move, an identity
+    that each apply verifies, never by the asker's own word: a person by
+    their passkey, and main's CI job by the job's own signer. A surface
+    that asks on a person's behalf puts the move to the person, and the
+    person's passkey signs it. Each apply refuses a move whose signer it
+    cannot verify and names what it could not read. A promotion claim
+    names its asker's kind, a person or main's CI job, and a move that
+    the policy makes names its cause (32); an asker is always a signer,
+    never a phrase.
 
 ### A.11 What timber keeps
 
@@ -765,13 +776,13 @@ redefine these.
     is bound to, and the policy for acceptance never names a channel.
 131. **channels**: given a repository at a landed revision, the channels
     its policy declares, each with the component it belongs to (125),
-    how it moves, on each accepted publish as the gate's act (95), by a
+    how it moves, on each accepted publish by main's CI job (32), by a
     promotion alone, or bound, and the channel it is bound to where it
     is one (37, 83); a repository that declares one component has every
     channel in it. The same answer carries each given the repository has
     not switched on, marked held and naming the line that switches it on
     (C.10), apart from the channels in force, so a surface shows both
-    from one answer and no further operation exists for it. The gate and
+    from one answer and no further operation exists for it. Each move and
     the ledger learn a channel through this answer and read no key of
     the policy's file themselves.
 
@@ -901,26 +912,19 @@ redefine these.
     The same host's landing remote is
     the checkout's `origin`, or its one remote where it has no `origin`,
     and unreadable naming them where it has several and the file names
-    none. On such a host, and where the file names nothing that tells
-    the gate, the publish's own host tells the gate as its next step.
-    Where the policy names one signer for provenance and none for
-    acceptance, that signer's host is the one 108 admits, its acceptance
-    claim saying so, and `beta` moves on a laptop whose policy lists its
-    key and nothing else is written; a policy naming no signer names no
-    gate, and the publish's answer says the version is not accepted
-    until it lists one. The given signer is bound to sign only for a
+    none. On such a host a publish offers and moves no channel (20):
+    main's CI job moves a channel that the policy moves, and a person
+    moves one that waits on them (32). The given signer is bound to sign only for a
     publish or a promotion, every other command verifying alone, and a
-    given binding names itself as given in every answer about it. What
-    runs a publish after a landing is named in the file (130, C.16);
-    where the file names none, a publish runs when asked for: by a
-    person, or by the driver that submitted the work and learned it
+    given binding names itself as given in every answer about it. Main's
+    CI job runs a publish after a landing (130, C.16); elsewhere a
+    publish runs when asked for: by a person, or by the driver that submitted the work and learned it
     landed (sluice 50, 51). The landing tool itself runs nothing after
     it lands and is never asked to.
 130. The core starts nothing after a landing and nothing after an
-    offer: a publish is run by whatever the host binds to run it, the
-    gate is told by whatever the host binds to tell it, and both are
-    named in the host's bindings file (118) and nowhere in the core
-    (C.16).
+    offer: main's CI job runs the publish and signs the move that the
+    policy makes, each environment's binding names what runs its apply,
+    and the core holds no watcher and no timer (118, C.16).
 93. One conformance suite holds every profile to Parts A and B; a
     profile that fails it is not one.
 
@@ -1000,13 +1004,13 @@ and no other repository's history writes under a root one left.
 Cache entries live apart from every component, under `cache/<build>`
 repositories, one per build profile (`cache/moon`), with the build
 identity as the tag, so a credential that writes `cache/` and nothing
-else can push entries and never offer, accept or move a name (135). On GitHub's
+else can push entries and never offer or move a name (135). On GitHub's
 registry, where no token is scoped to some of an owner's packages, the
 pool's token is the job's own, given write on its repository's cache
 packages and nothing else; the publishing host makes the repository's
 component and artifact packages before the first publish, giving the
-job none, and a name the gate has not accepted is refused wherever it
-is read (95, 96; timber record 0040). An
+job none, and a version that is not accepted is refused wherever it
+is read (25; timber record 0040). An
 artifact's pointer (138), `artifact/<ecosystem>/<name>@<version>`, is the
 repository `<root>/artifact/<ecosystem>/<name>`, one space for the whole
 store and under no repository's own, so a consumer finds a pin by
@@ -1117,12 +1121,12 @@ claims each audience requires, the channels and their bindings, and the
 environments with their targets and whether each waits, or the
 environment kinds a target admits by its roster (126). Most of it is
 given: a repository that declares no component is one (123); every
-component has `beta`, moved by the gate on each accepted publish (95),
+component has `beta`, moved by main's CI job on each accepted publish (32),
 and `stable`, moved by promotion from among what `beta` has held (37),
 with no line written; the version rule is the conventional-commit rule
 unless another is named; and the given policy for a layout admits a
-version the gate accepted and no other, so a repository with no layout
-line renders accepted versions. The givens name no signer: who may claim what is the repository's file's alone (116); a file naming one signer for provenance and none for acceptance makes that signer's host the one-host gate (108, 118), and a file naming no signer names no gate. Which artifacts a claim is asked of is no author's choice, and the file carries no key for it: a verdict, a test, a review, a rebuild and a carried claim are asked of built artifacts, and the publisher's provenance, acceptance, a promotion and a layout's claims of every artifact (134). For reading, a host
+version that is accepted and no other, so a repository with no layout
+line renders accepted versions. The givens name no signer: who may claim what is the repository's file's alone (116); a signer counts for a move only where the file names it for the move's kind (32), so a signer the file names only for provenance moves no channel. Which artifacts a claim is asked of is no author's choice, and the file carries no key for it: a verdict, a test, a review, a rebuild and a carried claim are asked of built artifacts, and the publisher's provenance, a promotion and a layout's claims of every artifact (134). For reading, a host
 with no file trusts its own signer and the signers its bindings name
 (118), so a laptop consumes what it published; a repository whose file
 names signers reads under its file alone, and the host's trusted list is
@@ -1152,9 +1156,9 @@ follows each accepted publish follows the releases the version rule
 makes, and follows prereleases too only where its line says `prereleases = true`,
 which `alpha/*`'s given does. Who may ask: an
 environment with `policy = "manual"`, or a channel moved by promotion
-alone, is moved at the asking of any asker the gate verifies (129),
-unless `approvers` under it names who may, signers today and persons
-once an identity provider stands; `lts/*`'s given names no rule, so no publish and no report moves a line
+alone, is moved by a person's own signed move (97, 129), made by any
+person the policy names for a person's move unless `approvers` under
+it names who may; `lts/*`'s given names no rule, so no publish and no report moves a line
 of it, and only an asking does, which names the line. A repository
 writes `approvers` on the environment or on the channel it means, never
 on a channel the core made for an environment; the made channel takes
@@ -1173,15 +1177,8 @@ once every environment named reports it runs the version (37, 43,
 statement's channels and are read as such (131), and a reader may
 declare one by hand instead, as `[channels.<name>]` in a repository that
 declares no component and `[channels.<component>.<name>]` in one that
-does (125). A given channel, `beta` or `stable` with no line written, is promoted by the gate's signers, every one the acceptance policy lets claim acceptance (32), at the asking of an approver or the rule; a line under the channel narrows who may ask or adds a claim its versions must carry, and never widens who signs; a channel declared by hand is promoted by the signers its `require` names that may claim a promotion (32). Where the file names no signer that may claim
-acceptance, the policy answers that the host's own signer, the one it
-names for provenance, is the gate of the repository for acceptance and
-for the given channels' promotion, as the one host 108 admits, and its
-acceptance claim says so; the gate reads this from the policy's answer
-and decides nothing of it (core.7). Where the file names several
-signers for provenance and none for acceptance, 108 admits no host,
-nothing is accepted, and the refusal says so in those words: several
-publishers and no gate, name an accepting signer (58). A target's own settings, a cache's address
+does (125). A given channel, `beta` or `stable` with no line written, is moved by main's CI job for a move that the policy makes and by a person for a move that waits on them, each a signer the file names for the move's kind (32); a line under the channel narrows who may ask or adds a claim its versions must carry, and never widens who signs; a channel declared by hand is promoted by the signers its `require` names that may claim a promotion (32). Where the file names no signer for a person's move or for the
+policy's own move, no such move counts (58). A target's own settings, a cache's address
 among them, sit in the target's table and nowhere else.
 
 ### C.11 Projections
@@ -1220,8 +1217,8 @@ whose packager cannot promise it says so (87).
 | a static site (a bucket behind a distribution) | push: sync the version's bundle; current is a marker the sync writes |
 | a CloudFormation stack or StackSet | push: one stack operation on the version's template with the environment's parameters, which a StackSet carries to every stack instance it holds, a list kept outside timber; current is the stack's or the StackSet's recorded version |
 | a function | push: point the function at the version's image by digest |
-| Kubernetes | pull: the channel's tag, verified by Flux or Argo against the gate's signature; current reported by a watcher |
-| a Nix fleet | two profiles, bound by the environment (44). Push: apply runs the fleet's own deploy tool against one machine from a host that holds that machine's key, and report is what the machine answers after, a claim the host that ran the apply signs as what it observed (11); current is the closure the machine runs. Pull: each machine, on its own timer, reads its channel's tag in the store with its own credential, verifies the gate's claim, realises the version's store paths from the cache and switches; the system profile is its marker (119) and its report a claim it signs. The push profile comes first and the pull profile replaces it machine by machine |
+| Kubernetes | pull: the channel's tag, verified by Flux or Argo against the promotion's signature; current reported by a watcher |
+| a Nix fleet | two profiles, bound by the environment (44). Push: apply runs the fleet's own deploy tool against one machine from a host that holds that machine's key, and report is what the machine answers after, a claim the host that ran the apply signs as what it observed (11); current is the closure the machine runs. Pull: each machine, on its own timer, reads its channel's tag in the store with its own credential, verifies the promotion's claim, realises the version's store paths from the cache and switches; the system profile is its marker (119) and its report a claim it signs. The push profile comes first and the pull profile replaces it machine by machine |
 | a Nix binary cache (Attic, Cachix) | push: the version's store paths pushed to the cache, with the cache's own credential |
 | a GitHub release | push: the release of the version's tag made or updated, its notes (134) as the release's text and the version's artifacts the policy names as its assets, with the target's own credential; current is the release GitHub marks latest |
 | an observability backend's dashboards (Dash0) | push: apply runs the backend's own CLI, `dash0 apply`, on each dashboard file the version holds, by its fixed identifier, into the dataset at the API the environment's table names, `api` and `dataset`, and removes each dashboard an earlier version applied that this one does not hold, never one timber did not apply; the token is the host's credential the table names (118), handed to the CLI by its path, `--auth-token-file`, every other setting by its flag, with a configuration folder of the run's own, so no profile or `DASH0_*` variable of the host's is read; current is the version the dataset's dashboards were last applied from, which apply records with them |
@@ -1248,8 +1245,8 @@ Dash0's removes the dashboards a later version no longer holds.
 One ref per channel in the repository, `refs/timber/ledger/<channel>`,
 or `refs/timber/ledger/<component>/<channel>` where the repository
 declares components (125), each commit holding one promotion claim; `append` is a push that fast-
-forwards, and a push the remote refuses is a predecessor that is not the head, read again and answered naming the head where it moved, or the remote's own refusal in its words where it did not (59). The gate's own identity pushes, and no device that asks for a
-promotion commits anything. Asking reads the refs the repository holds,
+forwards, and a push the remote refuses is a predecessor that is not the head, read again and answered naming the head where it moved, or the remote's own refusal in its words where it did not (59). Whoever made the move pushes the commit that holds
+its claim. Asking reads the refs the repository holds,
 fetched where the remote answers, a fetch being a read of the remote
 into the repository's own copy, and answers from the refs as last
 fetched where it does not, saying when (60).
@@ -1259,7 +1256,7 @@ fetched where it does not, saying when (60).
 The chain as the promotion claims attached to the versions they move
 to, walked by predecessor from the channel's tag, `channel/<channel>`,
 or `channel/<component>/<channel>` where the repository declares
-components (125), for a store the operator can trust to retain them: a registry whose retention rules expire untagged artifacts by age is not one. A move the store refuses leaves the claim attached before it, which a later walk reports as the fork it is (105), so a store whose names take no condition serves one gate, and two gates share a chain through the git ref (C.13). Asking reads the chain
+components (125), for a store the operator can trust to retain them: a registry whose retention rules expire untagged artifacts by age is not one. A move the store refuses leaves the claim attached before it, which a later walk reports as the fork it is (105), so a store whose names take no condition serves a chain that one host appends to, and several hosts share a chain through the git ref (C.13). Asking reads the chain
 from the store where it answers and from the chain the host last read
 where it does not, saying when (60, 61).
 
@@ -1275,34 +1272,39 @@ projections (101).
 ### C.16 What turns the wheel
 
 Not a seam: the core calls none of these, and each is named in the
-host's bindings file (130), as a `[gate]` table naming the host's own publish step or a job outside timber, in the operator's words, which timber carries as written and runs nothing for; a file with no such table names the publish step (118). A push event a forge delivers to a job,
-which runs the publish confined with the job's own identity as its
-signer; the driver that submitted the work and waited on its landing,
+host's bindings file or the repository's own workflow (130); the core
+holds no watcher and no timer. A push event a forge delivers to
+main's CI job, which runs the publish confined with the job's own
+identity as its signer and signs the move that the policy makes; the
+cloud's workflow dispatch on each report, or the repository's scheduled
+pipeline where the cloud starts nothing, which starts the job that
+moves a channel an `after` makes (91); the cloud's workflow dispatch of
+the job timber's setup writes, whose one step, timber's own action,
+applies an environment that the repository's CI deploys; the driver that submitted the work and waited on its landing,
 running the publish as its next step (sluice 50, 51); a watcher of the
 landing's records on a host; a control plane that hears of the landing
 from the host's runner and launches a kind that publishes there, once
 per landing, as Boomdrive Cloud does in every deployment (Boomdrive
-Cloud's roadmap 2.17); a store's own event delivered to the gate;
-a person at a surface, or a program that asks as one. Never a hook in
+Cloud's roadmap 2.17); a person at a surface, or a program that asks as one. Never a hook in
 the landing tool: the merge queue lands and decides nothing more, and
 nothing it runs after a landing publishes, so a landing's tool never
 knows timber (sluice 1, 10, 122; timber record 0005). An approval is the last of these: the core never asks a person
 anything, it answers which environments wait on one (98); a program
 that watches that answer puts the question where the person is, a
-queue of theirs, a hosted timber, Boomdrive, and on their yes promotes
-as them (97, 129). Which program is the operator's choice and no seam.
+queue of theirs, a hosted timber, Boomdrive, and the person's yes is
+their passkey's signature over the move (97, 129). Which program is the operator's choice and no seam.
 
 ### C.17 The setups
 
 Two setups keep one store, one ledger and one policy, each the owner's:
 
-| setup | what accepts a version and moves a channel | who says yes to a promotion the policy holds for a person | where that promotion's question is put |
+| setup | what checks a version and moves a channel | who says yes to a promotion the policy holds for a person | where that promotion's question is put |
 |---|---|---|---|
-| on its own | the gate, by the repository's policy (25, 32) | the person, as an approver (97) | nowhere: the person, or their own agent's session, reads which environments wait on them and asks for the promotion as them (98, 129) |
-| with Boomdrive | the gate, by the same policy | the same person | on Boomdrive's rail, from which Boomdrive asks for the promotion as the person on their yes, carrying their own token (129, C.16) |
+| on its own | each apply, by the repository's policy (25); main's CI job moves a channel the policy moves, and a person one that waits on them (32) | the person, as an approver, with their passkey (97) | nowhere: the person reads which environments wait on them, alone or in their own agent's session, and signs the move (98, 129) |
+| with Boomdrive | the same, by the same policy | the same person | on Boomdrive's rail, where the person's yes is their passkey's signature over the move (129, C.16) |
 
-In both setups a publish offers to the store the host binds, the gate
-appends each promotion to the ledger the host binds (118), and each
+In both setups a publish offers to the store the host binds, whoever
+makes a move appends its promotion to the ledger the host binds (118), and each
 environment converges on what its channel names (40). Going from one
 setup to the next changes only which program puts a promotion's
 question to the person, the operator's choice and no seam (C.16). The
@@ -1316,8 +1318,10 @@ decision #46, accepted by the user on 2026-11-11).
 
 - **I1.** Bytes never change, and every pointer resolves to a digest
   before anything acts (1, 2, 3).
-- **I2.** Offering is never trusting: a publish offers, only the gate
-  accepts, and only a promotion moves a channel (20, 25, 32).
+- **I2.** Offering is never trusting: any host may offer, and an offer
+  moves no channel; a build anywhere but main's workflow never moves a
+  channel, and a move that waits on a person is signed only by that
+  person (20, 27, 32).
 - **I3.** The bytes that passed the checks are the bytes that run:
   what is offered is what the landing's verdicts name, and nothing
   after the offer builds (15, 26, 42).
@@ -1370,8 +1374,8 @@ The rest of the stack, which a model builds on unless it says why not:
 - An attestation is an in-toto statement in a DSSE envelope, the form
   sluice signs its verdicts in, so one verifier reads both. The
   catalogue of claim kinds (141) is in-toto's catalogue of predicates:
-  a provenance is SLSA's Provenance, an acceptance and a rebuild are
-  SLSA's Verification Summary Attestation, and a test is in-toto's Test
+  a provenance is SLSA's Provenance, a rebuild is SLSA's Verification
+  Summary Attestation, and a test is in-toto's Test
   Result; a review, a promotion, a report and a carried claim are
   timber's own.
 - The build is moon, the landing is sluice, and the join between a
@@ -1383,9 +1387,9 @@ The rest of the stack, which a model builds on unless it says why not:
   before anything is offered.
 - The store is an OCI registry; on a developer's host, an OCI layout on
   disk synced to one.
-- The ledger is a git ref the gate pushes, and the same claims are
-  attached in the store; the store alone holds the ledger only where it
-  retains referrers.
+- The ledger is a git ref, each claim pushed by whoever made the move,
+  and the same claims are attached in the store; the store alone holds
+  the ledger only where it retains referrers.
 - Signing is a key in a key service or a host key first, keyless once a
   private issuer stands.
 - Five surfaces answer from one core: a command line; a web page the
@@ -1423,19 +1427,21 @@ fleet's cache holds its paths (rule core.70).
   the publisher's answer names every digest. No channel moved.
 - **S2.** The same publisher publishes the same revision again. Nothing
   is written, and the answer names the same index.
-- **S3.** The gate reads the offered index, finds the provenance from
-  the fleet's signer and the verdicts from the host's signer the policy
-  requires, and accepts it. The acceptance is attached; the bytes are
-  the ones offered. The beta channel moves to the version, and the
-  ledger holds the move before any consumer reads beta.
+- **S3.** Main's CI job reads the offered index, finds the provenance
+  from the fleet's signer and the verdicts from the host's signer the
+  policy requires, and the forge's signed build record naming main's
+  workflow, and signs beta's move to the version, naming the publish as
+  its cause. No claim records the acceptance; the bytes are the ones
+  offered. The ledger holds the move before any consumer reads beta.
 - **S4.** A consumer on a laptop asks for its repository's lockfile's
   versions. The layouts fill with those versions and no other; the
   client installs with no change to its configuration beyond the one
   that names the layout; the lockfile names no host.
 - **S5.** A version is offered with a verdict signed by a signer the
-  policy does not name. The gate refuses it naming that claim, nothing
+  policy does not name. A move to it is refused naming that claim, nothing
   moves, and the version stays readable by digest as offered.
-- **S6.** An approver promotes a version to stable. The policy requires
+- **S6.** An approver moves stable to a version, signing the move with
+  their passkey. The policy requires
   a rebuild by a second signer; a peer host rebuilt it with no shared
   cache and attached a claim that the digests matched. The move is
   recorded, stable moves, and every environment that follows stable and
@@ -1447,9 +1453,9 @@ fleet's cache holds its paths (rule core.70).
 - **S8.** stable is moved back to the previous version. The ledger
   holds both moves; the newer version is still accepted and readable;
   the environments converge back.
-- **S9.** A build host's credential is stolen. The thief can offer and
-  write cache entries, and can neither accept, promote nor reach an
-  environment; what it offered sits unaccepted and attributable.
+- **S9.** A build host's credential outside main's workflow is stolen.
+  The thief can offer and write cache entries; what it offered moves no
+  channel, reaches no environment, and sits attributable to its offerer.
 - **S10.** The store is unreachable. Asking what timber holds
   answers from what it keeps; a layout answers what it holds and when
   it was rendered; nothing is reported as refused.
@@ -1476,8 +1482,8 @@ fleet's cache holds its paths (rule core.70).
 - **S16.** One environment waits on an approver, and a second comes
   after it. An approver's yes moves the first environment's channel,
   and the second's channel does not move. The first converges and its
-  report names the version; the gate then moves the second's channel to
-  that version, and the second converges. The first's channel is moved
+  report names the version; main's CI job then moves the second's
+  channel to that version, naming the first's report as its cause, and the second converges. The first's channel is moved
   back, and the first converges back and reports it; the second's
   channel follows it back. The second's channel is never moved to a
   version the first did not last report it runs (37, 41, 43, 91, 97,
