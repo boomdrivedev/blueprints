@@ -133,25 +133,61 @@ In the cloud, a note becomes a capture that reaches millpond, as any
 words do. For `boom page` alone, your proposal of 2026-12-07: "maybe the
 goal is that agents are running the Boom page and there's a way to click
 a 'You're done' button. That sends an exit through the CLI, and the
-agent then continues on and processes the note."
+agent then continues on and processes the note." You asked for it
+designed, not passed through.
+
+### The mechanism
+
+Three things must happen. You say your round on a version is over. That
+fact is kept. The work that wrote the page wakes and reads your notes.
+The work is an elaboration: a flume place whose last stage proposes
+claims and waits for your accept. While it waits, flume hibernates the
+stage: it ends the agent and keeps its session. So the agent is often
+not running when you write. A process that the agent started, such as
+`boom page`, ends with it. The fact must therefore live in Boom's log,
+where any reader finds it, and never only in a process
+(principle 5).
 
 ```mermaid
 sequenceDiagram
-  participant Agent
-  participant Page as boom page
   participant You
-  Agent->>Page: boom page name, waits in the background
-  You->>Page: notes, accept or reject
-  You->>Page: Done
-  Page-->>Agent: exits, printing each note, accept and reject
-  Agent->>Agent: answers each note with a new version
+  participant Page as boom page
+  participant Log as Boom's log
+  participant Flume as flume
+  participant Agent as the elaboration's agent
+  You->>Page: notes, each kept as you write it
+  You->>Page: Send 2 notes
+  Page->>Log: notes sent, naming the version and each note
+  Flume->>Log: reads the entry for a place that waits on that version
+  Flume->>Agent: resumes the stage, the notes as its message
+  Agent->>Log: a new version that answers each note
 ```
+
+1. **Send is your Done.** Under each version, the page has three ends of
+   a round: Accept with your key, Reject, and Send *n* notes. Each note
+   is kept in the log as you write it, marked unsent on the page. Send
+   writes one entry, with your name and no key, as a note is written: it
+   names the version and each note it sends. `boom send` does the same
+   from a terminal.
+2. **`boom wait` reads it.** `boom wait <name>@<version>` returns when
+   that version is accepted, rejected or sent back, and prints which,
+   with each note. Like `sluice wait`, it gives up after its time and
+   says to run it again. Any agent in any terminal waits this way, and it
+   works however you opened the page.
+3. **flume resumes the elaboration.** flume reads the same entry for a
+   place whose stage waits on that version, the place that the version's
+   origin names. It resumes the stage with your notes as its message. So
+   a note reopens the elaboration even after its agent has stopped, as
+   `a-note-on-a-narrative-reopens-the-elaboration-that-made-it` says.
+
+The page's own process carries nothing: closing the tab, or the page
+stopping when idle, loses no note and sends none.
 
 | Option | How it works | Cost |
 |---|---|---|
-| **Done ends `boom page`** (recommended) | The agent runs `boom page` and waits on it. Done on the page ends the command, which prints what you did there: each note with its paragraph, each accept and each reject. Closing the tab ends it when it sits idle, the same way. | A Done button and a summary on exit. The agent's harness must wake it when a command ends, as Claude Code does. |
-| A separate `boom wait` | The page stays up, and `boom wait` returns at the first note or accept. | You get no "I'm done" of your own: the agent wakes at your first note, while you still read. |
-| Boom tells the agent | Boom sends each note to the agent's session. | Boom calls another tool, which the family's principles rule out. |
+| **Send writes an entry; `boom wait` and flume read it** (recommended) | As above. | Boom: the Send entry, `boom send`, `boom wait` and the page's three ends. flume: a stage that waits on a version reads Boom's log and resumes. Boom's skill for writing pages tells the agent to wait with `boom wait`. |
+| Done ends `boom page`, and its exit wakes the agent | The agent starts `boom page` and waits on the process. Done ends it, printing your notes. | The least to build. It works only while the agent that started the page still runs on that host. A hibernated stage, a page you opened yourself, or a page that stopped when idle loses the round. |
+| Each note wakes the agent | No Send: `boom wait` returns at your first note. | No new act, but the agent starts its next version while you still read and write. |
 
 ## What the talk settled
 
