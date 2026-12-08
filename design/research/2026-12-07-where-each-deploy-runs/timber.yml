@@ -1,0 +1,56 @@
+# Example of option 1, GitHub Actions through timber's own job: the job
+# timber's setup writes at .github/workflows/timber.yml, here in
+# boomdrivedev/boomdrive-cloud. Any repository whose environments say
+# `runs = { ci = "github-actions" }` has this one job.
+#
+# While an environment does not report running the version its channel
+# names, the cloud starts this job by GitHub's workflow dispatch, on main,
+# naming the environment and the version. The cloud decides when the job
+# runs, never what it deploys. timber's own action reads the channel and
+# checks the move's signature. Then it hands each credential over as a
+# file, applies the environment where it does not run the version already,
+# and signs the report with the job's own identity.
+#
+#   workflow_dispatch  https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch
+#   its inputs         https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onworkflow_dispatchinputs
+#   the dispatch call  https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event
+#   concurrency        https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency
+
+name: timber
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: The timber environment to apply
+        type: environment
+        required: true
+      version:
+        description: The version the environment's channel names
+        type: string
+        required: true
+
+# One apply of an environment at a time; none is cancelled. A start that
+# comes while one runs waits, in place of any other that waits, and then
+# finds nothing to do if the first applied the same version.
+concurrency:
+  group: timber-${{ inputs.environment }}
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    # GitHub's environment of the same name holds that environment's
+    # secrets alone.
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+      # The job's own identity, which signs its report.
+      id-token: write
+    steps:
+      - uses: boomdrivedev/timber-action@v1
+        with:
+          environment: ${{ inputs.environment }}
+          version: ${{ inputs.version }}
+          credentials: |
+            onepassword=${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}

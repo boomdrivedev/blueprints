@@ -1,12 +1,13 @@
 # Example of option 7, Kubernetes with Argo CD: the Argo CD objects in the
 # repository that configures the production cluster's Argo CD (for example
 # acme/fleet, argocd/). They apply the deploy repository's production/ path
-# only when the gate signed its head commit.
+# only when the head commit carries the signature of the GnuPG key timber's
+# job holds.
 #
 # shop-production applies production/, which holds one Application, shop
-# (production-shop.yaml). The project requires the gate's GnuPG signature on
-# the deploy repository's commits; it requires none on the OCI artifact,
-# which shop pulls by the digest the signed commit names.
+# (production-shop.yaml). The project requires that key's signature on the
+# deploy repository's commits; it requires none on the OCI artifact, which
+# shop pulls by the digest the signed commit names.
 #
 #   Source integrity, GnuPG  https://argo-cd.readthedocs.io/en/stable/user-guide/source-integrity-git-gpg/
 #   Projects                 https://argo-cd.readthedocs.io/en/stable/user-guide/projects/
@@ -59,7 +60,7 @@ spec:
       prune: true
       selfHeal: true
 ---
-# The gate's GnuPG public key, by its key ID.
+# The public half of the GnuPG key timber's job signs with, by its key ID.
 apiVersion: v1
 kind: ConfigMap
 metadata:

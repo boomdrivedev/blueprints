@@ -3,9 +3,10 @@
 #
 # The version holds the root module and its lock file as the checks built
 # them, one file artifact. Each environment names the terraform adapter and
-# its settings, and no command line. Its binding here is "ci", the same job
-# as boomdrive-cloud's deploy.yml. The adapter runs the same under a kind
-# on a host of the drive (option 2) or on the operator's own clock (option 3).
+# its settings, and no command line. Its binding here is
+# { ci = "github-actions" }, the same timber.yml job as boomdrive-cloud's.
+# The adapter runs the same under { kind = "timber/apply" } (option 2) or a
+# schedule (option 3).
 
 [[component]]
 name = "network"
@@ -18,36 +19,40 @@ prefix = "network-v"
 [build.outputs.module]
 task = "network:module"
 
-[signers.gate]
-ssh = "ssh-ed25519 GGGG… gate@deneb"
-kinds = ["acceptance", "promotion"]
+# main's CI job, by its workflow identity on main: it builds and tests each
+# version, publishes it and moves beta.
+[signers.main]
+keyless.issuer = "https://token.actions.githubusercontent.com"
+keyless.identity = "https://github.com/acme/network/.github/workflows/ci.yml@refs/heads/main"
+kinds = ["provenance", "promotion"]
 
-[signers.deneb]
-ssh = "ssh-ed25519 DDDD… host@deneb"
-kinds = ["provenance"]
-
+# A person, by their security key.
 [signers.chuck]
 passkey = "chuck@acme"
 kinds = ["promotion"]
 
-[signers.ci-staging]
-ssh = "ssh-ed25519 SSSS… ci@staging"
+# timber's job signs the report of each apply it runs, with its own identity.
+[signers.timber-job]
+keyless.issuer = "https://token.actions.githubusercontent.com"
+keyless.identity = "https://github.com/acme/network/.github/workflows/timber.yml@refs/heads/main"
 kinds = ["report"]
 
-[signers.ci-production]
-ssh = "ssh-ed25519 PPPP… ci@production"
-kinds = ["report"]
+[channels.network.beta]
+moved_by = ["main"]
+require = [{ kind = "provenance", signers = ["main"] }]
 
-[acceptance]
-require = [{ kind = "provenance", signers = ["deneb"] }]
+[channels.network.stable]
+moved_by = ["chuck"]
+bound_to = "beta"
 
 [environments.network.staging]
 channel = "beta"
-runs = "ci"
+runs = { ci = "github-actions" }
 
-# Paths are inside the version's files. Each credential is the name the
-# host's bindings give a file; timber hands its path to Terraform in the
-# variable named here.
+# Paths are inside the version's files. Each credential is named here and
+# held where the apply runs: in timber's job, the action writes it to a
+# file from the secret of GitHub's environment of the same name. timber
+# hands that file's path to Terraform in the variable named here.
 [environments.network.staging.target.terraform]
 module = "infra/network"
 backend = "infra/network/backend/staging.hcl"
@@ -56,10 +61,7 @@ credentials = { AWS_SHARED_CREDENTIALS_FILE = "network-staging-aws" }
 
 [environments.network.production]
 channel = "stable"
-policy = "manual"
-approvers = ["chuck"]
-after = ["staging"]
-runs = "ci"
+runs = { ci = "github-actions" }
 
 [environments.network.production.target.terraform]
 module = "infra/network"

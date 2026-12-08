@@ -1,10 +1,10 @@
-# Example of option 7, Kubernetes with Argo CD: the one file the gate's host
+# Example of option 7, Kubernetes with Argo CD: the one file timber's job
 # writes in the deploy repository, acme/shop-deploy, at production/shop.yaml.
 #
-# The host commits it each time production's channel moves, signed with the
-# gate's GnuPG key. It names the version's manifests artifact by digest, so
-# the signed commit fixes the bytes Argo CD pulls. Only targetRevision
-# changes from one commit to the next.
+# The job commits it when it applies a move of production's channel, signed
+# with the GnuPG key the job holds. It names the version's manifests
+# artifact by digest, so the signed commit fixes the bytes Argo CD pulls.
+# Only targetRevision changes from one commit to the next.
 #
 #   OCI sources  https://argo-cd.readthedocs.io/en/stable/user-guide/oci/
 

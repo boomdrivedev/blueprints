@@ -1,12 +1,16 @@
-# Example of option 3, Dagu on its own clock: the DAG that converges the
-# close's accounting system. It lives in the fleet's flake, swancloud, and
-# reaches the shared Dagu guest by Nix (Paymaster records 30 and 41).
+# Example of option 3, Dagu on the operator's own clock: the DAG that runs
+# timber's apply for the close's accounting system. It lives in the fleet's
+# flake, swancloud, and reaches the shared Dagu guest by Nix (Paymaster
+# records 30 and 41).
 #
-# Every five minutes its one step runs `timber apply zoho` in the guest's
-# checkout of close. timber compares the head of zoho's channel with what
-# Paymaster's ledger records, and does nothing when they agree. Otherwise
-# it verifies the figure set's claims and runs Paymaster's pass over its
-# acts. The DAG holds no logic and no secret value (Paymaster record 18).
+# Dagu holds Paymaster's credentials and runs the apply, the same role
+# GitHub Actions plays for option 1. Every five minutes its one step runs
+# `timber apply zoho` in the guest's checkout of close. timber compares the
+# figure set the close names with what Paymaster's ledger records, and does
+# nothing when they agree. Otherwise it checks the operator's signature on
+# the move and runs Paymaster's pass over the figure set's acts. The DAG
+# holds no logic and no secret value (Paymaster record 18), and a missed
+# run is made up by the next (Paymaster record 42).
 #
 # Written to Dagu 2's DAG reference: https://docs.dagu.sh/reference/yaml
 

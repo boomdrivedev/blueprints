@@ -17,34 +17,39 @@ prefix = "network-v"
 [build.outputs.module]
 task = "network:module"
 
-[signers.gate]
-ssh = "ssh-ed25519 GGGG… gate@deneb"
-kinds = ["acceptance", "promotion"]
+# main's CI job, by its workflow identity on main: it builds and tests each
+# version, publishes it and moves beta.
+[signers.main]
+keyless.issuer = "https://token.actions.githubusercontent.com"
+keyless.identity = "https://github.com/acme/network/.github/workflows/ci.yml@refs/heads/main"
+kinds = ["provenance", "promotion"]
 
-[signers.deneb]
-ssh = "ssh-ed25519 DDDD… host@deneb"
-kinds = ["provenance"]
-
+# A person, by their security key.
 [signers.chuck]
 passkey = "chuck@acme"
 kinds = ["promotion"]
 
-[signers.ci-production]
-ssh = "ssh-ed25519 PPPP… ci@production"
+# timber's job signs the report of each apply it runs, with its own identity.
+[signers.timber-job]
+keyless.issuer = "https://token.actions.githubusercontent.com"
+keyless.identity = "https://github.com/acme/network/.github/workflows/timber.yml@refs/heads/main"
 kinds = ["report"]
 
-[acceptance]
-require = [{ kind = "provenance", signers = ["deneb"] }]
+[channels.network.beta]
+moved_by = ["main"]
+require = [{ kind = "provenance", signers = ["main"] }]
+
+[channels.network.stable]
+moved_by = ["chuck"]
 
 [environments.network.production]
 channel = "stable"
-policy = "manual"
-approvers = ["chuck"]
-runs = "ci"
+runs = { ci = "github-actions" }
 
 # The workspace is API-driven: it is linked to no repository, so only the
-# uploads timber makes start its applies. credential is the name the host's
-# bindings give the file that holds a team token of the workspace's team.
+# uploads timber makes start its applies. credential names the file that
+# holds a team token of the workspace's team, which timber's action writes
+# from the secret of GitHub's environment of the same name.
 [environments.network.production.target.hcp_terraform]
 organization = "acme"
 workspace = "network-production"

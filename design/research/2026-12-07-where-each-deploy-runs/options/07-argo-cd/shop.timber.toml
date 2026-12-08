@@ -1,14 +1,16 @@
 # Example of option 7, Kubernetes with Argo CD: the .config/timber.toml of
-# the same shop repository as option 6, deployed by Argo CD instead of Flux.
+# the same shop repository as option 6, acme/shop, deployed by Argo CD
+# instead of Flux.
 #
 # Argo CD checks no signature on an OCI artifact. It checks GnuPG
-# signatures on git commits. So each time the gate moves production's
-# channel, its host commits one file to the environment's path in a deploy
-# repository, signed with the gate's GnuPG key. The file is an Argo CD
-# Application that names the version's manifests artifact by digest
-# (production-shop.yaml beside this file). Argo CD applies that commit only
-# when the gate's key signed it, then pulls the artifact by the digest the
-# commit names. timber starts nothing.
+# signatures on git commits. So production's adapter is a pointer into a
+# deploy repository: timber's job checks the move, then commits one file to
+# the environment's path in acme/shop-deploy, signed with a GnuPG key the
+# job holds. The file is an Argo CD Application that names the version's
+# manifests artifact by digest (production-shop.yaml beside this file).
+# Argo CD applies that commit only when that key signed it, then pulls the
+# artifact by the digest the commit names. The job then reads what Argo CD
+# synced, with a token that only reads.
 
 [[component]]
 name = "shop"
@@ -19,32 +21,38 @@ prefix = "shop-v"
 [build.outputs.manifests]
 task = "shop:manifests"
 
-# The gate's GnuPG key is the host's, beside its SSH key. No signer's table
-# names it: Argo CD checks it, and timber does not.
-[signers.gate]
-ssh = "ssh-ed25519 GGGG… gate@deneb"
-kinds = ["acceptance", "promotion"]
-
-[signers.deneb]
-ssh = "ssh-ed25519 DDDD… host@deneb"
-kinds = ["provenance", "report"]
+[signers.main]
+keyless.issuer = "https://token.actions.githubusercontent.com"
+keyless.identity = "https://github.com/acme/shop/.github/workflows/ci.yml@refs/heads/main"
+kinds = ["provenance", "promotion"]
 
 [signers.chuck]
 passkey = "chuck@acme"
 kinds = ["promotion"]
 
-[acceptance]
-require = [{ kind = "provenance", signers = ["deneb"] }]
+[signers.timber-job]
+keyless.issuer = "https://token.actions.githubusercontent.com"
+keyless.identity = "https://github.com/acme/shop/.github/workflows/timber.yml@refs/heads/main"
+kinds = ["report"]
+
+[channels.shop.beta]
+moved_by = ["main"]
+require = [{ kind = "provenance", signers = ["main"] }]
+
+[channels.shop.stable]
+moved_by = ["chuck"]
 
 [environments.shop.production]
 channel = "stable"
-policy = "manual"
-approvers = ["chuck"]
-runs = "self"
+runs = { ci = "github-actions" }
 
-# deploy_repository and path: where the gate's host commits the Application.
-# credential: an argocd configuration file that holds a read-only account's
-# token, which the watcher hands to `argocd app get` with --config.
+# deploy_repository and path: where the job commits the Application.
+# commit_credential: a deploy key that may push to that repository.
+# signing_credential: the GnuPG key that signs the commit, whose public half
+# Argo CD's project requires. read_credential: an argocd configuration
+# file holding a read-only account's token, handed to `argocd app get` with
+# --config. timber's action writes each from the secrets of GitHub's
+# environment of the same name.
 [environments.shop.production.target.argocd]
 registry = "ghcr.io"
 repository = "acme/shop-manifests"
@@ -52,4 +60,6 @@ deploy_repository = "git@github.com:acme/shop-deploy.git"
 path = "production"
 server = "argocd.acme.internal"
 application = "shop"
-credential = "shop-production-argocd-read"
+commit_credential = "shop-deploy-push"
+signing_credential = "shop-deploy-gpg"
+read_credential = "shop-production-argocd-read"
