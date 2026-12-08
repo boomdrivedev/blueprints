@@ -136,58 +136,74 @@ a 'You're done' button. That sends an exit through the CLI, and the
 agent then continues on and processes the note." You asked for it
 designed, not passed through.
 
-### The mechanism
+### The flow, from a meeting to a proposal you accept
 
-Three things must happen. You say your round on a version is over. That
-fact is kept. The work that wrote the page wakes and reads your notes.
-The work is an elaboration: a flume place whose last stage proposes
-claims and waits for your accept. While it waits, flume hibernates the
-stage: it ends the agent and keeps its session. So the agent is often
-not running when you write. A process that the agent started, such as
-`boom page`, ends with it. The fact must therefore live in Boom's log,
-where any reader finds it, and never only in a process
-(principle 5).
+A Boom page is one step of a longer flow. Outside the cloud, the tools
+run on one host and meet by calls. Read on 2026-12-07 from Boom and the
+requirements of millpond and eddy; each step says whether it is built,
+decided or proposed.
 
 ```mermaid
-sequenceDiagram
-  participant You
-  participant Page as boom page
-  participant Log as Boom's log
-  participant Flume as flume
-  participant Agent as the elaboration's agent
-  You->>Page: notes, each kept as you write it
-  You->>Page: Send 2 notes
-  Page->>Log: notes sent, naming the version and each note
-  Flume->>Log: reads the entry for a place that waits on that version
-  Flume->>Agent: resumes the stage, the notes as its message
-  Agent->>Log: a new version that answers each note
+flowchart TB
+  meeting["Meeting<br/>eddy fetches the transcript"] --> capture["Capture<br/>millpond keeps it once"]
+  capture --> signals["Signals<br/>a reader reads them"]
+  signals -->|"the keeper's rule"| elaboration["Elaboration<br/>a flume place"]
+  signals -->|"curation, your yes"| elaboration
+  elaboration --> proposal["Proposal<br/>a narrative and its claims in Boom"]
+  proposal --> waiting["Waiting on you<br/>the stage sleeps"]
+  waiting -->|"Accept, your key"| done["Stage done<br/>the place lands its page"]
+  waiting -->|"Send back, your key"| round["Next round<br/>your notes as its words"]
+  round --> proposal
+  waiting -->|"Drop"| dropped["Place dropped"]
 ```
 
-1. **Send is your Done.** Under each version, the page has three ends of
-   a round: Accept with your key, Reject, and Send *n* notes. Each note
-   is kept in the log as you write it, marked unsent on the page. Send
-   writes one entry, with your name and no key, as a note is written: it
-   names the version and each note it sends. `boom send` does the same
-   from a terminal.
-2. **`boom wait` reads it.** `boom wait <name>@<version>` returns when
-   that version is accepted, rejected or sent back, and prints which,
-   with each note. Like `sluice wait`, it gives up after its time and
-   says to run it again. Any agent in any terminal waits this way, and it
-   works however you opened the page.
-3. **flume resumes the elaboration.** flume reads the same entry for a
-   place whose stage waits on that version, the place that the version's
-   origin names. It resumes the stage with your notes as its message. So
-   a note reopens the elaboration even after its agent has stopped, as
-   `a-note-on-a-narrative-reopens-the-elaboration-that-made-it` says.
+1. **Meeting to capture.** eddy fetches the meeting's transcript and
+   hands it to millpond's intake. millpond keeps it once as a capture,
+   its raw material on the host, and a reader reads it into signals.
+   Decided in eddy's and millpond's requirements.
+2. **Signals to an elaboration.** A rule of the inbox's keeper that
+   matches the meeting, such as its attendees, launches a research kind
+   through flume with no question to you. Or curation proposes an
+   intent, and your yes routes it. Decided:
+   `millponds-rules-launch-through-flume-and-the-board-shows-the-update-ladder`.
+3. **The elaboration proposes.** The research kind's last stage proposes
+   a narrative and its claims to Boom. The place is their origin, and
+   their provenance names the signals. Decided:
+   `an-elaboration-is-a-flume-kind-that-proposes-claims-to-boom`. Not
+   built: flume's main reads no stage that proposes.
+4. **Waiting on you.** The stage waits, and flume puts its agent to
+   sleep: the agent stops and its session is kept. Built. Without the
+   cloud, the proposal is a batch under Waiting on you in `boom page`,
+   and a notice links there. Decided:
+   `a-waiting-proposal-is-a-card-on-the-rail`.
+5. **Your round ends three ways.** You read the page and write notes on
+   its paragraphs. Then you accept, send it back, or drop it. Accept
+   signs the batch, and the stage is done. Send back signs a rejection
+   that carries your notes, and flume runs the stage again with your
+   notes as its words, so the agent wakes in its own session. Drop
+   withdraws the proposals, and flume drops the place. Decided:
+   `an-elaboration-is-a-flume-kind-that-proposes-claims-to-boom`, and
+   millpond's requirement that a conclusion sent back leaves its send
+   open for the next round.
+6. **flume reads your act.** flume, not the page and not the agent,
+   reads Boom's log for the act on the versions its stage proposed. It
+   reads by a call on the host, at its pass, so a sleeping agent loses
+   nothing. With the cloud attached, the same act reaches flume through
+   the stores the cloud syncs, and the card on the rail is the page.
 
-The page's own process carries nothing: closing the tab, or the page
-stopping when idle, loses no note and sends none.
+So your Done is **Send back**: the end of a round that sends your notes
+to the work that wrote the page. It is an act of yours in Boom's log,
+signed with your key as an accept is, and the tool that runs the work
+reads it.
 
-| Option | How it works | Cost |
+### What stands between today and this flow
+
+| Gap | Today | Proposed |
 |---|---|---|
-| **Send writes an entry; `boom wait` and flume read it** (recommended) | As above. | Boom: the Send entry, `boom send`, `boom wait` and the page's three ends. flume: a stage that waits on a version reads Boom's log and resumes. Boom's skill for writing pages tells the agent to wait with `boom wait`. |
-| Done ends `boom page`, and its exit wakes the agent | The agent starts `boom page` and waits on the process. Done ends it, printing your notes. | The least to build. It works only while the agent that started the page still runs on that host. A hibernated stage, a page you opened yourself, or a page that stopped when idle loses the round. |
-| Each note wakes the agent | No Send: `boom wait` returns at your first note. | No new act, but the agent starts its next version while you still read and write. |
+| The page ends no round | Notes are entries with no key, and nothing turns them into a send back. | Under each batch, the page shows Accept, Send back with *n* notes, and Drop. Send back signs one rejection that names each open note, with one touch of your key. |
+| Nothing reads your act | flume has no stage that proposes, so no place waits on Boom. | flume's stage that proposes waits on Boom, and `boom wait` gives flume, or any agent, the act on a version when it comes. |
+| This talk proposed outside that flow | The research kind's talk stage declares no proposals, so its place never waits on Boom. | The research kind's last stage proposes, as an elaboration's does, so a talk that ends in Boom waits for your round. |
+| No one is told a proposal waits | `boom page` shows Waiting on you only to whoever opens it. | The notice that links to Waiting on you, which `a-waiting-proposal-is-a-card-on-the-rail` names, is decided and not built. |
 
 ## What the talk settled
 
