@@ -681,7 +681,7 @@ redefine these.
     answer: which versions it published from which revisions, which
     layouts it rendered under which policy, and nothing that the store,
     the ledger or git holds already, but for the chain as the host last
-    read it from a ledger the store holds (C.14) and each environment's
+    read it from timber's store for the drive (C.13) and each environment's
     reports as the host last read them, kept so that asking answers
     when the store does not (60).
 62. The record of claimed versions (22) is the repository's and is
@@ -873,10 +873,11 @@ redefine these.
 92. Each seam is bound by naming one or more profiles of Part C. The
     repository's authors bind the build, the projections and the
     targets in the repository; the operator binds the store, the
-    signers, the landing and the ledger for a host. Any number of
-    projections and targets are bound at once; exactly one store is
-    written by a publish, exactly one landing is read, and exactly one
-    ledger is appended to.
+    signers and the landing for a host. No one binds the ledger: it is
+    each channel's chain, held only as events of timber's store for the
+    drive (C.13). Any number of projections and targets are bound at
+    once; exactly one store is written by a publish, exactly one landing
+    is read, and each promotion is appended to its channel's one chain.
 118. The operator's bindings for a host are kept in one file on the
     host, beside the landing's own, in the same form, readable with a
     file reader. A host with no such file is bound, and a table the file
@@ -884,10 +885,11 @@ redefine these.
     layout on disk under the user's own data directory (C.2), its signer
     a host key made on first use (C.8), its landing the branch (C.6) or
     sluice where the repository's `HEAD` commit holds sluice's policy
-    file (C.5), and its ledger the chain held as events of timber's store
-    for the drive (C.13): the drive `local` on a host with no cloud, and
-    a store that syncs through the cloud where the drive has one, so two
-    machines of one drive read one ledger with nothing written; so a
+    file (C.5). Its ledger is no binding: it is the chain held as events
+    of timber's store for the drive (C.13, 92), the drive `local` on a
+    host with no cloud, and a store that syncs through the cloud where
+    the drive has one, so two machines of one drive read one ledger with
+    nothing written. So a
     person on a laptop, and every plugin, works with nothing written,
     and the file is for pointing a host at a registry or a key
     service.
@@ -1259,23 +1261,24 @@ the chain (106). Asking reads the chain from the host's copy of the
 store, saying when the copy was read where the cloud does not answer
 (60).
 
-### C.14 The ledger: the store
+### C.14 The chain's claims in the artifact store
 
-The chain as the promotion claims attached to the versions they move
-to, walked by predecessor from the channel's tag, `channel/<channel>`,
-or `channel/<component>/<channel>` where the repository declares
-components (125), for a store the operator can trust to retain them: a registry whose retention rules expire untagged artifacts by age is not one. A move the store refuses leaves the claim attached before it, which a later walk reports as the fork it is (105), so a store whose names take no condition serves a chain that one host appends to, and several hosts share a chain through timber's store for the drive (C.13). Asking reads the chain
-from the store where it answers and from the chain the host last read
-where it does not, saying when (60, 61).
+The chain lives only in timber's store for the drive (C.13). Each of its
+promotion claims is attached in the artifact store beside the index of
+the version it moves the channel to (39), and the channel's tag,
+`channel/<channel>`, or `channel/<component>/<channel>` where the
+repository declares components (125), names the version at the chain's
+head. The attached claims and the tag are projections of the chain
+(101): no move reads them as the ledger, and where the artifact store
+disagrees with the chain, it is written again from the chain (106, 109).
 
-### C.15 The ledger: a database table
+### C.15 A control plane's rows beside the chain
 
-One partition per chain in a table with conditional writes: `append`
-puts the claim and moves the head in one transaction conditioned on the
-predecessor, and `chain` is one ordered read; a table whose writes are
-not conditional is not a ledger. A control plane that holds its own rows
-beside the chain writes them in the same transaction and reads them as
-projections (101).
+No database table is a ledger, and no table's write appends a
+promotion. A control plane that holds its own rows about a channel,
+such as each channel's head, reads them as projections of the chain in
+timber's store for the drive (101, C.13), and writes them again from
+the chain where the two disagree (106).
 
 ### C.16 What turns the wheel
 
@@ -1312,7 +1315,8 @@ Two setups keep one store, one ledger and one policy, each the owner's:
 | with Boomdrive | the same, by the same policy | the same person | on Boomdrive's rail, where the person's yes is their passkey's signature over the move (129, C.16) |
 
 In both setups a publish offers to the store the host binds, whoever
-makes a move appends its promotion to the ledger the host binds (118), and each
+makes a move appends its promotion to its channel's chain in timber's
+store for the drive (C.13), and each
 environment converges on what its channel names (40). Going from one
 setup to the next changes only which program puts a promotion's
 question to the person, the operator's choice and no seam (C.16). The
@@ -1411,8 +1415,8 @@ The rest of the stack, which a model builds on unless it says why not:
   publish and each refusal, for millpond.
 - The profiles of Part C: an OCI registry and an OCI layout, moon and a
   declared command, sluice and a git branch, a key service, a host key
-  and keyless, the policy file, timber's store for the drive and the
-  artifact store as ledgers,
+  and keyless, the policy file, timber's store for the drive as the
+  ledger,
   the nine projections and the seven targets, in that order of
   building.
 
