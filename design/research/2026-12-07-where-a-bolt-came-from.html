@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where a bolt came from</title>
+<style>
+/* Tokens from boomdrive-cloud packages/design-system/tokens.css at 15b7877, and the forms of src/components.css this page draws (bd-top, bd-drawer, bd-sec, bd-bolt, bd-uc, bd-unit, bd-quote, bd-eyebrow, bd-kinds). The forms this page proposes are under "proposed": the history, its rows, its tags and the line at its top. Fonts fall back to the system's: the page makes no external request. */
+:root, [data-theme="light"] {
+  --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
+  --ap-fg:#0e1116; --ap-fg-1:#1b1f27; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
+  --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b; --ap-accent:#7d6110;
+  --page:var(--ap-bg); --ground:var(--ap-bg-2); --card:var(--ap-bg); --raised:var(--ap-bg); --well:var(--ap-bg-3);
+  --control:#80868f; --on-accent:var(--ap-bg); --accent-soft:#f0e7cc; --ok-soft:#e3f1e8; --warn-soft:#f6ead2;
+  --scrim:rgba(14,17,22,0.32); --shadow-float:0 10px 30px rgba(14,17,22,0.16);
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+  --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+  --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#14261b; --warn-soft:#2b2312;
+  --scrim:rgba(0,0,0,0.5); --shadow-float:0 10px 30px rgba(0,0,0,0.5);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+    --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+    --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+    --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+    --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#14261b; --warn-soft:#2b2312;
+    --scrim:rgba(0,0,0,0.5); --shadow-float:0 10px 30px rgba(0,0,0,0.5);
+    color-scheme:dark;
+  }
+}
+:root {
+  --radius-xs:3px; --radius-sm:6px; --radius-md:8px; --radius-lg:12px; --radius-pill:999px;
+  --font-sans:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display:'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+  --drawer-width:452px;
+}
+*, *::before, *::after { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html { background:var(--ap-bg-2); }
+body { margin:0; background:var(--ap-bg-2); color:var(--ap-fg-2); font:400 13.5px/20px var(--font-sans); -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+:focus-visible { outline:2px solid var(--ap-accent); outline-offset:2px; }
+a { color:var(--ap-accent); }
+
+/* ---------- the mockup's own frame ---------- */
+.intro { max-width:1180px; margin:0 auto; padding:20px 16px 0; }
+.intro h1 { margin:0 0 4px; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.intro p { margin:0 0 6px; max-width:76ch; color:var(--ap-fg-2); }
+.intro .cite { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); overflow-wrap:anywhere; }
+.ctl { max-width:1180px; margin:12px auto 0; padding:0 16px; }
+.ctl .box { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:10px 12px; border:1px dashed var(--ap-fg-4); border-radius:var(--radius-md); background:var(--ap-bg-3); }
+.ctl .k { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.seg { display:inline-flex; flex-wrap:wrap; gap:4px; }
+.seg button { height:28px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); }
+.seg button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--ap-accent); color:var(--ap-fg); }
+.frame { max-width:1180px; margin:12px auto 0; padding:0 16px; }
+.window { border:1px solid var(--ap-line); border-radius:var(--radius-lg); overflow:hidden; background:var(--page); }
+.notes { max-width:1180px; margin:16px auto 40px; padding:0 16px; }
+.notes h2 { margin:0 0 6px; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+.notes ol { margin:0; padding-left:20px; max-width:82ch; }
+.notes li { margin-bottom:6px; }
+.notes b { color:var(--ap-fg); font-weight:600; }
+.ex { display:inline-flex; align-items:center; height:15px; padding:0 4px; margin-left:4px; font:400 9.5px/1 var(--font-mono); color:var(--ap-fg-3); border:1px dashed var(--ap-fg-4); border-radius:var(--radius-xs); vertical-align:1px; }
+body[data-read="today"] .designed, body[data-read="designed"] .today { display:none !important; }
+
+/* ---------- the cloud's page, from the design system ---------- */
+.bd-eyebrow { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-meta { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-quote { font:italic 400 13px/19px var(--font-sans); color:var(--ap-fg); }
+.bd-quote::before { content:"\201C"; } .bd-quote::after { content:"\201D"; }
+.bd-top { display:flex; align-items:center; gap:10px; height:46px; padding:0 14px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+.bd-top .name { font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-top .mk { width:18px; height:18px; border-radius:50%; border:3px solid var(--ap-accent); }
+.bd-top .drv { font:400 11px/1 var(--font-mono); padding:3px 6px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); color:var(--ap-fg-3); }
+.bd-top .me { margin-left:auto; font:600 12.5px/1 var(--font-sans); color:var(--ap-fg); }
+
+.stage { position:relative; display:grid; grid-template-columns:minmax(0,1fr) var(--drawer-width); min-height:720px; background:var(--ground); }
+.stage .board { padding:14px 16px; opacity:.55; }
+.stage .board .lane-h { display:flex; align-items:baseline; gap:8px; margin-bottom:10px; }
+.stage .board .lane-h b { font:700 14px/18px var(--font-display); color:var(--ap-fg); }
+
+.bd-bolt { margin-bottom:10px; background:var(--well); border:1px solid var(--ap-fg-3); font-size:12px; max-width:520px; }
+.bd-bolt .bh { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px; padding:6px 9px; background:var(--card); border-bottom:1px solid var(--ap-fg-3); font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); overflow-wrap:anywhere; }
+.bd-bolt .bh .repo { font-weight:400; color:var(--ap-fg-3); }
+.bd-bolt .chain { display:flex; flex-wrap:wrap; gap:0 6px; padding:8px 7px 2px; }
+.bd-bolt .foot { display:flex; flex-wrap:wrap; gap:6px 10px; padding:6px 9px; background:var(--card); border-top:1px solid var(--ap-fg-3); font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-unit { display:inline-flex; align-items:center; height:22px; padding:0 7px; margin:0 0 6px; font:400 11.5px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--card); border:1px solid var(--ap-line); white-space:nowrap; }
+.bd-unit.merged { background:transparent; color:var(--ap-fg-3); }
+.bd-unit.merged::before { content:"\2713\00a0"; color:var(--ap-ok); }
+.bd-uc { flex-basis:100%; min-width:0; margin:0 0 6px; padding:6px 8px 7px; background:var(--card); border:1.5px solid var(--ap-accent); font:400 11.5px/16px var(--font-mono); color:var(--ap-fg); overflow-wrap:anywhere; }
+.bd-uc.lit { background:var(--accent-soft); box-shadow:0 0 0 1px var(--ap-accent); }
+.bd-uc .ut { color:var(--ap-fg-3); }
+
+.bd-drawer { display:flex; flex-direction:column; width:var(--drawer-width); max-width:100%; background:var(--raised); border-left:1px solid var(--ap-line); box-shadow:var(--shadow-float); }
+.bd-drawer .dh { padding:12px 16px; border-bottom:1px solid var(--ap-line); }
+.bd-drawer .dh .row { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--ap-fg-3); }
+.bd-drawer .dh .row .kind { font-weight:600; color:var(--ap-fg-2); }
+.bd-drawer .dh .row .nav { margin-left:auto; display:inline-flex; gap:8px; font:400 11px/1 var(--font-mono); }
+.bd-drawer .dh h2 { margin:6px 0 4px; font:700 18px/24px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-drawer .db { flex:1; overflow:auto; padding:4px 16px 20px; }
+.bd-sec { padding:12px 0; border-bottom:1px solid var(--ap-line-soft); }
+.bd-sec:last-child { border-bottom:0; }
+.bd-sec > h3 { display:flex; align-items:baseline; gap:8px; margin:0 0 8px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-sec > h3 .r { margin-left:auto; letter-spacing:0; text-transform:none; font:400 12px/16px var(--font-sans); }
+.bd-sec .prose { max-width:62ch; margin:0; font:400 14px/22px var(--font-sans); color:var(--ap-fg-1); }
+
+.bd-kinds { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; padding:8px 14px; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); border-top:1px solid var(--ap-line); background:var(--page); }
+.bd-kinds span { display:inline-flex; align-items:center; gap:6px; }
+
+/* ---------- proposed: the history of an item ---------- */
+/* The unit's stepper, from the design system's components.css. */
+.bd-steps { display:flex; flex-wrap:wrap; margin:6px 0 2px; }
+.bd-steps .s { display:inline-flex; align-items:baseline; gap:4px; padding:0 6px; line-height:18px; color:var(--ap-fg-3); border:1px solid var(--ap-line); margin-left:-1px; white-space:nowrap; background:var(--card); font:400 11px/18px var(--font-mono); }
+.bd-steps .s:first-child { margin-left:0; }
+.bd-steps .s .g { width:10px; text-align:center; font-size:10.5px; }
+.bd-steps .s.done .g { color:var(--ap-ok); }
+.bd-steps .s.now { position:relative; z-index:1; color:var(--ap-fg); font-weight:500; background:var(--accent-soft); border-color:var(--ap-accent); }
+.bd-steps .s.todo { border-style:dashed; background:transparent; }
+
+/* The board is live in this mockup: a unit opens its history beside it. */
+.stage .board.live { opacity:1; }
+.board .hint { margin:0 0 10px; font-size:12px; color:var(--ap-fg-3); }
+.bd-uc { cursor:pointer; text-align:left; width:100%; display:block; }
+.bd-uc:hover { border-color:var(--ap-fg-2); }
+.bd-unit { cursor:pointer; }
+.bd-unit.lit { border-color:var(--ap-accent); box-shadow:0 0 0 1px var(--ap-accent); background:var(--accent-soft); color:var(--ap-fg); }
+
+/* Tags: a word in a small rounded outline. Green for Verified, amber for what needs a look. */
+.tag { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 7px; font:600 11px/1 var(--font-sans); border-radius:var(--radius-pill); white-space:nowrap; flex:none; }
+.tag.ok { color:var(--ap-fg-1); border:1px solid var(--ap-ok); }
+.tag.ok::before { content:"\2713"; color:var(--ap-ok); font-weight:700; }
+.tag.warn { color:var(--ap-warn); border:1px solid var(--ap-warn); }
+
+/* The top line: what the page checked, or what needs a look. */
+.hl { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; padding:7px 10px; margin-bottom:8px; background:var(--well); border:1px solid var(--ap-line-soft); border-radius:var(--radius-sm); font-size:12.5px; line-height:18px; color:var(--ap-fg-1); }
+.hl .ck { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-2); }
+.hl .ck::before { content:"\2713\00a0"; color:var(--ap-ok); font-weight:700; }
+.hl.warn { background:var(--warn-soft); border-color:var(--ap-warn); }
+
+/* The history: one chain, oldest at the top, the item you opened lit where it sits. A thin line joins the rows; the whole row opens what it names. */
+.hist { list-style:none; margin:0; padding:0; }
+.hrow { position:relative; padding:7px 8px 8px 26px; border-radius:var(--radius-sm); cursor:pointer; }
+.hrow::before { content:""; position:absolute; left:10px; top:0; bottom:0; border-left:1.5px solid var(--ap-line); }
+.hrow:first-child::before { top:14px; }
+.hrow:last-child::before { bottom:auto; height:14px; }
+.hrow::after { content:""; position:absolute; left:5px; top:10px; width:11px; height:11px; border-radius:50%; background:var(--raised); border:1.5px solid var(--ap-fg-3); }
+.hrow:hover { background:var(--well); }
+.hrow.here { background:var(--accent-soft); cursor:default; }
+.hrow.here::after { background:var(--ap-accent); border-color:var(--ap-accent); }
+.hrow.later { cursor:default; }
+.hrow.later:hover { background:transparent; }
+.hrow.later::after { border-style:dashed; }
+.hrow.gap::after { border-color:var(--ap-warn); }
+.rh { display:flex; align-items:baseline; gap:8px; }
+.rh .k { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.hrow.here .rh .k { color:var(--ap-fg); }
+.rh time { margin-left:auto; font:400 11px/14px var(--font-mono); color:var(--ap-fg-3); white-space:nowrap; }
+.rh .go { flex:none; width:12px; text-align:right; font:400 13px/14px var(--font-sans); color:var(--ap-fg-3); }
+.hrow.here .rh .go, .hrow.later .rh .go { visibility:hidden; }
+.hrow .t { margin:3px 0 0; font-size:13px; line-height:19px; color:var(--ap-fg-1); }
+.hrow.later .t { color:var(--ap-fg-3); }
+.rm { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:4px; min-width:0; }
+.rm .who { font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); white-space:nowrap; }
+.rm .id { flex:1 1 120px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.rm .id[data-copy] { cursor:copy; }
+.rm .id[data-copy]:hover { color:var(--ap-fg-1); }
+.rm .id.copied { color:var(--ap-ok); }
+.rm .why { flex-basis:100%; font-size:12.5px; line-height:18px; color:var(--ap-fg-1); }
+.hrow .pic { display:block; width:100%; max-width:300px; height:92px; margin:6px 0 0; border:1px solid var(--ap-line); background:
+  linear-gradient(var(--ap-line-soft),var(--ap-line-soft)) 0 0/100% 12px no-repeat,
+  linear-gradient(var(--ap-line-soft),var(--ap-line-soft)) 10px 20px/50% 7px no-repeat,
+  linear-gradient(var(--ap-line-soft),var(--ap-line-soft)) 10px 34px/85% 22px no-repeat,
+  linear-gradient(var(--ap-line-soft),var(--ap-line-soft)) 10px 62px/85% 20px no-repeat,
+  var(--card); }
+.back { display:inline-flex; align-items:center; gap:6px; margin:8px 0 0; font:600 12px/1 var(--font-sans); color:var(--ap-fg-2); }
+.back:hover { color:var(--ap-accent); }
+
+/* A branch: one unit of a landed bolt, folded to one row, which opens its own chain in place. */
+.hbranch { position:relative; padding:5px 8px 5px 26px; }
+.hbranch::before { content:""; position:absolute; left:10px; top:0; bottom:0; border-left:1.5px solid var(--ap-line); }
+.hbranch:first-child::before { top:14px; }
+.hbranch::after { content:""; position:absolute; left:5px; top:11px; width:11px; height:11px; border-radius:3px; background:var(--raised); border:1.5px solid var(--ap-fg-3); }
+.bhd { display:flex; align-items:baseline; gap:8px; padding:2px 0; cursor:pointer; border-radius:var(--radius-sm); }
+.bhd:hover .bn { color:var(--ap-fg); }
+.bhd .tw { flex:none; width:12px; font:400 14px/14px var(--font-sans); color:var(--ap-fg-3); }
+.bhd .tw::before { content:"\25B8"; }
+.hbranch.open > .bhd .tw::before { content:"\25BE"; }
+.bhd .k { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bhd .bn { flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:400 12px/16px var(--font-mono); color:var(--ap-fg-1); }
+.bhd .go { flex:none; width:12px; text-align:right; font:400 13px/14px var(--font-sans); color:var(--ap-fg-3); }
+.bhd .go:hover { color:var(--ap-accent); }
+.hbranch .sum { margin:2px 0 0 18px; font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+.hbranch.open > .sum { display:none; }
+.hist.sub { margin:4px 0 2px 6px; }
+.hbranch:not(.open) > .hist.sub { display:none; }
+.lane-h.op { margin-top:18px; }
+
+/* The tags, light and dark side by side. */
+.sets { display:grid; grid-template-columns:1fr 1fr; }
+.set { padding:18px 18px 22px; background:var(--page); color:var(--ap-fg-2); }
+.set + .set { border-left:1px solid var(--ap-line); }
+.set h3 { margin:0 0 12px; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+.set h4 { margin:18px 0 8px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.tags { display:grid; grid-template-columns:max-content minmax(0,1fr); gap:10px 12px; align-items:center; }
+.tags .d { font-size:12.5px; color:var(--ap-fg-2); }
+.set .hist { padding:6px; background:var(--raised); border:1px solid var(--ap-line-soft); border-radius:var(--radius-sm); }
+
+@media (max-width:860px) {
+  .stage { grid-template-columns:minmax(0,1fr); }
+  .stage .board { display:none; }
+  .bd-drawer { width:100%; border-left:0; box-shadow:none; }
+  .sets { grid-template-columns:minmax(0,1fr); }
+  .set + .set { border-left:0; border-top:1px solid var(--ap-line); }
+}
+</style>
+</head>
+<body data-read="designed">
+
+<header class="intro">
+  <h1>Where a bolt came from</h1>
+  <p>Click any unit in a bolt and its <b>History</b> opens beside the board: one chain from its signals to its promotion, oldest at the top, the unit lit where it sits. A promotion under Operation walks back through its bolt's landing to every unit in the bolt, each on a branch of its own. Click a row and it opens that item's own history, the same chain lit at that item. A row a person signed with a security key carries a <b>Verified</b> tag; a row that needs a look says why in amber.</p>
+  <p><b>As designed</b> is the page once the design is built. <b>Today, Dec 7</b> is what the same items hold now.</p>
+  <p class="cite">real items: bolts the-repositories-page-shows-github-once and a-developer-goes-from-staging-invite-to-claude-code · decision an-accounts-page-is-its-console@28363d6b5a29 · read from crew bolts and Boom on 2026-12-07 · the promotion and rows tagged <span class="ex">example</span> stand in for what the design adds</p>
+</header>
+
+<div class="ctl">
+  <div class="box">
+    <span class="k">view</span>
+    <span class="seg" role="group" aria-label="View">
+      <button type="button" data-view="board" aria-pressed="true">from the board</button>
+      <button type="button" data-view="tags" aria-pressed="false">the tags</button>
+    </span>
+    <span class="k">reading</span>
+    <span class="seg" role="group" aria-label="Reading">
+      <button type="button" data-read="designed" aria-pressed="true">as designed</button>
+      <button type="button" data-read="today" aria-pressed="false">today, Dec 7</button>
+    </span>
+    <span class="k">theme</span>
+    <span class="seg" role="group" aria-label="Theme">
+      <button type="button" data-theme-set="" aria-pressed="true">reader's</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">dark</button>
+    </span>
+  </div>
+</div>
+
+<div class="frame">
+<div class="window">
+  <div class="bd-top">
+    <span class="mk" aria-hidden="true"></span><span class="name">Boomdrive</span><span class="drv">boomdrive</span>
+    <span class="me">You</span>
+  </div>
+
+  <!-- ===================== From the board ===================== -->
+  <section data-pane="board">
+    <div class="stage">
+      <div class="board live">
+        <div class="lane-h"><b>Construction</b><span class="bd-meta">2 bolts</span></div>
+        <p class="hint">Click a unit to open its history.</p>
+        <div class="bd-bolt">
+          <div class="bh">the-repositories-page-shows-github-once <span class="repo">boomdrive-cloud</span></div>
+          <div class="chain">
+            <button type="button" class="bd-uc" data-unit="R">the-repositories-page-draws-github-once-and-one-pick-per-drive
+              <span class="bd-steps"><span class="s done"><span class="g">✓</span>build</span><span class="s now"><span class="g">●</span>check 16/16</span><span class="s todo"><span class="g">○</span>merge</span></span>
+            </button>
+          </div>
+          <div class="foot">1 unit · checking its work</div>
+        </div>
+        <div class="bd-bolt">
+          <div class="bh">a-developer-goes-from-staging-invite-to-claude-code <span class="repo">boomdrive-cloud</span></div>
+          <div class="chain">
+            <button type="button" class="bd-unit merged" data-unit="C">staging-invites-each-person-its-vault-lists</button>
+            <button type="button" class="bd-uc" data-unit="A">the-first-runs-last-step-gives-a-line-for-claude-code
+              <span class="bd-steps"><span class="s done"><span class="g">✓</span>build</span><span class="s now"><span class="g">●</span>check 8/8</span><span class="s todo"><span class="g">○</span>merge</span></span>
+            </button>
+          </div>
+          <div class="foot">2 units · 1 merged</div>
+        </div>
+        <div class="lane-h op"><b>Operation</b><span class="bd-meta">boomdrive-cloud</span></div>
+        <div class="bd-bolt">
+          <div class="bh">production <span class="repo">follows stable</span></div>
+          <div class="chain">
+            <button type="button" class="bd-uc" data-unit="P">boomdrive-cloud 0.42.0 <span class="ex">example</span>
+              <span class="bd-meta">promoted to stable · Dec 9, 10:05</span>
+            </button>
+          </div>
+          <div class="foot">from bolt a-developer-goes-from-staging-invite-to-claude-code</div>
+        </div>
+      </div>
+
+      <aside class="bd-drawer" aria-label="History">
+
+        <!-- ========== unit R ========== -->
+        <div data-panel="R">
+          <div class="dh">
+            <div class="row"><span class="kind">Unit</span><span>in bolt the-repositories-page-shows-github-once</span><span class="nav"><span>esc</span><span>×</span></span></div>
+            <h2>The Repositories page shows GitHub once, and one pick per drive</h2>
+            <div class="bd-meta">the-repositories-page-draws-github-once-and-one-pick-per-drive</div>
+          </div>
+          <div class="db"><div class="bd-sec"><h3>History</h3>
+            <div class="hl designed"><span class="ck">every link checked here · 14:02</span><span>4 verified with your key</span></div>
+            <ol class="hist designed">
+              <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Nov 27, 23:34</time><span class="go">›</span></div>
+                <p class="t">Each customer is one account, which holds its members, drives, hosts and GitHub installs.</p>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">one-account-object-holds-each-customers-members-drives-hosts-and-installations @608e675d</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Signal</span><time>Dec 7, 01:52</time><span class="go">›</span></div>
+                <p class="t"><span class="bd-quote">It should be going to a place, even if it is just a skeleton to begin with</span></p>
+                <div class="rm"><span class="id">in its capture · raw material on deneb</span></div></li>
+              <li class="hrow" data-go="D"><div class="rh"><span class="k">Decision</span><time>Dec 7, 02:26</time><span class="go">›</span></div>
+                <p class="t">An account's page is its console, with Overview, People, Machines, Repositories and Plan each a page of its own.</p>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">an-accounts-page-is-its-console @28363d6b</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Signal</span><time>Dec 7, 18:17</time><span class="go">›</span></div>
+                <p class="t"><span class="bd-quote">The buttons for the GitHub apps and the repositories just don't seem quite right here</span></p>
+                <div class="rm"><span class="id">in its capture · raw material on deneb</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Origin</span><time>Dec 7, 18:19</time><span class="go">↗</span></div>
+                <p class="t">The Repositories page, with GitHub once at the top and one pick per drive.</p>
+                <span class="pic" role="img" aria-label="The Repositories page mockup at commit 80b71b44"></span>
+                <div class="rm"><span class="id" data-copy title="Copy">boomdrive-cloud design/repositories-page.html @80b71b44</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 18:19</time><span class="go">›</span></div>
+                <p class="t">The Repositories page shows GitHub's installs once, and each drive one pick of its repositories. <span class="ex">example</span></p>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">the-repositories-page-shows-github-once @b41e07d2</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Approval</span><time>Dec 7, 18:20</time><span class="go">›</span></div>
+                <p class="t">Approved, covering the decisions above.</p>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">plan · sha256 3f9a0c41</span></div></li>
+              <li class="hrow here"><div class="rh"><span class="k">Unit</span><time>Dec 7, 18:21</time></div>
+                <span class="bd-steps"><span class="s done"><span class="g">✓</span>build</span><span class="s now"><span class="g">●</span>check 16/16</span><span class="s todo"><span class="g">○</span>merge</span></span></li>
+              <li class="hrow later"><div class="rh"><span class="k">Landing</span></div><p class="t">When the bolt lands.</p></li>
+              <li class="hrow later"><div class="rh"><span class="k">Version</span></div><p class="t">When timber publishes a version from the landing.</p></li>
+            </ol>
+            <div class="hl warn today">2 rows have no link, and the approval has no key on it.</div>
+            <ol class="hist today">
+              <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Nov 27, 23:34</time><span class="go">›</span></div>
+                <p class="t">Each customer is one account, which holds its members, drives, hosts and GitHub installs.</p>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">one-account-object-holds-each-customers-members-drives-hosts-and-installations @608e675d</span></div></li>
+              <li class="hrow" data-go="D"><div class="rh"><span class="k">Decision</span><time>Dec 7, 02:26</time><span class="go">›</span></div>
+                <p class="t">An account's page is its console, with Overview, People, Machines, Repositories and Plan each a page of its own.</p>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">an-accounts-page-is-its-console @28363d6b</span></div></li>
+              <li class="hrow gap"><div class="rh"><span class="k">Signal</span><time>Dec 7, 18:17</time><span class="go">›</span></div>
+                <p class="t"><span class="bd-quote">The buttons for the GitHub apps and the repositories just don't seem quite right here</span></p>
+                <div class="rm"><span class="tag warn">No link</span><span class="why">Kept in crew's record; its capture's raw material is a file on deneb, named by its path.</span></div></li>
+              <li class="hrow gap"><div class="rh"><span class="k">Origin</span><span class="go">↗</span></div>
+                <p class="t">boomdrive-cloud design/repositories-page.html</p>
+                <div class="rm"><span class="tag warn">No link</span><span class="why">Named by its path, so it shows whatever the file holds now. No decision names it.</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Approval</span><time>Dec 7, 18:20</time><span class="go">›</span></div>
+                <p class="t">You approved the bolt on its card, without your key.</p>
+                <div class="rm"><span class="id">proposal 235</span></div></li>
+              <li class="hrow here"><div class="rh"><span class="k">Unit</span><time>Dec 7, 18:21</time></div>
+                <span class="bd-steps"><span class="s done"><span class="g">✓</span>build</span><span class="s now"><span class="g">●</span>check 16/16</span><span class="s todo"><span class="g">○</span>merge</span></span></li>
+              <li class="hrow later"><div class="rh"><span class="k">Landing</span></div><p class="t">When the bolt lands.</p></li>
+              <li class="hrow later"><div class="rh"><span class="k">Version</span></div><p class="t">When timber publishes a version from the landing.</p></li>
+            </ol>
+          </div></div>
+        </div>
+
+        <!-- ========== decision D, opened from unit R's history ========== -->
+        <div data-panel="D" hidden>
+          <div class="dh">
+            <div class="row"><span class="kind">Decision</span><span>boomdrive-cloud</span><span class="nav"><span>esc</span><span>×</span></span></div>
+            <button type="button" class="back" data-show="R">‹ back to the unit</button>
+            <h2>An account's page is its console</h2>
+            <div class="bd-meta">an-accounts-page-is-its-console @28363d6b</div>
+          </div>
+          <div class="db"><div class="bd-sec"><h3>History</h3>
+            <div class="hl designed"><span class="ck">every link checked here · 14:02</span><span>3 verified with your key</span></div>
+            <ol class="hist designed">
+              <li class="hrow"><div class="rh"><span class="k">Signal</span><time>Dec 7, 01:52</time><span class="go">›</span></div>
+                <p class="t"><span class="bd-quote">It should be going to a place, even if it is just a skeleton to begin with</span></p>
+                <div class="rm"><span class="id">in its capture, on the account menu on staging · raw material on deneb</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Intent</span><time>Dec 7, 01:55</time><span class="go">›</span></div>
+                <p class="t">Account settings opens a page of its own. <span class="ex">example</span></p>
+                <div class="rm"><span class="id">intent answered · yes</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Elaboration</span><time>Dec 7, 02:10</time><span class="go">›</span></div>
+                <p class="t">The design agent's session on the account's page.</p>
+                <div class="rm"><span class="id">boomdrive-design · session aa98be1b</span></div></li>
+              <li class="hrow here"><div class="rh"><span class="k">Decision</span><time>Dec 7, 02:26</time></div>
+                <p class="t">An account's page is its console, with Overview, People, Machines, Repositories and Plan each a page of its own.</p>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Approval</span><time>Dec 7, 18:20</time><span class="go">›</span></div>
+                <p class="t">Approved, covering this decision and two others.</p>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">plan · sha256 3f9a0c41</span></div></li>
+              <li class="hrow" data-go="R"><div class="rh"><span class="k">Unit</span><time>Dec 7, 18:21</time><span class="go">›</span></div>
+                <p class="t">The Repositories page shows GitHub once, and one pick per drive.</p>
+                <span class="bd-steps"><span class="s done"><span class="g">✓</span>build</span><span class="s now"><span class="g">●</span>check 16/16</span><span class="s todo"><span class="g">○</span>merge</span></span></li>
+              <li class="hrow later"><div class="rh"><span class="k">Landing</span></div><p class="t">When the unit's bolt lands.</p></li>
+              <li class="hrow later"><div class="rh"><span class="k">Version</span></div><p class="t">When timber publishes a version from the landing.</p></li>
+            </ol>
+            <div class="hl warn today">The signal is only a quote in the decision's note, and nothing in Boom links this decision to an approval or a unit. The unit below is found by its name in crew's plan.</div>
+            <ol class="hist today">
+              <li class="hrow gap"><div class="rh"><span class="k">Signal</span><time>Dec 7, 01:52</time></div>
+                <p class="t"><span class="bd-quote">It should be going to a place, even if it is just a skeleton to begin with</span></p>
+                <div class="rm"><span class="tag warn">No link</span><span class="why">A quote in the decision's note; nothing links its capture.</span></div></li>
+              <li class="hrow here"><div class="rh"><span class="k">Decision</span><time>Dec 7, 02:26</time></div>
+                <p class="t">An account's page is its console, with Overview, People, Machines, Repositories and Plan each a page of its own.</p>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Approval</span><time>Dec 7, 18:20</time><span class="go">›</span></div>
+                <p class="t">You approved the bolt on its card, without your key.</p></li>
+              <li class="hrow" data-go="R"><div class="rh"><span class="k">Unit</span><span class="go">›</span></div>
+                <p class="t">The Repositories page shows GitHub once, and one pick per drive.</p>
+                <div class="rm"><span class="id">found by its name in crew's plan</span></div></li>
+              <li class="hrow later"><div class="rh"><span class="k">Landing</span></div><p class="t">When the unit's bolt lands.</p></li>
+            </ol>
+          </div></div>
+        </div>
+
+        <!-- ========== unit A ========== -->
+        <div data-panel="A" hidden>
+          <div class="dh">
+            <div class="row"><span class="kind">Unit</span><span>in bolt a-developer-goes-from-staging-invite-to-claude-code</span><span class="nav"><span>esc</span><span>×</span></span></div>
+            <h2>The first run's last step gives a line for Claude Code</h2>
+            <div class="bd-meta">the-first-runs-last-step-gives-a-line-for-claude-code</div>
+          </div>
+          <div class="db"><div class="bd-sec"><h3>History</h3>
+            <div class="hl designed"><span class="ck">every link checked here · 14:02</span><span>3 verified with your key</span></div>
+            <ol class="hist designed">
+              <li class="hrow"><div class="rh"><span class="k">Origin</span><time>Nov 17</time><span class="go">↗</span></div>
+                <p class="t">The first run from an empty account.</p>
+                <span class="pic" role="img" aria-label="The first-run mockup at commit c2a9b90a"></span>
+                <div class="rm"><span class="id" data-copy title="Copy">boomdrive-cloud design/the-first-run-from-an-empty-account.html @c2a9b90a</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Signal</span><time>Dec 7</time><span class="go">›</span></div>
+                <p class="t"><span class="bd-quote">The end result is that I want a few minutes to set up and I want her to have her BoomDrive account set up</span></p>
+                <div class="rm"><span class="id">in its capture, relayed by the operator · raw material on deneb</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Intent</span><time>Dec 7</time><span class="go">›</span></div>
+                <p class="t">Amy gets set up through Boomdrive Cloud in a few minutes.</p>
+                <div class="rm"><span class="id">intent answered · yes</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 18:36</time><span class="go">›</span></div>
+                <p class="t">The first run's machine step gives one line for your coding agent, with a fresh attach code.</p>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">the-first-runs-machine-step-gives-the-agents-line-with-an-attach-code @a12a5131</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 18:36</time><span class="go">›</span></div>
+                <p class="t">A developer runs a drive of their own.</p>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">a-developer-runs-a-drive-of-their-own @ef320b93</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Approval</span><time>Dec 7, 18:40</time><span class="go">›</span></div>
+                <p class="t">Approved, covering the two decisions above.</p>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">plan · sha256 9c2e5a17</span></div></li>
+              <li class="hrow here"><div class="rh"><span class="k">Unit</span><time>Dec 7, 18:41</time></div>
+                <span class="bd-steps"><span class="s done"><span class="g">✓</span>build</span><span class="s now"><span class="g">●</span>check 8/8</span><span class="s todo"><span class="g">○</span>merge</span></span></li>
+              <li class="hrow later"><div class="rh"><span class="k">Landing</span></div><p class="t">When the bolt lands.</p></li>
+              <li class="hrow later"><div class="rh"><span class="k">Version</span></div><p class="t">When timber publishes a version from the landing.</p></li>
+            </ol>
+            <div class="hl warn today">The signal is only a quote inside the decisions' notes, nothing names the first-run origin, and the approval has no key on it.</div>
+            <ol class="hist today">
+              <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 18:36</time><span class="go">›</span></div>
+                <p class="t">The first run's machine step gives one line for your coding agent, with a fresh attach code.</p>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">the-first-runs-machine-step-gives-the-agents-line-with-an-attach-code @a12a5131</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 18:36</time><span class="go">›</span></div>
+                <p class="t">A developer runs a drive of their own.</p>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">a-developer-runs-a-drive-of-their-own @ef320b93</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Approval</span><span class="go">›</span></div>
+                <p class="t">You approved the bolt on its card, without your key.</p></li>
+              <li class="hrow here"><div class="rh"><span class="k">Unit</span></div>
+                <span class="bd-steps"><span class="s done"><span class="g">✓</span>build</span><span class="s now"><span class="g">●</span>check 8/8</span><span class="s todo"><span class="g">○</span>merge</span></span></li>
+              <li class="hrow later"><div class="rh"><span class="k">Landing</span></div><p class="t">When the bolt lands.</p></li>
+            </ol>
+          </div></div>
+        </div>
+
+        <!-- ========== chore C ========== -->
+        <div data-panel="C" hidden>
+          <div class="dh">
+            <div class="row"><span class="kind">Chore</span><span>in bolt a-developer-goes-from-staging-invite-to-claude-code</span><span class="nav"><span>esc</span><span>×</span></span></div>
+            <h2>Staging invites each person with their vault lists</h2>
+            <div class="bd-meta">staging-invites-each-person-its-vault-lists</div>
+          </div>
+          <div class="db"><div class="bd-sec"><h3>History</h3>
+            <div class="hl designed"><span class="ck">every link checked here · 14:02</span></div>
+            <ol class="hist designed">
+              <li class="hrow"><div class="rh"><span class="k">Signal</span><time>Dec 7</time><span class="go">›</span></div>
+                <p class="t" style="color:var(--ap-fg-3)">A signal on staging invites. <span class="ex">example</span></p>
+                <div class="rm"><span class="id">in its capture · raw material on deneb</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Intent</span><time>Dec 7</time><span class="go">›</span></div>
+                <p class="t">Each person invited to staging gets their vault lists. <span class="ex">example</span></p>
+                <div class="rm"><span class="id">intent answered · yes</span></div></li>
+              <li class="hrow here"><div class="rh"><span class="k">Chore</span><time>Dec 7</time></div>
+                <p class="t">A chore needs no plan or approval: it is routed from its intent.</p></li>
+              <li class="hrow"><div class="rh"><span class="k">Landing</span><time>Dec 7</time><span class="go">›</span></div>
+                <p class="t">Landed with its bolt, its gate passed. <span class="ex">example</span></p></li>
+              <li class="hrow later"><div class="rh"><span class="k">Version</span></div><p class="t">When timber publishes a version from the landing.</p></li>
+            </ol>
+            <div class="hl warn today">This chore names nothing it came from, so its history starts with itself.</div>
+            <ol class="hist today">
+              <li class="hrow here"><div class="rh"><span class="k">Chore</span></div><p class="t">Merged ✓</p></li>
+            </ol>
+          </div></div>
+        </div>
+
+        <!-- ========== promotion P: back through its bolt to each unit ========== -->
+        <div data-panel="P" hidden>
+          <div class="dh">
+            <div class="row"><span class="kind">Promotion</span><span>boomdrive-cloud · stable to production</span><span class="nav"><span>esc</span><span>×</span></span></div>
+            <h2>boomdrive-cloud 0.42.0 in production <span class="ex">example</span></h2>
+            <div class="bd-meta">from bolt a-developer-goes-from-staging-invite-to-claude-code</div>
+          </div>
+          <div class="db"><div class="bd-sec"><h3>History</h3>
+            <div class="hl designed"><span class="ck">every link checked here · 14:02</span><span>4 verified with your key</span></div>
+            <ol class="hist designed">
+              <li class="hbranch open">
+                <div class="bhd"><span class="tw"></span><span class="k">Unit</span><span class="bn">the-first-runs-last-step-gives-a-line-for-claude-code</span><span class="go" data-go="A" title="Open its own history">›</span></div>
+                <div class="sum">7 steps · 3 verified with your key</div>
+                <ol class="hist sub">
+                  <li class="hrow"><div class="rh"><span class="k">Origin</span><time>Nov 17</time><span class="go">↗</span></div>
+                    <p class="t">The first run from an empty account.</p>
+                    <div class="rm"><span class="id" data-copy title="Copy">boomdrive-cloud design/the-first-run-from-an-empty-account.html @c2a9b90a</span></div></li>
+                  <li class="hrow"><div class="rh"><span class="k">Signal</span><time>Dec 7</time><span class="go">›</span></div>
+                    <p class="t"><span class="bd-quote">The end result is that I want a few minutes to set up and I want her to have her BoomDrive account set up</span></p>
+                    <div class="rm"><span class="id">in its capture, relayed by the operator · raw material on deneb</span></div></li>
+                  <li class="hrow"><div class="rh"><span class="k">Intent</span><time>Dec 7</time><span class="go">›</span></div>
+                    <p class="t">Amy gets set up through Boomdrive Cloud in a few minutes.</p>
+                    <div class="rm"><span class="id">intent answered · yes</span></div></li>
+                  <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 18:36</time><span class="go">›</span></div>
+                    <p class="t">The first run's machine step gives one line for your coding agent, with a fresh attach code.</p>
+                    <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">the-first-runs-machine-step-gives-the-agents-line-with-an-attach-code @a12a5131</span></div></li>
+                  <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 18:36</time><span class="go">›</span></div>
+                    <p class="t">A developer runs a drive of their own.</p>
+                    <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">a-developer-runs-a-drive-of-their-own @ef320b93</span></div></li>
+                  <li class="hrow"><div class="rh"><span class="k">Approval</span><time>Dec 7, 18:40</time><span class="go">›</span></div>
+                    <p class="t">Approved, covering the two decisions above.</p>
+                    <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">plan · sha256 9c2e5a17</span></div></li>
+                  <li class="hrow" data-go="A"><div class="rh"><span class="k">Unit</span><time>Dec 8, 15:10</time><span class="go">›</span></div>
+                    <span class="bd-steps"><span class="s done"><span class="g">✓</span>build</span><span class="s done"><span class="g">✓</span>check 8/8</span><span class="s done"><span class="g">✓</span>merge</span></span></li>
+                </ol>
+              </li>
+              <li class="hbranch">
+                <div class="bhd"><span class="tw"></span><span class="k">Chore</span><span class="bn">staging-invites-each-person-its-vault-lists</span><span class="go" data-go="C" title="Open its own history">›</span></div>
+                <div class="sum">3 steps · a signal, its intent and the chore</div>
+                <ol class="hist sub">
+                  <li class="hrow"><div class="rh"><span class="k">Signal</span><time>Dec 7</time><span class="go">›</span></div>
+                    <p class="t" style="color:var(--ap-fg-3)">A signal on staging invites. <span class="ex">example</span></p>
+                    <div class="rm"><span class="id">in its capture · raw material on deneb</span></div></li>
+                  <li class="hrow"><div class="rh"><span class="k">Intent</span><time>Dec 7</time><span class="go">›</span></div>
+                    <p class="t">Each person invited to staging gets their vault lists. <span class="ex">example</span></p>
+                    <div class="rm"><span class="id">intent answered · yes</span></div></li>
+                  <li class="hrow" data-go="C"><div class="rh"><span class="k">Chore</span><time>Dec 7</time><span class="go">›</span></div>
+                    <p class="t">Routed from its intent, with no plan or approval.</p></li>
+                </ol>
+              </li>
+              <li class="hrow"><div class="rh"><span class="k">Landing</span><time>Dec 8, 16:40</time><span class="go">›</span></div>
+                <p class="t">The bolt landed on main, its gate passed. <span class="ex">example</span></p>
+                <div class="rm"><span class="id" data-copy title="Copy">boomdrive-cloud main @e41c09d2</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Version</span><time>Dec 8, 16:52</time><span class="go">›</span></div>
+                <p class="t">timber published 0.42.0 from the landing, with the gate results sluice signed.</p>
+                <div class="rm"><span class="id" data-copy title="Copy">boomdrive-cloud 0.42.0 · sha256 7d0b3e19</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Promotion</span><time>Dec 8, 16:53</time><span class="go">›</span></div>
+                <p class="t">beta, so staging runs it, on the landing.</p></li>
+              <li class="hrow here"><div class="rh"><span class="k">Promotion</span><time>Dec 9, 10:05</time></div>
+                <p class="t">stable, so production runs it, on your yes.</p>
+                <div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span></div></li>
+            </ol>
+            <div class="hl warn today">No version holds this bolt, since it has not landed. A version names the commit it came from and the gate results sluice signed; from a landing, a bolt's units are found only by their names in crew's plan.</div>
+            <ol class="hist today">
+              <li class="hrow gap"><div class="rh"><span class="k">Landing</span></div>
+                <p class="t">A landing names its bolt's branch.</p>
+                <div class="rm"><span class="tag warn">No link</span><span class="why">The bolt's units are found by their names in crew's plan; no change record links them.</span></div></li>
+              <li class="hrow"><div class="rh"><span class="k">Version</span></div>
+                <p class="t">timber names the commit and the gate results sluice signed.</p></li>
+            </ol>
+          </div></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ===================== The tags ===================== -->
+  <section data-pane="tags" hidden>
+    <div class="sets">
+      <div class="set" data-theme="light">
+        <h3>Light</h3>
+        <div class="tags">
+          <span><span class="tag ok">Verified</span></span><span class="d">A person signed it with their security key. The words after it say whose key.</span>
+          <span><span class="tag warn">No link</span></span><span class="d">Named by a path or only in words, with no hash, so it can change with no one seeing.</span>
+          <span><span class="tag warn">Proposed</span></span><span class="d">Proposed, and no member has signed it.</span>
+          <span><span class="tag warn">Superseded</span></span><span class="d">Names a version that a newer version replaced.</span>
+        </div>
+        <h4>Rows</h4>
+        <ol class="hist">
+          <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 02:26</time><span class="go">›</span></div><p class="t">An account's page is its console.</p><div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">an-accounts-page-is-its-console @28363d6b</span></div></li>
+          <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Nov 26, 22:32</time><span class="go">›</span></div><p class="t">Proposals reach you in batches of three shapes.</p><div class="rm"><span class="tag ok">Verified</span><span class="tag warn">Superseded</span><span class="why">The unit built @5bc6e05f; @21638793 stands now.</span></div></li>
+          <li class="hrow gap"><div class="rh"><span class="k">Origin</span><span class="go">↗</span></div><p class="t">design/repositories-page.html</p><div class="rm"><span class="tag warn">No link</span><span class="why">Named by its path.</span></div></li>
+          <li class="hrow here"><div class="rh"><span class="k">Unit</span><time>Dec 7, 18:21</time></div><span class="bd-steps"><span class="s done"><span class="g">✓</span>build</span><span class="s now"><span class="g">●</span>check</span><span class="s todo"><span class="g">○</span>merge</span></span></li>
+        </ol>
+        <h4>The line at the top</h4>
+        <div class="hl"><span class="ck">every link checked here · 14:02</span><span>4 verified with your key</span></div>
+        <div class="hl warn">1 row has no link: the origin is named by its path.</div>
+      </div>
+
+      <div class="set" data-theme="dark">
+        <h3>Dark</h3>
+        <div class="tags">
+          <span><span class="tag ok">Verified</span></span><span class="d">A person signed it with their security key. The words after it say whose key.</span>
+          <span><span class="tag warn">No link</span></span><span class="d">Named by a path or only in words, with no hash, so it can change with no one seeing.</span>
+          <span><span class="tag warn">Proposed</span></span><span class="d">Proposed, and no member has signed it.</span>
+          <span><span class="tag warn">Superseded</span></span><span class="d">Names a version that a newer version replaced.</span>
+        </div>
+        <h4>Rows</h4>
+        <ol class="hist">
+          <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Dec 7, 02:26</time><span class="go">›</span></div><p class="t">An account's page is its console.</p><div class="rm"><span class="tag ok">Verified</span><span class="who">your key</span><span class="id" data-copy title="Copy">an-accounts-page-is-its-console @28363d6b</span></div></li>
+          <li class="hrow"><div class="rh"><span class="k">Decision</span><time>Nov 26, 22:32</time><span class="go">›</span></div><p class="t">Proposals reach you in batches of three shapes.</p><div class="rm"><span class="tag ok">Verified</span><span class="tag warn">Superseded</span><span class="why">The unit built @5bc6e05f; @21638793 stands now.</span></div></li>
+          <li class="hrow gap"><div class="rh"><span class="k">Origin</span><span class="go">↗</span></div><p class="t">design/repositories-page.html</p><div class="rm"><span class="tag warn">No link</span><span class="why">Named by its path.</span></div></li>
+          <li class="hrow here"><div class="rh"><span class="k">Unit</span><time>Dec 7, 18:21</time></div><span class="bd-steps"><span class="s done"><span class="g">✓</span>build</span><span class="s now"><span class="g">●</span>check</span><span class="s todo"><span class="g">○</span>merge</span></span></li>
+        </ol>
+        <h4>The line at the top</h4>
+        <div class="hl"><span class="ck">every link checked here · 14:02</span><span>4 verified with your key</span></div>
+        <div class="hl warn">1 row has no link: the origin is named by its path.</div>
+      </div>
+    </div>
+  </section>
+</div>
+</div>
+
+<section class="notes">
+  <h2>How to use it</h2>
+  <ol>
+    <li><b>Click a unit on the board.</b> Its history opens beside the board, the unit lit where it sits in the chain. The chore's history is the same, with no plan in it.</li>
+    <li><b>Click a row.</b> In the Repositories unit's history, the decision "An account's page is its console" opens its own history: the same chain, lit at the decision, with the unit below it. Back returns to the unit.</li>
+    <li><b>Click the promotion under Operation.</b> Its history walks back through the bolt's landing. Each unit and chore of the bolt is a branch: ▸ opens its chain in place, › opens it as its own history.</li>
+    <li><b>Switch to Today, Dec 7</b> to see the same items as their records hold them now, gaps in amber.</li>
+  </ol>
+</section>
+
+<script>
+(function () {
+  var root = document.documentElement, body = document.body;
+  function press(group, btn) { group.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); }); }
+  document.querySelectorAll("[data-view]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      press(b.parentNode, b);
+      document.querySelectorAll("[data-pane]").forEach(function (p) { p.hidden = p.getAttribute("data-pane") !== b.getAttribute("data-view"); });
+    });
+  });
+  document.querySelectorAll("button[data-read]").forEach(function (b) {
+    b.addEventListener("click", function () { press(b.parentNode, b); body.setAttribute("data-read", b.getAttribute("data-read")); });
+  });
+  document.querySelectorAll("[data-theme-set]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      press(b.parentNode, b);
+      var t = b.getAttribute("data-theme-set");
+      if (t) root.setAttribute("data-theme", t); else root.removeAttribute("data-theme");
+    });
+  });
+  var lit = { R: "R", D: "R", A: "A", C: "C", P: "P" };
+  function show(name) {
+    document.querySelectorAll("[data-panel]").forEach(function (p) { p.hidden = p.getAttribute("data-panel") !== name; });
+    document.querySelectorAll("[data-unit]").forEach(function (u) { u.classList.toggle("lit", u.getAttribute("data-unit") === lit[name]); });
+  }
+  document.querySelectorAll("[data-unit]").forEach(function (u) { u.addEventListener("click", function () { show(u.getAttribute("data-unit")); }); });
+  document.querySelectorAll("[data-go]").forEach(function (r) { r.addEventListener("click", function () { show(r.getAttribute("data-go")); }); });
+  document.querySelectorAll("[data-show]").forEach(function (b) { b.addEventListener("click", function () { show(b.getAttribute("data-show")); }); });
+  document.querySelectorAll("[data-copy]").forEach(function (s) {
+    s.addEventListener("click", function (e) {
+      e.stopPropagation();
+      if (navigator.clipboard) navigator.clipboard.writeText(s.textContent.replace(" @", "@"));
+      s.classList.add("copied"); s.title = "Copied";
+      setTimeout(function () { s.classList.remove("copied"); s.title = "Copy"; }, 1200);
+    });
+  });
+  document.querySelectorAll(".bhd").forEach(function (h) {
+    h.addEventListener("click", function (e) { if (e.target.closest(".go")) return; h.parentNode.classList.toggle("open"); });
+  });
+  /* #view=board&open=D&read=today&theme=dark opens the page in that state */
+  var q = new URLSearchParams(location.hash.slice(1));
+  [["view", "[data-view='%']"], ["read", "button[data-read='%']"], ["theme", "[data-theme-set='%']"]].forEach(function (p) {
+    var v = q.get(p[0]); if (v === null) return;
+    var b = document.querySelector(p[1].replace("%", v)); if (b) b.click();
+  });
+  show(q.get("open") || "R");
+})();
+</script>
+</body>
+</html>
