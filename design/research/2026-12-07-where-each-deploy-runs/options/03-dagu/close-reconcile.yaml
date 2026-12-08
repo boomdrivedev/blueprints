@@ -1,0 +1,35 @@
+# Example of option 3, Dagu on its own clock: the DAG that converges the
+# close's accounting system. It lives in the fleet's flake, swancloud, and
+# reaches the shared Dagu guest by Nix (Paymaster records 30 and 41).
+#
+# Every five minutes its one step runs `timber apply zoho` in the guest's
+# checkout of close. timber compares the head of zoho's channel with what
+# Paymaster's ledger records, and does nothing when they agree. Otherwise
+# it verifies the figure set's claims and runs Paymaster's pass over its
+# acts. The DAG holds no logic and no secret value (Paymaster record 18).
+#
+# Written to Dagu 2's DAG reference: https://docs.dagu.sh/reference/yaml
+
+name: close-reconcile
+
+# The workspace scopes the secret refs below: they resolve in paymaster's
+# workspace, then in Global, and never in another workspace.
+labels:
+  - workspace=paymaster
+
+schedule: "*/5 * * * *"
+
+# No queue is named, so the DAG has a queue of its own, which runs one run
+# of it at a time.
+
+# Each secret reaches the step as an environment variable, which
+# Paymaster's pass reads. Paymaster's other credentials come the same way.
+secrets:
+  - name: ZOHO_REFRESH_TOKEN
+    ref: zoho/refresh-token
+
+steps:
+  - id: apply
+    run: timber apply zoho
+    # Where the fleet checks close out on the guest (Paymaster record 41).
+    working_dir: /var/lib/paymaster/close

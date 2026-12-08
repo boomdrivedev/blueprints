@@ -13,6 +13,7 @@
   --page:var(--ap-bg); --ground:var(--ap-bg-2); --card:var(--ap-bg); --raised:var(--ap-bg); --well:var(--ap-bg-3);
   --control:#80868f; --on-accent:var(--ap-bg); --accent-soft:#f0e7cc; --ok-soft:#e3f1e8; --warn-soft:#f6ead2;
   --shadow-float:0 10px 30px rgba(14,17,22,.16);
+  --push:#7d6110; --push-soft:#f3ecd6; --pull:#2a6496; --pull-soft:#e3edf5;
   color-scheme:light;
 }
 [data-theme="dark"] {
@@ -22,6 +23,7 @@
   --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
   --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412;
   --shadow-float:0 10px 30px rgba(0,0,0,.5);
+  --push:#c9a227; --push-soft:#2a2415; --pull:#6aaee0; --pull-soft:#152433;
   color-scheme:dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -32,6 +34,7 @@
     --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
     --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412;
     --shadow-float:0 10px 30px rgba(0,0,0,.5);
+    --push:#c9a227; --push-soft:#2a2415; --pull:#6aaee0; --pull-soft:#152433;
     color-scheme:dark;
   }
 }
@@ -69,10 +72,10 @@ code { font:500 12px/1 var(--font-mono); color:var(--ap-fg); }
 .notes ol { margin:0; padding-left:20px; max-width:90ch; }
 .notes li { margin-bottom:6px; }
 .notes b { color:var(--ap-fg); font-weight:600; }
-.notes .st { font:500 10px/14px var(--font-mono); letter-spacing:.06em; text-transform:uppercase; padding:0 5px; border:1px solid var(--ap-line); border-radius:var(--radius-xs); color:var(--ap-fg-3); }
-.notes .st.built { color:var(--ap-ok); border-color:var(--ap-ok); }
-.notes .st.decided { color:var(--ap-accent); border-color:var(--ap-accent); }
-.notes .st.proposed { color:var(--ap-warn); border-color:var(--ap-warn); border-style:dashed; }
+.st { display:inline-block; font:500 10px/14px var(--font-mono); letter-spacing:.06em; text-transform:uppercase; padding:0 5px; border:1px solid var(--ap-line); border-radius:var(--radius-xs); color:var(--ap-fg-3); white-space:normal; }
+.st.built { color:var(--ap-ok); border-color:var(--ap-ok); }
+.st.decided, .st.designed { color:var(--ap-accent); border-color:var(--ap-accent); }
+.st.proposed { color:var(--ap-warn); border-color:var(--ap-warn); border-style:dashed; }
 
 /* the steps: who acts, what happens, back and next */
 .stepwrap { background:var(--ap-bg-2); }
@@ -261,6 +264,111 @@ code { font:500 12px/1 var(--font-mono); color:var(--ap-fg); }
 .tmb .tl .t { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); }
 .tmb .tl .who { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); text-align:right; }
 
+/* ---------- the page's two parts ---------- */
+.intro .top { display:flex; flex-wrap:wrap; align-items:center; gap:8px 16px; margin-bottom:6px; }
+.intro .top h1 { margin:0; }
+.intro .top .seg { margin-left:auto; align-items:center; }
+.intro .top .k { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); margin-right:4px; }
+.toc { display:flex; flex-wrap:wrap; gap:4px 16px; margin:4px 0 0; padding:0; list-style:none; font-size:13px; }
+.part-h { max-width:1440px; margin:28px auto 0; padding:0 16px; }
+.part-h h2, .ways > h2 { margin:0 0 4px; font:700 20px/26px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.part-h p { margin:0 0 6px; max-width:92ch; color:var(--ap-fg-2); }
+.part-h p.q { font-size:12.5px; line-height:18px; color:var(--ap-fg-3); }
+.part-h .cite, .ways .cite { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); overflow-wrap:anywhere; }
+
+/* ---------- every way an environment converges ---------- */
+.ways { max-width:1440px; margin:24px auto 0; padding:0 16px; }
+.ways p { margin:0 0 8px; max-width:92ch; color:var(--ap-fg-2); }
+.ways h3.sub { margin:22px 0 4px; font:700 16px/22px var(--font-display); letter-spacing:-.01em; color:var(--ap-fg); }
+.ways code { font-size:11.5px; }
+.ways .legend { font-size:12px; line-height:18px; color:var(--ap-fg-3); }
+.two-q { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:8px; margin:10px 0 12px; }
+.two-q .q-box { padding:10px 12px; background:var(--page); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.two-q .q-box .bd-eyebrow { color:var(--ap-accent); }
+.two-q .q-box p { margin:2px 0 6px; font-size:13px; color:var(--ap-fg-1); }
+.fig { margin:0 0 10px; padding:12px; background:var(--page); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.fig svg { display:block; width:100%; height:auto; }
+.fig svg.tall { display:none; max-width:440px; margin:0 auto; }
+.fig figcaption { margin-top:6px; font-size:12px; line-height:18px; color:var(--ap-fg-3); }
+.dg-root { fill:var(--well); stroke:var(--ap-fg-3); stroke-width:1.5; }
+.dg-frame-push { fill:var(--push-soft); stroke:var(--push); stroke-width:2; }
+.dg-frame-pull { fill:var(--pull-soft); stroke:var(--pull); stroke-width:2; stroke-dasharray:7 5; }
+.dg-box-push { fill:var(--card); stroke:var(--push); stroke-width:1.5; }
+.dg-box-pull { fill:var(--card); stroke:var(--pull); stroke-width:1.5; stroke-dasharray:5 4; }
+.dg-band-push { fill:var(--card); stroke:var(--push); stroke-width:1.2; stroke-dasharray:3 3; }
+.dg-badge-push { fill:var(--push); }
+.dg-badge-pull { fill:var(--pull); }
+.dg-chip { fill:var(--well); stroke:var(--ap-line); }
+.dg-chip-opt { fill:var(--push-soft); stroke:var(--push); }
+.dg-ar-push { fill:none; stroke:var(--push); stroke-width:2; }
+.dg-ar-pull { fill:none; stroke:var(--pull); stroke-width:2; stroke-dasharray:6 4; }
+.dg-ah-push { fill:var(--push); }
+.dg-ah-pull { fill:var(--pull); }
+.fig svg text { font-family:var(--font-sans); fill:var(--ap-fg-1); }
+.fig svg .dg-t { font-size:15px; font-weight:600; fill:var(--ap-fg); }
+.fig svg .dg-s { font-size:12px; fill:var(--ap-fg-3); }
+.fig svg .dg-m { font-family:var(--font-mono); font-size:11.5px; fill:var(--ap-fg-2); }
+.fig svg .dg-cm { font-family:var(--font-mono); font-size:12px; fill:var(--ap-fg-1); }
+.fig svg .dg-n { font-family:var(--font-mono); font-size:12px; font-weight:600; fill:var(--on-accent); }
+.fig svg .dg-k { font-family:var(--font-mono); font-size:10.5px; letter-spacing:.08em; font-weight:500; }
+.fig svg .dg-k-push { fill:var(--push); }
+.fig svg .dg-k-pull { fill:var(--pull); }
+.fig svg .dg-link:hover rect, .fig svg .dg-link:focus rect { stroke-width:2.5; }
+.lvl { margin:0 0 12px; padding:10px 14px; background:var(--page); border:1px solid var(--ap-line); border-left:3px solid var(--ap-accent); border-radius:var(--radius-sm); }
+.lvl p { margin:2px 0 0; color:var(--ap-fg-1); }
+.lvl .bd-eyebrow { color:var(--ap-accent); }
+
+.gallery { display:grid; gap:12px; margin:12px 0 0; }
+.opt { background:var(--page); border:1px solid var(--ap-line); border-radius:var(--radius-md); overflow:hidden; scroll-margin-top:12px; }
+.opt.push { border-top:3px solid var(--push); }
+.opt.pull { border-top:3px dashed var(--pull); }
+.opt .oh { display:flex; flex-wrap:wrap; align-items:flex-start; gap:6px 10px; padding:10px 14px; border-bottom:1px solid var(--ap-line-soft); }
+.opt .num { flex:none; display:grid; place-items:center; width:26px; height:26px; font:600 13px/1 var(--font-mono); color:var(--on-accent); }
+.opt.push .num { background:var(--push); border-radius:3px; }
+.opt.pull .num { background:var(--pull); border-radius:50%; }
+.opt .ot { flex:1 1 220px; min-width:0; }
+.opt h3 { margin:2px 0 0; font:700 16px/22px var(--font-display); letter-spacing:-.01em; color:var(--ap-fg); }
+.opt .when { margin:2px 0 0; font-size:13px; line-height:18px; color:var(--ap-fg-2); }
+.opt .side { font:500 10px/22px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; white-space:nowrap; }
+.opt.push .side { color:var(--push); }
+.opt.pull .side { color:var(--pull); }
+.opt .ob { display:grid; grid-template-columns:minmax(0,380px) minmax(0,1fr); }
+.opt .meta { min-width:0; padding:12px 14px 14px; border-right:1px solid var(--ap-line-soft); font-size:12.5px; line-height:18px; color:var(--ap-fg-1); }
+.opt .meta dl { margin:0; display:grid; gap:9px; }
+.opt .meta dt { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.opt .meta dd { margin:1px 0 0; overflow-wrap:anywhere; }
+.opt .meta dd .st { margin-left:2px; }
+.opt .meta .unsettled { padding:6px 8px; background:var(--warn-soft); border-radius:var(--radius-xs); }
+.opt .meta .cite { margin:10px 0 0; font:400 11px/15px var(--font-mono); color:var(--ap-fg-3); overflow-wrap:anywhere; }
+.opt .cfg { min-width:0; padding:10px 14px 14px; }
+.tabs { display:flex; flex-wrap:wrap; gap:4px; margin:0 0 8px; }
+.tabs button { height:26px; padding:0 9px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); font:500 12px/1 var(--font-mono); color:var(--ap-fg-2); }
+.tabs button[aria-selected="true"] { background:var(--accent-soft); border-color:var(--ap-accent); color:var(--ap-fg); }
+.pane .fn { display:flex; flex-wrap:wrap; gap:2px 10px; margin:0 0 4px; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); overflow-wrap:anywhere; }
+.pane .none { margin:0; padding:10px 12px; background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-sm); color:var(--ap-fg-2); }
+pre.code { margin:0; padding:10px 12px; max-height:760px; overflow:auto; background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-sm); font:400 12px/18px var(--font-mono); color:var(--ap-fg-1); tab-size:2; }
+pre.code code { font:inherit; color:inherit; }
+pre.code .c { color:var(--ap-fg-3); }
+
+.tablewrap { overflow-x:auto; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.tablewrap .bd-table { min-width:900px; }
+.tablewrap .bd-table td .st { margin-top:2px; }
+.tablewrap .bd-table tr.foot td { font-size:12px; color:var(--ap-fg-3); background:var(--well); }
+.defn { margin:10px 0 0; }
+.notoffered { margin:16px 0 0; padding:10px 14px; background:var(--page); border:1px dashed var(--ap-fg-4); border-radius:var(--radius-md); }
+.notoffered p { margin:2px 0 0; color:var(--ap-fg-1); }
+.ways > .cite { margin:8px 0 0; }
+
+@media (max-width:900px) {
+  .two-q { grid-template-columns:minmax(0,1fr); }
+  .opt .ob { grid-template-columns:minmax(0,1fr); }
+  .opt .meta { border-right:0; border-bottom:1px solid var(--ap-line-soft); }
+}
+@media (max-width:759px) {
+  .fig svg.wide { display:none; }
+  .fig svg.tall { display:block; }
+}
+
 /* narrower screens: the rail goes above the board, then the lanes stack, then the console's side list becomes a picker */
 @media (min-width:901px) {
   .stepwrap { position:sticky; top:0; z-index:10; padding-bottom:4px; box-shadow:0 1px 0 var(--ap-line); }
@@ -294,22 +402,1258 @@ code { font:500 12px/1 var(--font-mono); color:var(--ap-fg); }
 <body>
 
 <header class="intro">
-  <h1>Where each deploy runs</h1>
-  <p>What happens when a channel moves, step by step, on the two pages already reviewed: the boomdrive drive's page, whose Operation column draws each repository's channels, and timber.dev's console. Pick a case and step through it. The strip says who acts at each step, and a ring marks what changed on each screen.</p>
-  <p class="q">Each environment's binding, in the repository's timber policy, says where its deploy runs: <code>"ci"</code>, the repository's own CI, or a kind on a host of the drive. The host that moves a channel starts the deploy. The cloud starts nothing and holds no deploy key; it shows what timber's store says.</p>
-  <p class="cite">rests on an-apply-runs-wherever-the-operator-binds-it · staging-follows-beta-and-production-follows-stable · a-yes-that-moves-a-channel-is-the-members-signed-ask · timber-runs-in-a-ci-job-by-its-own-action · timber-meets-each-common-system-by-a-target-profile-of-its-own · a-report-is-signed-only-by-the-applying-host-beside-its-index · operation-draws-each-repositorys-channels-from-timbers-store · screens from <a href="../2026-12-07-the-operation-column-by-channel.html">the Operation column, by channel</a> and <a href="../2026-12-07-timber-on-its-own.html">timber on its own</a> · example policies beside this page: boomdrive-cloud.timber.toml, flume.timber.toml</p>
+  <div class="top">
+    <h1>Where each deploy runs</h1>
+    <span class="seg" role="group" aria-label="Theme">
+      <span class="k">theme</span>
+      <button type="button" data-theme-set="" aria-pressed="true">reader's</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">dark</button>
+    </span>
+  </div>
+  <p>Two parts. The first names every way a timber environment can converge on its channel's head: who applies it, where that runs, what the repository's policy says, and what the other side configures. The second steps through two of those ways on the pages already reviewed, the boomdrive drive's page and timber.dev's console.</p>
+  <ul class="toc">
+    <li><a href="#ways">Every way an environment converges</a></li>
+    <li><a href="#adapters">Adapters</a></li>
+    <li><a href="#steps">Step by step: what happens when a channel moves</a></li>
+  </ul>
 </header>
+
+<section class="ways" id="ways" aria-labelledby="ways-h">
+  <h2 id="ways-h">Every way an environment converges</h2>
+  <p>An environment converges on its channel's head: the version the gate accepted and the channel names. Each environment answers two questions in the repository's <code>.config/timber.toml</code>. The channel, the claims the policy requires, the gate's signed promotion and the signed report stay the same for every option. Only the adapter and the binding change.</p>
+
+  <div class="two-q">
+    <div class="q-box">
+      <span class="bd-eyebrow">what it deploys to · its adapter</span>
+      <p>The adapter is the one key of the environment's target table, and the table holds the adapter's settings.</p>
+      <pre class="code"><code>[environments.&lt;component&gt;.&lt;env&gt;.target.&lt;adapter&gt;]
+stage = "production"     <span class="c"># the adapter's own settings</span></code></pre>
+    </div>
+    <div class="q-box">
+      <span class="bd-eyebrow">what converges it · its binding</span>
+      <p><code>"ci"</code>, the repository's own CI; a kind on a host of the drive; or <code>"self"</code>: timber starts nothing, and the operator's own reconciler converges the environment on its own clock.</p>
+      <pre class="code"><code>[environments.&lt;component&gt;.&lt;env&gt;]
+channel = "stable"
+runs = "ci"     <span class="c"># or { kind = "timber/apply", host = "deneb" }, or "self"</span></code></pre>
+    </div>
+  </div>
+
+  <figure class="fig">
+    <!--BEGIN:diagram-->
+<svg class="wide" viewBox="0 0 1060 404" role="img" aria-label="Every way an environment converges on its channel&#x27;s head. Two branches. Timber applies, by push: 1 in the repository&#x27;s CI, runs = &quot;ci&quot;; 2 on a host of the drive, as a Flume kind; 3 on the operator&#x27;s own clock, Dagu, cron or a timer, runs = &quot;self&quot;. Each of the three drives any push adapter: 4 Terraform, 5 HCP Terraform, alchemy, nix_cache, clan, github_release, dash0, or one the repository defines. The system applies, by pull, its own reconciler reading the channel&#x27;s tag and checking the gate&#x27;s signature: 6 Flux and 7 Argo CD on Kubernetes, 8 a Nix machine on its own timer, each runs = &quot;self&quot;."><defs><marker id="ah-push-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-ah-push"/></marker><marker id="ah-pull-w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-ah-pull"/></marker></defs><rect x="692" y="100" width="352" height="292" rx="22" class="dg-frame-pull"/><rect x="16" y="100" width="656" height="292" rx="4" class="dg-frame-push"/><rect x="410" y="12" width="240" height="54" rx="8" class="dg-root"/><text x="530.0" y="36" class="dg-t" text-anchor="middle">the channel&#x27;s head</text><text x="530.0" y="55" class="dg-s" text-anchor="middle">a version the gate signed</text><text x="32" y="124" class="dg-k dg-k-push">TIMBER APPLIES · PUSH</text><text x="32" y="143" class="dg-s">timber apply verifies the version, then drives the system</text><a href="#opt-1" class="dg-link"><rect x="32" y="158" width="202" height="76" rx="3" class="dg-box-push"/><rect x="42" y="168" width="22" height="22" rx="3" class="dg-badge-push"/><text x="53" y="183.5" class="dg-n" text-anchor="middle">1</text><text x="74" y="184" class="dg-t">CI</text><text x="74" y="203" class="dg-m">runs = &quot;ci&quot;</text><text x="74" y="221" class="dg-s">GitHub · GitLab · Buildkite</text></a><line x1="133.0" y1="234" x2="133.0" y2="266" class="dg-ar-push" marker-end="url(#ah-push-w)"/><a href="#opt-2" class="dg-link"><rect x="243" y="158" width="202" height="76" rx="3" class="dg-box-push"/><rect x="253" y="168" width="22" height="22" rx="3" class="dg-badge-push"/><text x="264" y="183.5" class="dg-n" text-anchor="middle">2</text><text x="285" y="184" class="dg-t">a host of the drive</text><text x="285" y="203" class="dg-m">runs = { kind, host }</text><text x="285" y="221" class="dg-s">a Flume kind</text></a><line x1="344.0" y1="234" x2="344.0" y2="266" class="dg-ar-push" marker-end="url(#ah-push-w)"/><a href="#opt-3" class="dg-link"><rect x="454" y="158" width="202" height="76" rx="3" class="dg-box-push"/><rect x="464" y="168" width="22" height="22" rx="3" class="dg-badge-push"/><text x="475" y="183.5" class="dg-n" text-anchor="middle">3</text><text x="496" y="184" class="dg-t">the operator&#x27;s clock</text><text x="496" y="203" class="dg-m">runs = &quot;self&quot;</text><text x="496" y="221" class="dg-s">Dagu · cron · a timer</text></a><line x1="555.0" y1="234" x2="555.0" y2="266" class="dg-ar-push" marker-end="url(#ah-push-w)"/><rect x="32" y="272" width="624" height="104" rx="3" class="dg-band-push"/><text x="46" y="294" class="dg-k dg-k-push">ANY PUSH ADAPTER, UNDER ANY OF THE THREE</text><a href="#opt-4" class="dg-link"><rect x="46" y="306" width="98" height="24" rx="12" class="dg-chip dg-chip-opt"/><text x="95.0" y="322" class="dg-cm" text-anchor="middle">4 Terraform</text></a><a href="#opt-5" class="dg-link"><rect x="150" y="306" width="127" height="24" rx="12" class="dg-chip dg-chip-opt"/><text x="213.5" y="322" class="dg-cm" text-anchor="middle">5 HCP Terraform</text></a><rect x="283" y="306" width="69" height="24" rx="12" class="dg-chip"/><text x="317.5" y="322" class="dg-cm" text-anchor="middle">alchemy</text><rect x="358" y="306" width="83" height="24" rx="12" class="dg-chip"/><text x="399.5" y="322" class="dg-cm" text-anchor="middle">nix_cache</text><rect x="447" y="306" width="47" height="24" rx="12" class="dg-chip"/><text x="470.5" y="322" class="dg-cm" text-anchor="middle">clan</text><rect x="500" y="306" width="120" height="24" rx="12" class="dg-chip"/><text x="560.0" y="322" class="dg-cm" text-anchor="middle">github_release</text><rect x="46" y="338" width="54" height="24" rx="12" class="dg-chip"/><text x="73.0" y="354" class="dg-cm" text-anchor="middle">dash0</text><a href="#adapters" class="dg-link"><rect x="106" y="338" width="76" height="24" rx="12" class="dg-chip dg-chip-opt"/><text x="144.0" y="354" class="dg-cm" text-anchor="middle">your own</text></a><text x="710" y="124" class="dg-k dg-k-pull">THE SYSTEM APPLIES · PULL</text><text x="710" y="143" class="dg-s">its reconciler checks the gate&#x27;s signature</text><a href="#opt-6" class="dg-link"><rect x="708" y="158.0" width="320" height="58.666666666666664" rx="16" class="dg-box-pull"/><circle cx="729" cy="179.0" r="11" class="dg-badge-pull"/><text x="729" y="183.5" class="dg-n" text-anchor="middle">6</text><text x="750" y="184.0" class="dg-t">Flux</text><text x="750" y="203.0" class="dg-m">follows the channel&#x27;s tag</text></a><a href="#opt-7" class="dg-link"><rect x="708" y="224.66666666666666" width="320" height="58.666666666666664" rx="16" class="dg-box-pull"/><circle cx="729" cy="245.66666666666666" r="11" class="dg-badge-pull"/><text x="729" y="250.16666666666666" class="dg-n" text-anchor="middle">7</text><text x="750" y="250.66666666666666" class="dg-t">Argo CD</text><text x="750" y="269.66666666666663" class="dg-m">follows a signed commit</text></a><a href="#opt-8" class="dg-link"><rect x="708" y="291.3333333333333" width="320" height="58.666666666666664" rx="16" class="dg-box-pull"/><circle cx="729" cy="312.3333333333333" r="11" class="dg-badge-pull"/><text x="729" y="316.8333333333333" class="dg-n" text-anchor="middle">8</text><text x="750" y="317.3333333333333" class="dg-t">a Nix machine</text><text x="750" y="336.3333333333333" class="dg-m">on its own timer</text></a><text x="710" y="374" class="dg-m">each: runs = &quot;self&quot;</text><path d="M 480 66 L 480 82 L 344 82 L 344 96" class="dg-ar-push" marker-end="url(#ah-push-w)"/><path d="M 868 98 L 868 82 L 580 82 L 580 70" class="dg-ar-pull" marker-end="url(#ah-pull-w)"/></svg>
+<svg class="tall" viewBox="0 0 372 880" role="img" aria-label="Every way an environment converges on its channel&#x27;s head. Two branches. Timber applies, by push: 1 in the repository&#x27;s CI, runs = &quot;ci&quot;; 2 on a host of the drive, as a Flume kind; 3 on the operator&#x27;s own clock, Dagu, cron or a timer, runs = &quot;self&quot;. Each of the three drives any push adapter: 4 Terraform, 5 HCP Terraform, alchemy, nix_cache, clan, github_release, dash0, or one the repository defines. The system applies, by pull, its own reconciler reading the channel&#x27;s tag and checking the gate&#x27;s signature: 6 Flux and 7 Argo CD on Kubernetes, 8 a Nix machine on its own timer, each runs = &quot;self&quot;."><defs><marker id="ah-push-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-ah-push"/></marker><marker id="ah-pull-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-ah-pull"/></marker></defs><rect x="8" y="592" width="344" height="278" rx="22" class="dg-frame-pull"/><rect x="8" y="98" width="344" height="464" rx="4" class="dg-frame-push"/><rect x="66" y="10" width="240" height="54" rx="8" class="dg-root"/><text x="186.0" y="34" class="dg-t" text-anchor="middle">the channel&#x27;s head</text><text x="186.0" y="53" class="dg-s" text-anchor="middle">a version the gate signed</text><text x="22" y="122" class="dg-k dg-k-push">TIMBER APPLIES · PUSH</text><text x="22" y="140" class="dg-s">verifies the version, then drives it</text><a href="#opt-1" class="dg-link"><rect x="22" y="154" width="316" height="74" rx="3" class="dg-box-push"/><rect x="32" y="164" width="22" height="22" rx="3" class="dg-badge-push"/><text x="43" y="179.5" class="dg-n" text-anchor="middle">1</text><text x="64" y="180" class="dg-t">CI</text><text x="64" y="199" class="dg-m">runs = &quot;ci&quot;</text><text x="64" y="217" class="dg-s">GitHub · GitLab · Buildkite</text></a><a href="#opt-2" class="dg-link"><rect x="22" y="236" width="316" height="74" rx="3" class="dg-box-push"/><rect x="32" y="246" width="22" height="22" rx="3" class="dg-badge-push"/><text x="43" y="261.5" class="dg-n" text-anchor="middle">2</text><text x="64" y="262" class="dg-t">a host of the drive</text><text x="64" y="281" class="dg-m">runs = { kind, host }</text><text x="64" y="299" class="dg-s">a Flume kind</text></a><a href="#opt-3" class="dg-link"><rect x="22" y="318" width="316" height="74" rx="3" class="dg-box-push"/><rect x="32" y="328" width="22" height="22" rx="3" class="dg-badge-push"/><text x="43" y="343.5" class="dg-n" text-anchor="middle">3</text><text x="64" y="344" class="dg-t">the operator&#x27;s clock</text><text x="64" y="363" class="dg-m">runs = &quot;self&quot;</text><text x="64" y="381" class="dg-s">Dagu · cron · a timer</text></a><rect x="22" y="408" width="316" height="140" rx="3" class="dg-band-push"/><text x="36" y="432" class="dg-k dg-k-push">ANY PUSH ADAPTER</text><a href="#opt-4" class="dg-link"><rect x="36" y="446" width="98" height="24" rx="12" class="dg-chip dg-chip-opt"/><text x="85.0" y="462" class="dg-cm" text-anchor="middle">4 Terraform</text></a><a href="#opt-5" class="dg-link"><rect x="140" y="446" width="127" height="24" rx="12" class="dg-chip dg-chip-opt"/><text x="203.5" y="462" class="dg-cm" text-anchor="middle">5 HCP Terraform</text></a><rect x="36" y="478" width="69" height="24" rx="12" class="dg-chip"/><text x="70.5" y="494" class="dg-cm" text-anchor="middle">alchemy</text><rect x="111" y="478" width="83" height="24" rx="12" class="dg-chip"/><text x="152.5" y="494" class="dg-cm" text-anchor="middle">nix_cache</text><rect x="200" y="478" width="47" height="24" rx="12" class="dg-chip"/><text x="223.5" y="494" class="dg-cm" text-anchor="middle">clan</text><rect x="36" y="510" width="120" height="24" rx="12" class="dg-chip"/><text x="96.0" y="526" class="dg-cm" text-anchor="middle">github_release</text><rect x="162" y="510" width="54" height="24" rx="12" class="dg-chip"/><text x="189.0" y="526" class="dg-cm" text-anchor="middle">dash0</text><a href="#adapters" class="dg-link"><rect x="222" y="510" width="76" height="24" rx="12" class="dg-chip dg-chip-opt"/><text x="260.0" y="526" class="dg-cm" text-anchor="middle">your own</text></a><text x="22" y="616" class="dg-k dg-k-pull">THE SYSTEM APPLIES · PULL</text><text x="22" y="634" class="dg-s">its reconciler checks the gate&#x27;s signature</text><a href="#opt-6" class="dg-link"><rect x="22" y="648" width="316" height="56" rx="16" class="dg-box-pull"/><circle cx="43" cy="669" r="11" class="dg-badge-pull"/><text x="43" y="673.5" class="dg-n" text-anchor="middle">6</text><text x="64" y="674" class="dg-t">Flux</text><text x="64" y="693" class="dg-m">follows the channel&#x27;s tag</text></a><a href="#opt-7" class="dg-link"><rect x="22" y="712" width="316" height="56" rx="16" class="dg-box-pull"/><circle cx="43" cy="733" r="11" class="dg-badge-pull"/><text x="43" y="737.5" class="dg-n" text-anchor="middle">7</text><text x="64" y="738" class="dg-t">Argo CD</text><text x="64" y="757" class="dg-m">follows a signed commit</text></a><a href="#opt-8" class="dg-link"><rect x="22" y="776" width="316" height="56" rx="16" class="dg-box-pull"/><circle cx="43" cy="797" r="11" class="dg-badge-pull"/><text x="43" y="801.5" class="dg-n" text-anchor="middle">8</text><text x="64" y="802" class="dg-t">a Nix machine</text><text x="64" y="821" class="dg-m">on its own timer</text></a><text x="24" y="854" class="dg-m">each: runs = &quot;self&quot;</text><line x1="186" y1="64" x2="186" y2="95" class="dg-ar-push" marker-end="url(#ah-push-t)"/><path d="M 352 622 L 364 622 L 364 37 L 312 37" class="dg-ar-pull" marker-end="url(#ah-pull-t)"/></svg>
+<!--END:diagram-->
+    <figcaption>Square boxes and solid gold lines: timber applies, pushing from where the binding runs it. Round boxes and dashed blue lines: the system pulls the channel's tag and applies it itself. Options 4 and 5 are adapters, so any of the three push bindings drives them. Each number opens its card below.</figcaption>
+  </figure>
+
+  <div class="lvl">
+    <span class="bd-eyebrow">level-triggered, always</span>
+    <p>Whatever converges an environment compares the channel's head with what the environment runs, and closes the difference. For options 1 and 2, the host that holds the gate makes that compare on each pass. While an environment's last signed report differs from its channel's head, the host starts the apply, one at a time for each environment. A channel's move makes the compare happen at once, and nothing depends on it. A lost dispatch is sent again on the next pass, and a replayed one finds nothing to do. For options 3 and 6 to 8, the operator's reconciler runs on its own clock. <span class="st proposed">proposed</span></p>
+  </div>
+
+  <p class="legend">Each part of a card carries a label. <span class="st built">built</span> is on timber's main today. <span class="st designed">designed</span> is in timber's statement, its book or an accepted record, and not built. <span class="st proposed">proposed</span> is this page's, for your yes. Each card shows the files beside this page under <code>options/</code>, so you can comment on any line in Crit; the cards show the same text.</p>
+
+  <div class="gallery">
+
+    <article class="opt push" id="opt-1" aria-labelledby="opt-1-h">
+      <div class="oh">
+        <span class="num">1</span>
+        <div class="ot"><h3 id="opt-1-h">GitHub Actions, through timber's own action</h3><p class="when">When the deploy's keys already live in the repository's CI, as Boomdrive Cloud's Alchemy stages do.</p></div>
+        <span class="side">timber applies · push</span>
+      </div>
+      <div class="ob">
+        <div class="meta">
+          <dl>
+            <div><dt>Binding</dt><dd><code>runs = "ci"</code>. The gate's host sends the repository the event <code>timber-apply</code>, naming the environment and the version, with its own token. <span class="st designed">designed: a CI job as a binding</span> <span class="st proposed">proposed: the word "ci", the pass that sends it again</span></dd></div>
+            <div><dt>Adapter</dt><dd><code>alchemy</code>, with <code>stage</code>: one stage of the repository's Alchemy program, run on the files the checks built. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>The other side</dt><dd><code>deploy.yml</code>: one job, started by <code>repository_dispatch</code> of type <code>timber-apply</code>, with one step, <code>uses: boomdrivedev/timber-action@v1</code>. Its concurrency group runs one apply of an environment at a time. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>Runs, read back</dt><dd>What the stage runs, read from Alchemy's state, in a report the CI job signs. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>Built</dt><dd>Nothing of this option yet.</dd></div>
+            <div><dt>The same binding elsewhere</dt><dd>GitLab CI and Buildkite take <code>runs = "ci"</code> the same way, each started by its own trigger API: <a href="https://docs.gitlab.com/ci/triggers/">GitLab's pipeline trigger</a>, <code>POST /projects/:id/trigger/pipeline</code>, and <a href="https://buildkite.com/docs/apis/rest-api/builds#create-a-build">Buildkite's create a build</a>, <code>POST /v2/organizations/:org/pipelines/:pipeline/builds</code>.</dd></div>
+            <div><dt>Files</dt><dd><a href="boomdrive-cloud.timber.toml">boomdrive-cloud.timber.toml</a> · <a href="deploy.yml">deploy.yml</a></dd></div>
+            <div><dt>Vendor pages</dt><dd><a href="https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#repository_dispatch">repository_dispatch</a> · <a href="https://docs.github.com/en/rest/repos/repos#create-a-repository-dispatch-event">create a repository dispatch event</a> · <a href="https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency">concurrency</a></dd></div>
+          </dl>
+          <p class="cite">rests on an-apply-runs-wherever-the-operator-binds-it · timber-runs-in-a-ci-job-by-its-own-action · a-github-job-deploys-each-stage-with-that-stages-key-alone</p>
+        </div>
+        <div class="cfg">
+          <div class="tabs" role="tablist" aria-label="Option 1's files">
+            <button type="button" role="tab" id="t1a" aria-controls="p1a" aria-selected="true">timber policy</button>
+            <button type="button" role="tab" id="t1b" aria-controls="p1b" aria-selected="false" tabindex="-1">the CI job</button>
+          </div>
+          <div class="pane" role="tabpanel" id="p1a" aria-labelledby="t1a"><div class="fn"><a href="boomdrive-cloud.timber.toml">boomdrive-cloud.timber.toml</a><span>boomdrive-cloud's .config/timber.toml</span></div><pre class="code"><code data-src="boomdrive-cloud.timber.toml"><span class="c"># Example of option 1, GitHub Actions through timber&#x27;s own action:</span>
+<span class="c"># boomdrive-cloud&#x27;s .config/timber.toml, in boomdrivedev/boomdrive-cloud,</span>
+<span class="c"># with the control plane&#x27;s two stages as timber environments.</span>
+<span class="c">#</span>
+<span class="c"># Each environment follows a channel and answers two questions:</span>
+<span class="c">#   target   what it deploys to: its adapter, the one key of its target</span>
+<span class="c">#            table, with the adapter&#x27;s settings. Here `alchemy`, timber&#x27;s</span>
+<span class="c">#            adapter for a stage of an Alchemy program, beside its</span>
+<span class="c">#            adapters for a Nix cache, a clan machine, a GitHub release</span>
+<span class="c">#            and Dash0.</span>
+<span class="c">#   runs     what converges it: &quot;ci&quot;, the repository&#x27;s own CI; a kind on a</span>
+<span class="c">#            host of the drive; or &quot;self&quot;, the operator&#x27;s own reconciler.</span>
+<span class="c">#            &quot;ci&quot; names no workflow: the repository&#x27;s CI job that runs</span>
+<span class="c">#            timber&#x27;s action takes the dispatch.</span>
+<span class="c">#</span>
+<span class="c"># The host that holds the gate compares each environment&#x27;s channel head</span>
+<span class="c"># with its last signed report on each pass. While the two differ, it sends</span>
+<span class="c"># the dispatch, one apply at a time for each environment, and a channel&#x27;s</span>
+<span class="c"># move makes it compare at once. Decisions:</span>
+<span class="c"># an-apply-runs-wherever-the-operator-binds-it; adapters are timber&#x27;s</span>
+<span class="c"># statement, C.12.</span>
+
+[[component]]
+name = &quot;control-plane&quot;
+outputs = [&quot;worker&quot;]
+paths = [&quot;workers/control-plane/**&quot;, &quot;packages/**&quot;]
+prefix = &quot;control-plane-v&quot;
+
+<span class="c"># The Worker bundle and the page&#x27;s files that the checks built and tested</span>
+<span class="c"># (production-runs-only-the-bundle-its-checks-built-and-tested).</span>
+[build.outputs.worker]
+task = &quot;control-plane:bundle&quot;
+
+[signers.gate]
+ssh = &quot;ssh-ed25519 GGGG… gate@deneb&quot;
+kinds = [&quot;acceptance&quot;, &quot;promotion&quot;]
+
+[signers.deneb]
+ssh = &quot;ssh-ed25519 DDDD… host@deneb&quot;
+kinds = [&quot;provenance&quot;]
+
+<span class="c"># The person, by their security key (a-channel-takes-a-members-signed-yes).</span>
+[signers.chuck]
+passkey = &quot;chuck@boomdrive-production&quot;
+kinds = [&quot;promotion&quot;]
+
+<span class="c"># Each stage&#x27;s CI job signs the report of the apply it ran</span>
+<span class="c"># (a-report-is-signed-only-by-the-applying-host-beside-its-index).</span>
+[signers.ci-staging]
+ssh = &quot;ssh-ed25519 SSSS… ci@staging&quot;
+kinds = [&quot;report&quot;]
+
+[signers.ci-production]
+ssh = &quot;ssh-ed25519 PPPP… ci@production&quot;
+kinds = [&quot;report&quot;]
+
+[acceptance]
+require = [{ kind = &quot;provenance&quot;, signers = [&quot;deneb&quot;] }]
+
+<span class="c"># staging: follows beta, which the gate moves on each accepted publish.</span>
+[environments.control-plane.staging]
+channel = &quot;beta&quot;
+runs = &quot;ci&quot;
+
+[environments.control-plane.staging.target.alchemy]
+stage = &quot;staging&quot;
+
+<span class="c"># production: follows stable, which moves only on the person&#x27;s yes, and</span>
+<span class="c"># only to a version that staging has reported running.</span>
+[environments.control-plane.production]
+channel = &quot;stable&quot;
+policy = &quot;manual&quot;
+approvers = [&quot;chuck&quot;]
+after = [&quot;staging&quot;]
+runs = &quot;ci&quot;
+
+[environments.control-plane.production.target.alchemy]
+stage = &quot;production&quot;</code></pre></div>
+          <div class="pane" role="tabpanel" id="p1b" aria-labelledby="t1b" hidden><div class="fn"><a href="deploy.yml">deploy.yml</a><span>boomdrive-cloud's .github/workflows/deploy.yml</span></div><pre class="code"><code data-src="deploy.yml"><span class="c"># Example of option 1, GitHub Actions through timber&#x27;s own action:</span>
+<span class="c"># boomdrive-cloud&#x27;s .github/workflows/deploy.yml, in</span>
+<span class="c"># boomdrivedev/boomdrive-cloud. Any repository whose environments say</span>
+<span class="c"># `runs = &quot;ci&quot;` on GitHub has this one job, as timber&#x27;s setup writes it.</span>
+<span class="c">#</span>
+<span class="c"># While an environment&#x27;s last signed report differs from its channel&#x27;s</span>
+<span class="c"># head, the host that holds the gate sends the dispatch `timber-apply`,</span>
+<span class="c"># naming the environment and the version. It sends it again on each pass</span>
+<span class="c"># until a report names the head. Timber&#x27;s own action reads the</span>
+<span class="c"># dispatch, installs timber, hands each credential over as a file, applies</span>
+<span class="c"># the environment where it does not run the version already, and signs</span>
+<span class="c"># the report.</span>
+
+name: timber
+
+on:
+  repository_dispatch:
+    types: [timber-apply]
+
+<span class="c"># One apply of an environment at a time; none is cancelled. A dispatch</span>
+<span class="c"># that comes while one runs waits, in place of any other that waits, and</span>
+<span class="c"># then finds nothing to do if the first applied the same version.</span>
+concurrency:
+  group: timber-${{ github.event.client_payload.environment }}
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+<span class="c">    # GitHub&#x27;s environment of the same name holds that environment&#x27;s</span>
+<span class="c">    # secrets alone; production deploys from main alone.</span>
+    environment: ${{ github.event.client_payload.environment }}
+    permissions:
+      contents: read
+    steps:
+      - uses: boomdrivedev/timber-action@v1
+        with:
+          credentials: |
+            onepassword=${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          signer: ${{ secrets.TIMBER_SIGNER_KEY }}</code></pre></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="opt push" id="opt-2" aria-labelledby="opt-2-h">
+      <div class="oh">
+        <span class="num">2</span>
+        <div class="ot"><h3 id="opt-2-h">A host of the drive, as a Flume kind</h3><p class="when">When a host of the drive already holds the target's key: the fleet's Nix cache, or the machines a clan fleet deploys.</p></div>
+        <span class="side">timber applies · push</span>
+      </div>
+      <div class="ob">
+        <div class="meta">
+          <dl>
+            <div><dt>Binding</dt><dd><code>runs = { kind = "timber/apply", host = "deneb" }</code>. deneb's runner starts a Flume place of that kind on deneb, which runs <code>timber apply</code>. <span class="st designed">designed</span> <span class="st proposed">proposed: the word runs</span></dd></div>
+            <div><dt>Adapter</dt><dd><code>nix_cache</code> pushes the version's closures to a Nix cache. <code>clan</code> switches one machine of a clan fleet: <code>target.clan = { machine = "swancloud-srv", closure = "swancloud-srv" }</code>. <span class="st built">built: both</span></dd></div>
+            <div><dt>The other side</dt><dd>Nothing to write. The host's own tools hold the keys: attic reads its token from its own settings on deneb, and clan reaches the machine with deneb's SSH keys. <span class="st built">built</span></dd></div>
+            <div><dt>Runs, read back</dt><dd><code>nix_cache</code>: the closures deneb pushed, in deneb's signed report. <code>clan</code>: the closure the machine runs and timber's marker on it, read over <code>clan ssh</code>. <span class="st built">built</span></dd></div>
+            <div><dt>Files</dt><dd><a href="flume.timber.toml">flume.timber.toml</a></dd></div>
+          </dl>
+          <p class="cite">rests on an-apply-runs-wherever-the-operator-binds-it · a-reconciler-verifies-before-every-apply · timber's statement, C.12 (a Nix fleet, a Nix binary cache)</p>
+        </div>
+        <div class="cfg">
+          <div class="tabs" role="tablist" aria-label="Option 2's files">
+            <button type="button" role="tab" id="t2a" aria-controls="p2a" aria-selected="true">timber policy</button>
+            <button type="button" role="tab" id="t2b" aria-controls="p2b" aria-selected="false" tabindex="-1">the other side</button>
+          </div>
+          <div class="pane" role="tabpanel" id="p2a" aria-labelledby="t2a"><div class="fn"><a href="flume.timber.toml">flume.timber.toml</a><span>flume's .config/timber.toml</span></div><pre class="code"><code data-src="flume.timber.toml"><span class="c"># Example of option 2, a host of the drive as a Flume kind: flume&#x27;s</span>
+<span class="c"># .config/timber.toml, in boomdrivedev/flume. Its apply runs on a host of</span>
+<span class="c"># the drive, by a Flume kind, and in no CI.</span>
+<span class="c">#</span>
+<span class="c"># Each landing&#x27;s publish moves beta. The fleet&#x27;s Nix cache follows beta.</span>
+<span class="c"># deneb holds the gate and the cache&#x27;s credential. On each pass, and at</span>
+<span class="c"># once when beta moves, deneb compares the cache&#x27;s last signed report with</span>
+<span class="c"># beta&#x27;s head. While they differ, deneb&#x27;s runner starts a place of the kind</span>
+<span class="c"># `timber/apply` on deneb, which pushes the version&#x27;s closure into the</span>
+<span class="c"># cache. Decision: an-apply-runs-wherever-the-operator-binds-it.</span>
+
+[[component]]
+name = &quot;flume&quot;
+outputs = [&quot;cli&quot;]
+paths = [&quot;crates/**&quot;, &quot;Cargo.lock&quot;, &quot;flake.nix&quot;]
+prefix = &quot;v&quot;
+
+[build.outputs.cli]
+task = &quot;flume:package&quot;
+
+[signers.gate]
+ssh = &quot;ssh-ed25519 GGGG… gate@deneb&quot;
+kinds = [&quot;acceptance&quot;, &quot;promotion&quot;]
+
+[signers.deneb]
+ssh = &quot;ssh-ed25519 DDDD… host@deneb&quot;
+kinds = [&quot;provenance&quot;, &quot;report&quot;]
+
+[acceptance]
+require = [{ kind = &quot;provenance&quot;, signers = [&quot;deneb&quot;] }]
+
+<span class="c"># The fleet&#x27;s binary cache: follows beta, pushed by timber&#x27;s nix_cache</span>
+<span class="c"># adapter, on deneb.</span>
+[environments.flume.cache]
+channel = &quot;beta&quot;
+runs = { kind = &quot;timber/apply&quot;, host = &quot;deneb&quot; }
+
+[environments.flume.cache.target.nix_cache]
+attic = &quot;fleet:boomdrive&quot;
+closures = [&quot;cli&quot;]</code></pre></div>
+          <div class="pane" role="tabpanel" id="p2b" aria-labelledby="t2b" hidden><p class="none">Nothing to write. The host that holds the gate is deneb, and deneb's runner starts the place. The cache's token sits in attic's own settings on deneb, which attic reads at the push; timber passes it nothing.</p></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="opt push" id="opt-3" aria-labelledby="opt-3-h">
+      <div class="oh">
+        <span class="num">3</span>
+        <div class="ot"><h3 id="opt-3-h">Dagu on its own clock</h3><p class="when">When the operator already runs a scheduler with its own console and keys, as Paymaster's close runs on Dagu.</p></div>
+        <span class="side">timber applies · push</span>
+      </div>
+      <div class="ob">
+        <div class="meta">
+          <dl>
+            <div><dt>Binding</dt><dd><code>runs = "self"</code>. timber starts nothing. Dagu runs <code>timber apply zoho</code> every five minutes in the guest's checkout of <code>close</code>. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>Version and environment</dt><dd>The version is the figure set the operator approves: the sheet and one manifest per act. The environment is the accounting system, Zoho Books, and the operator's yes moves its channel. <span class="st designed">designed: timber's note on Paymaster</span></dd></div>
+            <div><dt>Adapter</dt><dd><code>paymaster</code>, a pool adapter. Apply is Paymaster's own pass over the version's acts, with Paymaster's own credentials. <span class="st designed">designed</span></dd></div>
+            <div><dt>The other side</dt><dd>A Dagu DAG in the fleet's flake, on a five-minute schedule, with one step. Its credentials come from the <code>paymaster</code> workspace's secret refs. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>Runs, read back</dt><dd>The figure set whose every act Paymaster's ledger records as done. The Dagu guest signs the report. <span class="st designed">designed</span></dd></div>
+            <div><dt>The same, without Dagu</dt><dd>cron: <code>*/5 * * * * cd /var/lib/paymaster/close &amp;&amp; timber apply zoho</code>. A systemd timer on NixOS: a service whose <code>script</code> runs that command, with <code>startAt = "*:0/5"</code>.</dd></div>
+            <div><dt>Read against Dagu 2</dt><dd class="unsettled">Dagu 2 writes its keys in snake_case, names a step's command <code>run</code>, and replaces <code>max_active_runs</code> with queues; Paymaster record 18 names the older <code>maxActiveRuns</code>. A DAG that names no queue runs one run at a time. Secrets reach a step only as environment variables, so Paymaster reads its own from the step's environment, and the adapter names no credential of timber's.</dd></div>
+            <div><dt>Files</dt><dd><a href="options/03-dagu/close.timber.toml">close.timber.toml</a> · <a href="options/03-dagu/close-reconcile.yaml">close-reconcile.yaml</a></dd></div>
+            <div><dt>Vendor pages</dt><dd><a href="https://docs.dagu.sh/reference/yaml">Dagu's DAG reference</a> · <a href="https://docs.dagu.sh/writing-workflows/secrets">secrets</a> · <a href="https://docs.dagu.sh/features/queues">queues</a> · <a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.time.html">systemd.time</a></dd></div>
+          </dl>
+          <p class="cite">rests on Paymaster's records 18, 30, 39, 40, 41, 42 and 43 · timber's note paymaster-on-timber · timber's statement, C.12 (a pool) and 45</p>
+        </div>
+        <div class="cfg">
+          <div class="tabs" role="tablist" aria-label="Option 3's files">
+            <button type="button" role="tab" id="t3a" aria-controls="p3a" aria-selected="true">timber policy</button>
+            <button type="button" role="tab" id="t3b" aria-controls="p3b" aria-selected="false" tabindex="-1">the Dagu DAG</button>
+          </div>
+          <div class="pane" role="tabpanel" id="p3a" aria-labelledby="t3a"><div class="fn"><a href="options/03-dagu/close.timber.toml">options/03-dagu/close.timber.toml</a><span>close's .config/timber.toml</span></div><pre class="code"><code data-src="options/03-dagu/close.timber.toml"><span class="c"># Example of option 3, Dagu on its own clock: the close repository&#x27;s</span>
+<span class="c"># .config/timber.toml, in madswan-dev/close.</span>
+<span class="c">#</span>
+<span class="c"># The close&#x27;s version is the figure set the operator approves: the sheet</span>
+<span class="c"># and one manifest per act (Paymaster records 40 and 41). The accounting</span>
+<span class="c"># system, Zoho Books, is the environment. Its binding is &quot;self&quot;: timber</span>
+<span class="c"># starts nothing, and a Dagu DAG runs `timber apply zoho` every five</span>
+<span class="c"># minutes (close-reconcile.yaml beside this file).</span>
+
+<span class="c"># The figure set Paymaster&#x27;s plan computed: the sheet and its manifests,</span>
+<span class="c"># one file artifact.</span>
+[build.outputs.figures]
+task = &quot;close:figures&quot;
+
+[signers.gate]
+ssh = &quot;ssh-ed25519 GGGG… gate@swancloud-srv&quot;
+kinds = [&quot;acceptance&quot;, &quot;promotion&quot;]
+
+<span class="c"># The Dagu guest&#x27;s host key. It publishes each figure set and signs the</span>
+<span class="c"># report of each apply it runs.</span>
+[signers.dagu]
+ssh = &quot;ssh-ed25519 DDDD… host@dagu&quot;
+kinds = [&quot;provenance&quot;, &quot;report&quot;]
+
+<span class="c"># The operator, by their security key.</span>
+[signers.operator]
+passkey = &quot;operator@madswan&quot;
+kinds = [&quot;promotion&quot;]
+
+[acceptance]
+require = [{ kind = &quot;provenance&quot;, signers = [&quot;dagu&quot;] }]
+
+<span class="c"># zoho waits on a yes: `policy = &quot;manual&quot;` gives it a channel of its own,</span>
+<span class="c"># bound to beta, which only the operator&#x27;s yes moves. That channel is the</span>
+<span class="c"># close.</span>
+[environments.zoho]
+channel = &quot;beta&quot;
+policy = &quot;manual&quot;
+approvers = [&quot;operator&quot;]
+runs = &quot;self&quot;
+
+<span class="c"># A pool adapter. Apply is Paymaster&#x27;s own pass over the version&#x27;s acts,</span>
+<span class="c"># with Paymaster&#x27;s own credentials. What runs is read from Paymaster&#x27;s</span>
+<span class="c"># ledger: the version whose every act the ledger records as done.</span>
+[environments.zoho.target.paymaster]
+ledger = &quot;/var/lib/paymaster/ledger.db&quot;</code></pre></div>
+          <div class="pane" role="tabpanel" id="p3b" aria-labelledby="t3b" hidden><div class="fn"><a href="options/03-dagu/close-reconcile.yaml">options/03-dagu/close-reconcile.yaml</a><span>a DAG in the swancloud flake</span></div><pre class="code"><code data-src="options/03-dagu/close-reconcile.yaml"><span class="c"># Example of option 3, Dagu on its own clock: the DAG that converges the</span>
+<span class="c"># close&#x27;s accounting system. It lives in the fleet&#x27;s flake, swancloud, and</span>
+<span class="c"># reaches the shared Dagu guest by Nix (Paymaster records 30 and 41).</span>
+<span class="c">#</span>
+<span class="c"># Every five minutes its one step runs `timber apply zoho` in the guest&#x27;s</span>
+<span class="c"># checkout of close. timber compares the head of zoho&#x27;s channel with what</span>
+<span class="c"># Paymaster&#x27;s ledger records, and does nothing when they agree. Otherwise</span>
+<span class="c"># it verifies the figure set&#x27;s claims and runs Paymaster&#x27;s pass over its</span>
+<span class="c"># acts. The DAG holds no logic and no secret value (Paymaster record 18).</span>
+<span class="c">#</span>
+<span class="c"># Written to Dagu 2&#x27;s DAG reference: https://docs.dagu.sh/reference/yaml</span>
+
+name: close-reconcile
+
+<span class="c"># The workspace scopes the secret refs below: they resolve in paymaster&#x27;s</span>
+<span class="c"># workspace, then in Global, and never in another workspace.</span>
+labels:
+  - workspace=paymaster
+
+schedule: &quot;*/5 * * * *&quot;
+
+<span class="c"># No queue is named, so the DAG has a queue of its own, which runs one run</span>
+<span class="c"># of it at a time.</span>
+
+<span class="c"># Each secret reaches the step as an environment variable, which</span>
+<span class="c"># Paymaster&#x27;s pass reads. Paymaster&#x27;s other credentials come the same way.</span>
+secrets:
+  - name: ZOHO_REFRESH_TOKEN
+    ref: zoho/refresh-token
+
+steps:
+  - id: apply
+    run: timber apply zoho
+<span class="c">    # Where the fleet checks close out on the guest (Paymaster record 41).</span>
+    working_dir: /var/lib/paymaster/close</code></pre></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="opt push" id="opt-4" aria-labelledby="opt-4-h">
+      <div class="oh">
+        <span class="num">4</span>
+        <div class="ot"><h3 id="opt-4-h">Terraform, from timber's apply</h3><p class="when">When a Terraform root module describes the system, and its state sits in a backend the applying host can reach.</p></div>
+        <span class="side">an adapter, under any push binding</span>
+      </div>
+      <div class="ob">
+        <div class="meta">
+          <dl>
+            <div><dt>Binding</dt><dd>Any push binding. The files show <code>runs = "ci"</code> and the same CI job as option 1; the adapter runs the same on a host of the drive or on the operator's own clock. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>Version</dt><dd>The root module and its lock file as the checks built them, one file artifact.</dd></div>
+            <div><dt>Adapter</dt><dd><code>terraform</code>, a definition timber ships. Settings: the module's folder in the version, this environment's backend file and variable file, and its credentials as files. Apply runs <code>terraform init</code> with this environment's backend and the lock file kept as built, then <code>terraform apply -input=false -auto-approve</code> with its variables and <code>timber_version</code>, so nothing prompts. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>The other side</dt><dd>The module declares the variable <code>timber_version</code> and an output of it. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>Runs, read back</dt><dd><code>terraform output -raw timber_version</code>, read from the environment's state. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>Not settled</dt><dd class="unsettled">The AWS provider's page names <code>AWS_SHARED_CREDENTIALS_FILE</code>. The S3 backend's page names only <code>shared_credentials_files</code>, so whether the backend reads that variable too is not settled by the docs.</dd></div>
+            <div><dt>Files</dt><dd><a href="options/04-terraform/network.timber.toml">network.timber.toml</a> · <a href="options/04-terraform/timber.tf">timber.tf</a> · <a href="options/04-terraform/terraform.adapter.toml">terraform.adapter.toml</a> · <a href="deploy.yml">deploy.yml</a></dd></div>
+            <div><dt>Vendor pages</dt><dd><a href="https://developer.hashicorp.com/terraform/cli/commands/init">init</a> · <a href="https://developer.hashicorp.com/terraform/cli/commands/apply">apply</a> · <a href="https://developer.hashicorp.com/terraform/cli/commands/output">output</a> · <a href="https://developer.hashicorp.com/terraform/cli/commands">-chdir</a> · <a href="https://developer.hashicorp.com/terraform/language/backend">partial backend configuration</a> · <a href="https://developer.hashicorp.com/terraform/cli/config/environment-variables">TF_IN_AUTOMATION</a> · <a href="https://registry.terraform.io/providers/hashicorp/aws/latest/docs">AWS provider</a> · <a href="https://developer.hashicorp.com/terraform/language/backend/s3">S3 backend</a></dd></div>
+          </dl>
+          <p class="cite">rests on timber's statement, C.12 (a command, and the paragraph after the table) · a-reconciler-verifies-before-every-apply</p>
+        </div>
+        <div class="cfg">
+          <div class="tabs" role="tablist" aria-label="Option 4's files">
+            <button type="button" role="tab" id="t4a" aria-controls="p4a" aria-selected="true">timber policy</button>
+            <button type="button" role="tab" id="t4b" aria-controls="p4b" aria-selected="false" tabindex="-1">the module's lines</button>
+            <button type="button" role="tab" id="t4c" aria-controls="p4c" aria-selected="false" tabindex="-1">timber's definition</button>
+            <button type="button" role="tab" id="t4d" aria-controls="p4d" aria-selected="false" tabindex="-1">the CI job</button>
+          </div>
+          <div class="pane" role="tabpanel" id="p4a" aria-labelledby="t4a"><div class="fn"><a href="options/04-terraform/network.timber.toml">options/04-terraform/network.timber.toml</a><span>the repository's .config/timber.toml</span></div><pre class="code"><code data-src="options/04-terraform/network.timber.toml"><span class="c"># Example of option 4, Terraform from timber&#x27;s apply: the .config/timber.toml</span>
+<span class="c"># of a repository whose root module, infra/network, builds a network on AWS.</span>
+<span class="c">#</span>
+<span class="c"># The version holds the root module and its lock file as the checks built</span>
+<span class="c"># them, one file artifact. Each environment names the terraform adapter and</span>
+<span class="c"># its settings, and no command line. Its binding here is &quot;ci&quot;, the same job</span>
+<span class="c"># as boomdrive-cloud&#x27;s deploy.yml. The adapter runs the same under a kind</span>
+<span class="c"># on a host of the drive (option 2) or on the operator&#x27;s own clock (option 3).</span>
+
+[[component]]
+name = &quot;network&quot;
+outputs = [&quot;module&quot;]
+paths = [&quot;infra/network/**&quot;]
+prefix = &quot;network-v&quot;
+
+<span class="c"># infra/network with its .terraform.lock.hcl, its backend files and its</span>
+<span class="c"># variable files, packed as the checks tested them.</span>
+[build.outputs.module]
+task = &quot;network:module&quot;
+
+[signers.gate]
+ssh = &quot;ssh-ed25519 GGGG… gate@deneb&quot;
+kinds = [&quot;acceptance&quot;, &quot;promotion&quot;]
+
+[signers.deneb]
+ssh = &quot;ssh-ed25519 DDDD… host@deneb&quot;
+kinds = [&quot;provenance&quot;]
+
+[signers.chuck]
+passkey = &quot;chuck@acme&quot;
+kinds = [&quot;promotion&quot;]
+
+[signers.ci-staging]
+ssh = &quot;ssh-ed25519 SSSS… ci@staging&quot;
+kinds = [&quot;report&quot;]
+
+[signers.ci-production]
+ssh = &quot;ssh-ed25519 PPPP… ci@production&quot;
+kinds = [&quot;report&quot;]
+
+[acceptance]
+require = [{ kind = &quot;provenance&quot;, signers = [&quot;deneb&quot;] }]
+
+[environments.network.staging]
+channel = &quot;beta&quot;
+runs = &quot;ci&quot;
+
+<span class="c"># Paths are inside the version&#x27;s files. Each credential is the name the</span>
+<span class="c"># host&#x27;s bindings give a file; timber hands its path to Terraform in the</span>
+<span class="c"># variable named here.</span>
+[environments.network.staging.target.terraform]
+module = &quot;infra/network&quot;
+backend = &quot;infra/network/backend/staging.hcl&quot;
+var_file = &quot;infra/network/staging.tfvars&quot;
+credentials = { AWS_SHARED_CREDENTIALS_FILE = &quot;network-staging-aws&quot; }
+
+[environments.network.production]
+channel = &quot;stable&quot;
+policy = &quot;manual&quot;
+approvers = [&quot;chuck&quot;]
+after = [&quot;staging&quot;]
+runs = &quot;ci&quot;
+
+[environments.network.production.target.terraform]
+module = &quot;infra/network&quot;
+backend = &quot;infra/network/backend/production.hcl&quot;
+var_file = &quot;infra/network/production.tfvars&quot;
+credentials = { AWS_SHARED_CREDENTIALS_FILE = &quot;network-production-aws&quot; }</code></pre></div>
+          <div class="pane" role="tabpanel" id="p4b" aria-labelledby="t4b" hidden><div class="fn"><a href="options/04-terraform/timber.tf">options/04-terraform/timber.tf</a><span>infra/network/timber.tf</span></div><pre class="code"><code data-src="options/04-terraform/timber.tf"><span class="c"># Example of options 4 and 5, Terraform and HCP Terraform: the lines a root</span>
+<span class="c"># module adds so timber can read what runs, in infra/network/timber.tf of the</span>
+<span class="c"># repository that holds the module.</span>
+<span class="c">#</span>
+<span class="c"># timber passes the version it applies as timber_version. The output keeps it</span>
+<span class="c"># in the state, so &quot;runs&quot; is read back from the state after the apply.</span>
+
+variable &quot;timber_version&quot; { type = string }
+
+output &quot;timber_version&quot; { value = var.timber_version }</code></pre></div>
+          <div class="pane" role="tabpanel" id="p4c" aria-labelledby="t4c" hidden><div class="fn"><a href="options/04-terraform/terraform.adapter.toml">options/04-terraform/terraform.adapter.toml</a><span>the definition timber ships</span></div><pre class="code"><code data-src="options/04-terraform/terraform.adapter.toml"><span class="c"># Example of an adapter definition: timber&#x27;s own definition for Terraform,</span>
+<span class="c"># which timber would ship in its own repository, boomdrivedev/timber. An</span>
+<span class="c"># environment names `terraform` and gives the settings below; it never</span>
+<span class="c"># holds a command line.</span>
+<span class="c">#</span>
+<span class="c"># {{files}} is the folder the version&#x27;s files are read into for the run,</span>
+<span class="c"># {{version}} the version&#x27;s name, and {{module}}, {{backend}} and</span>
+<span class="c"># {{var_file}} the environment&#x27;s settings. The run&#x27;s own folder is its</span>
+<span class="c"># working folder, so nothing of the host&#x27;s Terraform settings is read.</span>
+<span class="c">#</span>
+<span class="c"># Flags, from HashiCorp&#x27;s command reference:</span>
+<span class="c">#   -chdir          https://developer.hashicorp.com/terraform/cli/commands</span>
+<span class="c">#   init            https://developer.hashicorp.com/terraform/cli/commands/init</span>
+<span class="c">#   apply           https://developer.hashicorp.com/terraform/cli/commands/apply</span>
+<span class="c">#   output -raw     https://developer.hashicorp.com/terraform/cli/commands/output</span>
+<span class="c">#   -backend-config https://developer.hashicorp.com/terraform/language/backend</span>
+
+[adapters.terraform]
+settings = [&quot;module&quot;, &quot;backend&quot;, &quot;var_file&quot;]
+
+<span class="c"># timber hands each credential by its path, in the variable the</span>
+<span class="c"># environment&#x27;s table names it under. So</span>
+<span class="c"># `credentials = { AWS_SHARED_CREDENTIALS_FILE = &quot;…&quot; }` hands that file&#x27;s</span>
+<span class="c"># path to Terraform&#x27;s AWS provider in that variable.</span>
+credentials = { path_in = &quot;*&quot; }
+
+env = { TF_IN_AUTOMATION = &quot;1&quot; }
+
+<span class="c"># Apply runs these in order, and stops at the first that fails. init takes</span>
+<span class="c"># this environment&#x27;s backend and keeps the lock file as built; apply runs</span>
+<span class="c"># with no prompt, and passes the version as timber_version.</span>
+apply = [
+  [&quot;terraform&quot;, &quot;-chdir={{files}}/{{module}}&quot;, &quot;init&quot;, &quot;-input=false&quot;, &quot;-lockfile=readonly&quot;,
+   &quot;-backend-config={{files}}/{{backend}}&quot;],
+  [&quot;terraform&quot;, &quot;-chdir={{files}}/{{module}}&quot;, &quot;apply&quot;, &quot;-input=false&quot;, &quot;-auto-approve&quot;,
+   &quot;-var-file={{files}}/{{var_file}}&quot;, &quot;-var=timber_version={{version}}&quot;],
+]
+
+<span class="c"># What runs: the timber_version output, read from the environment&#x27;s state.</span>
+read = [
+  [&quot;terraform&quot;, &quot;-chdir={{files}}/{{module}}&quot;, &quot;init&quot;, &quot;-input=false&quot;, &quot;-lockfile=readonly&quot;,
+   &quot;-backend-config={{files}}/{{backend}}&quot;],
+  [&quot;terraform&quot;, &quot;-chdir={{files}}/{{module}}&quot;, &quot;output&quot;, &quot;-raw&quot;, &quot;timber_version&quot;],
+]</code></pre></div>
+          <div class="pane" role="tabpanel" id="p4d" aria-labelledby="t4d" hidden><div class="fn"><a href="deploy.yml">deploy.yml</a><span>the same job as option 1</span></div><pre class="code"><code data-src="deploy.yml"><span class="c"># Example of option 1, GitHub Actions through timber&#x27;s own action:</span>
+<span class="c"># boomdrive-cloud&#x27;s .github/workflows/deploy.yml, in</span>
+<span class="c"># boomdrivedev/boomdrive-cloud. Any repository whose environments say</span>
+<span class="c"># `runs = &quot;ci&quot;` on GitHub has this one job, as timber&#x27;s setup writes it.</span>
+<span class="c">#</span>
+<span class="c"># While an environment&#x27;s last signed report differs from its channel&#x27;s</span>
+<span class="c"># head, the host that holds the gate sends the dispatch `timber-apply`,</span>
+<span class="c"># naming the environment and the version. It sends it again on each pass</span>
+<span class="c"># until a report names the head. Timber&#x27;s own action reads the</span>
+<span class="c"># dispatch, installs timber, hands each credential over as a file, applies</span>
+<span class="c"># the environment where it does not run the version already, and signs</span>
+<span class="c"># the report.</span>
+
+name: timber
+
+on:
+  repository_dispatch:
+    types: [timber-apply]
+
+<span class="c"># One apply of an environment at a time; none is cancelled. A dispatch</span>
+<span class="c"># that comes while one runs waits, in place of any other that waits, and</span>
+<span class="c"># then finds nothing to do if the first applied the same version.</span>
+concurrency:
+  group: timber-${{ github.event.client_payload.environment }}
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+<span class="c">    # GitHub&#x27;s environment of the same name holds that environment&#x27;s</span>
+<span class="c">    # secrets alone; production deploys from main alone.</span>
+    environment: ${{ github.event.client_payload.environment }}
+    permissions:
+      contents: read
+    steps:
+      - uses: boomdrivedev/timber-action@v1
+        with:
+          credentials: |
+            onepassword=${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
+          signer: ${{ secrets.TIMBER_SIGNER_KEY }}</code></pre></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="opt push" id="opt-5" aria-labelledby="opt-5-h">
+      <div class="oh">
+        <span class="num">5</span>
+        <div class="ot"><h3 id="opt-5-h">An HCP Terraform workspace</h3><p class="when">When the team keeps its state, variables, provider credentials and run history in HCP Terraform.</p></div>
+        <span class="side">an adapter, under any push binding</span>
+      </div>
+      <div class="ob">
+        <div class="meta">
+          <dl>
+            <div><dt>Binding</dt><dd>Any push binding; the file shows <code>runs = "ci"</code>. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>Adapter</dt><dd><code>hcp_terraform</code>, with <code>organization</code>, <code>workspace</code>, <code>module</code>, and the team token as a file. It is code in timber: it uploads, starts a run and follows it to its end. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>Apply</dt><dd>Uploads the version's module as a configuration version of the workspace, then starts a run of it with <code>auto-apply</code> and the run variable <code>timber_version</code>. A run variable is an HCL literal, so the version's name goes in quotes. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>The other side</dt><dd>An API-driven workspace, linked to no repository, holding the state, its variables and the provider credentials; and the module's two blocks from option 4. A run needs a user or team token; an organization token cannot make one. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>Runs, read back</dt><dd>The <code>timber_version</code> output of the workspace's current state version. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>Like it</dt><dd>Spacelift and Atlantis would be adapters of the same shape: each starts a run through its own API. Each runs a git revision it fetches itself, so it applies what the version's revision holds, not files timber hands it.</dd></div>
+            <div><dt>Files</dt><dd><a href="options/05-hcp-terraform/network.timber.toml">network.timber.toml</a> · <a href="options/05-hcp-terraform/apply.http">apply.http</a> · <a href="options/04-terraform/timber.tf">timber.tf</a></dd></div>
+            <div><dt>Vendor pages</dt><dd><a href="https://developer.hashicorp.com/terraform/cloud-docs/api-docs/configuration-versions">configuration versions</a> · <a href="https://developer.hashicorp.com/terraform/cloud-docs/api-docs/run">runs</a> · <a href="https://developer.hashicorp.com/terraform/cloud-docs/api-docs/state-version-outputs">state version outputs</a> · <a href="https://developer.hashicorp.com/terraform/cloud-docs/api-docs/workspaces">workspaces</a> · <a href="https://developer.hashicorp.com/terraform/cloud-docs/run/api">the API-driven workflow</a> · <a href="https://www.runatlantis.io/docs/api-endpoints">Atlantis's API</a></dd></div>
+          </dl>
+          <p class="cite">rests on timber's statement, C.12 · a-reconciler-verifies-before-every-apply</p>
+        </div>
+        <div class="cfg">
+          <div class="tabs" role="tablist" aria-label="Option 5's files">
+            <button type="button" role="tab" id="t5a" aria-controls="p5a" aria-selected="true">timber policy</button>
+            <button type="button" role="tab" id="t5b" aria-controls="p5b" aria-selected="false" tabindex="-1">the calls timber makes</button>
+            <button type="button" role="tab" id="t5c" aria-controls="p5c" aria-selected="false" tabindex="-1">the module's lines</button>
+          </div>
+          <div class="pane" role="tabpanel" id="p5a" aria-labelledby="t5a"><div class="fn"><a href="options/05-hcp-terraform/network.timber.toml">options/05-hcp-terraform/network.timber.toml</a><span>the repository's .config/timber.toml</span></div><pre class="code"><code data-src="options/05-hcp-terraform/network.timber.toml"><span class="c"># Example of option 5, an HCP Terraform workspace: the .config/timber.toml of</span>
+<span class="c"># the same repository as option 4, whose production network is planned and</span>
+<span class="c"># applied by HCP Terraform instead of on the applying host.</span>
+<span class="c">#</span>
+<span class="c"># The version holds the root module, infra/network, with timber.tf&#x27;s two</span>
+<span class="c"># lines. Apply uploads that folder as a configuration version of the</span>
+<span class="c"># workspace and starts a run that applies it (apply.http beside this file).</span>
+<span class="c"># The workspace keeps the state and its own variables and provider</span>
+<span class="c"># credentials, so the environment names no backend and no variable file.</span>
+
+[[component]]
+name = &quot;network&quot;
+outputs = [&quot;module&quot;]
+paths = [&quot;infra/network/**&quot;]
+prefix = &quot;network-v&quot;
+
+[build.outputs.module]
+task = &quot;network:module&quot;
+
+[signers.gate]
+ssh = &quot;ssh-ed25519 GGGG… gate@deneb&quot;
+kinds = [&quot;acceptance&quot;, &quot;promotion&quot;]
+
+[signers.deneb]
+ssh = &quot;ssh-ed25519 DDDD… host@deneb&quot;
+kinds = [&quot;provenance&quot;]
+
+[signers.chuck]
+passkey = &quot;chuck@acme&quot;
+kinds = [&quot;promotion&quot;]
+
+[signers.ci-production]
+ssh = &quot;ssh-ed25519 PPPP… ci@production&quot;
+kinds = [&quot;report&quot;]
+
+[acceptance]
+require = [{ kind = &quot;provenance&quot;, signers = [&quot;deneb&quot;] }]
+
+[environments.network.production]
+channel = &quot;stable&quot;
+policy = &quot;manual&quot;
+approvers = [&quot;chuck&quot;]
+runs = &quot;ci&quot;
+
+<span class="c"># The workspace is API-driven: it is linked to no repository, so only the</span>
+<span class="c"># uploads timber makes start its applies. credential is the name the host&#x27;s</span>
+<span class="c"># bindings give the file that holds a team token of the workspace&#x27;s team.</span>
+[environments.network.production.target.hcp_terraform]
+organization = &quot;acme&quot;
+workspace = &quot;network-production&quot;
+module = &quot;infra/network&quot;
+credential = &quot;hcp-network-team&quot;</code></pre></div>
+          <div class="pane" role="tabpanel" id="p5b" aria-labelledby="t5b" hidden><div class="fn"><a href="options/05-hcp-terraform/apply.http">options/05-hcp-terraform/apply.http</a><span>one apply and one read</span></div><pre class="code"><code data-src="options/05-hcp-terraform/apply.http"><span class="c"># Example of option 5, an HCP Terraform workspace: the calls the</span>
+<span class="c"># hcp_terraform adapter makes for one apply and one read, as it would make</span>
+<span class="c"># them from timber (boomdrivedev/timber). Nothing here lives in the</span>
+<span class="c"># operator&#x27;s repository; the workspace itself is configured in HCP Terraform.</span>
+<span class="c">#</span>
+<span class="c"># Each call carries the team token as a bearer token. A run cannot be made</span>
+<span class="c"># with an organization token, only with a user or team token.</span>
+<span class="c">#   Workspaces              https://developer.hashicorp.com/terraform/cloud-docs/api-docs/workspaces</span>
+<span class="c">#   Configuration versions  https://developer.hashicorp.com/terraform/cloud-docs/api-docs/configuration-versions</span>
+<span class="c">#   Runs                    https://developer.hashicorp.com/terraform/cloud-docs/api-docs/run</span>
+<span class="c">#   State version outputs   https://developer.hashicorp.com/terraform/cloud-docs/api-docs/state-version-outputs</span>
+<span class="c">#   The API-driven workflow https://developer.hashicorp.com/terraform/cloud-docs/run/api</span>
+
+<span class="c">### 1. The workspace&#x27;s id, from its organization and name.</span>
+GET https://app.terraform.io/api/v2/organizations/acme/workspaces/network-production
+Authorization: Bearer {{team token}}
+
+<span class="c">### 2. A configuration version that queues no run of its own on upload.</span>
+POST https://app.terraform.io/api/v2/workspaces/{{workspace id}}/configuration-versions
+Authorization: Bearer {{team token}}
+Content-Type: application/vnd.api+json
+
+{&quot;data&quot;: {&quot;type&quot;: &quot;configuration-versions&quot;, &quot;attributes&quot;: {&quot;auto-queue-runs&quot;: false}}}
+
+<span class="c">### 3. The version&#x27;s infra/network folder, as a tar.gz with the folder&#x27;s</span>
+<span class="c">### files at its root, put to the upload-url the answer to 2 gave.</span>
+PUT {{upload-url}}
+Content-Type: application/octet-stream
+
+&lt; network-module.tar.gz
+
+<span class="c">### 4. A run of that configuration version that applies once its plan</span>
+<span class="c">### succeeds. A run variable&#x27;s value is an HCL literal, so the version&#x27;s</span>
+<span class="c">### name is quoted inside the string.</span>
+POST https://app.terraform.io/api/v2/runs
+Authorization: Bearer {{team token}}
+Content-Type: application/vnd.api+json
+
+{&quot;data&quot;: {&quot;type&quot;: &quot;runs&quot;,
+  &quot;attributes&quot;: {&quot;auto-apply&quot;: true, &quot;message&quot;: &quot;timber: network-v1.4.0&quot;,
+    &quot;variables&quot;: [{&quot;key&quot;: &quot;timber_version&quot;, &quot;value&quot;: &quot;\&quot;network-v1.4.0\&quot;&quot;}]},
+  &quot;relationships&quot;: {
+    &quot;workspace&quot;: {&quot;data&quot;: {&quot;type&quot;: &quot;workspaces&quot;, &quot;id&quot;: &quot;{{workspace id}}&quot;}},
+    &quot;configuration-version&quot;: {&quot;data&quot;: {&quot;type&quot;: &quot;configuration-versions&quot;, &quot;id&quot;: &quot;{{configuration version id}}&quot;}}}}}
+
+<span class="c">### 5. The run, read until it is final: applied, or planned_and_finished</span>
+<span class="c">### with nothing to change, is the apply done; errored, discarded or</span>
+<span class="c">### canceled is what stopped it.</span>
+GET https://app.terraform.io/api/v2/runs/{{run id}}
+Authorization: Bearer {{team token}}
+
+<span class="c">### 6. What runs: the timber_version output of the workspace&#x27;s current state.</span>
+GET https://app.terraform.io/api/v2/workspaces/{{workspace id}}/current-state-version-outputs
+Authorization: Bearer {{team token}}</code></pre></div>
+          <div class="pane" role="tabpanel" id="p5c" aria-labelledby="t5c" hidden><div class="fn"><a href="options/04-terraform/timber.tf">options/04-terraform/timber.tf</a><span>infra/network/timber.tf</span></div><pre class="code"><code data-src="options/04-terraform/timber.tf"><span class="c"># Example of options 4 and 5, Terraform and HCP Terraform: the lines a root</span>
+<span class="c"># module adds so timber can read what runs, in infra/network/timber.tf of the</span>
+<span class="c"># repository that holds the module.</span>
+<span class="c">#</span>
+<span class="c"># timber passes the version it applies as timber_version. The output keeps it</span>
+<span class="c"># in the state, so &quot;runs&quot; is read back from the state after the apply.</span>
+
+variable &quot;timber_version&quot; { type = string }
+
+output &quot;timber_version&quot; { value = var.timber_version }</code></pre></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="opt pull" id="opt-6" aria-labelledby="opt-6-h">
+      <div class="oh">
+        <span class="num">6</span>
+        <div class="ot"><h3 id="opt-6-h">Kubernetes with Flux</h3><p class="when">When the cluster runs Flux, and nothing outside the cluster may write to it.</p></div>
+        <span class="side">the system applies · pull</span>
+      </div>
+      <div class="ob">
+        <div class="meta">
+          <dl>
+            <div><dt>Binding</dt><dd><code>runs = "self"</code>. Flux follows the channel's tag on its own interval. <span class="st designed">designed: Kubernetes pulls</span> <span class="st proposed">proposed: the word "self"</span></dd></div>
+            <div><dt>Adapter</dt><dd><code>flux</code>, with <code>registry</code>, <code>repository</code>, the Kustomization's <code>kustomization</code> and <code>namespace</code>, and a kubeconfig that only reads, as <code>credential</code>. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>The gate</dt><dd>On acceptance, it signs the manifests artifact with cosign. On each move, its host moves the channel's tag on that artifact in the operator's registry, with the push credential that host holds. Nothing of timber's writes to the cluster. cosign imports RSA and ECDSA keys in PEM, so the gate holds a cosign key beside its SSH key. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>The other side</dt><dd>An <code>OCIRepository</code> that follows the tag <code>production</code> and verifies each artifact with cosign against the gate's public key, and a <code>Kustomization</code> that applies it. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>Runs, read back</dt><dd>The Kustomization's <code>.status.lastAppliedRevision</code>, <code>production@sha256:…</code>, read by timber's watcher on deneb, which signs what it read. <span class="st designed">designed: a watcher reports</span> <span class="st proposed">proposed: this field</span></dd></div>
+            <div><dt>What the signature proves</dt><dd>That the gate accepted the artifact. It does not prove the channel names it now: a writer of the registry could move the tag to an older accepted version, and Flux would apply it.</dd></div>
+            <div><dt>Not settled</dt><dd class="unsettled">Flux's Kustomization page shows <code>.status.lastAppliedRevision</code> for a git source only. That it holds the OCIRepository's revision, <code>&lt;tag&gt;@sha256:&lt;digest&gt;</code>, comes from the OCIRepository page, and the docs do not state it.</dd></div>
+            <div><dt>Files</dt><dd><a href="options/06-flux/shop.timber.toml">shop.timber.toml</a> · <a href="options/06-flux/shop-production.yaml">shop-production.yaml</a></dd></div>
+            <div><dt>Vendor pages</dt><dd><a href="https://fluxcd.io/flux/components/source/ocirepositories/">OCIRepository</a> · <a href="https://fluxcd.io/flux/components/kustomize/kustomizations/">Kustomization</a> · <a href="https://fluxcd.io/flux/cheatsheets/oci-artifacts/">signing OCI artifacts</a> · <a href="https://docs.sigstore.dev/cosign/key_management/import-keypair/">cosign's key import</a></dd></div>
+          </dl>
+          <p class="cite">rests on timber's statement, C.12 (Kubernetes) and 44, 45 · timber's book, environments · a-reconciler-verifies-before-every-apply</p>
+        </div>
+        <div class="cfg">
+          <div class="tabs" role="tablist" aria-label="Option 6's files">
+            <button type="button" role="tab" id="t6a" aria-controls="p6a" aria-selected="true">timber policy</button>
+            <button type="button" role="tab" id="t6b" aria-controls="p6b" aria-selected="false" tabindex="-1">the Flux objects</button>
+          </div>
+          <div class="pane" role="tabpanel" id="p6a" aria-labelledby="t6a"><div class="fn"><a href="options/06-flux/shop.timber.toml">options/06-flux/shop.timber.toml</a><span>the shop's .config/timber.toml</span></div><pre class="code"><code data-src="options/06-flux/shop.timber.toml"><span class="c"># Example of option 6, Kubernetes with Flux: the .config/timber.toml of a</span>
+<span class="c"># repository whose Kubernetes manifests deploy a shop.</span>
+<span class="c">#</span>
+<span class="c"># The version holds the shop&#x27;s rendered manifests as one OCI artifact whose</span>
+<span class="c"># one layer is a tar+gzip of them. When the gate accepts a version, it signs</span>
+<span class="c"># that artifact with cosign. When the gate moves a channel, its host also</span>
+<span class="c"># moves the channel&#x27;s tag on the artifact in the registry each flux table</span>
+<span class="c"># names, with the push credential that host&#x27;s bindings hold for it.</span>
+<span class="c"># Flux in the cluster follows the tag, checks the gate&#x27;s signature and</span>
+<span class="c"># applies; timber starts nothing. No credential of timber&#x27;s reaches the</span>
+<span class="c"># cluster&#x27;s writes.</span>
+
+[[component]]
+name = &quot;shop&quot;
+outputs = [&quot;manifests&quot;]
+paths = [&quot;deploy/**&quot;]
+prefix = &quot;shop-v&quot;
+
+<span class="c"># deploy/ rendered by kustomize build, as one tar+gzip.</span>
+[build.outputs.manifests]
+task = &quot;shop:manifests&quot;
+
+[signers.gate]
+ssh = &quot;ssh-ed25519 GGGG… gate@deneb&quot;
+kinds = [&quot;acceptance&quot;, &quot;promotion&quot;]
+
+<span class="c"># deneb publishes, and its watcher signs what it reads the cluster run.</span>
+[signers.deneb]
+ssh = &quot;ssh-ed25519 DDDD… host@deneb&quot;
+kinds = [&quot;provenance&quot;, &quot;report&quot;]
+
+[signers.chuck]
+passkey = &quot;chuck@acme&quot;
+kinds = [&quot;promotion&quot;]
+
+[acceptance]
+require = [{ kind = &quot;provenance&quot;, signers = [&quot;deneb&quot;] }]
+
+<span class="c"># production waits on a yes, so it follows a channel of its own, named</span>
+<span class="c"># production, bound to stable. Its tag in the registry is production.</span>
+[environments.shop.production]
+channel = &quot;stable&quot;
+policy = &quot;manual&quot;
+approvers = [&quot;chuck&quot;]
+runs = &quot;self&quot;
+
+<span class="c"># credential is a kubeconfig that may read Kustomizations and nothing else,</span>
+<span class="c"># for the watcher that reports what runs.</span>
+[environments.shop.production.target.flux]
+registry = &quot;ghcr.io&quot;
+repository = &quot;acme/shop-manifests&quot;
+kustomization = &quot;shop&quot;
+namespace = &quot;flux-system&quot;
+credential = &quot;shop-production-flux-read&quot;</code></pre></div>
+          <div class="pane" role="tabpanel" id="p6b" aria-labelledby="t6b" hidden><div class="fn"><a href="options/06-flux/shop-production.yaml">options/06-flux/shop-production.yaml</a><span>in the repository Flux bootstraps from</span></div><pre class="code"><code data-src="options/06-flux/shop-production.yaml"><span class="c"># Example of option 6, Kubernetes with Flux: the Flux objects that follow</span>
+<span class="c"># production&#x27;s tag and apply it, in the repository Flux bootstraps the</span>
+<span class="c"># production cluster from (for example acme/fleet, clusters/production/).</span>
+<span class="c">#</span>
+<span class="c"># The OCIRepository follows the tag production and verifies each artifact&#x27;s</span>
+<span class="c"># cosign signature against the gate&#x27;s public key before Flux reads it. The</span>
+<span class="c"># Kustomization applies what the OCIRepository holds. timber&#x27;s watcher reads</span>
+<span class="c"># the Kustomization&#x27;s .status.lastAppliedRevision, the artifact&#x27;s tag and</span>
+<span class="c"># digest, with a kubeconfig that only reads.</span>
+<span class="c">#</span>
+<span class="c">#   OCIRepository  https://fluxcd.io/flux/components/source/ocirepositories/</span>
+<span class="c">#   Kustomization  https://fluxcd.io/flux/components/kustomize/kustomizations/</span>
+<span class="c">#   Signing        https://fluxcd.io/flux/cheatsheets/oci-artifacts/</span>
+
+<span class="c"># The gate&#x27;s cosign public key. Flux tries each key in the Secret whose</span>
+<span class="c"># name ends in .pub.</span>
+apiVersion: v1
+kind: Secret
+metadata:
+  name: timber-gate-cosign
+  namespace: flux-system
+type: Opaque
+stringData:
+  gate.pub: |
+    -----BEGIN PUBLIC KEY-----
+    MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE…
+    -----END PUBLIC KEY-----
+---
+<span class="c"># A private registry adds spec.secretRef, naming a docker-registry Secret.</span>
+<span class="c"># With no layerSelector, Flux reads the artifact&#x27;s first layer, which must</span>
+<span class="c"># be a tar+gzip.</span>
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: shop
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: oci://ghcr.io/acme/shop-manifests
+  ref:
+    tag: production
+  verify:
+    provider: cosign
+    secretRef:
+      name: timber-gate-cosign
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: shop
+  namespace: flux-system
+spec:
+  interval: 10m
+  sourceRef:
+    kind: OCIRepository
+    name: shop
+  prune: true
+  wait: true
+  targetNamespace: shop</code></pre></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="opt pull" id="opt-7" aria-labelledby="opt-7-h">
+      <div class="oh">
+        <span class="num">7</span>
+        <div class="ot"><h3 id="opt-7-h">Kubernetes with Argo CD</h3><p class="when">When the cluster runs Argo CD, and nothing outside the cluster may write to it.</p></div>
+        <span class="side">the system applies · pull</span>
+      </div>
+      <div class="ob">
+        <div class="meta">
+          <dl>
+            <div><dt>What Argo CD checks</dt><dd>GnuPG signatures on git commits and tags, through a project's source integrity policy, from Argo CD 3.5, and only for git. It can follow an OCI artifact by tag or digest, and checks no signature on it.</dd></div>
+            <div><dt>Binding</dt><dd><code>runs = "self"</code>. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>The gate</dt><dd>On each move, its host commits one file to <code>production/</code> of a deploy repository, signed with the gate's GnuPG key: an Application that names the version's artifact by digest. The gate then needs a GnuPG key beside its SSH key. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>Adapter</dt><dd><code>argocd</code>, with the artifact's <code>registry</code> and <code>repository</code>, the <code>deploy_repository</code> and <code>path</code>, the Argo CD <code>server</code> and <code>application</code>, and a read-only account's token in an <code>argocd</code> configuration file, as <code>credential</code>. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>The other side</dt><dd>One project that requires the gate's key on the deploy repository's head commit, an Application that applies <code>production/</code>, the key in <code>argocd-gpg-keys-cm</code>, and a read-only account for the watcher. The signed commit fixes the digest, and the digest fixes the bytes. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>Runs, read back</dt><dd>The Application <code>shop</code>'s <code>.status.sync.revision</code> and <code>.status.health.status</code>, read by timber's watcher with <code>argocd app get shop -o json --config &lt;file&gt;</code>. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>Not settled</dt><dd class="unsettled">Argo CD's OCI page does not say what <code>.status.sync.revision</code> holds for an OCI source, the form a digest takes in <code>targetRevision</code>, or how a project's <code>sourceRepos</code> names an OCI repository. The files write <code>sha256:…</code> and <code>oci://…</code>.</dd></div>
+            <div><dt>Files</dt><dd><a href="options/07-argo-cd/shop.timber.toml">shop.timber.toml</a> · <a href="options/07-argo-cd/argocd.yaml">argocd.yaml</a> · <a href="options/07-argo-cd/production-shop.yaml">production-shop.yaml</a></dd></div>
+            <div><dt>Vendor pages</dt><dd><a href="https://argo-cd.readthedocs.io/en/stable/user-guide/source-integrity-git-gpg/">source integrity, GnuPG</a> · <a href="https://argo-cd.readthedocs.io/en/stable/user-guide/oci/">OCI sources</a> · <a href="https://argo-cd.readthedocs.io/en/stable/user-guide/projects/">projects</a> · <a href="https://argo-cd.readthedocs.io/en/stable/operator-manual/declarative-setup/">declarative setup</a> · <a href="https://argo-cd.readthedocs.io/en/stable/operator-manual/user-management/">local accounts</a> · <a href="https://argo-cd.readthedocs.io/en/stable/operator-manual/rbac/">RBAC</a> · <a href="https://argo-cd.readthedocs.io/en/stable/user-guide/commands/argocd_app_get/">argocd app get</a></dd></div>
+          </dl>
+          <p class="cite">rests on timber's statement, C.12 (Kubernetes) and 44, 45 · timber's book, environments</p>
+        </div>
+        <div class="cfg">
+          <div class="tabs" role="tablist" aria-label="Option 7's files">
+            <button type="button" role="tab" id="t7a" aria-controls="p7a" aria-selected="true">timber policy</button>
+            <button type="button" role="tab" id="t7b" aria-controls="p7b" aria-selected="false" tabindex="-1">the Argo CD objects</button>
+            <button type="button" role="tab" id="t7c" aria-controls="p7c" aria-selected="false" tabindex="-1">the gate's commit</button>
+          </div>
+          <div class="pane" role="tabpanel" id="p7a" aria-labelledby="t7a"><div class="fn"><a href="options/07-argo-cd/shop.timber.toml">options/07-argo-cd/shop.timber.toml</a><span>the shop's .config/timber.toml</span></div><pre class="code"><code data-src="options/07-argo-cd/shop.timber.toml"><span class="c"># Example of option 7, Kubernetes with Argo CD: the .config/timber.toml of</span>
+<span class="c"># the same shop repository as option 6, deployed by Argo CD instead of Flux.</span>
+<span class="c">#</span>
+<span class="c"># Argo CD checks no signature on an OCI artifact. It checks GnuPG</span>
+<span class="c"># signatures on git commits. So each time the gate moves production&#x27;s</span>
+<span class="c"># channel, its host commits one file to the environment&#x27;s path in a deploy</span>
+<span class="c"># repository, signed with the gate&#x27;s GnuPG key. The file is an Argo CD</span>
+<span class="c"># Application that names the version&#x27;s manifests artifact by digest</span>
+<span class="c"># (production-shop.yaml beside this file). Argo CD applies that commit only</span>
+<span class="c"># when the gate&#x27;s key signed it, then pulls the artifact by the digest the</span>
+<span class="c"># commit names. timber starts nothing.</span>
+
+[[component]]
+name = &quot;shop&quot;
+outputs = [&quot;manifests&quot;]
+paths = [&quot;deploy/**&quot;]
+prefix = &quot;shop-v&quot;
+
+[build.outputs.manifests]
+task = &quot;shop:manifests&quot;
+
+<span class="c"># The gate&#x27;s GnuPG key is the host&#x27;s, beside its SSH key. No signer&#x27;s table</span>
+<span class="c"># names it: Argo CD checks it, and timber does not.</span>
+[signers.gate]
+ssh = &quot;ssh-ed25519 GGGG… gate@deneb&quot;
+kinds = [&quot;acceptance&quot;, &quot;promotion&quot;]
+
+[signers.deneb]
+ssh = &quot;ssh-ed25519 DDDD… host@deneb&quot;
+kinds = [&quot;provenance&quot;, &quot;report&quot;]
+
+[signers.chuck]
+passkey = &quot;chuck@acme&quot;
+kinds = [&quot;promotion&quot;]
+
+[acceptance]
+require = [{ kind = &quot;provenance&quot;, signers = [&quot;deneb&quot;] }]
+
+[environments.shop.production]
+channel = &quot;stable&quot;
+policy = &quot;manual&quot;
+approvers = [&quot;chuck&quot;]
+runs = &quot;self&quot;
+
+<span class="c"># deploy_repository and path: where the gate&#x27;s host commits the Application.</span>
+<span class="c"># credential: an argocd configuration file that holds a read-only account&#x27;s</span>
+<span class="c"># token, which the watcher hands to `argocd app get` with --config.</span>
+[environments.shop.production.target.argocd]
+registry = &quot;ghcr.io&quot;
+repository = &quot;acme/shop-manifests&quot;
+deploy_repository = &quot;git@github.com:acme/shop-deploy.git&quot;
+path = &quot;production&quot;
+server = &quot;argocd.acme.internal&quot;
+application = &quot;shop&quot;
+credential = &quot;shop-production-argocd-read&quot;</code></pre></div>
+          <div class="pane" role="tabpanel" id="p7b" aria-labelledby="t7b" hidden><div class="fn"><a href="options/07-argo-cd/argocd.yaml">options/07-argo-cd/argocd.yaml</a><span>in the repository that configures Argo CD</span></div><pre class="code"><code data-src="options/07-argo-cd/argocd.yaml"><span class="c"># Example of option 7, Kubernetes with Argo CD: the Argo CD objects in the</span>
+<span class="c"># repository that configures the production cluster&#x27;s Argo CD (for example</span>
+<span class="c"># acme/fleet, argocd/). They apply the deploy repository&#x27;s production/ path</span>
+<span class="c"># only when the gate signed its head commit.</span>
+<span class="c">#</span>
+<span class="c"># shop-production applies production/, which holds one Application, shop</span>
+<span class="c"># (production-shop.yaml). The project requires the gate&#x27;s GnuPG signature on</span>
+<span class="c"># the deploy repository&#x27;s commits; it requires none on the OCI artifact,</span>
+<span class="c"># which shop pulls by the digest the signed commit names.</span>
+<span class="c">#</span>
+<span class="c">#   Source integrity, GnuPG  https://argo-cd.readthedocs.io/en/stable/user-guide/source-integrity-git-gpg/</span>
+<span class="c">#   Projects                 https://argo-cd.readthedocs.io/en/stable/user-guide/projects/</span>
+<span class="c">#   Applications             https://argo-cd.readthedocs.io/en/stable/operator-manual/declarative-setup/</span>
+<span class="c">#   Local accounts           https://argo-cd.readthedocs.io/en/stable/operator-manual/user-management/</span>
+<span class="c">#   RBAC                     https://argo-cd.readthedocs.io/en/stable/operator-manual/rbac/</span>
+
+<span class="c"># Source integrity is Argo CD 3.5&#x27;s. mode head checks the signature of the</span>
+<span class="c"># commit at the target revision.</span>
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: shop
+  namespace: argocd
+spec:
+  sourceRepos:
+    - https://github.com/acme/shop-deploy.git
+    - oci://ghcr.io/acme/shop-manifests
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: argocd
+    - server: https://kubernetes.default.svc
+      namespace: shop
+  sourceIntegrity:
+    git:
+      policies:
+        - repos:
+            - url: https://github.com/acme/shop-deploy.git
+          gpg:
+            mode: head
+            keys:
+              - A1B2C3D4E5F60718
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: shop-production
+  namespace: argocd
+spec:
+  project: shop
+  source:
+    repoURL: https://github.com/acme/shop-deploy.git
+    targetRevision: main
+    path: production
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+---
+<span class="c"># The gate&#x27;s GnuPG public key, by its key ID.</span>
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-gpg-keys-cm
+  namespace: argocd
+data:
+  A1B2C3D4E5F60718: |
+    -----BEGIN PGP PUBLIC KEY BLOCK-----
+    …
+    -----END PGP PUBLIC KEY BLOCK-----
+---
+<span class="c"># The line this option adds to argocd-cm: a local account for timber&#x27;s</span>
+<span class="c"># watcher, which may make API keys. Its token comes from</span>
+<span class="c"># `argocd account generate-token --account timber-watcher`.</span>
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-cm
+  namespace: argocd
+data:
+  accounts.timber-watcher: apiKey
+---
+<span class="c"># The line this option adds to argocd-rbac-cm: the watcher reads, and</span>
+<span class="c"># changes nothing.</span>
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: argocd-rbac-cm
+  namespace: argocd
+data:
+  policy.csv: |
+    g, timber-watcher, role:readonly</code></pre></div>
+          <div class="pane" role="tabpanel" id="p7c" aria-labelledby="t7c" hidden><div class="fn"><a href="options/07-argo-cd/production-shop.yaml">options/07-argo-cd/production-shop.yaml</a><span>acme/shop-deploy, production/shop.yaml</span></div><pre class="code"><code data-src="options/07-argo-cd/production-shop.yaml"><span class="c"># Example of option 7, Kubernetes with Argo CD: the one file the gate&#x27;s host</span>
+<span class="c"># writes in the deploy repository, acme/shop-deploy, at production/shop.yaml.</span>
+<span class="c">#</span>
+<span class="c"># The host commits it each time production&#x27;s channel moves, signed with the</span>
+<span class="c"># gate&#x27;s GnuPG key. It names the version&#x27;s manifests artifact by digest, so</span>
+<span class="c"># the signed commit fixes the bytes Argo CD pulls. Only targetRevision</span>
+<span class="c"># changes from one commit to the next.</span>
+<span class="c">#</span>
+<span class="c">#   OCI sources  https://argo-cd.readthedocs.io/en/stable/user-guide/oci/</span>
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: shop
+  namespace: argocd
+spec:
+  project: shop
+  source:
+    repoURL: oci://ghcr.io/acme/shop-manifests
+    targetRevision: sha256:4f1c…9e02
+    path: .
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: shop
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true</code></pre></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="opt pull" id="opt-8" aria-labelledby="opt-8-h">
+      <div class="oh">
+        <span class="num">8</span>
+        <div class="ot"><h3 id="opt-8-h">A Nix machine on its own timer</h3><p class="when">When each machine should change only itself, on its own timer, with no host reaching in.</p></div>
+        <span class="side">the system applies · pull</span>
+      </div>
+      <div class="ob">
+        <div class="meta">
+          <dl>
+            <div><dt>Binding</dt><dd><code>runs = "self"</code>. Each machine runs <code>timber apply</code> on itself, on its own timer. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>Adapter</dt><dd><code>nix_pull</code>, with the same <code>machine</code> and <code>closure</code> as <code>clan</code>. It is timber's statement's pull profile for a Nix fleet, which the statement gives no name. <span class="st designed">designed</span> <span class="st proposed">proposed: the name</span></dd></div>
+            <div><dt>Apply</dt><dd>The machine reads its channel's tag with its own credential, verifies the gate's claim, realises the version's store paths from the cache and switches. <span class="st designed">designed</span></dd></div>
+            <div><dt>The other side</dt><dd>A few lines in the machine's NixOS configuration that turn on timber's pull, on a systemd timer. timber's NixOS module exists; these options are an illustration. <span class="st proposed">proposed</span></dd></div>
+            <div><dt>Runs, read back</dt><dd>The machine's system profile is its marker, and the machine signs its own report with its host key. <span class="st designed">designed</span></dd></div>
+            <div><dt>Files</dt><dd><a href="options/08-nix-pull/swancloud.timber.toml">swancloud.timber.toml</a> · <a href="options/08-nix-pull/swancloud-srv.nix">swancloud-srv.nix</a></dd></div>
+            <div><dt>Vendor pages</dt><dd><a href="https://www.freedesktop.org/software/systemd/man/latest/systemd.time.html">systemd.time, calendar events</a></dd></div>
+          </dl>
+          <p class="cite">rests on timber's statement, C.12 (a Nix fleet, pull) and 44, 119 · timber's book, environments</p>
+        </div>
+        <div class="cfg">
+          <div class="tabs" role="tablist" aria-label="Option 8's files">
+            <button type="button" role="tab" id="t8a" aria-controls="p8a" aria-selected="true">timber policy</button>
+            <button type="button" role="tab" id="t8b" aria-controls="p8b" aria-selected="false" tabindex="-1">the machine's lines</button>
+          </div>
+          <div class="pane" role="tabpanel" id="p8a" aria-labelledby="t8a"><div class="fn"><a href="options/08-nix-pull/swancloud.timber.toml">options/08-nix-pull/swancloud.timber.toml</a><span>the fleet's .config/timber.toml</span></div><pre class="code"><code data-src="options/08-nix-pull/swancloud.timber.toml"><span class="c"># Example of option 8, a Nix machine on its own timer: the .config/timber.toml</span>
+<span class="c"># of a fleet&#x27;s flake, madswan-dev/swancloud, whose machines pull.</span>
+<span class="c">#</span>
+<span class="c"># Each machine follows its channel. On its own timer it reads the channel&#x27;s</span>
+<span class="c"># tag in timber&#x27;s store with its own credential and verifies the gate&#x27;s</span>
+<span class="c"># claim. Then it realises the version&#x27;s store paths from the fleet&#x27;s cache</span>
+<span class="c"># and switches. Its system profile is its marker, and it signs its own</span>
+<span class="c"># report with its host key. timber starts nothing on any other host.</span>
+
+[[component]]
+name = &quot;swancloud&quot;
+outputs = [&quot;swancloud-srv&quot;]
+paths = [&quot;**&quot;]
+prefix = &quot;v&quot;
+
+<span class="c"># The file naming the machine&#x27;s closure root, as the clan adapter reads it.</span>
+[build.outputs.swancloud-srv]
+task = &quot;swancloud:closure-srv&quot;
+
+[signers.gate]
+ssh = &quot;ssh-ed25519 GGGG… gate@deneb&quot;
+kinds = [&quot;acceptance&quot;, &quot;promotion&quot;]
+
+[signers.deneb]
+ssh = &quot;ssh-ed25519 DDDD… host@deneb&quot;
+kinds = [&quot;provenance&quot;]
+
+<span class="c"># The machine signs the report of what it switched to.</span>
+[signers.swancloud-srv]
+ssh = &quot;ssh-ed25519 MMMM… host@swancloud-srv&quot;
+kinds = [&quot;report&quot;]
+
+[acceptance]
+require = [{ kind = &quot;provenance&quot;, signers = [&quot;deneb&quot;] }]
+
+[environments.swancloud.srv]
+channel = &quot;stable&quot;
+runs = &quot;self&quot;
+
+<span class="c"># The same two settings as the clan push adapter: the machine, and the</span>
+<span class="c"># output whose file names its closure.</span>
+[environments.swancloud.srv.target.nix_pull]
+machine = &quot;swancloud-srv&quot;
+closure = &quot;swancloud-srv&quot;</code></pre></div>
+          <div class="pane" role="tabpanel" id="p8b" aria-labelledby="t8b" hidden><div class="fn"><a href="options/08-nix-pull/swancloud-srv.nix">options/08-nix-pull/swancloud-srv.nix</a><span>the machine's NixOS configuration</span></div><pre class="code"><code data-src="options/08-nix-pull/swancloud-srv.nix"><span class="c"># Example of option 8, a Nix machine on its own timer: the lines a machine&#x27;s</span>
+<span class="c"># NixOS configuration adds, in the fleet&#x27;s flake, madswan-dev/swancloud, at</span>
+<span class="c"># machines/swancloud-srv/configuration.nix.</span>
+<span class="c">#</span>
+<span class="c"># An illustration of timber&#x27;s own NixOS module, services.timber, which</span>
+<span class="c"># writes the host&#x27;s timber settings today. The pull options below are</span>
+<span class="c"># proposed: the module has none yet. Enabled, they give the machine a</span>
+<span class="c"># systemd timer that runs `timber apply srv` on the machine itself, every</span>
+<span class="c"># five minutes, in the calendar form systemd.time(7) gives.</span>
+
+{
+  services.timber.pull = {
+    enable = true;
+    repository = &quot;madswan-dev/swancloud&quot;;
+    environment = &quot;srv&quot;;
+    every = &quot;*:0/5&quot;;
+  };
+}</code></pre></div>
+        </div>
+      </div>
+    </article>
+
+  </div>
+
+  <h3 class="sub" id="adapters">Adapters</h3>
+  <p>An adapter is a definition in TOML: the tool's program and arguments for apply, the settings its environments give, the credentials they name, and how to read what runs. timber ships a definition for each tool it knows. A host's timber settings or the repository's policy may define more, under <code>[adapters.&lt;name&gt;]</code> at the policy's top level. The repository's definition stands over the host's, which stands over timber's own. An environment names an adapter and its settings, and never holds a command line.</p>
+  <p>An adapter is code in timber only where timber reads more than one run says: a registry's listing, a stack's recorded version, a watcher's report, a machine's answer, or an apply that removes what an earlier version applied, as Dash0's does.</p>
+  <div class="tablewrap">
+    <table class="bd-table">
+      <thead><tr><th>Adapter</th><th>The system it meets</th><th>Push or pull</th><th>What it reads back as runs</th><th>Definition or code</th><th>State</th></tr></thead>
+      <tbody>
+        <tr><td><span class="nm">alchemy</span></td><td>a stage of an Alchemy program</td><td>push</td><td>what the stage runs, from Alchemy's state</td><td>definition</td><td><span class="st proposed">proposed</span></td></tr>
+        <tr><td><span class="nm">nix_cache</span></td><td>a Nix binary cache, through attic or Cachix</td><td>push</td><td>the closures the applying host pushed, in its report</td><td>code: it checks each root is in the host's store first</td><td><span class="st built">built</span></td></tr>
+        <tr><td><span class="nm">clan</span></td><td>one machine of a clan fleet</td><td>push</td><td>the closure the machine runs, and timber's marker on it</td><td>code: a machine's answer</td><td><span class="st built">built</span></td></tr>
+        <tr><td><span class="nm">github_release</span></td><td>a GitHub release</td><td>push</td><td>the release GitHub marks latest</td><td>code: a listing</td><td><span class="st built">built</span></td></tr>
+        <tr><td><span class="nm">dash0</span></td><td>an observability backend's dashboards</td><td>push</td><td>the version the dataset's dashboards were last applied from</td><td>code: removes what an earlier version applied</td><td><span class="st built">built</span></td></tr>
+        <tr><td><span class="nm">paymaster</span></td><td>a pool: Paymaster's close of an accounting system</td><td>push</td><td>the figure set Paymaster's ledger records as done</td><td>code: the pool's own records</td><td><span class="st designed">designed</span></td></tr>
+        <tr><td><span class="nm">terraform</span></td><td>a Terraform root module and its state</td><td>push</td><td>the <code>timber_version</code> output, from the state</td><td>definition</td><td><span class="st proposed">proposed</span></td></tr>
+        <tr><td><span class="nm">hcp_terraform</span></td><td>an HCP Terraform workspace</td><td>push</td><td>the <code>timber_version</code> output of the current state version</td><td>code: an upload, then a run to follow</td><td><span class="st proposed">proposed</span></td></tr>
+        <tr><td><span class="nm">flux</span></td><td>a Kubernetes cluster, by Flux</td><td>pull</td><td>the Kustomization's last applied revision</td><td>code: a watcher's report</td><td><span class="st designed">designed: Kubernetes pulls</span> <span class="st proposed">proposed: the adapter</span></td></tr>
+        <tr><td><span class="nm">argocd</span></td><td>a Kubernetes cluster, by Argo CD</td><td>pull</td><td>the Application's synced revision and health</td><td>code: a watcher's report</td><td><span class="st proposed">proposed</span></td></tr>
+        <tr><td><span class="nm">nix_pull</span></td><td>a NixOS machine on its own timer</td><td>pull</td><td>the machine's own signed report; its system profile is its marker</td><td>code: a machine's answer</td><td><span class="st designed">designed</span></td></tr>
+        <tr><td><span class="nm">fly</span></td><td>a Fly.io app, defined by a repository</td><td>push</td><td>the image each of the app's Machines runs</td><td>definition, in the repository's policy</td><td><span class="st proposed">proposed: an example</span></td></tr>
+        <tr class="foot"><td colspan="6">Timber's statement also designs a package registry (code: its listing), a static site (a marker its sync writes), a CloudFormation stack or StackSet (code: the stack's recorded version) and a function. None is named or built yet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="defn">
+    <p>An operator adds a system timber does not know with a definition. This repository runs its web app on Fly.io, which timber ships no definition for. flyctl reads no token from a file, so the definition hands the token's value to the one run in <code>FLY_API_TOKEN</code>, as timber hands <code>gh</code> and <code>cachix</code> theirs. <span class="st proposed">proposed</span> <a href="options/adapters/fly.timber.toml">options/adapters/fly.timber.toml</a></p>
+    <pre class="code"><code data-src="options/adapters/fly.timber.toml"><span class="c"># Example of an adapter a repository defines for a system timber ships no</span>
+<span class="c"># definition for: Fly.io, in the .config/timber.toml of a repository whose</span>
+<span class="c"># web app runs on Fly.io.</span>
+<span class="c">#</span>
+<span class="c"># The definition sits under [adapters.&lt;name&gt;] at the policy&#x27;s top level. A</span>
+<span class="c"># definition of the same name in the repository stands over the host&#x27;s,</span>
+<span class="c"># which stands over timber&#x27;s own. The environment then names `fly` and its</span>
+<span class="c"># settings, as it names any adapter.</span>
+<span class="c">#</span>
+<span class="c">#   fly deploy      https://docs.fly.io/flyctl/deploy</span>
+<span class="c">#   fly image show  https://docs.fly.io/flyctl/image-show</span>
+
+[adapters.fly]
+settings = [&quot;app&quot;]
+
+<span class="c"># flyctl reads no token from a file: it takes FLY_API_TOKEN or a flag. So</span>
+<span class="c"># timber reads the credential&#x27;s file and hands its value to the one run in</span>
+<span class="c"># the variable, as it hands gh and cachix theirs, and writes it nowhere.</span>
+credentials.token = { value_in = &quot;FLY_API_TOKEN&quot; }
+
+<span class="c"># {{files}} is the folder the version&#x27;s files are read into; {{image}} is</span>
+<span class="c"># the version&#x27;s image, by digest.</span>
+apply = [
+  [&quot;flyctl&quot;, &quot;deploy&quot;, &quot;--app&quot;, &quot;{{app}}&quot;, &quot;--config&quot;, &quot;{{files}}/fly.toml&quot;, &quot;--image&quot;, &quot;{{image}}&quot;],
+]
+
+<span class="c"># What runs: the image each of the app&#x27;s Machines runs, with its digest.</span>
+read = [
+  [&quot;flyctl&quot;, &quot;image&quot;, &quot;show&quot;, &quot;--app&quot;, &quot;{{app}}&quot;, &quot;--json&quot;],
+]
+
+[[component]]
+name = &quot;web&quot;
+outputs = [&quot;image&quot;, &quot;fly-config&quot;]
+paths = [&quot;web/**&quot;]
+prefix = &quot;web-v&quot;
+
+[environments.web.production]
+channel = &quot;stable&quot;
+runs = &quot;ci&quot;
+
+[environments.web.production.target.fly]
+app = &quot;acme-web&quot;
+credentials = { token = &quot;fly-acme-web&quot; }</code></pre>
+  </div>
+
+  <div class="notoffered">
+    <span class="bd-eyebrow">not offered</span>
+    <p>The cloud runs no apply. Boomdrive Cloud starts no apply and holds no credential that reaches a target. A reconciler acts with the environment's own credentials in the environment's own place. The cloud shows each environment's binding, what it should run and what it runs, from timber's store.</p>
+  </div>
+
+  <p class="cite">rests on timber-needs-no-part-of-the-cloud-and-the-cloud-signs-no-timber-claim · an-apply-runs-wherever-the-operator-binds-it · a-reconciler-verifies-before-every-apply · a-target-removes-only-what-its-own-marker-names · timber's statement, C.12, 42 to 45, 89 to 91, 119 · timber's book, environments · Paymaster's record 42, reconcile is level-triggered</p>
+</section>
+
+<div class="part-h" id="steps">
+  <h2>Step by step: what happens when a channel moves</h2>
+  <p>What happens when a channel moves, step by step, on the two pages already reviewed: the boomdrive drive's page, whose Operation column draws each repository's channels, and timber.dev's console. Pick a case and step through it. The strip says who acts at each step, and a ring marks what changed on each screen.</p>
+  <p class="q">Each environment's binding, in the repository's timber policy, says what converges it: <code>"ci"</code>, the repository's own CI; a kind on a host of the drive; or <code>"self"</code>, the operator's own reconciler. These cases use the first two. The host that holds the gate starts the deploy while an environment's last report differs from its channel's head, and a channel's move makes it compare at once. The cloud starts nothing and holds no deploy key; it shows what timber's store says.</p>
+  <p class="cite">rests on an-apply-runs-wherever-the-operator-binds-it · staging-follows-beta-and-production-follows-stable · a-yes-that-moves-a-channel-is-the-members-signed-ask · timber-runs-in-a-ci-job-by-its-own-action · timber's statement, C.12 · a-report-is-signed-only-by-the-applying-host-beside-its-index · operation-draws-each-repositorys-channels-from-timbers-store · screens from <a href="../2026-12-07-the-operation-column-by-channel.html">the Operation column, by channel</a> and <a href="../2026-12-07-timber-on-its-own.html">timber on its own</a> · example policies beside this page: <a href="boomdrive-cloud.timber.toml">boomdrive-cloud.timber.toml</a>, <a href="flume.timber.toml">flume.timber.toml</a></p>
+</div>
 
 <div class="ctl">
   <div class="box">
     <span class="k">case</span>
     <span class="seg" id="cases" role="group" aria-label="Case"></span>
-    <span class="k">theme</span>
-    <span class="seg" role="group" aria-label="Theme">
-      <button type="button" data-theme-set="" aria-pressed="true">reader's</button>
-      <button type="button" data-theme-set="light" aria-pressed="false">light</button>
-      <button type="button" data-theme-set="dark" aria-pressed="false">dark</button>
-    </span>
   </div>
 </div>
 
@@ -352,10 +1696,10 @@ code { font:500 12px/1 var(--font-mono); color:var(--ap-fg); }
   <h2 id="notes-h">What the page shows</h2>
   <ol>
     <li><b>Only the rail and the Operation column change from step to step.</b> The drive's other three columns stay as the drive's page draws them. timber.dev shows the same records on its own pages: Releases with Waiting on you, and a repository's environments, versions and history.</li>
-    <li><b>Each environment names where its deploy runs</b>, in the repository's timber policy: <code>runs = "ci"</code>, the repository's own CI, or a kind on a host of the drive, such as <code>timber/apply</code> on deneb. The binding names no file of the CI. Operation shows it under each channel, and timber.dev under each environment. <span class="st decided">decided: each environment names it, and the host that moves a channel starts it</span> <span class="st proposed">proposed: the words "ci" and a kind on a host; where the pages show it</span></li>
-    <li><b>The host that moves a channel starts each deploy that follows it.</b> deneb holds the gate, so deneb moves beta on each version it accepts and stable on your signed yes. For "ci" it sends the repository the event <code>timber-apply</code> with its own token; for a kind, its runner starts a place of that kind. <span class="st decided">decided</span></li>
+    <li><b>Each environment names what converges it</b>, in the repository's timber policy: <code>runs = "ci"</code>, the repository's own CI; a kind on a host of the drive, such as <code>timber/apply</code> on deneb; or <code>"self"</code>, the operator's own reconciler. The binding names no file of the CI. Operation shows it under each channel, and timber.dev under each environment. <span class="st decided">decided: each environment names it, and the gate's host starts it</span> <span class="st proposed">proposed: the words "ci", a kind on a host and "self"; where the pages show it</span></li>
+    <li><b>The host that holds the gate starts each deploy while the environment's last report differs from its channel's head.</b> deneb holds the gate, so deneb moves beta on each version it accepts and stable on your signed yes, and each move makes it compare at once. For "ci" it sends the repository the event <code>timber-apply</code> with its own token; for a kind, its runner starts a place of that kind. A lost event is sent again on its next pass. <span class="st decided">decided: the gate's host starts it, never the cloud</span> <span class="st proposed">proposed: the pass that compares and starts again</span></li>
     <li><b>Your yes is your own signature</b>, given on the drive's rail or on timber.dev's Waiting on you with your security key. The gate checks it against the policy before it signs the promotion. <span class="st decided">decided</span></li>
-    <li><b>timber applies through a target profile</b>: <code>alchemy</code> for a stage of an Alchemy program, <code>nix_cache</code> for a Nix cache. In CI, timber's own GitHub Action runs it, and the job signs the report. <span class="st built">built: nix_cache</span> <span class="st proposed">proposed: the alchemy profile, timber's own action</span></li>
+    <li><b>timber applies through an adapter</b>: <code>alchemy</code> for a stage of an Alchemy program, <code>nix_cache</code> for a Nix cache. In CI, timber's own GitHub Action runs it, and the job signs the report. <span class="st built">built: nix_cache</span> <span class="st proposed">proposed: the alchemy adapter, timber's own action</span></li>
     <li><b>A place's chip turns amber</b> while it should run a new version and does not yet, shows its deploy while it runs, and turns green when its report says it runs that version. timber.dev's row for the environment turns amber the same way. <span class="st proposed">proposed</span></li>
     <li><b>The versions, the dates and the numbers are made up</b> for the mockup.</li>
   </ol>
@@ -478,7 +1822,7 @@ const CASES = {
       },
       {
         who: `deneb`, act: `starts production's deploy`,
-        what: `deneb moved stable, so deneb starts the deploy of each place that follows stable. Production's binding is <code>runs = "ci"</code>, so deneb sends the repository the event <code>timber-apply</code>, with deneb's own token.`,
+        what: `Moving stable makes deneb compare at once: production should run 0.42.0, and its last report says 0.41.2. Production's binding is <code>runs = "ci"</code>, so deneb sends the repository the event <code>timber-apply</code>, with deneb's own token. Until a report names 0.42.0, deneb sends it again on each pass.`,
         detail: `a repository dispatch: event timber-apply · environment production · version 0.42.0`,
         capDrive: `Production's chip shows its deploy starting, and the line under stable says deneb started it in CI.`,
         capTimber: `Production's row says deneb started its deploy, and History records it.`,
@@ -493,8 +1837,8 @@ const CASES = {
       },
       {
         who: `the CI job`, act: `applies production`,
-        what: `The repository's CI job takes the event and runs timber's own GitHub Action. timber checks the version's signatures and applies production through its <code>alchemy</code> profile: the Alchemy program's stage <code>production</code>. It deploys the files the checks built, and builds nothing.`,
-        detail: `boomdrivedev/timber-action · target profile alchemy, stage = "production" · production's key stays in the job`,
+        what: `The repository's CI job takes the event and runs timber's own GitHub Action. timber checks the version's signatures and applies production through its <code>alchemy</code> adapter: the Alchemy program's stage <code>production</code>. It deploys the files the checks built, and builds nothing.`,
+        detail: `boomdrivedev/timber-action · adapter alchemy, stage = "production" · production's key stays in the job`,
         capDrive: `Production's chip shows it deploying, with a link to the job's run.`,
         capTimber: `Production's row shows the deploy under way, with the same link.`,
         drive: { repos: ops(cloud([
@@ -571,7 +1915,7 @@ const CASES = {
       },
       {
         who: `deneb`, act: `starts staging's deploy`,
-        what: `deneb moved beta, so deneb starts staging's deploy. Staging's binding is <code>runs = "ci"</code>, so deneb sends the repository the event <code>timber-apply</code>, with deneb's own token.`,
+        what: `Moving beta makes deneb compare at once: staging should run 0.42.0, and its last report says 0.41.2. Staging's binding is <code>runs = "ci"</code>, so deneb sends the repository the event <code>timber-apply</code>, with deneb's own token.`,
         detail: `a repository dispatch: event timber-apply · environment staging · version 0.42.0`,
         capDrive: `Staging's chip shows its deploy starting, and the line under beta says deneb started it in CI.`,
         capTimber: `Staging's row says deneb started its deploy, and History records it.`,
@@ -586,8 +1930,8 @@ const CASES = {
       },
       {
         who: `the CI job`, act: `applies staging`,
-        what: `The repository's CI job runs timber's own GitHub Action, which applies staging through the <code>alchemy</code> profile: the Alchemy program's stage <code>staging</code>.`,
-        detail: `boomdrivedev/timber-action · target profile alchemy, stage = "staging" · staging's key stays in the job`,
+        what: `The repository's CI job runs timber's own GitHub Action, which applies staging through the <code>alchemy</code> adapter: the Alchemy program's stage <code>staging</code>.`,
+        detail: `boomdrivedev/timber-action · adapter alchemy, stage = "staging" · staging's key stays in the job`,
         capDrive: `Staging's chip shows it deploying, with a link to the job's run.`,
         capTimber: `Staging's row shows the deploy under way, with the same link.`,
         drive: { repos: ops(cloud([
@@ -632,7 +1976,7 @@ const CASES = {
       },
       {
         who: `deneb's runner`, act: `starts a timber/apply place`,
-        what: `The cache's binding names a kind on a host: <code>timber/apply</code> on deneb. deneb moved beta and is that host, so deneb's runner starts a Flume place of that kind on deneb. No CI takes part.`,
+        what: `Moving beta makes deneb compare at once: the cache should hold 0.30.0, and its last report says 0.29.0. The cache's binding names a kind on a host, <code>timber/apply</code> on deneb, so deneb's runner starts a Flume place of that kind on deneb. No CI takes part.`,
         detail: `runs = { kind = "timber/apply", host = "deneb" }`,
         capDrive: `The cache's chip shows the place started, and the line under beta says where.`,
         capTimber: `The cache's row says deneb's runner started a place for it.`,
@@ -643,8 +1987,8 @@ const CASES = {
       },
       {
         who: `the place on deneb`, act: `pushes to the cache`,
-        what: `The place runs timber, which checks the version's signatures and pushes 0.30.0's built package into the cache through the <code>nix_cache</code> profile, with the key deneb holds for the cache.`,
-        detail: `target profile nix_cache, attic = "fleet:boomdrive" · the Nix closure of 0.30.0`,
+        what: `The place runs timber, which checks the version's signatures and pushes 0.30.0's built package into the cache through the <code>nix_cache</code> adapter, with the key deneb holds for the cache.`,
+        detail: `adapter nix_cache, attic = "fleet:boomdrive" · the Nix closure of 0.30.0`,
         capDrive: `The cache's chip shows the push under way.`,
         capTimber: `The cache's row shows the push under way.`,
         drive: { repos: ops(CLOUD_REST, flume([FSTABLE,
@@ -891,8 +2235,28 @@ $(`strip`).addEventListener(`click`, (e) => { const b = e.target.closest(`[data-
 document.querySelectorAll(`[data-go]`).forEach((b) => b.addEventListener(`click`, () => go(at + Number(b.dataset.go))));
 document.addEventListener(`keydown`, (e) => {
   if (e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.closest && e.target.closest(`[role="tablist"]`)) return;
   if (e.key === `ArrowRight`) go(at + 1);
   if (e.key === `ArrowLeft`) go(at - 1);
+});
+
+/* ---------- each option card's files, one tab at a time ---------- */
+
+document.querySelectorAll(`.opt .tabs`).forEach((list) => {
+  const tabs = [...list.querySelectorAll(`[role="tab"]`)];
+  const pick = (tab) => tabs.forEach((b) => {
+    const on = b === tab;
+    b.setAttribute(`aria-selected`, String(on));
+    b.tabIndex = on ? 0 : -1;
+    document.getElementById(b.getAttribute(`aria-controls`)).hidden = !on;
+  });
+  list.addEventListener(`click`, (e) => { const t = e.target.closest(`[role="tab"]`); if (t) pick(t); });
+  list.addEventListener(`keydown`, (e) => {
+    const i = tabs.indexOf(document.activeElement);
+    if (i < 0 || (e.key !== `ArrowRight` && e.key !== `ArrowLeft`)) return;
+    const next = tabs[(i + (e.key === `ArrowRight` ? 1 : tabs.length - 1)) % tabs.length];
+    pick(next); next.focus(); e.preventDefault();
+  });
 });
 
 function setTheme(theme) {

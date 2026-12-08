@@ -1,20 +1,24 @@
-# Example: boomdrive-cloud's .config/timber.toml, the control plane's two
-# stages as timber environments.
+# Example of option 1, GitHub Actions through timber's own action:
+# boomdrive-cloud's .config/timber.toml, in boomdrivedev/boomdrive-cloud,
+# with the control plane's two stages as timber environments.
 #
-# Each environment says three things:
-#   channel  the channel it follows;
-#   target   what its apply converges, by a target profile, the one key
-#            of its target table: here `alchemy`, timber's profile for an
-#            Alchemy program's stage, beside its profiles for a Nix cache,
-#            a clan machine, a GitHub release and Dash0;
-#   runs     where its apply runs: "ci", the repository's own CI, or a
-#            kind on a host of the drive. It names no workflow: the
-#            repository's CI job that runs timber's action takes the
-#            dispatch.
+# Each environment follows a channel and answers two questions:
+#   target   what it deploys to: its adapter, the one key of its target
+#            table, with the adapter's settings. Here `alchemy`, timber's
+#            adapter for a stage of an Alchemy program, beside its
+#            adapters for a Nix cache, a clan machine, a GitHub release
+#            and Dash0.
+#   runs     what converges it: "ci", the repository's own CI; a kind on a
+#            host of the drive; or "self", the operator's own reconciler.
+#            "ci" names no workflow: the repository's CI job that runs
+#            timber's action takes the dispatch.
 #
-# The host that moves a channel starts the apply of each environment that
-# follows it. Decisions: an-apply-runs-wherever-the-operator-binds-it,
-# timber-meets-each-common-system-by-a-target-profile-of-its-own.
+# The host that holds the gate compares each environment's channel head
+# with its last signed report on each pass. While the two differ, it sends
+# the dispatch, one apply at a time for each environment, and a channel's
+# move makes it compare at once. Decisions:
+# an-apply-runs-wherever-the-operator-binds-it; adapters are timber's
+# statement, C.12.
 
 [[component]]
 name = "control-plane"

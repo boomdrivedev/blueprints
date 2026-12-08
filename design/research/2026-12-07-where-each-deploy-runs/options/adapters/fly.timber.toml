@@ -1,0 +1,44 @@
+# Example of an adapter a repository defines for a system timber ships no
+# definition for: Fly.io, in the .config/timber.toml of a repository whose
+# web app runs on Fly.io.
+#
+# The definition sits under [adapters.<name>] at the policy's top level. A
+# definition of the same name in the repository stands over the host's,
+# which stands over timber's own. The environment then names `fly` and its
+# settings, as it names any adapter.
+#
+#   fly deploy      https://docs.fly.io/flyctl/deploy
+#   fly image show  https://docs.fly.io/flyctl/image-show
+
+[adapters.fly]
+settings = ["app"]
+
+# flyctl reads no token from a file: it takes FLY_API_TOKEN or a flag. So
+# timber reads the credential's file and hands its value to the one run in
+# the variable, as it hands gh and cachix theirs, and writes it nowhere.
+credentials.token = { value_in = "FLY_API_TOKEN" }
+
+# {{files}} is the folder the version's files are read into; {{image}} is
+# the version's image, by digest.
+apply = [
+  ["flyctl", "deploy", "--app", "{{app}}", "--config", "{{files}}/fly.toml", "--image", "{{image}}"],
+]
+
+# What runs: the image each of the app's Machines runs, with its digest.
+read = [
+  ["flyctl", "image", "show", "--app", "{{app}}", "--json"],
+]
+
+[[component]]
+name = "web"
+outputs = ["image", "fly-config"]
+paths = ["web/**"]
+prefix = "web-v"
+
+[environments.web.production]
+channel = "stable"
+runs = "ci"
+
+[environments.web.production.target.fly]
+app = "acme-web"
+credentials = { token = "fly-acme-web" }

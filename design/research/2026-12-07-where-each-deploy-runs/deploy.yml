@@ -1,11 +1,15 @@
-# Example: boomdrive-cloud's .github/workflows/deploy.yml. Any repository
-# whose environments say `runs = "ci"` on GitHub has this one job, as
-# timber's setup writes it.
+# Example of option 1, GitHub Actions through timber's own action:
+# boomdrive-cloud's .github/workflows/deploy.yml, in
+# boomdrivedev/boomdrive-cloud. Any repository whose environments say
+# `runs = "ci"` on GitHub has this one job, as timber's setup writes it.
 #
-# The host that moves a channel sends the dispatch `timber-apply`, naming
-# the environment and the version. Timber's own action reads the dispatch,
-# installs timber, hands each credential over as a file, applies the
-# environment and signs the report.
+# While an environment's last signed report differs from its channel's
+# head, the host that holds the gate sends the dispatch `timber-apply`,
+# naming the environment and the version. It sends it again on each pass
+# until a report names the head. Timber's own action reads the
+# dispatch, installs timber, hands each credential over as a file, applies
+# the environment where it does not run the version already, and signs
+# the report.
 
 name: timber
 
@@ -13,7 +17,9 @@ on:
   repository_dispatch:
     types: [timber-apply]
 
-# One apply of an environment at a time; none is cancelled.
+# One apply of an environment at a time; none is cancelled. A dispatch
+# that comes while one runs waits, in place of any other that waits, and
+# then finds nothing to do if the first applied the same version.
 concurrency:
   group: timber-${{ github.event.client_payload.environment }}
   cancel-in-progress: false

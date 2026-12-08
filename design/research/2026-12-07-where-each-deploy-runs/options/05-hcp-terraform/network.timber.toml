@@ -1,0 +1,52 @@
+# Example of option 5, an HCP Terraform workspace: the .config/timber.toml of
+# the same repository as option 4, whose production network is planned and
+# applied by HCP Terraform instead of on the applying host.
+#
+# The version holds the root module, infra/network, with timber.tf's two
+# lines. Apply uploads that folder as a configuration version of the
+# workspace and starts a run that applies it (apply.http beside this file).
+# The workspace keeps the state and its own variables and provider
+# credentials, so the environment names no backend and no variable file.
+
+[[component]]
+name = "network"
+outputs = ["module"]
+paths = ["infra/network/**"]
+prefix = "network-v"
+
+[build.outputs.module]
+task = "network:module"
+
+[signers.gate]
+ssh = "ssh-ed25519 GGGG… gate@deneb"
+kinds = ["acceptance", "promotion"]
+
+[signers.deneb]
+ssh = "ssh-ed25519 DDDD… host@deneb"
+kinds = ["provenance"]
+
+[signers.chuck]
+passkey = "chuck@acme"
+kinds = ["promotion"]
+
+[signers.ci-production]
+ssh = "ssh-ed25519 PPPP… ci@production"
+kinds = ["report"]
+
+[acceptance]
+require = [{ kind = "provenance", signers = ["deneb"] }]
+
+[environments.network.production]
+channel = "stable"
+policy = "manual"
+approvers = ["chuck"]
+runs = "ci"
+
+# The workspace is API-driven: it is linked to no repository, so only the
+# uploads timber makes start its applies. credential is the name the host's
+# bindings give the file that holds a team token of the workspace's team.
+[environments.network.production.target.hcp_terraform]
+organization = "acme"
+workspace = "network-production"
+module = "infra/network"
+credential = "hcp-network-team"

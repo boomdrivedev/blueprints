@@ -1,0 +1,44 @@
+# Example of an adapter definition: timber's own definition for Terraform,
+# which timber would ship in its own repository, boomdrivedev/timber. An
+# environment names `terraform` and gives the settings below; it never
+# holds a command line.
+#
+# {{files}} is the folder the version's files are read into for the run,
+# {{version}} the version's name, and {{module}}, {{backend}} and
+# {{var_file}} the environment's settings. The run's own folder is its
+# working folder, so nothing of the host's Terraform settings is read.
+#
+# Flags, from HashiCorp's command reference:
+#   -chdir          https://developer.hashicorp.com/terraform/cli/commands
+#   init            https://developer.hashicorp.com/terraform/cli/commands/init
+#   apply           https://developer.hashicorp.com/terraform/cli/commands/apply
+#   output -raw     https://developer.hashicorp.com/terraform/cli/commands/output
+#   -backend-config https://developer.hashicorp.com/terraform/language/backend
+
+[adapters.terraform]
+settings = ["module", "backend", "var_file"]
+
+# timber hands each credential by its path, in the variable the
+# environment's table names it under. So
+# `credentials = { AWS_SHARED_CREDENTIALS_FILE = "…" }` hands that file's
+# path to Terraform's AWS provider in that variable.
+credentials = { path_in = "*" }
+
+env = { TF_IN_AUTOMATION = "1" }
+
+# Apply runs these in order, and stops at the first that fails. init takes
+# this environment's backend and keeps the lock file as built; apply runs
+# with no prompt, and passes the version as timber_version.
+apply = [
+  ["terraform", "-chdir={{files}}/{{module}}", "init", "-input=false", "-lockfile=readonly",
+   "-backend-config={{files}}/{{backend}}"],
+  ["terraform", "-chdir={{files}}/{{module}}", "apply", "-input=false", "-auto-approve",
+   "-var-file={{files}}/{{var_file}}", "-var=timber_version={{version}}"],
+]
+
+# What runs: the timber_version output, read from the environment's state.
+read = [
+  ["terraform", "-chdir={{files}}/{{module}}", "init", "-input=false", "-lockfile=readonly",
+   "-backend-config={{files}}/{{backend}}"],
+  ["terraform", "-chdir={{files}}/{{module}}", "output", "-raw", "timber_version"],
+]

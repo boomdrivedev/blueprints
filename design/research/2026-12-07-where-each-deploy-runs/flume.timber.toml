@@ -1,11 +1,13 @@
-# Example: flume's .config/timber.toml, a repository whose apply runs on a
-# host of the drive, by a Flume kind, and in no CI.
+# Example of option 2, a host of the drive as a Flume kind: flume's
+# .config/timber.toml, in boomdrivedev/flume. Its apply runs on a host of
+# the drive, by a Flume kind, and in no CI.
 #
-# Each landing's publish moves beta. The fleet's Nix cache follows beta,
-# so the host that moved beta starts a place of the kind `timber/apply` on
-# deneb, the host that holds the cache's credential, which pushes the
-# version's closure into the cache. Decision:
-# an-apply-runs-wherever-the-operator-binds-it.
+# Each landing's publish moves beta. The fleet's Nix cache follows beta.
+# deneb holds the gate and the cache's credential. On each pass, and at
+# once when beta moves, deneb compares the cache's last signed report with
+# beta's head. While they differ, deneb's runner starts a place of the kind
+# `timber/apply` on deneb, which pushes the version's closure into the
+# cache. Decision: an-apply-runs-wherever-the-operator-binds-it.
 
 [[component]]
 name = "flume"
@@ -28,10 +30,11 @@ kinds = ["provenance", "report"]
 require = [{ kind = "provenance", signers = ["deneb"] }]
 
 # The fleet's binary cache: follows beta, pushed by timber's nix_cache
-# profile, on deneb.
+# adapter, on deneb.
 [environments.flume.cache]
 channel = "beta"
 runs = { kind = "timber/apply", host = "deneb" }
 
 [environments.flume.cache.target.nix_cache]
 attic = "fleet:boomdrive"
+closures = ["cli"]
