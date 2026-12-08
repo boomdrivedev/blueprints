@@ -1,10 +1,10 @@
 # Example: flume's .config/timber.toml, a repository whose apply runs on a
-# host of the drive, by a Flume kind, and not in a CI job.
+# host of the drive, by a Flume kind, and in no CI.
 #
-# Each landing's publish moves beta. The fleet's Nix cache on deneb
-# follows beta, so the gate's host starts a place of the kind
-# `timber/apply` on deneb, which pushes the version's closure into the
-# cache. No CI service takes part. Decision:
+# Each landing's publish moves beta. The fleet's Nix cache follows beta,
+# so the host that moved beta starts a place of the kind `timber/apply` on
+# deneb, the host that holds the cache's credential, which pushes the
+# version's closure into the cache. Decision:
 # an-apply-runs-wherever-the-operator-binds-it.
 
 [[component]]
@@ -27,15 +27,11 @@ kinds = ["provenance", "report"]
 [acceptance]
 require = [{ kind = "provenance", signers = ["deneb"] }]
 
-# The fleet's binary cache: follows beta, pushed by attic.
+# The fleet's binary cache: follows beta, pushed by timber's nix_cache
+# profile, on deneb.
 [environments.flume.cache]
 channel = "beta"
+runs = { kind = "timber/apply", host = "deneb" }
 
 [environments.flume.cache.target.nix_cache]
 attic = "fleet:boomdrive"
-
-# Where it runs: a place of the kind timber/apply on deneb, the host that
-# holds the cache's credential in its own bindings file.
-[environments.flume.cache.runs.kind]
-name = "timber/apply"
-host = "deneb"

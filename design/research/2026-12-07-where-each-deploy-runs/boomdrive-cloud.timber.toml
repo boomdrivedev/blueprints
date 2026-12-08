@@ -1,16 +1,20 @@
 # Example: boomdrive-cloud's .config/timber.toml, the control plane's two
 # stages as timber environments.
 #
-# Each environment says three things: the channel it follows, the target
-# its apply converges (what runs), and its binding (where the apply runs).
-# The binding is the table `runs`, named by its one key as a target is:
-# `github` for a run of a GitHub Actions job, `kind` for a place of a Flume
-# kind on a host of the drive. `runs` is the key that the timber unit
-# an-environments-policy-names-where-its-apply-runs adds; its exact words
-# are that unit's to settle. Decision: an-apply-runs-wherever-the-operator-binds-it.
+# Each environment says three things:
+#   channel  the channel it follows;
+#   target   what its apply converges, by a target profile, the one key
+#            of its target table: here `alchemy`, timber's profile for an
+#            Alchemy program's stage, beside its profiles for a Nix cache,
+#            a clan machine, a GitHub release and Dash0;
+#   runs     where its apply runs: "ci", the repository's own CI, or a
+#            kind on a host of the drive. It names no workflow: the
+#            repository's CI job that runs timber's action takes the
+#            dispatch.
 #
 # The host that moves a channel starts the apply of each environment that
-# follows it, through that environment's binding. The cloud starts none.
+# follows it. Decisions: an-apply-runs-wherever-the-operator-binds-it,
+# timber-meets-each-common-system-by-a-target-profile-of-its-own.
 
 [[component]]
 name = "control-plane"
@@ -23,73 +27,48 @@ prefix = "control-plane-v"
 [build.outputs.worker]
 task = "control-plane:bundle"
 
-# deneb's gate accepts each publish and signs each promotion.
 [signers.gate]
 ssh = "ssh-ed25519 GGGG… gate@deneb"
 kinds = ["acceptance", "promotion"]
 
-# The host that ran the landing's checks and published the version.
 [signers.deneb]
 ssh = "ssh-ed25519 DDDD… host@deneb"
 kinds = ["provenance"]
 
-# The person, by their security key: the one signer whose yes moves stable
-# (a-channel-takes-a-members-signed-yes).
+# The person, by their security key (a-channel-takes-a-members-signed-yes).
 [signers.chuck]
 passkey = "chuck@boomdrive-production"
 kinds = ["promotion"]
 
-# Each stage's GitHub job signs the report of the apply it ran, with a key
-# from that stage's 1Password vault
+# Each stage's CI job signs the report of the apply it ran
 # (a-report-is-signed-only-by-the-applying-host-beside-its-index).
-[signers.deploy-staging]
-ssh = "ssh-ed25519 SSSS… deploy@staging"
+[signers.ci-staging]
+ssh = "ssh-ed25519 SSSS… ci@staging"
 kinds = ["report"]
 
-[signers.deploy-production]
-ssh = "ssh-ed25519 PPPP… deploy@production"
+[signers.ci-production]
+ssh = "ssh-ed25519 PPPP… ci@production"
 kinds = ["report"]
 
 [acceptance]
 require = [{ kind = "provenance", signers = ["deneb"] }]
 
-# ---------------------------------------------------------------------
 # staging: follows beta, which the gate moves on each accepted publish.
-# ---------------------------------------------------------------------
 [environments.control-plane.staging]
 channel = "beta"
+runs = "ci"
 
-# What runs: the Alchemy program's own deploy of the version's files, with
-# the stage's 1Password key handed over as a file the binding names
-# (timber-applies-by-running-a-tools-own-command,
-# a-targets-credential-is-a-file-the-host-names).
-[environments.control-plane.staging.target.command]
-run = ["alchemy", "deploy", "--stage", "staging"]
-credential = "onepassword"
+[environments.control-plane.staging.target.alchemy]
+stage = "staging"
 
-# Where it runs: a run of the deploy job in GitHub's environment staging,
-# which holds staging's 1Password service account token alone
-# (a-github-job-deploys-each-stage-with-that-stages-key-alone).
-[environments.control-plane.staging.runs.github]
-workflow = ".github/workflows/deploy.yml"
-environment = "staging"
-
-# ---------------------------------------------------------------------
 # production: follows stable, which moves only on the person's yes, and
 # only to a version that staging has reported running.
-# ---------------------------------------------------------------------
 [environments.control-plane.production]
 channel = "stable"
 policy = "manual"
 approvers = ["chuck"]
 after = ["staging"]
+runs = "ci"
 
-[environments.control-plane.production.target.command]
-run = ["alchemy", "deploy", "--stage", "production"]
-credential = "onepassword"
-
-# The same job, in GitHub's environment production, which deploys from main
-# alone and holds production's token alone.
-[environments.control-plane.production.runs.github]
-workflow = ".github/workflows/deploy.yml"
-environment = "production"
+[environments.control-plane.production.target.alchemy]
+stage = "production"
