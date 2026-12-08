@@ -234,6 +234,24 @@ accept the claims:
 - **millpond:** its README brought up to what main holds.
 - **the planner:** change 3.6 of the cloud's roadmap says the console's
   Captures, not Inception, shows captures and signals.
+- **the design agent:** a research talk on the Inception column, and
+  how an intent nests its elaborations, plans and bolts.
+
+## In Boom
+
+Two narratives hold the claims, each one batch for one accept:
+
+- `the-drives-inbox-on-its-page-and-in-the-console`, for
+  boomdrive-cloud. It proposes
+  `the-console-reads-each-drives-inbox-in-detail`,
+  `inception-draws-intents-and-heads-with-the-inboxs-count`,
+  `a-proposed-intents-card-names-how-to-work-it` and
+  `a-sources-failed-run-is-an-attention-line`, and new versions of
+  `a-curation-run-opens-no-intent-and-starts-no-work` and
+  `a-chore-with-no-bolt-is-proposed-on-its-repository`.
+- `millponds-runs-and-settings-for-a-drive`, for millpond. It proposes
+  `millpond-records-the-end-of-each-run-in-its-store` and
+  `a-drives-millpond-settings-live-in-a-repository-the-drive-names`.
 
 ## What was decided
 
