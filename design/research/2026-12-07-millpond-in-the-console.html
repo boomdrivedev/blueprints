@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>millpond in the console</title>
+<style>
+/* Tokens and component styles from the Boomdrive Cloud design system (tokens.css and components/bundle.css: bd-console, bd-csec, bd-table, bd-btn, bd-dc, bd-chip), as 2026-12-07-timber-on-its-own.html copies them. Fonts fall back to the system's: the page makes no external request. */
+:root, [data-theme="light"] {
+  --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
+  --ap-fg:#0e1116; --ap-fg-1:#1b1f27; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
+  --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b; --ap-accent:#7d6110;
+  --page:var(--ap-bg); --ground:var(--ap-bg-2); --card:var(--ap-bg); --well:var(--ap-bg-3);
+  --control:#80868f; --on-accent:var(--ap-bg); --accent-soft:#f0e7cc; --ok-soft:#e3f1e8; --warn-soft:#f6ead2;
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+  --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --well:var(--ap-bg-2);
+  --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+    --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+    --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+    --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --well:var(--ap-bg-2);
+    --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412;
+    color-scheme:dark;
+  }
+}
+:root {
+  --radius-xs:3px; --radius-sm:6px; --radius-md:8px; --radius-lg:12px; --radius-pill:999px;
+  --font-sans:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display:'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html, body { background:var(--ap-bg-2); }
+body { margin:0; color:var(--ap-fg-2); font:400 13.5px/20px var(--font-sans); -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+:focus-visible { outline:2px solid var(--ap-accent); outline-offset:2px; }
+a { color:var(--ap-accent); }
+
+/* ---------- the mockup's own frame ---------- */
+.intro { max-width:1180px; margin:0 auto; padding:20px 16px 0; }
+.intro h1 { margin:0 0 4px; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.intro p { margin:0 0 6px; max-width:80ch; }
+.intro .cite { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); overflow-wrap:anywhere; }
+.ctl { max-width:1180px; margin:12px auto 0; padding:0 16px; }
+.ctl .box { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:10px 12px; border:1px dashed var(--ap-fg-4); border-radius:var(--radius-md); background:var(--ap-bg-3); }
+.ctl .k { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.seg { display:inline-flex; flex-wrap:wrap; gap:4px; }
+.seg button { height:28px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); }
+.seg button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--ap-accent); color:var(--ap-fg); }
+.frame { max-width:1180px; margin:12px auto 0; padding:0 16px; }
+.window { border:1px solid var(--ap-line); border-radius:var(--radius-lg); overflow:hidden; background:var(--page); }
+.notes { max-width:1180px; margin:16px auto 40px; padding:0 16px; }
+.notes h2 { margin:0 0 6px; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+.notes ol { margin:0; padding-left:20px; max-width:90ch; }
+.notes li { margin-bottom:6px; }
+.notes b { color:var(--ap-fg); font-weight:600; }
+
+/* ---------- the console, from the design system ---------- */
+.bd-top { display:flex; align-items:center; gap:10px; height:46px; padding:0 14px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+.bd-top .name { font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-top .mk { width:18px; height:18px; border-radius:50%; border:3px solid var(--ap-accent); }
+.bd-top .mk.t { border-radius:3px; border-width:2px; background:repeating-linear-gradient(0deg, var(--ap-accent) 0 2px, transparent 2px 5px); }
+.bd-top .acct { font:400 11px/1 var(--font-mono); padding:3px 6px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); color:var(--ap-fg-3); }
+.bd-top .me { margin-left:auto; display:inline-grid; place-items:center; width:28px; height:28px; border:1px solid var(--control); border-radius:50%; font:500 10px/1 var(--font-mono); color:var(--ap-fg-2); }
+.bd-console { display:grid; grid-template-columns:220px minmax(0,1fr); background:var(--ground); min-height:620px; }
+.bd-console nav { padding:14px 8px; background:var(--page); border-right:1px solid var(--ap-line); }
+.bd-console nav .acct { display:block; padding:4px 10px 12px; margin-bottom:8px; border-bottom:1px solid var(--ap-line-soft); }
+.bd-console nav .acct b { display:block; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+.bd-console nav .acct small { font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-console nav a { display:flex; align-items:center; justify-content:space-between; padding:5px 10px; margin-bottom:1px; font-size:13px; color:var(--ap-fg-2); text-decoration:none; border-radius:var(--radius-sm); }
+.bd-console nav a .c { font:400 11px/1 var(--font-mono); color:var(--ap-fg-3); }
+.bd-console nav a .c.you { color:var(--ap-warn); }
+.bd-console nav a[aria-current] { color:var(--ap-fg); font-weight:600; background:var(--accent-soft); }
+.bd-console nav .grp { margin:12px 10px 4px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-console main { padding:18px 24px 32px; min-width:0; }
+.bd-console main .ph { margin-bottom:14px; }
+.bd-console main h1 { margin:0; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-console main .lede { margin:2px 0 0; font-size:13px; color:var(--ap-fg-3); }
+.bd-console .picker { display:none; }
+
+.bd-csec { margin-bottom:16px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.bd-csec .sh { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; padding:10px 14px; border-bottom:1px solid var(--ap-line); }
+.bd-csec .sh h2 { margin:0; font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-csec .sh h2 .cnt { margin-left:6px; font:400 12px/1 var(--font-mono); color:var(--ap-fg-3); }
+.bd-csec .sh .sa { margin-left:auto; }
+.bd-csec .sh .sub { flex-basis:100%; margin:0; font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+.bd-csec .sb { padding:12px 14px; }
+.bd-csec .sb.flush { padding:0; }
+.bd-csec .foot { padding:9px 14px; border-top:1px solid var(--ap-line-soft); font-size:12px; color:var(--ap-fg-3); }
+.bd-csec.you { border-color:var(--ap-warn); }
+
+.bd-table { width:100%; border-collapse:collapse; font-size:13px; }
+.bd-table th { text-align:left; padding:8px 14px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); border-bottom:1px solid var(--ap-line); background:var(--well); }
+.bd-table td { padding:9px 14px; vertical-align:top; color:var(--ap-fg-2); border-bottom:1px solid var(--ap-line-soft); }
+.bd-table tr:last-child td { border-bottom:0; }
+.bd-table .nm { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.bd-table small { display:block; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.bd-table .act { text-align:right; white-space:nowrap; }
+.bd-table .drift td { background:var(--warn-soft); }
+
+.bd-btn { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 9px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); white-space:nowrap; text-decoration:none; }
+.bd-btn.yes { border-color:var(--ap-accent); color:var(--ap-accent); background:var(--accent-soft); }
+.bd-btn .ext { font:400 11px/1 var(--font-mono); opacity:.8; }
+.bd-key { display:inline-flex; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 3px; font:500 10px/1 var(--font-mono); color:var(--ap-fg-3); background:var(--well); border:1px solid var(--ap-line); border-bottom-width:2px; border-radius:3px; }
+.bd-chip { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 7px; font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-pill); white-space:nowrap; }
+.bd-chip.run { color:var(--ap-ok); border-color:var(--ap-ok); background:var(--ok-soft); }
+.bd-chip.wait { color:var(--ap-warn); border-color:var(--ap-warn); background:var(--warn-soft); }
+.proof { display:inline-flex; flex-wrap:wrap; gap:4px; }
+
+/* a decision card, the one form with answers */
+.bd-dc { padding:10px 12px 12px; background:var(--card); border:2px solid var(--ap-accent); border-radius:var(--radius-sm); }
+.bd-dc .h { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--ap-fg-3); }
+.bd-dc .h .n { font:500 13px/18px var(--font-mono); color:var(--ap-fg); }
+.bd-dc .title { font:700 16px/22px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); margin-top:2px; }
+.bd-dc .tail { font-size:12.5px; line-height:18px; color:var(--ap-fg-2); margin-top:2px; }
+.bd-dc .acts { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+
+/* the channel ladder, read across */
+.ladder { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.ladder .rung { display:inline-flex; align-items:baseline; gap:6px; padding:5px 9px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--well); }
+.ladder .rung b { font:700 13px/18px var(--font-display); color:var(--ap-fg); }
+.ladder .rung span { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.ladder .arrow { font:400 12px/1 var(--font-mono); color:var(--ap-fg-4); }
+
+.tl { margin:0; padding:0; list-style:none; }
+.tl li { display:grid; grid-template-columns:72px 1fr auto; gap:10px; padding:7px 14px; font-size:12.5px; line-height:18px; border-bottom:1px solid var(--ap-line-soft); }
+.tl li:last-child { border-bottom:0; }
+.tl .t { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); }
+.tl .who { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); text-align:right; }
+
+@media (max-width:760px) {
+  .bd-console { grid-template-columns:minmax(0,1fr); }
+  .bd-console nav { display:none; }
+  .bd-console .picker { display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+  .bd-console .picker b { font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+  .bd-console .picker .sel { margin-left:auto; display:inline-flex; align-items:center; height:32px; padding:0 10px; font:600 13.5px/1 var(--font-sans); color:var(--ap-fg); border:1px solid var(--control); border-radius:var(--radius-sm); }
+  .bd-console main { padding:14px 16px 24px; }
+  .bd-top .acct, .bd-table .hide-sm { display:none; }
+  .tl li { grid-template-columns:56px 1fr; }
+  .tl .who { display:none; }
+}
+
+/* ---------- this mockup's additions ---------- */
+.bd-console nav a.sub { padding-left:22px; font-size:12.5px; }
+.bd-console nav a .c.bad { color:var(--ap-bad); }
+.bd-chip.bad { color:var(--ap-bad); border-color:var(--ap-bad); background:transparent; }
+.bd-chip.done { color:var(--ap-fg-3); }
+.phx { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 16px; margin-bottom:14px; }
+.phx .t { flex:1 1 320px; }
+.drv { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); font:600 13px/1 var(--font-sans); color:var(--ap-fg); }
+.drv small { font:400 11px/1 var(--font-mono); color:var(--ap-fg-3); }
+.counts { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+.counts .n { padding:8px 10px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
+.counts .n b { display:block; font:700 20px/24px var(--font-display); color:var(--ap-fg); }
+.counts .n span { font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.counts .n.you { border-color:var(--ap-warn); }
+.counts .n.you b { color:var(--ap-warn); }
+.counts .n.bad b { color:var(--ap-bad); }
+.filters { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--ap-line); }
+.filters .k { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.filters .f { display:inline-flex; flex-wrap:wrap; gap:4px; }
+.filters .f span { height:22px; display:inline-flex; align-items:center; padding:0 8px; font-size:12px; border:1px solid var(--ap-line); border-radius:var(--radius-pill); color:var(--ap-fg-2); background:var(--card); }
+.filters .f span[aria-pressed="true"] { border-color:var(--ap-accent); background:var(--accent-soft); color:var(--ap-fg); font-weight:600; }
+.bd-table .src { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); white-space:nowrap; }
+.bd-table tr.failed td { background:color-mix(in srgb, var(--ap-bad) 9%, transparent); }
+.became { display:flex; flex-direction:column; gap:3px; align-items:flex-start; }
+.q { margin:0; padding:10px 14px; border-bottom:1px solid var(--ap-line-soft); }
+.q:last-child { border-bottom:0; }
+.q blockquote { margin:0 0 6px; padding:2px 0 2px 10px; border-left:3px solid var(--ap-accent); font-size:13.5px; line-height:20px; color:var(--ap-fg); }
+.q .meta { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; font-size:12px; color:var(--ap-fg-3); }
+.facts { display:grid; grid-template-columns:140px 1fr; gap:6px 12px; margin:0; font-size:13px; }
+.facts dt { font:500 10px/20px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.facts dd { margin:0; color:var(--ap-fg-2); overflow-wrap:anywhere; }
+.facts code, .foot code, .tail code { font:400 12px/18px var(--font-mono); color:var(--ap-fg); }
+.two { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:16px; }
+.printed { margin:0; padding:10px 14px; font:400 12px/18px var(--font-mono); color:var(--ap-fg-2); background:var(--well); border-top:1px solid var(--ap-line-soft); white-space:pre-wrap; overflow-wrap:anywhere; }
+.bd-csec .sb.flush { overflow-x:auto; }
+.num { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); text-align:right; white-space:nowrap; }
+.bd-table th.num { text-align:right; }
+
+/* the drive's page, cut down to the rail and the Inception column */
+.dp { display:grid; grid-template-columns:300px minmax(0,1fr); background:var(--ground); min-height:460px; }
+.dp .rail { padding:14px 12px; background:var(--page); border-right:1px solid var(--ap-line); display:flex; flex-direction:column; gap:10px; }
+.dp .rail .k { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.dp .att { padding:8px 10px; border:1px solid var(--ap-bad); border-radius:var(--radius-sm); background:var(--card); font-size:12.5px; line-height:18px; color:var(--ap-fg-2); }
+.dp .att b { color:var(--ap-bad); font-weight:600; }
+.dp .board { display:grid; grid-template-columns:repeat(4, minmax(150px,1fr)); gap:10px; padding:14px; overflow-x:auto; }
+.dp .col { min-width:0; }
+.dp .col h3 { margin:0 0 8px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.dp .inboxlink { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px; padding:7px 9px; border:1px dashed var(--ap-accent); border-radius:var(--radius-sm); background:var(--accent-soft); font:600 12.5px/1 var(--font-sans); color:var(--ap-fg); text-decoration:none; }
+.dp .card { margin-bottom:8px; padding:8px 9px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); font-size:12.5px; line-height:17px; color:var(--ap-fg-2); }
+.dp .card b { display:block; color:var(--ap-fg); font-weight:600; }
+.dp .card small { font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.dp .faint { opacity:.45; }
+
+@media (max-width:760px) {
+  .counts { grid-template-columns:repeat(3, minmax(0,1fr)); }
+  .two { grid-template-columns:minmax(0,1fr); }
+  .facts { grid-template-columns:minmax(0,1fr); gap:0 12px; }
+  .facts dd { margin-bottom:8px; }
+  .dp { grid-template-columns:minmax(0,1fr); }
+  .dp .rail { border-right:0; border-bottom:1px solid var(--ap-line); }
+  .dp .board { grid-template-columns:repeat(4, minmax(150px,1fr)); }
+}
+</style>
+</head>
+<body>
+
+<header class="intro">
+  <h1>millpond in the console, and on the drive's page</h1>
+  <p>A rough mockup for the research talk on millpond's place in the drive. The drive's page stays the daily view: the rail asks, the board shows work being shaped and the updates that ran. The account's console gains an Inbox section, where you read a drive's inbox in detail: everything that came in, each source and its runs, and the updates that run by themselves. Both read millpond's store for the drive.</p>
+  <p class="cite">rests on a-drive-copies-one-inbox-whole · each-tool-keeps-its-own-store-for-each-drive · the-console-answers-no-decision · an-accounts-page-is-its-console · millponds-rules-launch-through-flume-and-the-board-shows-the-update-ladder · an-unreadable-capture-is-an-attention-line · the design system's Console, Section, DataTable and DecisionCard · beside: 2026-12-07-millponds-console-and-its-place-in-the-drive.md</p>
+</header>
+
+<div class="ctl">
+  <div class="box">
+    <span class="k">show</span>
+    <span class="seg" role="group" aria-label="What the mockup shows">
+      <button type="button" data-view="drive" aria-pressed="false">the drive's page</button>
+      <button type="button" data-view="came" aria-pressed="true">What came in</button>
+      <button type="button" data-view="one" aria-pressed="false">one opened</button>
+      <button type="button" data-view="sources" aria-pressed="false">Sources</button>
+      <button type="button" data-view="auto" aria-pressed="false">Automatic updates</button>
+    </span>
+    <span class="k">theme</span>
+    <span class="seg" role="group" aria-label="Theme">
+      <button type="button" data-theme-set="" aria-pressed="true">reader's</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">dark</button>
+    </span>
+  </div>
+</div>
+
+<div class="frame">
+  <div class="window">
+    <div class="bd-top">
+      <span class="mk" aria-hidden="true"></span>
+      <span class="name">Boomdrive</span>
+      <span class="acct" data-when="drive">boomdrive</span>
+      <span class="acct" data-when="came one sources auto">Charles Swanberg</span>
+      <span class="me">CS</span>
+    </div>
+
+    <!-- the drive's page, cut down to the rail and the board's first column -->
+    <div class="dp" data-when="drive">
+      <aside class="rail" aria-label="Waiting on you">
+        <span class="k">waiting on you · 3</span>
+        <div class="bd-dc">
+          <div class="h"><span class="n">523</span><span>from a meeting</span></div>
+          <div class="title">Start work on Amy's first cloud run?</div>
+          <div class="tail">2 quotes from "Weekly with Amy", today 12:00</div>
+          <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><span class="bd-btn">drop <span class="bd-key">d</span></span><span class="bd-btn">later <span class="bd-key">l</span></span></div>
+        </div>
+        <div class="bd-dc">
+          <div class="h"><span class="n">524</span><span>from timber</span></div>
+          <div class="title">Look into why staging refused 0.43.0?</div>
+          <div class="tail">boomdrive-cloud · staging's deploy failed at 11:30</div>
+          <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><span class="bd-btn">drop <span class="bd-key">d</span></span><span class="bd-btn">later <span class="bd-key">l</span></span></div>
+        </div>
+        <div class="att"><b>Zoom meetings stopped coming in.</b> Its run on vega failed at 08:00: the Zoom sign-in expired. Sign in again on vega.</div>
+      </aside>
+      <div class="board">
+        <div class="col">
+          <h3>Inception</h3>
+          <a class="inboxlink" href="#" data-go="came">Inbox · 6 new <span>↗</span></a>
+          <div class="card"><b>The console shows each source's runs</b><small>shaping · 2 quotes</small></div>
+          <div class="card"><b>Pending You cards carry the exact words</b><small>shaping · 1 quote</small></div>
+        </div>
+        <div class="col faint"><h3>Bolt plan</h3><div class="card"><b>timber's store for each drive</b><small>3 units</small></div></div>
+        <div class="col faint"><h3>Construction</h3><div class="card"><b>The account's records become plain tables</b><small>unit 2 of 3</small></div></div>
+        <div class="col faint"><h3>Operation</h3><div class="card"><b>Updates this week</b><small>14 launched · 12 merged with no agent</small></div></div>
+      </div>
+    </div>
+
+    <div class="bd-console" data-when="came one sources auto">
+      <nav aria-label="Account">
+        <span class="acct"><b>Charles Swanberg</b><small>boomdrive.dev</small></span>
+        <a href="#">Overview</a>
+        <a href="#">People</a>
+        <a href="#">Machines</a>
+        <a href="#">Repositories <span class="c">18</span></a>
+        <a href="#" data-go="came">Inbox <span class="c you">6 new</span></a>
+        <a href="#" class="sub" data-nav="came one" data-go="came">What came in</a>
+        <a href="#" class="sub" data-nav="sources" data-go="sources">Sources <span class="c bad">1 failed</span></a>
+        <a href="#" class="sub" data-nav="auto" data-go="auto">Automatic updates <span class="c">4</span></a>
+        <a href="#">Releases <span class="c">4</span></a>
+        <a href="#">Plan</a>
+        <div class="grp">drives</div>
+        <a href="#">boomdrive <span class="c">staging</span></a>
+        <a href="#">willdan</a>
+        <a href="#">afterthought</a>
+      </nav>
+      <div class="picker"><b>Charles Swanberg</b><span class="sel">Inbox ▾</span></div>
+
+      <!-- What came in -->
+      <main data-when="came">
+        <div class="phx">
+          <div class="t">
+            <h1>What came in</h1>
+            <p class="lede">Everything that reached this drive's inbox, newest first, and what became of it. Answers are given on the drive's page.</p>
+          </div>
+          <span class="drv">boomdrive <small>drive ▾</small></span>
+        </div>
+
+        <div class="counts" aria-label="This week">
+          <div class="n"><b>6</b><span>new, not yet sorted</span></div>
+          <div class="n you"><b>2</b><span>waiting on you</span></div>
+          <div class="n"><b>14</b><span>launched by itself</span></div>
+          <div class="n"><b>5</b><span>joined to work</span></div>
+          <div class="n"><b>9</b><span>dropped</span></div>
+          <div class="n bad"><b>1</b><span>unread: no machine can reach it</span></div>
+        </div>
+
+        <section class="bd-csec" aria-label="Everything that came in">
+          <div class="filters">
+            <span class="k">source</span>
+            <span class="f"><span aria-pressed="true">all</span><span>releases</span><span>meetings</span><span>palette and channels</span><span>timber</span><span>folder</span><span>Boom</span></span>
+            <span class="k">became</span>
+            <span class="f"><span aria-pressed="true">anything</span><span>new</span><span>waiting on you</span><span>launched</span><span>joined</span><span>dropped</span><span>unread</span></span>
+          </div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>When</th><th class="hide-sm">Source</th><th>What came in</th><th>What became of it</th><th class="act"></th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">14:20</span></td><td class="src hide-sm">releases</td><td>tokio 1.43.0<small>pinned by sluice and flume</small></td><td><div class="became"><span class="bd-chip run">launched</span><small>update place on sluice · merged 14:41, no agent</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">13:05</span></td><td class="src hide-sm">meetings</td><td>Weekly with Amy<small>Wispr Flow · 45 min · you, Amy</small></td><td><div class="became"><span class="bd-chip wait">waiting on you</span><small>"Start work on Amy's first cloud run?" on the rail</small></div></td><td class="act"><button type="button" class="bd-btn" data-go="one">Open</button></td></tr>
+                <tr><td><span class="nm">12:48</span></td><td class="src hide-sm">palette</td><td>"the console should show each source's runs"<small>typed by you on the boomdrive drive</small></td><td><div class="became"><span class="bd-chip">joined</span><small>The console shows each source's runs, in Inception</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">11:30</span></td><td class="src hide-sm">timber</td><td>staging refused boomdrive-cloud 0.43.0<small>the deploy job · its apply failed</small></td><td><div class="became"><span class="bd-chip wait">waiting on you</span><small>"Look into why staging refused 0.43.0?" on the rail</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">10:02</span></td><td class="src hide-sm">releases</td><td>react 19.0.1<small>pinned by boomdrive-cloud</small></td><td><div class="became"><span class="bd-chip done">dropped</span><small>the React 19 update under way already takes it</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">09:15</span></td><td class="src hide-sm">folder</td><td>notes-from-the-call.pdf<small>dropped in vega's inbox folder</small></td><td><div class="became"><span class="bd-chip bad">unread</span><small>its file is on vega, and no machine that reads the inbox can reach vega</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">yday</span></td><td class="src hide-sm">meetings</td><td>Design review<small>Wispr Flow · 30 min · you</small></td><td><div class="became"><span class="bd-chip">new</span><small>Claude sorts the inbox when 8 are new, or at 18:00</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">yday</span></td><td class="src hide-sm">releases</td><td>sluice 0.117.0<small>pinned by the Boomdrive set</small></td><td><div class="became"><span class="bd-chip run">launched</span><small>update place on boomdrive · merged after an agent fixed one test</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">yday</span></td><td class="src hide-sm">Boom</td><td>flume's model and code disagree on a held stage<small>after the landing of flume 0.29.1</small></td><td><div class="became"><span class="bd-chip">joined</span><small>flume's held stages, in Bolt plan</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="foot">Each row opens what came in. "Open on the drive" in it opens the same thing in the drive's drawer, where the rail's answers are given.</div>
+        </section>
+      </main>
+
+      <!-- one opened -->
+      <main data-when="one">
+        <div class="phx">
+          <div class="t">
+            <h1>Weekly with Amy</h1>
+            <p class="lede">A meeting · from Wispr Flow by eddy · happened today 12:00 to 12:45 · came in at 13:05 on deneb</p>
+          </div>
+          <a class="bd-btn" href="#">Open on the drive <span class="ext">↗</span></a>
+        </div>
+
+        <section class="bd-csec you" aria-labelledby="b-h">
+          <div class="sh"><h2 id="b-h">What became of it</h2></div>
+          <div class="sb">
+            <div class="bd-dc">
+              <div class="h"><span class="n">523</span><span>on the boomdrive drive's rail</span></div>
+              <div class="title">Start work on Amy's first cloud run?</div>
+              <div class="tail">Two of its quotes, below. Your answer is given on the drive's page.</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="two">
+          <section class="bd-csec" aria-labelledby="q-h">
+            <div class="sh"><h2 id="q-h">What Claude took from it<span class="cnt">3</span></h2><p class="sub">Each quote stands word for word in the transcript, at the line given.</p></div>
+            <div class="q">
+              <blockquote>Amy should be able to sign up and run her first drive without me sitting next to her.</blockquote>
+              <div class="meta"><span>you · line 41</span><span class="bd-chip wait">in "Amy's first cloud run"</span></div>
+            </div>
+            <div class="q">
+              <blockquote>The part I got stuck on was attaching the Mac. I didn't know which command to run.</blockquote>
+              <div class="meta"><span>Amy · line 58</span><span class="bd-chip wait">in "Amy's first cloud run"</span></div>
+            </div>
+            <div class="q">
+              <blockquote>Let's not change the pricing page until the plans settle.</blockquote>
+              <div class="meta"><span>you · line 77</span><span class="bd-chip done">dropped: the plans work already holds it</span></div>
+            </div>
+          </section>
+
+          <div>
+            <section class="bd-csec" aria-labelledby="f-h">
+              <div class="sh"><h2 id="f-h">What it is</h2></div>
+              <div class="sb">
+                <dl class="facts">
+                  <dt>Who was there</dt><dd>you, Amy</dd>
+                  <dt>Service</dt><dd>Wispr Flow</dd>
+                  <dt>Raw file</dt><dd><code>deneb: …/millpond/raw/boomdrive/meeting/wispr/8f2c/transcript.md</code></dd>
+                </dl>
+              </div>
+              <div class="foot">The transcript stays on deneb and never reaches the cloud. The cloud holds the quotes alone.</div>
+            </section>
+
+            <section class="bd-csec" aria-labelledby="s-h">
+              <div class="sh"><h2 id="s-h">Since it came in</h2></div>
+              <ul class="tl">
+                <li><span class="t">13:05</span><span>came in from eddy</span><span class="who">deneb</span></li>
+                <li><span class="t">13:20</span><span>Claude read it: 3 quotes</span><span class="who">deneb</span></li>
+                <li><span class="t">13:31</span><span>sorted: 2 into new work, 1 dropped</span><span class="who">Claude</span></li>
+                <li><span class="t">13:31</span><span>on the rail, waiting on you</span><span class="who">#523</span></li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <!-- Sources -->
+      <main data-when="sources">
+        <div class="phx">
+          <div class="t">
+            <h1>Sources</h1>
+            <p class="lede">What this drive's inbox listens to, where each one runs, and how its last runs went.</p>
+          </div>
+          <span class="drv">boomdrive <small>drive ▾</small></span>
+        </div>
+
+        <section class="bd-csec" aria-labelledby="src-h">
+          <div class="sh"><h2 id="src-h">Sources<span class="cnt">7</span></h2><p class="sub">A source that fails also raises a line on the drive's rail.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Source</th><th class="hide-sm">Runs on</th><th class="hide-sm">How often</th><th>Last run</th><th class="num">This week</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">releases</span><small>headwater · what the drive's 15 repositories pin</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every 30 min</td><td><span class="bd-chip run">14:00 · ok</span><small>2 new, 40 already in</small></td><td class="num">31 new</td></tr>
+                <tr><td><span class="nm">meetings, Wispr Flow</span><small>eddy · your recorded meetings</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every hour</td><td><span class="bd-chip run">13:00 · ok</span><small>1 new</small></td><td class="num">6 new</td></tr>
+                <tr class="failed"><td><span class="nm">meetings, Zoom</span><small>eddy · your Zoom recordings</small></td><td class="hide-sm">vega</td><td class="hide-sm">every hour</td><td><span class="bd-chip bad">08:00 · failed</span><small>5 runs failed since</small></td><td class="num">0 new</td></tr>
+                <tr><td><span class="nm">folder</span><small>files dropped in <code>~/Inbox/boomdrive</code></small></td><td class="hide-sm">vega</td><td class="hide-sm">every 5 min</td><td><span class="bd-chip run">14:25 · ok</span><small>nothing new</small></td><td class="num">1 new</td></tr>
+                <tr><td><span class="nm">palette and channels</span><small>what you type that answers nothing</small></td><td class="hide-sm">the cloud</td><td class="hide-sm">as it comes</td><td><small>last at 12:48</small></td><td class="num">4 new</td></tr>
+                <tr><td><span class="nm">timber</span><small>versions refused and deploys failed</small></td><td class="hide-sm">deneb, the deploy job</td><td class="hide-sm">as it comes</td><td><small>last at 11:30</small></td><td class="num">1 new</td></tr>
+                <tr><td><span class="nm">Boom</span><small>where a model and its code disagree, after each landing</small></td><td class="hide-sm">deneb</td><td class="hide-sm">after each landing</td><td><small>last yesterday</small></td><td class="num">2 new</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="zr-h">
+          <div class="sh"><h2 id="zr-h">meetings, Zoom: its last runs</h2><p class="sub">Each run's end, as vega recorded it. What a failed run printed has every secret taken out.</p></div>
+          <ul class="tl">
+            <li><span class="t">13:00</span><span>failed after 2 s</span><span class="who">vega</span></li>
+            <li><span class="t">12:00</span><span>failed after 2 s</span><span class="who">vega</span></li>
+            <li><span class="t">08:00</span><span>failed after 3 s: the first to fail</span><span class="who">vega</span></li>
+            <li><span class="t">07:00</span><span>ok · 1 new</span><span class="who">vega</span></li>
+            <li><span class="t">06:00</span><span>ok · nothing new</span><span class="who">vega</span></li>
+          </ul>
+          <pre class="printed">eddy zoom: the sign-in for Zoom has expired
+eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
+        </section>
+      </main>
+
+      <!-- Automatic updates -->
+      <main data-when="auto">
+        <div class="phx">
+          <div class="t">
+            <h1>Automatic updates</h1>
+            <p class="lede">What this drive launches by itself, with no question to you, and how it went this week.</p>
+          </div>
+          <span class="drv">boomdrive <small>drive ▾</small></span>
+        </div>
+
+        <section class="bd-csec" aria-labelledby="au-h">
+          <div class="sh"><h2 id="au-h">Settings<span class="cnt">4</span></h2><span class="sa"><a class="bd-btn" href="#">Change</a></span><p class="sub">Read from <code>.config/millpond.toml</code> in boomdrivedev/boomdrive. Change raises a chore on the drive's rail, and a change takes effect once sluice merges it.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Setting</th><th class="hide-sm">Launches</th><th class="hide-sm">Gathers for</th><th class="num">Launched</th><th class="num">No agent</th><th class="num">Agent</th><th class="num">Waits</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">family</span><small>a release of one of the family's own tools</small></td><td class="hide-sm">an update, in each repository that pins it</td><td class="hide-sm">10 min</td><td class="num">6</td><td class="num">5</td><td class="num">1</td><td class="num">0</td></tr>
+                <tr><td><span class="nm">point-releases</span><small>a patch release of anything pinned</small></td><td class="hide-sm">an update, in each repository that pins it</td><td class="hide-sm">1 hour</td><td class="num">7</td><td class="num">7</td><td class="num">0</td><td class="num">0</td></tr>
+                <tr><td><span class="nm">advisory</span><small>a security advisory for anything pinned</small></td><td class="hide-sm">an update, urgent</td><td class="hide-sm">none: at once</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr>
+                <tr><td><span class="nm">majors</span><small>a major release of anything pinned</small></td><td class="hide-sm">nothing: it waits on you on the rail</td><td class="hide-sm">1 day</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">2</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="foot">No agent: merged with nothing changed by an agent. Agent: an agent stepped in. Waits: waiting on you. Each launch shows in Operation's updates panel on the drive's page.</div>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+
+<section class="notes" aria-labelledby="notes-h">
+  <h2 id="notes-h">What the page shows</h2>
+  <ol>
+    <li><b>The drive's page stays the daily view.</b> The rail asks: start work that came from a meeting, look into a refused version, sign in again where a source stopped. The board's Inception column holds work being shaped, and its head counts what is new and opens the console.</li>
+    <li><b>The console's Inbox reads the same inbox in detail.</b> It sits between Repositories and Releases, with a drive picker, since each drive has one inbox. It answers nothing: each row has "Open on the drive", and the answer is given there.</li>
+    <li><b>What came in</b> lists everything, including what was launched, joined, dropped or never read, and why. A row opens to the quotes Claude took, the facts, where the raw file is, and each step since it came in.</li>
+    <li><b>Sources</b> shows each source's machine, how often it runs, and its last runs, with what a failed run printed. That needs each run's end as a record in millpond's store; today only the last run is kept, on the machine.</li>
+    <li><b>Automatic updates</b> shows each setting that launches work by itself and how its launches went. The settings live in a file in one repository of the drive, and a change is a chore that sluice merges.</li>
+    <li><b>The names, dates and numbers are made up</b> for the mockup.</li>
+  </ol>
+</section>
+
+<script>
+  function setView(view) {
+    document.querySelectorAll('[data-when]').forEach(el => { el.hidden = !el.dataset.when.split(' ').includes(view); });
+    document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav.split(' ').includes(view)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  }
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); setView(b.dataset.go); }));
+
+  function setTheme(theme) {
+    if (theme) document.documentElement.dataset.theme = theme; else delete document.documentElement.dataset.theme;
+    document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === theme)));
+  }
+  document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
+
+  const params = new URLSearchParams(location.search);
+  const views = ['drive', 'came', 'one', 'sources', 'auto'];
+  setView(views.includes(params.get('view')) ? params.get('view') : 'came');
+  setTheme(params.get('theme') || '');
+</script>
+</body>
+</html>
