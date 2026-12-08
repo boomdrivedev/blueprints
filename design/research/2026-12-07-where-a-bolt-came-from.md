@@ -129,8 +129,8 @@ the page. They were found only because you said so. The accepted
 decision `a-note-on-a-narrative-reopens-the-elaboration-that-made-it`
 says a note reopens the work that wrote the page; nothing does that yet.
 
-In the cloud, a note becomes a capture that reaches millpond, as any
-words do. For `boom page` alone, your proposal of 2026-12-07: "maybe the
+The cloud's side is under "Notes in the cloud" below. For `boom page`
+alone, your proposal of 2026-12-07: "maybe the
 goal is that agents are running the Boom page and there's a way to click
 a 'You're done' button. That sends an exit through the CLI, and the
 agent then continues on and processes the note." You asked for it
@@ -205,6 +205,101 @@ reads it.
 | This talk proposed outside that flow | The research kind's talk stage declares no proposals, so its place never waits on Boom. | No new decision: `an-elaboration-is-a-flume-kind-that-proposes-claims-to-boom` lets any kind name what it proposes. The research kind in this repository's `.config/flume.toml` names it once flume reads it. |
 | No one is told a proposal waits | `boom page` shows Waiting on you only to whoever opens it. | The notice that links to Waiting on you, which `a-waiting-proposal-is-a-card-on-the-rail` names, is decided and not built. |
 
+## Notes in the cloud: a batch you approve, or the book you read
+
+The person, 2026-12-07, quoted as said:
+
+<!-- vale off -->
+
+> Boomdrive Cloud ... we're going to have an integrated viewer for the
+> design book, the context map, the invariants, and that kind of thing.
+> Sometimes they'll be in line when I'm approving a batch and sometimes
+> I might be just perusing the whole book, looking at things. In any of
+> those cases I probably should be able to provide feedback and have
+> agent places in Flume process the feedback and update Boom at for new
+> proposals.
+
+> I'm using different tools like Crit and Planetator, pending you trying
+> to emulate the experience that I want. If one of these systems or
+> another one had a library that we could use and that was open source,
+> we could pull that in. Otherwise I feel like we're going to be
+> building our own.
+
+<!-- vale on -->
+
+### What each tool of today does, and the cloud's own part for it
+
+| Today | What it gives you | The cloud's part | Where it stands |
+|---|---|---|---|
+| Pending You | One queue of what waits on you, and your answer wakes the agent | The rail: a waiting batch is a card in its approve group | Decided and built: `a-waiting-boom-batch-is-an-unnumbered-card-after-the-numbered-approve-cards` |
+| Plannotator, Crit | Read a rendered page, select words, write a comment, and send every comment to the agent at once | The drawer and the book: a note on a paragraph, then one act that sends the notes | A note on a narrative's paragraph is built in Boom, and the cloud's store takes notes from a host (`boom-store`). The send is proposed below |
+| Crit's next round | The agent answers each comment, and the next round shows what changed | A new version answers each note with `--answers`, and replaces the draft | Built in Boom for a narrative |
+| Plannotator's wait | The agent waits on your review and goes on with it | flume reads your act and wakes or launches the work | Proposed: `a-stage-that-proposes-waits-on-the-persons-round-in-boom` for a batch; below for the book |
+
+### One gesture, wherever you read
+
+You write notes where you read, then send them in one act. Where they
+go depends on whether the work that wrote the paragraph still waits.
+
+```mermaid
+flowchart TB
+  batch["A batch waiting on you"] -->|"notes, Send back"| wake["Its Elaboration wakes<br/>in its own session"]
+  book["The book<br/>narratives, invariants, contexts"] -->|"notes, Send"| again["Its Elaboration runs again<br/>your notes in its brief"]
+  book -->|"notes on what no Elaboration made"| signal["Signal in millpond"]
+  signal -->|"curation, your yes"| again
+  wake --> proposal["Proposal<br/>each note answered"]
+  again --> proposal
+  proposal --> batch
+```
+
+1. **Notes where you read.** In a batch's drawer, and anywhere in the
+   book: a narrative's paragraph, an invariant, a decision, a context on
+   the map. A note is on one paragraph of one version, and may hold the
+   words you selected in it. Built for a narrative's paragraph; proposed
+   for every claim and for the selected words.
+2. **A batch: Send back.** The work that proposed the batch waits, so
+   Send back wakes it in its own session with your notes. Proposed, in
+   `a-proposals-round`.
+3. **The book: Send.** What you read in the book is accepted, and the
+   work that wrote it has ended. One Send takes every note not yet sent.
+   It changes no claim, so it needs no key. Proposed.
+4. **The work that wrote it runs again.** Each note goes to the
+   elaboration that made what it is on, as your ruling of 2026-11-24
+   says (`a-note-on-a-narrative-reopens-the-elaboration-that-made-it`).
+   That elaboration gets a new launch, and its brief names your notes and
+   the claims they are on, with what it proposed before. Decided:
+   `a-launch-reads-only-its-brief`. A note on something no elaboration
+   made goes to millpond as a signal, decided in the same ruling.
+5. **The answer comes back as a batch.** The new versions answer each
+   note, and wait on you as a card on the rail. Your notes are the
+   Signals in the new versions' history, so the lineage shows why each
+   one changed.
+
+### What the cloud lacks for it
+
+| Gap | Today | Proposed |
+|---|---|---|
+| A note only on a narrative | `boom note` takes a narrative's paragraph. | A note takes any claim's version: its statement or a paragraph of its body, with the words selected in it. A new version of that claim answers it. |
+| Nothing sends the book's notes | A note on an accepted version stays where it is. | Send: one act, with no key, that takes every note not yet sent. flume reads it as it reads a round's end, and launches each elaboration again. |
+| No reader in the cloud | The page reads the boom store, and draws no book. | The book and the drawer render each narrative and claim with its notes, as the cloud's domain model decides, with the notes bar and Send. |
+| The page signs nothing | The rail's card offers no answer, and you sign in a terminal. | Accept and Send back stay signed; the drawer gives the command until your key signs in the browser. |
+
+### A library, or our own
+
+No open-source library gives the loop: notes kept with the version they
+are on, one send, the work woken or launched, and each note answered.
+Plannotator and Crit are apps that hold that loop themselves; Boom,
+millpond and flume hold it here. The cloud builds the loop and pulls in
+one library for the part it lacks: selecting words in a rendered page
+and drawing them as highlights.
+
+| Project | License | What it is | Fit |
+|---|---|---|---|
+| Plannotator | MIT or Apache-2.0 | A TypeScript app; its packages carry its own interface kit and server | Its annotations live in its own server and go to the agent's hook. Taking its packages brings a second design system |
+| Crit | MIT | A Go app with its interface built in | It reviews files and diffs, and keeps comments in its own file |
+| Pending You | A hosted service | The queue of what waits on you | The rail is the cloud's own |
+| Recogito Text Annotator | BSD-3-Clause | A TypeScript library that selects words in any rendered HTML, anchors them, and draws highlights | **Take it** for the selection layer. Its React wrapper is still a release candidate, so the page binds the core |
+
 ## What the talk settled
 
 | Settled | Who settled it |
@@ -220,6 +315,8 @@ reads it.
 | A name and version shows only as something you copy. | The cloud's accepted rule `every-item-has-one-computed-name`. |
 | Your browser checks each link as the history opens, with the same checker that checks a download of your drive. | The person, 2026-12-07, choosing among the three options below. |
 | A proposal's round is designed within the flow from a meeting to your accept: you end it with Accept, Send back or Drop, each signed, and flume reads the act by `boom wait` and resumes or ends the stage. | The person, 2026-12-07: "I'd like you to design it, not just pass through my design"; "I think you need to be thinking about it within a certain flow to understand how to put the tools together"; then, on the flow drawn, "Yes, propose the fixes". |
+| In the cloud, you write notes on what you read, in a batch's drawer or anywhere in the book, and flume's places take them and propose new versions to Boom. | The person, 2026-12-07, quoted under "Notes in the cloud". |
+| The cloud takes an open-source library where one does the work, and builds the rest. | The person, 2026-12-07, quoted under "Notes in the cloud". |
 
 ## Who checks the links
 
