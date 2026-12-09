@@ -255,6 +255,9 @@ redefine these.
   people list, or **read** by a reader and checked by a host.
 - **people list**: the persons and orgs a host joins facts from, with
   the teams and repositories a read fact picks from.
+- **project**: an entry of the settings beside the people list, which a
+  capture joins by the repository it states, its title, its attendees'
+  orgs or the projects its attendees name (130).
 - **keeper**: whoever decides an inbox's settings, its policy among
   them.
 - **policy**: a keeper's rules for one inbox, in order.
@@ -801,7 +804,8 @@ redefine these.
      from a closed list: what the signal says, one of decision, request,
      action, risk and question; who said it, a name that stands in the
      capture's raw material; what it is about, among the teams and
-     repositories the people list gives; an owner, a person of the
+     repositories the settings give and the names of their projects
+     (130); an owner, a person of the
      people list or a name that stands in the raw material; and the
      date it is due, a date. A host takes a read fact only where its
      value is on its list, leaves off every other, naming each to the
@@ -820,8 +824,9 @@ redefine these.
      name no other rule of its policy has, a match (123), and one
      outcome of three: a kind to launch that takes an intent (flume
      228), named as a launch names it, with the repository it launches
-     in; a person's turn; or a
-     drop, with its reason. A rule that launches or gives a person's
+     in, or aimed at each repository that pins a release it matched
+     (131); a person's turn; or a drop, with its reason. A rule that
+     launches or gives a person's turn may be aimed at persons (131). A rule that launches or gives a person's
      turn has a priority, one of the five levels, and may have a window
      (129). A policy is checked whole, and one that breaks this clause
      or 123 is refused, naming the field (the update-ladder talk,
@@ -836,6 +841,9 @@ redefine these.
 124. A rule's outcome, priority and window are its keeper's, and no fact
      sets them. A fact a source states of its own priority is one a
      rule matches like any other (the update-ladder talk, 2026-11-12).
+     A fact names only where or whom the keeper's outcome reaches, as
+     131 gives it (the claim
+     `a-rule-reads-facts-and-age-alone-and-its-keeper-sets-its-outcome`).
 125. Reading a policy for a signal gives the first rule, in the
      policy's order, whose match holds over the signal's stated, joined
      and read facts at the time it is read, or none. Reading it for a
@@ -876,6 +884,26 @@ redefine these.
      making in place of a last run (59), so a window missed while a
      machine slept closes once (60) (the update-ladder talk,
      2026-11-12).
+130. The settings hold projects beside the people list. A project has a
+     name, its managers, persons of the people list, the orgs it is for,
+     its teams, its repositories, and the marks a meeting's title holds
+     when the meeting is about it; a person may name the projects they
+     work on. A capture joins one project: the one that holds the
+     repository it states, else the one whose mark its title holds, else
+     the one that holds its attendees' orgs, else the one that its
+     attendees name. A step that finds two projects joins none. The join
+     gives the project's name, its orgs, whether one of them is a
+     client, and its managers, as facts joined from stated ones, so a
+     rule on them reads a capture as it lands (125). A release of a
+     dependency joins no project (the claims
+     `a-project-is-an-entry-of-the-drives-settings` and
+     `a-capture-joins-one-project-or-none`).
+131. A keeper may aim a rule at what a fact names. A rule aimed at each
+     pinning repository launches its kind in each repository that a
+     matched capture states as pinning a release. A rule aimed at
+     persons names a joined fact whose values are persons of the people
+     list, such as a project's managers, and its item is for each of
+     them (the claim `a-rule-aims-its-move-at-what-a-fact-names`).
 
 <!-- ANCHOR_END: part-a -->
 <!-- ANCHOR: part-b -->
@@ -1486,19 +1514,22 @@ lowercase letters, digits, `_` and `-`, and a joined fact's is the name
 of whom it is of and the fact's, joined by `.`, as `attendee.client`.
 At rest, a capture's stated facts and a signal's read facts are `fact`
 fields of `weir-capture/1` and `weir-signal/1` (C.2), one per value,
-each `<name> <value>`, the value as JSON. A meeting's facts (118 to
-120):
+each `<name> <value>`, the value as JSON. A meeting's and a release's
+facts (118 to 120, 130):
 
 | fact | sort | given by | its values |
 |---|---|---|---|
 | `source`, `title`, `event_at` | stated | every offer (C.1) | as the offer gives them (117) |
 | `length` | stated | a meeting adapter | the meeting's length, in seconds |
 | `attendee` | stated | a meeting adapter | each attendee as the service gives them, an address where it gives one |
+| `pinned_by` | stated | a release adapter | each repository of the drive whose pin the release is newer than |
+| `repository` | stated | a publish | the repository that published the version |
 | `attendee.name`, `attendee.role`, `attendee.teams`, `attendee.org`, `attendee.client` | joined | the host | each attendee's person's name, role and teams, the org of its address, and whether that org is a client (119) |
 | `speaker.name`, `speaker.role`, `speaker.teams`, `speaker.org`, `speaker.client` | joined | the host, from `speaker` | as for an attendee |
+| `project`, `project.org`, `project.client`, `project.managers` | joined | the host | the project the capture joins: its name, its orgs, whether one is a client, and its managers (130) |
 | `says` | read | a reader | `decision`, `request`, `action`, `risk` or `question` |
 | `speaker` | read | a reader | a name that stands in the capture's raw material |
-| `about` | read | a reader | a team or a repository of `[about]` |
+| `about` | read | a reader | a team or a repository of `[about]`, or a project's `name` |
 | `owner` | read | a reader | a `name` of the people list, or a name that stands in the raw material |
 | `due` | read | a reader | a date |
 
@@ -1524,6 +1555,14 @@ teams = ["web"]
 name = "Globex"
 domains = ["globex.com"]
 client = true
+
+[[project]]                    # beside the people list (130)
+name = "Globex portal"
+managers = ["Dana Reyes"]      # persons of the people list
+orgs = ["Globex"]
+teams = ["web"]
+repositories = ["acme/web-app"]
+titles = ["Globex", "portal sync"]
 
 [[rules]]                      # in order; the first whose match holds gives the move (125)
 name = "stand-ups"
@@ -1556,8 +1595,13 @@ A rule's `when` is a match, one of:
 
 A rule holds exactly one of `kind`, a kind's name; `person`, a
 person's turn and what it waits on them for; and `drop`, a reason.
-`repository` goes with `kind`, `priority` with `kind` or `person`, and
-`window` may go with either (principle 13). A
+`repository`, or `repositories = "pinning"` for each repository that
+pins a release (131), goes with `kind`; `to`, a joined fact whose values
+are persons (131), goes with `kind` or `person`; `priority` goes with
+`kind` or `person`, and `window` may go with either (principle 13). A
+`[[project]]` holds `name`, and may hold `managers`, `orgs`, `teams`,
+`repositories` and `titles`; a `[[person]]` may hold `projects`. Each
+manager, org and project they name is an entry of the settings (130). A
 rule's `name` is lowercase letters, digits and `-`. A policy that
 breaks any of these, names a rule twice, or holds a rule with a field
 this profile does not name, is refused naming the field (122). A

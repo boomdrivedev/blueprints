@@ -1,0 +1,919 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>millpond in the console</title>
+<style>
+/* Tokens and component styles from the Boomdrive Cloud design system (tokens.css and components/bundle.css: bd-console, bd-csec, bd-table, bd-btn, bd-dc, bd-chip), as 2026-12-07-timber-on-its-own.html copies them. Fonts fall back to the system's: the page makes no external request. */
+:root, [data-theme="light"] {
+  --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
+  --ap-fg:#0e1116; --ap-fg-1:#1b1f27; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
+  --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b; --ap-accent:#7d6110;
+  --page:var(--ap-bg); --ground:var(--ap-bg-2); --card:var(--ap-bg); --well:var(--ap-bg-3);
+  --control:#80868f; --on-accent:var(--ap-bg); --accent-soft:#f0e7cc; --ok-soft:#e3f1e8; --warn-soft:#f6ead2;
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+  --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --well:var(--ap-bg-2);
+  --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+    --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+    --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+    --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --well:var(--ap-bg-2);
+    --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412;
+    color-scheme:dark;
+  }
+}
+:root {
+  --radius-xs:3px; --radius-sm:6px; --radius-md:8px; --radius-lg:12px; --radius-pill:999px;
+  --font-sans:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display:'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html, body { background:var(--ap-bg-2); }
+body { margin:0; color:var(--ap-fg-2); font:400 13.5px/20px var(--font-sans); -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+:focus-visible { outline:2px solid var(--ap-accent); outline-offset:2px; }
+a { color:var(--ap-accent); }
+
+/* ---------- the mockup's own frame ---------- */
+.intro { max-width:1180px; margin:0 auto; padding:20px 16px 0; }
+.intro h1 { margin:0 0 4px; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.intro p { margin:0 0 6px; max-width:80ch; }
+.intro .cite { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); overflow-wrap:anywhere; }
+.ctl { max-width:1180px; margin:12px auto 0; padding:0 16px; }
+.ctl .box { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:10px 12px; border:1px dashed var(--ap-fg-4); border-radius:var(--radius-md); background:var(--ap-bg-3); }
+.ctl .k { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.seg { display:inline-flex; flex-wrap:wrap; gap:4px; }
+.seg button { height:28px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); }
+.seg button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--ap-accent); color:var(--ap-fg); }
+.frame { max-width:1180px; margin:12px auto 0; padding:0 16px; }
+.window { border:1px solid var(--ap-line); border-radius:var(--radius-lg); overflow:hidden; background:var(--page); }
+.notes { max-width:1180px; margin:16px auto 40px; padding:0 16px; }
+.notes h2 { margin:0 0 6px; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+.notes ol { margin:0; padding-left:20px; max-width:90ch; }
+.notes li { margin-bottom:6px; }
+.notes b { color:var(--ap-fg); font-weight:600; }
+
+/* ---------- the console, from the design system ---------- */
+.bd-top { display:flex; align-items:center; gap:10px; height:46px; padding:0 14px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+.bd-top .name { font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-top .mk { width:18px; height:18px; border-radius:50%; border:3px solid var(--ap-accent); }
+.bd-top .mk.t { border-radius:3px; border-width:2px; background:repeating-linear-gradient(0deg, var(--ap-accent) 0 2px, transparent 2px 5px); }
+.bd-top .acct { font:400 11px/1 var(--font-mono); padding:3px 6px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); color:var(--ap-fg-3); }
+.bd-top .me { margin-left:auto; display:inline-grid; place-items:center; width:28px; height:28px; border:1px solid var(--control); border-radius:50%; font:500 10px/1 var(--font-mono); color:var(--ap-fg-2); }
+.bd-console { display:grid; grid-template-columns:220px minmax(0,1fr); background:var(--ground); min-height:620px; }
+.bd-console nav { padding:14px 8px; background:var(--page); border-right:1px solid var(--ap-line); }
+.bd-console nav .acct { display:block; padding:4px 10px 12px; margin-bottom:8px; border-bottom:1px solid var(--ap-line-soft); }
+.bd-console nav .acct b { display:block; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+.bd-console nav .acct small { font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-console nav a { display:flex; align-items:center; justify-content:space-between; padding:5px 10px; margin-bottom:1px; font-size:13px; color:var(--ap-fg-2); text-decoration:none; border-radius:var(--radius-sm); }
+.bd-console nav a .c { font:400 11px/1 var(--font-mono); color:var(--ap-fg-3); }
+.bd-console nav a .c.you { color:var(--ap-warn); }
+.bd-console nav a[aria-current] { color:var(--ap-fg); font-weight:600; background:var(--accent-soft); }
+.bd-console nav .grp { margin:12px 10px 4px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-console main { padding:18px 24px 32px; min-width:0; }
+.bd-console main .ph { margin-bottom:14px; }
+.bd-console main h1 { margin:0; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-console main .lede { margin:2px 0 0; font-size:13px; color:var(--ap-fg-3); }
+.bd-console .picker { display:none; }
+
+.bd-csec { margin-bottom:16px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.bd-csec .sh { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; padding:10px 14px; border-bottom:1px solid var(--ap-line); }
+.bd-csec .sh h2 { margin:0; font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-csec .sh h2 .cnt { margin-left:6px; font:400 12px/1 var(--font-mono); color:var(--ap-fg-3); }
+.bd-csec .sh .sa { margin-left:auto; }
+.bd-csec .sh .sub { flex-basis:100%; margin:0; font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+.bd-csec .sb { padding:12px 14px; }
+.bd-csec .sb.flush { padding:0; }
+.bd-csec .foot { padding:9px 14px; border-top:1px solid var(--ap-line-soft); font-size:12px; color:var(--ap-fg-3); }
+.bd-csec.you { border-color:var(--ap-warn); }
+
+.bd-table { width:100%; border-collapse:collapse; font-size:13px; }
+.bd-table th { text-align:left; padding:8px 14px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); border-bottom:1px solid var(--ap-line); background:var(--well); }
+.bd-table td { padding:9px 14px; vertical-align:top; color:var(--ap-fg-2); border-bottom:1px solid var(--ap-line-soft); }
+.bd-table tr:last-child td { border-bottom:0; }
+.bd-table .nm { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.bd-table small { display:block; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.bd-table .act { text-align:right; white-space:nowrap; }
+.bd-table .drift td { background:var(--warn-soft); }
+
+.bd-btn { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 9px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); white-space:nowrap; text-decoration:none; }
+.bd-btn.yes { border-color:var(--ap-accent); color:var(--ap-accent); background:var(--accent-soft); }
+.bd-btn .ext { font:400 11px/1 var(--font-mono); opacity:.8; }
+.bd-key { display:inline-flex; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 3px; font:500 10px/1 var(--font-mono); color:var(--ap-fg-3); background:var(--well); border:1px solid var(--ap-line); border-bottom-width:2px; border-radius:3px; }
+.bd-chip { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 7px; font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-pill); white-space:nowrap; }
+.bd-chip.run { color:var(--ap-ok); border-color:var(--ap-ok); background:var(--ok-soft); }
+.bd-chip.wait { color:var(--ap-warn); border-color:var(--ap-warn); background:var(--warn-soft); }
+.proof { display:inline-flex; flex-wrap:wrap; gap:4px; }
+
+/* a decision card, the one form with answers */
+.bd-dc { padding:10px 12px 12px; background:var(--card); border:2px solid var(--ap-accent); border-radius:var(--radius-sm); }
+.bd-dc .h { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--ap-fg-3); }
+.bd-dc .h .n { font:500 13px/18px var(--font-mono); color:var(--ap-fg); }
+.bd-dc .title { font:700 16px/22px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); margin-top:2px; }
+.bd-dc .tail { font-size:12.5px; line-height:18px; color:var(--ap-fg-2); margin-top:2px; }
+.bd-dc .acts { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+
+/* the channel ladder, read across */
+.ladder { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+.ladder .rung { display:inline-flex; align-items:baseline; gap:6px; padding:5px 9px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--well); }
+.ladder .rung b { font:700 13px/18px var(--font-display); color:var(--ap-fg); }
+.ladder .rung span { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.ladder .arrow { font:400 12px/1 var(--font-mono); color:var(--ap-fg-4); }
+
+.tl { margin:0; padding:0; list-style:none; }
+.tl li { display:grid; grid-template-columns:72px 1fr auto; gap:10px; padding:7px 14px; font-size:12.5px; line-height:18px; border-bottom:1px solid var(--ap-line-soft); }
+.tl li:last-child { border-bottom:0; }
+.tl .t { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); }
+.tl .who { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); text-align:right; }
+
+@media (max-width:760px) {
+  .bd-console { grid-template-columns:minmax(0,1fr); }
+  .bd-console nav { display:none; }
+  .bd-console .picker { display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+  .bd-console .picker b { font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+  .bd-console .picker .sel { margin-left:auto; display:inline-flex; align-items:center; height:32px; padding:0 10px; font:600 13.5px/1 var(--font-sans); color:var(--ap-fg); border:1px solid var(--control); border-radius:var(--radius-sm); }
+  .bd-console main { padding:14px 16px 24px; }
+  .bd-top .acct, .bd-table .hide-sm { display:none; }
+  .tl li { grid-template-columns:56px 1fr; }
+  .tl .who { display:none; }
+}
+
+/* ---------- this mockup's additions ---------- */
+.bd-console nav a.sub { padding-left:22px; font-size:12.5px; }
+.bd-console nav a .c.bad { color:var(--ap-bad); }
+.bd-chip.bad { color:var(--ap-bad); border-color:var(--ap-bad); background:transparent; }
+.bd-chip.done { color:var(--ap-fg-3); }
+.phx { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 16px; margin-bottom:14px; }
+.phx .t { flex:1 1 320px; }
+.drv { display:inline-flex; align-items:center; gap:8px; height:32px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); font:600 13px/1 var(--font-sans); color:var(--ap-fg); }
+.drv small { font:400 11px/1 var(--font-mono); color:var(--ap-fg-3); }
+.counts { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+.counts .n { padding:8px 10px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
+.counts .n b { display:block; font:700 20px/24px var(--font-display); color:var(--ap-fg); }
+.counts .n span { font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.counts .n.you { border-color:var(--ap-warn); }
+.counts .n.you b { color:var(--ap-warn); }
+.counts .n.bad b { color:var(--ap-bad); }
+.filters { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--ap-line); }
+.filters .k { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.filters .f { display:inline-flex; flex-wrap:wrap; gap:4px; }
+.filters .f span { height:22px; display:inline-flex; align-items:center; padding:0 8px; font-size:12px; border:1px solid var(--ap-line); border-radius:var(--radius-pill); color:var(--ap-fg-2); background:var(--card); }
+.filters .f span[aria-pressed="true"] { border-color:var(--ap-accent); background:var(--accent-soft); color:var(--ap-fg); font-weight:600; }
+.bd-table .src { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); white-space:nowrap; }
+.bd-table tr.failed td { background:color-mix(in srgb, var(--ap-bad) 9%, transparent); }
+.became { display:flex; flex-direction:column; gap:3px; align-items:flex-start; }
+.q { margin:0; padding:10px 14px; border-bottom:1px solid var(--ap-line-soft); }
+.q:last-child { border-bottom:0; }
+.q blockquote { margin:0 0 6px; padding:2px 0 2px 10px; border-left:3px solid var(--ap-accent); font-size:13.5px; line-height:20px; color:var(--ap-fg); }
+.q .meta { display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; font-size:12px; color:var(--ap-fg-3); }
+.facts { display:grid; grid-template-columns:140px 1fr; gap:6px 12px; margin:0; font-size:13px; }
+.facts dt { font:500 10px/20px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.facts dd { margin:0; color:var(--ap-fg-2); overflow-wrap:anywhere; }
+.facts code, .foot code, .tail code { font:400 12px/18px var(--font-mono); color:var(--ap-fg); }
+.two { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:16px; }
+.printed { margin:0; padding:10px 14px; font:400 12px/18px var(--font-mono); color:var(--ap-fg-2); background:var(--well); border-top:1px solid var(--ap-line-soft); white-space:pre-wrap; overflow-wrap:anywhere; }
+.bd-csec .sb.flush { overflow-x:auto; }
+.num { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); text-align:right; white-space:nowrap; }
+.bd-table th.num { text-align:right; }
+
+/* the drive's page, cut down to the rail and the Inception column */
+.dp { display:grid; grid-template-columns:300px minmax(0,1fr); background:var(--ground); min-height:460px; }
+.dp .rail { padding:14px 12px; background:var(--page); border-right:1px solid var(--ap-line); display:flex; flex-direction:column; gap:10px; }
+.dp .rail .k { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.dp .att { padding:8px 10px; border:1px solid var(--ap-bad); border-radius:var(--radius-sm); background:var(--card); font-size:12.5px; line-height:18px; color:var(--ap-fg-2); }
+.dp .att b { color:var(--ap-bad); font-weight:600; }
+.dp .board { display:grid; grid-template-columns:repeat(4, minmax(150px,1fr)); gap:10px; padding:14px; overflow-x:auto; }
+.dp .col { min-width:0; }
+.dp .col h3 { margin:0 0 8px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.dp .inboxlink { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px; padding:7px 9px; border:1px dashed var(--ap-accent); border-radius:var(--radius-sm); background:var(--accent-soft); font:600 12.5px/1 var(--font-sans); color:var(--ap-fg); text-decoration:none; }
+.dp .card { margin-bottom:8px; padding:8px 9px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); font-size:12.5px; line-height:17px; color:var(--ap-fg-2); }
+.dp .card b { display:block; color:var(--ap-fg); font-weight:600; }
+.dp .card small { font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.dp .faint { opacity:.45; }
+
+@media (max-width:760px) {
+  .counts { grid-template-columns:repeat(3, minmax(0,1fr)); }
+  .two { grid-template-columns:minmax(0,1fr); }
+  .facts { grid-template-columns:minmax(0,1fr); gap:0 12px; }
+  .facts dd { margin-bottom:8px; }
+  .dp { grid-template-columns:minmax(0,1fr); }
+  .dp .rail { border-right:0; border-bottom:1px solid var(--ap-line); }
+  .dp .board { grid-template-columns:repeat(4, minmax(150px,1fr)); }
+}
+/* an intent: a drawn thread with no box, its elaborations beads along it */
+.thread { position:relative; margin:0 0 12px; padding:2px 0 2px 16px; }
+.thread::before { content:""; position:absolute; left:4px; top:4px; bottom:4px; width:2px; border-radius:2px; background:var(--ap-accent); }
+.thread b { display:block; font:600 12.5px/17px var(--font-sans); color:var(--ap-fg); }
+.thread small { display:block; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bead { position:relative; display:flex; align-items:center; gap:6px; margin-top:5px; font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-2); }
+.bead::before { content:""; position:absolute; left:-16px; width:10px; height:10px; border-radius:50%; background:var(--card); border:2px solid var(--ap-accent); }
+.bead.done::before { background:var(--ap-accent); }
+.bead.wait::before { border-color:var(--ap-warn); }
+/* the route a proposed intent's card offers */
+.route { display:grid; gap:6px; margin-top:8px; }
+.route label { display:grid; grid-template-columns:18px 1fr; gap:6px; align-items:start; padding:7px 9px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--card); font-size:12.5px; line-height:17px; color:var(--ap-fg-2); }
+.route label b { color:var(--ap-fg); font-weight:600; }
+.route label small { display:block; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.route label.on { border-color:var(--ap-accent); background:var(--accent-soft); }
+.route .dot { width:12px; height:12px; margin-top:2px; border-radius:50%; border:2px solid var(--control); }
+.route label.on .dot { border-color:var(--ap-accent); background:var(--ap-accent); }
+.route .k { margin-top:4px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-dc .route { margin-top:8px; }
+.bd-dc .via { margin-top:6px; font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-dc .via b { color:var(--ap-fg); font-weight:500; }
+.drawer { display:grid; grid-template-columns:300px minmax(0,1fr); background:var(--ground); min-height:520px; }
+.drawer .under { padding:14px 12px; background:var(--page); border-right:1px solid var(--ap-line); opacity:.5; }
+.drawer .sheet { padding:18px 22px 26px; background:var(--card); min-width:0; }
+.drawer .sheet h1 { margin:0; font:700 20px/26px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.drawer .sheet .lede { margin:2px 0 12px; font-size:12.5px; color:var(--ap-fg-3); }
+.drawer .rec { margin-top:12px; font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+.drawer .rec code { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg); }
+@media (max-width:760px) {
+  .drawer { grid-template-columns:minmax(0,1fr); }
+  .drawer .under { display:none; }
+  .drawer .sheet { padding:14px 16px 22px; }
+}
+
+/* a rule's when, one fact test to a line */
+.whn { display:flex; flex-direction:column; gap:3px; }
+.whn span { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-1); }
+.bd-table tr.none td { background:var(--well); }
+
+/* a release fanned out, and a digest's release */
+.fan { display:flex; flex-direction:column; gap:2px; margin:2px 0 0 10px; padding-left:8px; border-left:2px solid var(--ap-line); }
+.fan span { font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.fan b { font:500 11.5px/16px var(--font-mono); color:var(--ap-fg-1); }
+.rel { padding:8px 0; border-bottom:1px solid var(--ap-line-soft); }
+.rel:last-child { border-bottom:0; }
+.rel b { font:600 13.5px/20px var(--font-mono); color:var(--ap-fg); }
+.rel small { font-size:11.5px; color:var(--ap-fg-3); }
+.rel p { margin:4px 0 0; font-size:13px; line-height:19px; color:var(--ap-fg-2); }
+.bd-dc.tell { border-color:var(--ap-line); margin-bottom:10px; }
+
+.bd-console nav .sub2 { display:block; margin:8px 10px 2px 22px; font:500 9.5px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-4); }
+
+.dp .beyond { margin:6px 2px; font-size:11.5px; line-height:16px; color:var(--ap-fg-4); }
+</style>
+</head>
+<body>
+
+<header class="intro">
+  <h1>millpond in the console, and on the drive's page</h1>
+  <p>A rough mockup for the research talk on millpond's place in the drive. The drive's page stays the daily view: the rail shows what fails in the inbox, Operation what its rules launched, and the head of Inception counts what is still unmoved. The account's console gains an Inbox section, where you read a drive's inbox in detail: its captures and their signals, its sources and their runs, and its rules. Both read millpond's store for the drive.</p>
+  <p class="cite">rests on a-drive-copies-one-inbox-whole · the-console-answers-no-decision · millponds-rules-launch-through-flume-and-the-board-shows-the-update-ladder · an-unreadable-capture-is-an-attention-line · the design system's Console, Section, DataTable and DecisionCard · beside: 2026-12-07-millponds-console-and-its-place-in-the-drive.md</p>
+</header>
+
+<div class="ctl">
+  <div class="box">
+    <span class="k">show</span>
+    <span class="seg" role="group" aria-label="What the mockup shows">
+      <button type="button" data-view="drive" aria-pressed="false">the drive's page</button>
+      <button type="button" data-view="came" aria-pressed="true">Captures</button>
+      <button type="button" data-view="one" aria-pressed="false">one capture</button>
+      <button type="button" data-view="sources" aria-pressed="false">Sources</button>
+      <button type="button" data-view="auto" aria-pressed="false">Rules</button>
+      <button type="button" data-view="mcap" aria-pressed="false">acme: Captures</button>
+      <button type="button" data-view="mrules" aria-pressed="false">acme: Rules</button>
+      <button type="button" data-view="people" aria-pressed="false">acme: Projects</button>
+      <button type="button" data-view="ppl" aria-pressed="false">acme: People</button>
+      <button type="button" data-view="deps" aria-pressed="false">acme: Dependencies</button>
+      <button type="button" data-view="digest" aria-pressed="false">a manager's digest</button>
+    </span>
+    <span class="k">theme</span>
+    <span class="seg" role="group" aria-label="Theme">
+      <button type="button" data-theme-set="" aria-pressed="true">reader's</button>
+      <button type="button" data-theme-set="light" aria-pressed="false">light</button>
+      <button type="button" data-theme-set="dark" aria-pressed="false">dark</button>
+    </span>
+  </div>
+</div>
+
+<div class="frame">
+  <div class="window">
+    <div class="bd-top">
+      <span class="mk" aria-hidden="true"></span>
+      <span class="name">Boomdrive</span>
+      <span class="acct" data-when="drive">boomdrive</span>
+      <span class="acct" data-when="digest">acme · signed in as Raj Patel</span>
+      <span class="acct" data-when="came one sources auto mcap mrules people ppl deps">Charles Swanberg</span>
+      <span class="me">CS</span>
+    </div>
+
+    <!-- the drive's page, cut down to the rail and the board -->
+    <div class="dp" data-when="drive">
+      <aside class="rail" aria-label="Waiting on you">
+        <span class="k">from the inbox · 1</span>
+        <div class="att"><b>Source meetings, Zoom failed on vega.</b> Its run at 08:00 failed: the Zoom sign-in expired. Sign in again on vega.</div>
+      </aside>
+      <div class="board">
+        <div class="col">
+          <h3>Inception</h3>
+          <a class="inboxlink" href="#" data-go="came">Inbox · 6 unmoved <span>↗</span></a>
+          <p class="beyond">What Inception draws below its count is the subject of its own talk.</p>
+        </div>
+        <div class="col faint"><h3>Bolt plan</h3></div>
+        <div class="col faint"><h3>Construction</h3></div>
+        <div class="col faint"><h3>Operation</h3><div class="card"><b>Updates this week</b><small>14 launched by rules · 12 landed with no agent</small></div></div>
+      </div>
+    </div>
+
+    <!-- a manager's digest: the card on Raj Patel's rail, opened in the drawer -->
+    <div class="drawer" data-when="digest">
+      <div class="under" aria-hidden="true">
+        <div class="bd-dc tell"><div class="h"><span class="n">612</span><span>release notes · for you</span></div><div class="title">Initech migration, week of 7 December</div><div class="tail">2 minor, 1 major · 3 patches left to the team</div></div>
+        <div class="bd-dc tell"><div class="h"><span class="n">613</span><span>release notes · for you</span></div><div class="title">Platform roadmap, week of 7 December</div><div class="tail">1 minor</div></div>
+      </div>
+      <div class="sheet">
+        <h1>Initech migration, week of 7 December</h1>
+        <p class="lede">For Raj Patel, the project's manager · written by digest@1 on Monday at 08:00 from the week's publishes of acme/infra · rule project-release-notes</p>
+
+        <section class="bd-csec" aria-labelledby="dg-h">
+          <div class="sh"><h2 id="dg-h">What shipped</h2><p class="sub">One page across the week. Each version links to its notes, its proof and the work that landed in it.</p></div>
+          <div class="sb">
+            <div class="rel"><b>acme/infra 3.0.0</b> <span class="bd-chip wait">major</span> <small>Friday · stable</small>
+              <p>The cut-over scripts now take Initech's region as a setting, and the old single-region path is gone. Anyone who runs the scripts by hand needs the new flag.</p></div>
+            <div class="rel"><b>acme/infra 2.5.0</b> <span class="bd-chip">minor</span> <small>Wednesday · stable</small>
+              <p>A dry run of the cut-over reports each table it would move, with its row count.</p></div>
+            <div class="rel"><b>acme/infra 2.4.0</b> <span class="bd-chip">minor</span> <small>Monday · stable</small>
+              <p>The export job resumes where it stopped, so a failed night no longer starts again from the top.</p></div>
+          </div>
+          <div class="foot">3 patches this week, 2.4.1 to 2.4.3, were dropped by the rule project-patches as the team's own business. Each stays in the console's Captures.</div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="dw-h">
+          <div class="sh"><h2 id="dw-h">How it reached you</h2></div>
+          <ul class="tl">
+            <li><span class="t">Mon</span><span>timber published 2.4.0; millpond joined it to Initech migration by its repository</span><span class="who">acme/infra</span></li>
+            <li><span class="t">Fri</span><span>3.0.0 joined the same week's item</span><span class="who">rule</span></li>
+            <li><span class="t">08:00</span><span>the window closed; digest@1 read the notes and wrote this page</span><span class="who">deneb</span></li>
+            <li><span class="t">08:06</span><span>raised for the project's managers: Raj Patel</span><span class="who">#612</span></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <div class="bd-console" data-when="came one sources auto mcap mrules people ppl deps">
+      <nav aria-label="Account">
+        <span class="acct"><b>Charles Swanberg</b><small>boomdrive.dev</small></span>
+        <a href="#">Overview</a>
+        <a href="#">People</a>
+        <a href="#">Machines</a>
+        <a href="#">Repositories <span class="c">18</span></a>
+        <a href="#" data-go="came">Inbox <span class="c you">6 unmoved</span></a>
+        <a href="#" class="sub" data-nav="came one mcap" data-go="came">Captures</a>
+        <a href="#" class="sub" data-nav="sources" data-go="sources">Sources <span class="c bad">1 failed</span></a>
+        <a href="#" class="sub" data-nav="auto mrules" data-go="auto">Rules</a>
+        <a href="#" class="sub" data-nav="people" data-go="people">Projects</a>
+        <span class="sub2">each source's domain</span>
+        <a href="#" class="sub" data-nav="ppl" data-go="ppl">People <span class="c">meetings</span></a>
+        <a href="#" class="sub" data-nav="deps" data-go="deps">Dependencies <span class="c">releases</span></a>
+        <a href="#">Releases <span class="c">4</span></a>
+        <a href="#">Plan</a>
+        <div class="grp">drives</div>
+        <a href="#">boomdrive <span class="c">staging</span></a>
+        <a href="#">willdan</a>
+        <a href="#">afterthought</a>
+      </nav>
+      <div class="picker"><b>Charles Swanberg</b><span class="sel">Inbox ▾</span></div>
+
+      <!-- Captures -->
+      <main data-when="came">
+        <div class="phx">
+          <div class="t">
+            <h1>Captures</h1>
+            <p class="lede">Each event that reached this drive's inbox, newest first, with its signals and the move each one took. Answers are given on the drive's page.</p>
+          </div>
+          <span class="drv">boomdrive <small>drive ▾</small></span>
+        </div>
+
+        <div class="counts" aria-label="This week">
+          <div class="n"><b>6</b><span>signals unmoved</span></div>
+          <div class="n you"><b>2</b><span>in proposed intents</span></div>
+          <div class="n"><b>14</b><span>launched by a rule</span></div>
+          <div class="n"><b>5</b><span>attached to an intent</span></div>
+          <div class="n"><b>9</b><span>dropped</span></div>
+          <div class="n bad"><b>1</b><span>capture unread</span></div>
+        </div>
+
+        <section class="bd-csec" aria-label="Captures">
+          <div class="filters">
+            <span class="k">source</span>
+            <span class="f"><span aria-pressed="true">all</span><span>releases</span><span>meetings</span><span>palette and channels</span><span>timber</span><span>folder</span><span>Boom</span></span>
+            <span class="k">move</span>
+            <span class="f"><span aria-pressed="true">any</span><span>unmoved</span><span>proposed</span><span>rule</span><span>attached</span><span>dropped</span><span>unread</span></span>
+            <span class="k">project</span>
+            <span class="f"><span aria-pressed="true">any</span><span>none listed</span></span>
+            <span class="k">speaker</span>
+            <span class="f"><span aria-pressed="true">anyone</span><span>you</span><span>Amy</span></span>
+            <span class="k">role</span>
+            <span class="f"><span aria-pressed="true">any</span><span>not listed</span></span>
+          </div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Event</th><th class="hide-sm">Source</th><th>Capture</th><th>Signals and their moves</th><th class="act"></th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">14:20</span></td><td class="src hide-sm">releases</td><td>tokio 1.43.0<small>pinned by sluice and flume</small></td><td><div class="became"><span class="bd-chip run">rule family</span><small>1 signal · launched update@2 on sluice · landed 14:41, no agent</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">13:05</span></td><td class="src hide-sm">meetings</td><td>Weekly with Amy<small>Wispr Flow · 45 min · you, Amy</small></td><td><div class="became"><span class="bd-chip wait">proposed</span><small>3 signals · 2 in intent 523, 1 in intent 525, waiting on you</small></div></td><td class="act"><button type="button" class="bd-btn" data-go="one">Open</button></td></tr>
+                <tr><td><span class="nm">12:48</span></td><td class="src hide-sm">palette</td><td>"the console should show each source's runs"<small>typed by you on the boomdrive drive</small></td><td><div class="became"><span class="bd-chip wait">proposed</span><small>1 signal · in intent 525, waiting on you</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">11:30</span></td><td class="src hide-sm">timber</td><td>staging refused boomdrive-cloud 0.43.0<small>the deploy job · its apply failed</small></td><td><div class="became"><span class="bd-chip">attached</span><small>1 signal · to intent 520, the staging deploy</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">10:02</span></td><td class="src hide-sm">releases</td><td>react 19.0.1<small>pinned by boomdrive-cloud</small></td><td><div class="became"><span class="bd-chip done">dropped</span><small>1 signal · intent 498, React 19, takes it</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">09:15</span></td><td class="src hide-sm">folder</td><td>notes-from-the-call.pdf<small>dropped in vega's inbox folder</small></td><td><div class="became"><span class="bd-chip bad">unread</span><small>its raw file is on vega, which no host that reads the inbox reaches</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">yday</span></td><td class="src hide-sm">meetings</td><td>Design review<small>Wispr Flow · 30 min · you</small></td><td><div class="became"><span class="bd-chip">unmoved</span><small>4 signals · curation runs at 8 unmoved, or at 18:00</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">yday</span></td><td class="src hide-sm">releases</td><td>sluice 0.117.0<small>pinned by the Boomdrive set</small></td><td><div class="became"><span class="bd-chip run">rule family</span><small>1 signal · launched update@2 on boomdrive · landed after an agent fixed one test</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+                <tr><td><span class="nm">yday</span></td><td class="src hide-sm">Boom</td><td>flume's model and code disagree on a held stage<small>after the landing of flume 0.29.1</small></td><td><div class="became"><span class="bd-chip">attached</span><small>1 signal · to intent 509, flume's held stages</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="foot">Each row opens its capture. "Open on the drive" there opens the same capture in the drive's drawer, where the rail's answers are given.</div>
+        </section>
+      </main>
+
+      <!-- one capture -->
+      <main data-when="one">
+        <div class="phx">
+          <div class="t">
+            <h1>Weekly with Amy</h1>
+            <p class="lede">A capture · source meetings, Wispr Flow · the event at 12:00 to 12:45 · taken at 13:05 on deneb</p>
+          </div>
+          <a class="bd-btn" href="#">Open on the drive <span class="ext">↗</span></a>
+        </div>
+
+        <div class="two">
+          <section class="bd-csec" aria-labelledby="q-h">
+            <div class="sh"><h2 id="q-h">Signals<span class="cnt">3</span></h2><p class="sub">Each quote stands word for word in the raw material, at the line given.</p></div>
+            <div class="q">
+              <blockquote>Amy should be able to sign up and run her first drive without me sitting next to her.</blockquote>
+              <div class="meta"><span>ask · you · line 41</span><span class="bd-chip wait">intent 523, proposed</span></div>
+            </div>
+            <div class="q">
+              <blockquote>The part I got stuck on was attaching the Mac. I didn't know which command to run.</blockquote>
+              <div class="meta"><span>reaction · Amy · line 58</span><span class="bd-chip wait">intent 523, proposed</span></div>
+            </div>
+            <div class="q">
+              <blockquote>I want to see when a meeting source stopped, without waiting for nothing to come in.</blockquote>
+              <div class="meta"><span>ask · you · line 92</span><span class="bd-chip wait">intent 525, proposed</span></div>
+            </div>
+          </section>
+
+          <div>
+            <section class="bd-csec" aria-labelledby="f-h">
+              <div class="sh"><h2 id="f-h">Capture</h2></div>
+              <div class="sb">
+                <dl class="facts">
+                  <dt>Attendees</dt><dd>you, Amy</dd>
+                  <dt>Source</dt><dd>meetings, Wispr Flow</dd>
+                  <dt>Raw material</dt><dd><code>deneb: …/millpond/raw/boomdrive/meeting/wispr/8f2c/transcript.md</code></dd>
+                </dl>
+              </div>
+              <div class="foot">The raw material stays on deneb and never reaches the cloud. The cloud holds the signals' quotes alone.</div>
+            </section>
+
+            <section class="bd-csec" aria-labelledby="s-h">
+              <div class="sh"><h2 id="s-h">Lineage</h2></div>
+              <ul class="tl">
+                <li><span class="t">13:05</span><span>captured from eddy</span><span class="who">deneb</span></li>
+                <li><span class="t">13:20</span><span>read: 3 signals</span><span class="who">deneb</span></li>
+                <li><span class="t">13:31</span><span>curation: 2 joined to intent 523, 1 to intent 525</span><span class="who">curation</span></li>
+                <li><span class="t">13:31</span><span>intents 523 and 525 on the rail</span><span class="who">waiting on you</span></li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </main>
+
+      <!-- Sources -->
+      <main data-when="sources">
+        <div class="phx">
+          <div class="t">
+            <h1>Sources</h1>
+            <p class="lede">What this drive's inbox listens to, where each source runs, and how its last runs went.</p>
+          </div>
+          <span class="drv">boomdrive <small>drive ▾</small></span>
+        </div>
+
+        <section class="bd-csec" aria-labelledby="src-h">
+          <div class="sh"><h2 id="src-h">Sources<span class="cnt">7</span></h2><p class="sub">A source whose run fails raises a line on the drive's rail.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Source</th><th class="hide-sm">Host</th><th class="hide-sm">Schedule</th><th>Last run</th><th class="num">This week</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">releases</span><small>headwater · what the drive's 15 repositories pin · its domain: Dependencies</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every 30 min</td><td><span class="bd-chip run">14:00 · ok</span><small>2 taken, 40 held</small></td><td class="num">31 captures</td></tr>
+                <tr><td><span class="nm">meetings, Wispr Flow</span><small>eddy · your recorded meetings · its domain: People</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every hour</td><td><span class="bd-chip run">13:00 · ok</span><small>1 taken</small></td><td class="num">6 captures</td></tr>
+                <tr class="failed"><td><span class="nm">meetings, Zoom</span><small>eddy · your Zoom recordings · its domain: People</small></td><td class="hide-sm">vega</td><td class="hide-sm">every hour</td><td><span class="bd-chip bad">08:00 · failed</span><small>5 runs failed since</small></td><td class="num">0 captures</td></tr>
+                <tr><td><span class="nm">folder</span><small>files dropped in <code>~/Inbox/boomdrive</code></small></td><td class="hide-sm">vega</td><td class="hide-sm">every 5 min</td><td><span class="bd-chip run">14:25 · ok</span><small>nothing new</small></td><td class="num">1 capture</td></tr>
+                <tr><td><span class="nm">palette and channels</span><small>what you type that answers nothing</small></td><td class="hide-sm">the cloud</td><td class="hide-sm">as it comes</td><td><small>last at 12:48</small></td><td class="num">4 captures</td></tr>
+                <tr><td><span class="nm">timber</span><small>versions refused and deploys failed</small></td><td class="hide-sm">deneb, the deploy job</td><td class="hide-sm">as it comes</td><td><small>last at 11:30</small></td><td class="num">1 capture</td></tr>
+                <tr><td><span class="nm">Boom</span><small>where a model and its code disagree, after each landing</small></td><td class="hide-sm">deneb</td><td class="hide-sm">after each landing</td><td><small>last yesterday</small></td><td class="num">2 captures</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="zr-h">
+          <div class="sh"><h2 id="zr-h">meetings, Zoom: its last runs</h2><p class="sub">Each run's end, as millpond recorded it in its store. What a failed run printed has every secret taken out.</p></div>
+          <ul class="tl">
+            <li><span class="t">13:00</span><span>failed after 2 s</span><span class="who">vega</span></li>
+            <li><span class="t">12:00</span><span>failed after 2 s</span><span class="who">vega</span></li>
+            <li><span class="t">08:00</span><span>failed after 3 s: the first to fail</span><span class="who">vega</span></li>
+            <li><span class="t">07:00</span><span>done · 1 taken</span><span class="who">vega</span></li>
+            <li><span class="t">06:00</span><span>done · nothing new</span><span class="who">vega</span></li>
+          </ul>
+          <pre class="printed">eddy zoom: the sign-in for Zoom has expired
+eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
+        </section>
+      </main>
+
+      <!-- Rules -->
+      <main data-when="auto">
+        <div class="phx">
+          <div class="t">
+            <h1>Rules</h1>
+            <p class="lede">The drive's policy: what each rule matches, what it launches with no question to you, and how its launches went this week.</p>
+          </div>
+          <span class="drv">boomdrive <small>drive ▾</small></span>
+        </div>
+
+        <section class="bd-csec" aria-labelledby="au-h">
+          <div class="sh"><h2 id="au-h">Rules<span class="cnt">4</span></h2><span class="sa"><a class="bd-btn" href="#">Settings text</a></span><p class="sub">From the drive's settings, recorded by deneb on 8 December at 09:12. New settings are recorded on a host with <code>millpond settings --set</code>.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Rule</th><th class="hide-sm">Launches</th><th class="hide-sm">Window</th><th class="num">Launched</th><th class="num">No agent</th><th class="num">Agent</th><th class="num">Waits</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">family</span><small>a release of one of the family's own repositories</small></td><td class="hide-sm">update@2, in each repository that pins it</td><td class="hide-sm">10 min</td><td class="num">6</td><td class="num">5</td><td class="num">1</td><td class="num">0</td></tr>
+                <tr><td><span class="nm">point-releases</span><small>a patch release of anything pinned</small></td><td class="hide-sm">update@2, in each repository that pins it</td><td class="hide-sm">1 hour</td><td class="num">7</td><td class="num">7</td><td class="num">0</td><td class="num">0</td></tr>
+                <tr><td><span class="nm">advisory</span><small>a security advisory for anything pinned</small></td><td class="hide-sm">update@2, priority urgent</td><td class="hide-sm">none</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">0</td></tr>
+                <tr><td><span class="nm">majors</span><small>a major release of anything pinned</small></td><td class="hide-sm">nothing: a person's turn, on the rail</td><td class="hide-sm">1 day</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">2</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="foot">No agent: landed with nothing changed by an agent. Agent: an agent stepped in. Waits: a person's turn on the rail. Each launch shows in Operation's updates panel on the drive's page.</div>
+        </section>
+      </main>
+
+      <!-- Captures of meetings, in an example drive that works for clients -->
+      <main data-when="mcap">
+        <div class="phx">
+          <div class="t">
+            <h1>Captures</h1>
+            <p class="lede">An example drive that works for clients. Each signal shows who said it and their role from the people list, the project its capture joined, and the rule that moved it. A release that several repositories pin shows each place its rule launched.</p>
+          </div>
+          <span class="drv">acme <small>drive ▾</small></span>
+        </div>
+
+        <section class="bd-csec" aria-label="Captures of meetings">
+          <div class="filters">
+            <span class="k">source</span>
+            <span class="f"><span aria-pressed="true">all</span><span>releases</span><span>publishes</span><span>meetings</span><span>palette and channels</span></span>
+            <span class="k">project</span>
+            <span class="f"><span aria-pressed="true">any</span><span>Globex portal</span><span>Initech migration</span><span>Platform roadmap</span><span>none</span></span>
+            <span class="k">speaker</span>
+            <span class="f"><span aria-pressed="true">anyone</span><span>Dana Reyes</span><span>Raj Patel</span><span>Kim Lee</span><span>Sam Ortiz</span></span>
+            <span class="k">role</span>
+            <span class="f"><span aria-pressed="true">any</span><span>executive</span><span>manager</span><span>client lead</span><span>engineer</span><span>not listed</span></span>
+            <span class="k">dependency</span>
+            <span class="f"><span aria-pressed="true">any</span><span>pkg:cargo/tokio</span><span>pkg:cargo/openssl</span><span>pkg:npm/%40tanstack/react-query</span></span>
+            <span class="k">level</span>
+            <span class="f"><span aria-pressed="true">any</span><span>major</span><span>minor</span><span>patch</span></span>
+          </div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Event</th><th>Capture</th><th class="hide-sm">Project</th><th>Signals and their moves</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">14:30</span></td><td>tokio 1.43.0<small>release · minor · pinned by 3 repositories</small></td><td class="hide-sm"><small>none: a dependency</small></td><td><div class="became"><span class="bd-chip run">rule point-releases · low</span><small>1 signal · window closed 14:30 · 3 places, one for each repository that pins it:</small><span class="fan"><span><b>acme/web-app</b> update@2 · landed 14:41, no agent</span><span><b>acme/infra</b> update@2 · landed 14:44, no agent</span><span><b>acme/platform-tools</b> update@2 · landed 15:02, an agent fixed one test</span></span></div></td></tr>
+                <tr><td><span class="nm">14:12</span></td><td>acme/infra 2.4.0<small>publish · minor · by timber on main</small></td><td class="hide-sm"><span class="bd-chip">Initech migration</span><small>by its repository</small></td><td><div class="became"><span class="bd-chip run">rule project-release-notes</span><small>1 signal · in Monday's digest for the project's managers: Raj Patel</small></div></td></tr>
+                <tr><td><span class="nm">11:05</span></td><td>acme/web-app 3.1.2<small>publish · patch</small></td><td class="hide-sm"><span class="bd-chip">Globex portal</span><small>by its repository</small></td><td><div class="became"><span class="bd-chip done">rule project-patches · dropped</span><small>"patches are the team's own business"</small></div></td></tr>
+                <tr><td><span class="nm">14:00</span></td><td>Globex portal sync<small>45 min · Dana Reyes, Kim Lee, Sam Ortiz</small></td><td class="hide-sm"><span class="bd-chip">Globex portal</span><small>by its title</small></td><td><div class="became"><span class="bd-chip wait">rule a-clients-ask · urgent</span><small>1 · Kim Lee, client lead: "We need the export by the 15th."</small><span class="bd-chip">rule project-decisions · elevated</span><small>1 · Dana Reyes, executive: "We ship the portal without SSO first."</small><span class="bd-chip run">rule actions-digest</span><small>1 · Sam Ortiz, owner Sam, due Friday: "I'll send the schema."</small><span class="bd-chip">unmoved</span><small>2 · talk no rule names, for curation</small></div></td></tr>
+                <tr><td><span class="nm">10:00</span></td><td>Platform stand-up<small>15 min · 6 attendees</small></td><td class="hide-sm"><small>none</small></td><td><div class="became"><span class="bd-chip done">rule stand-ups · dropped</span><small>dropped as it landed: never read, no tokens spent</small></div></td></tr>
+                <tr><td><span class="nm">yday</span></td><td>Initech cut-over review<small>30 min · Raj Patel, two from initech.com</small></td><td class="hide-sm"><span class="bd-chip">Initech migration</span><small>by an attendee's org</small></td><td><div class="became"><span class="bd-chip">rule project-decisions · elevated</span><small>1 · Raj Patel, manager: "Cut-over moves to the 20th."</small><span class="bd-chip run">rule actions-digest</span><small>2 · owners Raj and Sam, each with a date</small></div></td></tr>
+                <tr><td><span class="nm">yday</span></td><td>Lunch and learn: Rust<small>50 min · 11 attendees</small></td><td class="hide-sm"><small>none</small></td><td><div class="became"><span class="bd-chip">unmoved</span><small>3 · no project, no rule: curation's</small></div></td></tr>
+                <tr><td><span class="nm">Mon</span></td><td>Globex and Initech: shared vendor call<small>40 min · orgs of both projects</small></td><td class="hide-sm"><small>none: its title and its orgs each mark two projects</small></td><td><div class="became"><span class="bd-chip">unmoved</span><small>2 · no project joined, so no project rule matched</small></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="foot">The project and each role are joined from the people list as it stands, by weir's own code, each time the page reads. A meeting that two projects could claim joins neither.</div>
+        </section>
+      </main>
+
+      <!-- Rules for meetings -->
+      <main data-when="mrules">
+        <div class="phx">
+          <div class="t">
+            <h1>Rules</h1>
+            <p class="lede">The example drive's policy, in order: the first rule that matches gives the move. A rule reads facts alone, never what was said or written in the notes.</p>
+          </div>
+          <span class="drv">acme <small>drive ▾</small></span>
+        </div>
+
+        <section class="bd-csec" aria-labelledby="rr-h">
+          <div class="sh"><h2 id="rr-h">Releases<span class="cnt">5 rules</span></h2><span class="sa"><a class="bd-btn" href="#">Settings text</a></span><p class="sub">Down: a library's release updates each repository of the drive that pins it. Up: what the drive's own repositories publish rolls up to each project's managers.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Rule</th><th>When</th><th>Move</th><th class="hide-sm">Window</th><th class="num">This week</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">advisory</span><small>down</small></td><td><span class="whn"><span>advisory exists</span><span>pinned_by exists</span></span></td><td><span class="bd-chip run">launches update@2</span><small>high · in each repository that pins it</small></td><td class="hide-sm">none: at once</td><td class="num">1 · 2 places</td></tr>
+                <tr><td><span class="nm">project-patches</span><small>up</small></td><td><span class="whn"><span>source is publish</span><span>level is patch</span><span>project exists</span></span></td><td><span class="bd-chip done">drop</span><small>"patches are the team's own business"</small></td><td class="hide-sm">none</td><td class="num">9 dropped</td></tr>
+                <tr><td><span class="nm">project-release-notes</span><small>up</small></td><td><span class="whn"><span>source is publish</span><span>level in minor, major</span><span>project exists</span></span></td><td><span class="bd-chip run">launches digest@1</span><small>normal · to the project's managers</small></td><td class="hide-sm">08:00 Mondays</td><td class="num">4 · 3 digests</td></tr>
+                <tr><td><span class="nm">point-releases</span><small>down</small></td><td><span class="whn"><span>level in patch, minor</span><span>pinned_by exists</span></span></td><td><span class="bd-chip run">launches update@2</span><small>low · in each repository that pins it</small></td><td class="hide-sm">every 30 min</td><td class="num">12 · 19 places</td></tr>
+                <tr><td><span class="nm">majors</span><small>down</small></td><td><span class="whn"><span>level is major</span><span>pinned_by exists</span></span></td><td><span class="bd-chip wait">a person's turn</span><small>on the rail · from there a chore with an intent</small></td><td class="hide-sm">none</td><td class="num">1 waits</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="foot">A release of a dependency states which of the drive's repositories pin it; a publish of the drive's own states its repository, which joins its project. Meetings' rules follow these, below.</div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="mr-h">
+          <div class="sh"><h2 id="mr-h">Meetings<span class="cnt">4 rules</span></h2><p class="sub">From the drive's settings, recorded by deneb on 8 December at 09:12. New settings are recorded on a host with <code>millpond settings --set</code>.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Rule</th><th>When</th><th>Move</th><th class="hide-sm">Window</th><th class="num">This week</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">stand-ups</span><small>runs as the meeting lands, before any reader</small></td><td><span class="whn"><span>title contains "stand-up"</span></span></td><td><span class="bd-chip done">drop</span><small>"a stand-up"</small></td><td class="hide-sm">none</td><td class="num">23 dropped</td></tr>
+                <tr><td><span class="nm">a-clients-ask</span><small>a request on a client's project</small></td><td><span class="whn"><span>says is request</span><span>project.client is true</span><span>speaker.role is executive, or speaker.client is true</span></span></td><td><span class="bd-chip wait">a person's turn</span><small>urgent · "a client's ask"</small></td><td class="hide-sm">none: at once</td><td class="num">2 asked</td></tr>
+                <tr><td><span class="nm">project-decisions</span><small>who said it carries the weight</small></td><td><span class="whn"><span>says is decision</span><span>project exists</span><span>speaker.role in manager, executive</span></span></td><td><span class="bd-chip wait">a person's turn</span><small>elevated · "a decision on a project"</small></td><td class="hide-sm">17:00 each working day</td><td class="num">5 gathered</td></tr>
+                <tr><td><span class="nm">actions-digest</span><small>owned and dated actions</small></td><td><span class="whn"><span>says is action</span><span>owner exists</span><span>due exists</span></span></td><td><span class="bd-chip run">launches digest@1</span><small>normal · in acme/handbook</small></td><td class="hide-sm">08:00 each working day</td><td class="num">5 digests</td></tr>
+                <tr class="none"><td><span class="nm">no rule</span><small>anyone else's talk</small></td><td><span class="whn"><span>anything no rule above matches</span></span></td><td><span class="bd-chip">unmoved</span><small>curation's, in its next run</small></td><td class="hide-sm">curation's</td><td class="num">31 left</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="foot">The weight of a proposed intent stays a count of its signals, their sources and their span. A rule's priority is its keeper's, set here, and no fact sets it.</div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="mt-h">
+          <div class="sh"><h2 id="mt-h">The same rules, as the settings hold them</h2></div>
+          <pre class="printed">[[rules]]
+name = "advisory"
+when = { all = [{ fact = "advisory", exists = true }, { fact = "pinned_by", exists = true }] }
+kind = "update"
+repositories = "pinning"              # each repository of the drive that pins it
+priority = "high"
+
+[[rules]]
+name = "project-patches"
+when = { all = [
+  { fact = "source", is = "publish" },
+  { fact = "level", is = "patch" },
+  { fact = "project", exists = true },
+] }
+drop = "patches are the team's own business"
+
+[[rules]]
+name = "project-release-notes"
+when = { all = [
+  { fact = "source", is = "publish" },
+  { fact = "level", in = ["minor", "major"] },
+  { fact = "project", exists = true },
+] }
+kind = "digest"
+repository = "acme/handbook"
+to = "project.managers"               # the persons the project names
+priority = "normal"
+window = "0 8 * * 1"
+
+[[rules]]
+name = "point-releases"
+when = { all = [{ fact = "level", in = ["patch", "minor"] }, { fact = "pinned_by", exists = true }] }
+kind = "update"
+repositories = "pinning"
+priority = "low"
+window = "*/30 * * * *"
+
+[[rules]]
+name = "majors"
+when = { all = [{ fact = "level", is = "major" }, { fact = "pinned_by", exists = true }] }
+person = "a major release"            # a person's turn: a chore with an intent
+
+[[rules]]
+name = "stand-ups"
+when = { fact = "title", contains = "stand-up" }
+drop = "a stand-up"
+
+[[rules]]
+name = "a-clients-ask"
+when = { all = [
+  { fact = "says", is = "request" },
+  { fact = "project.client", is = true },
+  { any = [
+    { fact = "speaker.role", is = "executive" },
+    { fact = "speaker.client", is = true },
+  ] },
+] }
+person = "a client's ask"
+priority = "urgent"
+
+[[rules]]
+name = "project-decisions"
+when = { all = [
+  { fact = "says", is = "decision" },
+  { fact = "project", exists = true },
+  { fact = "speaker.role", in = ["manager", "executive"] },
+] }
+person = "a decision on a project"
+priority = "elevated"
+window = "0 17 * * 1-5"
+
+[[rules]]
+name = "actions-digest"
+when = { all = [
+  { fact = "says", is = "action" },
+  { fact = "owner", exists = true },
+  { fact = "due", exists = true },
+] }
+kind = "digest"
+repository = "acme/handbook"
+priority = "normal"
+window = "0 8 * * 1-5"</pre>
+        </section>
+      </main>
+
+      <!-- Projects: the drive's own, which each source's domain points at -->
+      <main data-when="people">
+        <div class="phx">
+          <div class="t">
+            <h1>Projects</h1>
+            <p class="lede">The drive's projects. They belong to no source: a meeting points at one by its title or its attendees' orgs, a publish by its repository, and a dependency through the repositories that pin it.</p>
+          </div>
+          <span class="drv">acme <small>drive ▾</small></span>
+        </div>
+
+        <section class="bd-csec" aria-labelledby="pj-h">
+          <div class="sh"><h2 id="pj-h">Projects<span class="cnt">3</span></h2><p class="sub">From the drive's settings, recorded by deneb on 8 December at 09:12. What two projects hold joins neither.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Project</th><th>Managers</th><th>Orgs</th><th class="hide-sm">Repositories</th><th class="hide-sm">Titles that mark it</th><th>From meetings</th><th>From releases</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">Globex portal</span><small>team web</small></td><td>Dana Reyes</td><td>Globex <span class="bd-chip wait">client</span></td><td class="hide-sm">acme/web-app</td><td class="hide-sm">"Globex", "portal sync"</td><td>4 meetings<small>3 people · 2 orgs</small></td><td>2 publishes<small>34 dependencies pinned</small></td></tr>
+                <tr><td><span class="nm">Initech migration</span><small>team platform</small></td><td>Raj Patel</td><td>Initech <span class="bd-chip wait">client</span></td><td class="hide-sm">acme/infra</td><td class="hide-sm">"Initech", "cut-over"</td><td>2 meetings<small>2 people · 2 orgs</small></td><td>3 publishes<small>21 dependencies · 1 affected</small></td></tr>
+                <tr><td><span class="nm">Platform roadmap</span><small>team platform</small></td><td>Raj Patel</td><td><small>none: our own</small></td><td class="hide-sm">acme/platform-tools</td><td class="hide-sm">"roadmap"</td><td>1 meeting<small>2 people</small></td><td>1 publish<small>12 dependencies pinned</small></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="pt-h">
+          <div class="sh"><h2 id="pt-h">As the settings hold them</h2></div>
+          <pre class="printed">[about] # what a reader's about picks from, with each project's name
+teams = ["web", "platform"]
+repositories = ["acme/web-app", "acme/infra", "acme/platform-tools"]
+
+[[project]]
+name = "Globex portal"
+managers = ["Dana Reyes"]          # persons of the people list
+orgs = ["Globex"]
+teams = ["web"]
+repositories = ["acme/web-app"]    # a publish of one of these is about the project
+titles = ["Globex", "portal sync"] # a meeting whose title holds one of these is about it</pre>
+        </section>
+      </main>
+
+      <!-- People: the meetings' domain -->
+      <main data-when="ppl">
+        <div class="phx">
+          <div class="t">
+            <h1>People</h1>
+            <p class="lede">The meetings' domain: who someone is, and which org an address belongs to. A meeting's attendees join by address, and its speakers by a name the transcript gives, so who is a manager or a client is looked up, never read.</p>
+          </div>
+          <span class="drv">acme <small>drive ▾</small></span>
+        </div>
+
+        <section class="bd-csec" aria-labelledby="pp-h">
+          <div class="sh"><h2 id="pp-h">People<span class="cnt">4</span></h2><p class="sub">A name or an address that two people hold joins neither.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Person</th><th>Role</th><th class="hide-sm">Teams</th><th class="hide-sm">Addresses and names</th><th>Projects</th><th class="num">Meetings</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">Dana Reyes</span></td><td>executive</td><td class="hide-sm">web</td><td class="hide-sm">dana@acme.com · Dana</td><td>Globex portal</td><td class="num">5</td></tr>
+                <tr><td><span class="nm">Raj Patel</span></td><td>manager</td><td class="hide-sm">platform</td><td class="hide-sm">raj@acme.com · Raj</td><td>Initech migration, Platform roadmap</td><td class="num">4</td></tr>
+                <tr><td><span class="nm">Sam Ortiz</span></td><td>engineer</td><td class="hide-sm">web, platform</td><td class="hide-sm">sam@acme.com · Sam</td><td><small>none named</small></td><td class="num">6</td></tr>
+                <tr><td><span class="nm">Kim Lee</span></td><td>client lead</td><td class="hide-sm"><small>none</small></td><td class="hide-sm">kim@globex.com · Kim</td><td>Globex portal</td><td class="num">2</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="po-h">
+          <div class="sh"><h2 id="po-h">Orgs<span class="cnt">3</span></h2><p class="sub">A domain that two orgs hold joins neither.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Org</th><th>Domains</th><th>Client</th><th>Projects</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">Acme</span></td><td>acme.com</td><td><small>no: our own</small></td><td><small>none</small></td></tr>
+                <tr><td><span class="nm">Globex</span></td><td>globex.com</td><td><span class="bd-chip wait">client</span></td><td>Globex portal</td></tr>
+                <tr><td><span class="nm">Initech</span></td><td>initech.com</td><td><span class="bd-chip wait">client</span></td><td>Initech migration</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="foot">From the drive's settings, recorded by deneb on 8 December at 09:12. New settings are recorded on a host with <code>millpond settings --set</code>.</div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="ps-h">
+          <div class="sh"><h2 id="ps-h">As the settings hold them</h2></div>
+          <pre class="printed">[[person]]
+name = "Dana Reyes"
+addresses = ["dana@acme.com"]
+names = ["Dana", "Dana Reyes"]
+role = "executive"
+teams = ["web"]
+projects = ["Globex portal"]
+
+[[org]]
+name = "Globex"
+domains = ["globex.com"]
+client = true</pre>
+        </section>
+      </main>
+
+      <!-- Dependencies: the releases' domain -->
+      <main data-when="deps">
+        <div class="phx">
+          <div class="t">
+            <h1>Dependencies</h1>
+            <p class="lede">The releases' domain: each dependency of the drive's repositories by its identity, its upstream, each repository's pin, the releases newer than the pins, the advisories that name it, and the acknowledgements on its releases. Read from headwater's store for the drive.</p>
+          </div>
+          <span class="drv">acme <small>drive ▾</small></span>
+        </div>
+
+        <div class="counts" aria-label="Dependencies">
+          <div class="n"><b>58</b><span>dependencies</span></div>
+          <div class="n"><b>9</b><span>with a newer release</span></div>
+          <div class="n bad"><b>1</b><span>affected by an advisory</span></div>
+          <div class="n"><b>2</b><span>acknowledged</span></div>
+          <div class="n"><b>4</b><span>tiers, all scanned on time</span></div>
+          <div class="n"><b>0</b><span>unread</span></div>
+        </div>
+
+        <section class="bd-csec" aria-labelledby="dp-h">
+          <div class="filters">
+            <span class="k">project</span>
+            <span class="f"><span aria-pressed="true">any</span><span>Globex portal</span><span>Initech migration</span><span>Platform roadmap</span></span>
+            <span class="k">upstream</span>
+            <span class="f"><span aria-pressed="true">any</span><span>@tanstack</span><span>actions</span><span>library</span></span>
+            <span class="k">tier</span>
+            <span class="f"><span aria-pressed="true">any</span><span>security</span><span>web</span><span>ci</span><span>default</span></span>
+          </div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Dependency</th><th class="hide-sm">Upstream</th><th class="hide-sm">Tier</th><th>Pins, by repository</th><th>Newest release</th><th>Advisories and acknowledgements</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">pkg:cargo/openssl</span></td><td class="hide-sm"><small>none in its identity</small></td><td class="hide-sm">security<small>every hour</small></td><td><span class="fan"><span><b>acme/infra</b> 0.10.66 · Initech migration</span></span></td><td>0.10.68 <span class="bd-chip">patch</span></td><td><span class="bd-chip bad">affected</span><small>an advisory names 0.10.66 · rule advisory launched update@2</small></td></tr>
+                <tr><td><span class="nm">pkg:cargo/tokio</span></td><td class="hide-sm"><small>none in its identity</small></td><td class="hide-sm">default<small>every day</small></td><td><span class="fan"><span><b>acme/web-app</b> 1.43.0 · Globex portal</span><span><b>acme/infra</b> 1.43.0 · Initech migration</span><span><b>acme/platform-tools</b> 1.43.0 · Platform roadmap</span></span></td><td>1.43.0 <small>every pin moved at 14:41 to 15:02</small></td><td><small>none</small></td></tr>
+                <tr><td><span class="nm">pkg:npm/%40tanstack/react-query</span></td><td class="hide-sm">@tanstack</td><td class="hide-sm">web<small>every 6 hours</small></td><td><span class="fan"><span><b>acme/web-app</b> 5.59.0 · Globex portal</span></span></td><td>5.62.0 <span class="bd-chip">minor</span></td><td><small>none · in the next point-releases window</small></td></tr>
+                <tr><td><span class="nm">pkg:github/actions/checkout</span></td><td class="hide-sm">actions</td><td class="hide-sm">ci<small>every week</small></td><td><span class="fan"><span><b>acme/web-app</b> v4 · Globex portal</span><span><b>acme/infra</b> v4 · Initech migration</span></span></td><td>v5 <span class="bd-chip wait">major</span></td><td><span class="bd-chip">skipped</span><small>until a newer release, by Raj Patel</small></td></tr>
+                <tr><td><span class="nm">pkg:docker/library/postgres</span></td><td class="hide-sm">library</td><td class="hide-sm">default<small>every day</small></td><td><span class="fan"><span><b>acme/infra</b> 16.4 · Initech migration</span></span></td><td>17.2 <span class="bd-chip wait">major</span></td><td><span class="bd-chip">dismissed</span><small>by Raj Patel, for 17.2</small></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="foot">A dependency's upstream is read from its identity's namespace. Its project is the project of each repository that pins it, so one dependency can point at several projects.</div>
+        </section>
+      </main>
+    </div>
+  </div>
+</div>
+
+<section class="notes" aria-labelledby="notes-h">
+  <h2 id="notes-h">What the page shows</h2>
+  <ol>
+    <li><b>The drive's page stays the daily view.</b> The rail shows what fails in the inbox, such as a source whose run failed. Operation shows what a rule launched. The inbox leads into Inception at its head, which counts the unmoved signals and opens the console's Captures. How a signal becomes an intent, how Inception draws it, and which path it takes are a research talk of their own.</li>
+    <li><b>The console's Inbox reads the same inbox in detail.</b> It sits between Repositories and Releases, with a drive picker, since each drive has one inbox. It answers nothing: each capture has "Open on the drive", and the answer is given there.</li>
+    <li><b>Captures</b> lists each event with its signals and their moves, including what a rule launched, what was attached or dropped, and what no host could read. A capture opens to its signals, its facts, where its raw material lies, and its lineage.</li>
+    <li><b>Sources</b> shows each source's host, schedule and last runs, with what a failed run printed. millpond records each run's end in its store for the drive.</li>
+    <li><b>Rules</b> shows each rule of the drive's policy and how its launches went. The policy is part of the drive's settings, the newest that millpond recorded in its store, shown with the host that recorded it and when.</li>
+    <li><b>Meetings, in an example drive that works for clients.</b> "acme: Captures" shows who said each signal, their role from the people list, and the project its meeting joined, with project, speaker and role as filters. "acme: Rules" holds four rules in order: stand-ups dropped as they land, a client's ask on a project at urgent, a manager's or an executive's decision on a project at elevated, and owned, dated actions gathered into a digest each morning. Anything else is curation's. "acme: Projects" shows the drive's projects, which no source owns. Each source's domain has a page of its own, drawn the same way: "acme: People" for meetings, the persons and orgs that attendees and speakers join to, and "acme: Dependencies" for releases, each dependency by its identity, its upstream, each repository's pin with that repository's project, its newest release, its advisories and its acknowledgements. The console joins with weir's own code, from the settings millpond recorded in its store.</li>
+    <li><b>Down and up.</b> On acme's Rules, a library's release updates each repository of the drive that pins it: an advisory at high and at once, patches and minors at low every 30 minutes, a major as a person's turn on the rail. acme's Captures shows tokio 1.43.0 launching three places, one for each repository that pins it. Up, a publish of the drive's own repository joins its project, a minor or a major goes into Monday's digest for the project's managers, and a patch is dropped as the team's own business. "a manager's digest" shows that page on Raj Patel's rail.</li>
+    <li><b>The names, kinds, dates and numbers are made up</b> for the mockup, except research@1 and chore@3, which are kinds that exist.</li>
+  </ol>
+</section>
+
+<script>
+  function setView(view) {
+    document.querySelectorAll('[data-when]').forEach(el => { el.hidden = !el.dataset.when.split(' ').includes(view); });
+    document.querySelectorAll('[data-nav]').forEach(a => { if (a.dataset.nav.split(' ').includes(view)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === view)));
+  }
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', e => { e.preventDefault(); setView(b.dataset.go); }));
+
+  function setTheme(theme) {
+    if (theme) document.documentElement.dataset.theme = theme; else delete document.documentElement.dataset.theme;
+    document.querySelectorAll('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === theme)));
+  }
+  document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
+
+  const params = new URLSearchParams(location.search);
+  const views = ['drive', 'came', 'one', 'sources', 'auto', 'mcap', 'mrules', 'people', 'ppl', 'deps', 'digest'];
+  setView(views.includes(params.get('view')) ? params.get('view') : 'came');
+  setTheme(params.get('theme') || '');
+</script>
+</body>
+</html>

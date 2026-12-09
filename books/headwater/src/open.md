@@ -183,11 +183,6 @@ the questions they belong with; the model answers each in its section
 
 ## The held state
 
-- **1. What a repository is.** The vocabulary defines a repository
-  state and no repository (28, 48, 50, C.6). Read as one clone, one git
-  common directory, the first store satisfies (28) and (50); read as
-  every clone of one origin across hosts, no profile does. The model:
-  one git common directory.
 - **28. Whether a rebuild assumes the sources stood still.** If
   upstream edited notes, withdrew a release or published one between
   scans, the rebuilt report differs in more than its times, and after a
@@ -197,10 +192,6 @@ the questions they belong with; the model answers each in its section
   run one after the other, the second written onto the first, as the
   model does (30, 49)? Or does one scan's result stand whole, with the
   other's discarded?
-- **Several hosts** (section 10). Where does the held state live when
-  several hosts share one repository (28, 50)? Under the first store
-  each clone has its own, and one held state across hosts needs a store
-  every host reaches.
 
 ## The core and its seams
 

@@ -593,19 +593,23 @@ Every other notes lookup answers read-changes with "cannot say".
 |---|---|
 | read-advisories | OSV's batched query by Package URL and version; severity as the advisory gives it |
 
-### C.6 Store: the git directory
+### C.6 Store: headwater's store for the drive
 
-| operation | how the git directory satisfies it |
+| operation | how headwater's store satisfies it |
 |---|---|
-| read | the files under `<git common dir>/headwater/`, which every worktree of the clone shares (28) |
-| write | a new file written beside the old and renamed over it, under a lock held for the write (30, 49) |
+| read | the events of the repository's held state in headwater's store for the drive, made with weir and synced through the cloud: each scan's findings and each acknowledgement, and the version they were read at (28) |
+| write | the scan's findings, or an acknowledgement, as events committed only at the version read; a write against a newer version is refused, and the scan reads again (30, 49) |
 
-A repository is one clone: its worktrees share one held state, and a
-clone on another host keeps its own. Acknowledgements stay in the clone
-(61). A fleet whose recorder keeps releases, as millpond keeps them in
-an inbox, dismisses a release with a curation drop there, which never
-writes headwater's held state. Notes are kept whole under the same
-directory, never in the repository's content.
+A repository is one repository of the drive: every checkout of it, on
+every host of the drive, shares one held state, and an acknowledgement
+given on one host holds on every host (61). A host attached to no cloud
+keeps one drive of its own, named `local`, whose store stays on that
+host. Notes are kept whole on the host, under headwater's data folder,
+by identity and release; the store holds no notes, and the next scan
+reads them again where a host has none (29). A fleet whose recorder
+keeps releases, as millpond keeps them in an inbox, dismisses a release
+with a curation drop there, which never writes headwater's held state.
+(the claim `headwater-keeps-its-held-state-as-its-store-for-each-drive`)
 
 ### C.7 Tiers declaration: `.config/headwater.toml`
 
@@ -623,7 +627,7 @@ its declarations (51).
 
 ### C.8 The three setups
 
-Three setups read one held state per clone (C.6):
+Three setups read one held state per repository of the drive (C.6):
 
 | setup | who weighs a release | a release goes to |
 |---|---|---|
@@ -702,15 +706,20 @@ The rest of the stack, which a model builds on unless it says why not:
     release's brief to flume. flume starts an agent in a worktree of its
     own to make the change, and submits it.
   - A Boomdrive plugin holding the adapter millpond runs, built with the
-    family's shared crates. On each run the adapter prints, in the
-    capture contract, one capture for each release newer than its pin,
-    and millpond lands each one once.
+    family's shared crates. On each run the adapter reads every
+    repository of the drive and prints, in the capture contract, one
+    capture for each release newer than a pin of any of them, and
+    millpond lands each one once (the claim
+    `a-releases-capture-names-each-repository-of-the-drive-that-pins-it`).
 - The capture the adapter prints for a release:
   - its key is `release/<label>/<version>` for a dependency a watch list
     labels, the key swancloud's release records use, and
     `release/<type>/<namespace>/<name>/<version>` from its Package URL
     for every other;
   - its source is `release`, and its event time the release's date;
+  - its fact `pinned_by` names each repository of the drive whose pin
+    the release is newer than, and each repository's pin stays in its
+    raw material and its brief;
   - its raw material holds the notes whole, and what the lookups
     answered;
   - its facts, which a recorder's rules match, travel in the offer
@@ -723,7 +732,7 @@ The rest of the stack, which a model builds on unless it says why not:
     and arguing with the declarations a move changes.
 - The profiles of Part C: the watch list, npm, Python, each ecosystem's
   package manager, GitHub releases, deps.dev, OSV,
-  `.config/headwater.toml` and the git directory first.
+  `.config/headwater.toml` and headwater's store for the drive first.
 
 <!-- ANCHOR_END: givens -->
 <!-- ANCHOR: questions -->
@@ -731,8 +740,6 @@ The rest of the stack, which a model builds on unless it says why not:
 
 These are not requirements.
 
-- What store profile shares one held state, its acknowledgements among
-  it, between clones of one repository on several hosts (28, 50, 61)?
 - What carries a version one drive publishes to a repository of another
   drive that declares it (72, C.3)? Two carriers stand open: timber's
   channel read by the timber lookup, and the control plane's

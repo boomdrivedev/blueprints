@@ -151,6 +151,9 @@ redefine these.
 - **people list**: the persons and orgs of an inbox's settings that
   millpond joins facts from, with the teams and repositories a read
   fact picks from.
+- **project**: an entry of an inbox's settings, beside the people list,
+  that a capture joins by the repository it states, its title, its
+  attendees' orgs or the projects its attendees name (weir 130).
 - **policy**: the keeper's rules for an inbox, in order.
 - **rule**: a match on facts with its outcome, a place kind to launch, a
   person's turn or a drop, and, but for a drop, a priority and a window
@@ -305,6 +308,14 @@ redefine these.
     whether it was complete, what it took, held and refused, each item
     the adapter named as failed, and the last of what the adapter
     reported when it failed, with every secret's value taken out (75).
+133. The end of every run is also a record of the inbox, whichever host
+     ran it: the adapter, the host, when the run started and ended,
+     whether it was complete, what it took, held and refused, and the
+     last of what the adapter reported when it failed, with every
+     secret's value taken out (75). Any reader of the inbox reads a
+     source's runs from it, and the host keeps its own status beside it
+     (86 to 88) (the claim
+     `millpond-records-the-end-of-each-run-in-its-store`).
 27. Offers handed in at the intake are taken as a run's offers are (7
     to 19). The intake keeps no cursor and no adapter's status, and
     tells its caller what it took, held and refused, as the one report
@@ -436,8 +447,9 @@ redefine these.
     the repository's default branch when the place is made.
     A place never holds two items' work, and a send never takes a branch
     that exists.
-115. An item has at most one open send to a place, and a send of it to
-     a place while one is open is refused. The operator may close an
+115. An item has at most one open send to a place in each repository,
+     and a send of it to a place in a repository while one is open
+     there is refused (134). The operator may close an
      open send as abandoned, which changes nothing but millpond's record
      of the send.
 53. A send to a place is recorded only once its place holds the brief,
@@ -454,7 +466,9 @@ redefine these.
     send's branch shows that branch's work landed. The landing names
     where the work landed and at which revision, and is written at most
     once. Of an item sent to several places, it is the first landing
-    the merge queue records.
+    the merge queue records, but for an item a rule sends to each
+    repository that pins its releases: each of its sends shows its own
+    landing, and the item shows landed once every send has (134).
 117. A tick reads the merge queue's record of the branch of each open
      send to a place. A listing of items shows only what is recorded,
      and asks the merge queue nothing.
@@ -554,12 +568,16 @@ redefine these.
      every signal stays unmoved for curation (41) (the update-ladder
      talk, 2026-11-12).
 126. A signal carries facts of three sorts: those its capture's source
-     stated in the offer (7), those millpond joins from the people list,
-     and those its reader read. millpond takes a read fact only where
+     stated in the offer (7), those millpond joins from the people list
+     and the projects of its settings (weir 130), and those its reader
+     read. millpond takes a read fact only where
      its value is on the list the crates give it, leaves off every
      other, naming each to the reader, and takes the signal with the
      rest; a fact left off never refuses a reading (32; weir 119, 120)
-     (the update-ladder talk, 2026-11-12).
+     (the update-ladder talk, 2026-11-12). What a signal is about, among
+     its read facts, names a team or a repository of the settings, or
+     one of their projects (the claim
+     `a-readers-about-names-a-team-a-repository-or-a-project`).
 127. A rule that names no read fact reads a capture with no own excerpt
      as the capture lands, before any reader is charged with it. A
      capture such a rule matches is its own signal, written with the
@@ -586,14 +604,15 @@ redefine these.
      items, so none is sent twice (3), and a tick closes each item
      that is due (weir 129). A closed item of a rule that names a place
      kind is sent to a place of that kind in the repository the rule
-     names (52). One for a person's turn stays proposed, for a person
+     names (52), or, for a rule aimed at each repository that pins its
+     releases, as 134 gives it. One for a person's turn stays proposed, for a person
      to send. A closed item takes no more of its rule's joins, so the
      rule's next match makes its next item (37, 115) (the update-ladder
      talk, 2026-11-12).
 131. A rule's item's brief is its signals' excerpts as they stand, in
      the order of their event times, which millpond writes as the item
-     closes and adds no word to (47). Its send names the rule as who
-     asked for it (51), and carries the rule's priority as the number
+     closes and adds no word to (47). Each of its sends names the rule as
+     who asked for it (51), and carries the rule's priority as the number
      the settings give its level, by which the starter orders the
      place among those waiting to start. millpond lists a rule's item
      with its priority, and orders nothing by it (73) (the update-ladder
@@ -603,6 +622,17 @@ redefine these.
      item's place kind or its person's turn, its repository and its
      priority, with its brief (50, 98) (the update-ladder talk,
      2026-11-12).
+134. A closed item of a rule aimed at each repository that pins its
+     releases (weir 131) is sent to one place of the rule's kind in each
+     repository that a signal of the item names as pinning. Each place's
+     brief holds only the releases that its repository pins. The item
+     records each send (the claim
+     `a-rules-item-sends-a-place-to-each-repository-that-pins-its-releases`).
+135. A rule's item aimed at persons (weir 131) records them, and each
+     of its sends names them, so whatever starts the work hands its
+     result to each of them (54) (the claims
+     `a-rule-aims-its-move-at-what-a-fact-names` and
+     `a-digest-reaches-each-person-it-is-for-as-a-card`).
 
 <!-- ANCHOR_END: part-a -->
 <!-- ANCHOR: part-b -->
