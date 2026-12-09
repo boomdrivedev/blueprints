@@ -217,6 +217,142 @@ Three things are not designed anywhere yet:
 The second needs a talk of its own, on the Inception column and how an
 intent nests its elaborations, plans and bolts.
 
+## 7. Meetings: who said it, and which project
+
+Asked on 2026-12-09: rules on meeting captures, projects to track
+meetings by, and the weight of who said something. The mockup's
+"meetings: Captures", "meetings: Rules" and "People and projects" views
+draw it, in an example drive that works for clients.
+
+Read on main of weir and in Boom on 2026-12-09.
+
+| What | State | Where it was read |
+|---|---|---|
+| The people list: `[[person]]` with name, addresses, names, role and teams; `[[org]]` with name, domains and client; `[about]` with the teams and repositories a reader picks from | built, accepted | weir `crates/weir-policy/tests/c9.toml`; Boom `weir-policy-holds-the-facts-and-the-policy-and-a-rules-move-is-formed-at-the-tip-its-write-lands-on` |
+| A reader's facts, from closed lists: says (decision, request, action, risk, question), speaker, about, owner and due | built, accepted | weir `crates/weir-policy/src/fact.rs`; blueprints `design/millpond/requirements.md`, clause 126 |
+| Each attendee's and speaker's name, role, teams, org and client, joined from the people list each time a rule reads, and written in no record | built, accepted | Boom `a-fact-is-a-name-with-values-of-one-of-three-sorts` |
+| A rule's tests: all, any, not, older, is, in, exists and contains | built | weir `crates/weir-policy/src/policy.rs` |
+| A rule that names no read fact runs as its capture lands, before any reader | built, accepted | weir `crates/weir-policy/src/reading.rs`; millpond's statement, clause 127 |
+| A rule reads facts alone; its outcome, priority and window are its keeper's | built, accepted | Boom `a-rule-reads-facts-and-age-alone-and-its-keeper-sets-its-outcome` |
+| An intent's weight is a count of its signals, their sources and their span | decided, accepted | Boom `an-items-signals-and-weight-are-read-from-standing-moves` |
+| A project | not designed | |
+
+So who said something already counts. A speaker's role joins from the
+people list, and a rule keys on `speaker.role`, such as a manager's or
+an executive's decision raised to elevated. The rule's keeper sets that
+priority. Weight stays a count.
+
+```mermaid
+flowchart LR
+  m(["a meeting lands"]) --> j1["join: attendees,<br/>orgs, project"]
+  j1 --> r1{"a rule on stated<br/>or joined facts"}
+  r1 -->|"stand-ups"| drop["dropped, never read"]
+  r1 -->|"none"| rd["a reader:<br/>says, speaker, owner, due"]
+  rd --> j2["join: speaker's<br/>role, org"]
+  j2 --> r2{"a rule on<br/>read facts"}
+  r2 -->|"a client's ask"| urg["a person's turn, urgent"]
+  r2 -->|"a project decision"| ele["a person's turn, elevated"]
+  r2 -->|"an owned action"| dig["digest, each morning"]
+  r2 -->|"none"| cur["curation"]
+```
+
+### A project
+
+| Option | What it costs |
+|---|---|
+| **A. A project is an entry of the people list.** A meeting joins it from its title, its attendees' orgs or the projects its attendees name, as it lands | One more table in the settings for the keeper to keep. A meeting that two projects could claim joins neither. |
+| B. A reader picks the project from the drive's projects, as it picks `about` | Every project rule waits for a reading, and a model guesses what the settings could look up. |
+| C. A project is a repository or a team, which `about` already names | A client's project across two repositories, or one with no repository yet, has no name. |
+
+**Recommendation: A**, with the reader's `about` also picking from the
+projects' names, for a signal about a project that its meeting did not
+join. The settings, as the mockup's "People and projects" shows them:
+
+```toml
+[[project]]
+name = "Globex portal"
+orgs = ["Globex"]                    # the orgs it is for; client where the org says so
+teams = ["web"]
+repositories = ["acme/web-app"]
+titles = ["Globex", "portal sync"]   # a meeting whose title holds one of these is about it
+
+[[person]]
+name = "Dana Reyes"
+addresses = ["dana@acme.com"]
+role = "executive"
+projects = ["Globex portal"]         # the projects a person names, the last way a meeting joins one
+```
+
+A meeting joins one project, in this order: the project whose title
+mark its title holds; else the one project that holds its attendees'
+orgs; else the one project that its attendees name. A title, an org or
+a set of names that marks two projects joins neither at that step. The
+join gives three facts: `project`, `project.org` and `project.client`.
+They are joined facts, so a rule on them runs as the meeting lands, and
+they follow the settings when a project changes.
+
+### The meeting rules
+
+The mockup's "meetings: Rules" holds them, in order:
+
+```toml
+[[rules]]
+name = "stand-ups"
+when = { fact = "title", contains = "stand-up" }
+drop = "a stand-up"
+
+[[rules]]
+name = "a-clients-ask"
+when = { all = [
+  { fact = "says", is = "request" },
+  { fact = "project.client", is = true },
+  { any = [{ fact = "speaker.role", is = "executive" }, { fact = "speaker.client", is = true }] },
+] }
+person = "a client's ask"
+priority = "urgent"
+
+[[rules]]
+name = "project-decisions"
+when = { all = [
+  { fact = "says", is = "decision" },
+  { fact = "project", exists = true },
+  { fact = "speaker.role", in = ["manager", "executive"] },
+] }
+person = "a decision on a project"
+priority = "elevated"
+window = "0 17 * * 1-5"              # gathers a working day's decisions into one turn
+
+[[rules]]
+name = "actions-digest"
+when = { all = [
+  { fact = "says", is = "action" },
+  { fact = "owner", exists = true },
+  { fact = "due", exists = true },
+] }
+kind = "digest"
+repository = "acme/handbook"
+priority = "normal"
+window = "0 8 * * 1-5"               # one digest each working morning
+```
+
+Anything else anyone says matches no rule and stays for curation.
+
+### What the console needs to filter by project and role
+
+A project and a role are joined facts: written in no record, and joined
+from the settings each time they are read. Only weir's own code reads
+the people list. So the console's filters need the settings in the
+cloud, and weir's code to join them.
+
+| Option | What it costs |
+|---|---|
+| **A. millpond records each version of the settings it reads in its store; the console joins with weir's own code, built for the cloud** | The settings, names and addresses among them, sync to the cloud with the inbox. weir's code builds for a second target. |
+| B. millpond writes each signal's joined facts with it | Breaks the accepted rule that a joined fact is in no record; a change to the people list would not reach a signal already written. |
+| C. The page joins in its own code | A second reader of the people list, which an accepted weir rule forbids. |
+
+**Recommendation: A.** The Rules and "People and projects" pages read
+the same recorded settings.
+
 ## What it takes
 
 Each is proposed, for the design agent to turn into units once you
@@ -232,6 +368,12 @@ accept the claims:
   drive, and its policy read from a file in the repository a drive
   names, inside the roadmap's change 3.1.
 - **millpond:** its README brought up to what main holds.
+- **weir:** `[[project]]` in the people list, a person's `projects`,
+  and the joined facts `project`, `project.org` and `project.client`.
+- **millpond:** each version of the settings it reads, recorded in its
+  store, and a reader's `about` checked against the projects too.
+- **boomdrive-cloud:** the People and projects page, the project,
+  speaker and role filters, and weir's join built for the cloud.
 - **the planner:** change 3.6 of the cloud's roadmap says the console's
   Captures, not Inception, shows captures and signals.
 - **the design agent:** a research talk on the Inception column, and

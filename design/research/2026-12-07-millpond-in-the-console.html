@@ -245,6 +245,11 @@ a { color:var(--ap-accent); }
   .drawer .under { display:none; }
   .drawer .sheet { padding:14px 16px 22px; }
 }
+
+/* a rule's when, one fact test to a line */
+.whn { display:flex; flex-direction:column; gap:3px; }
+.whn span { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-1); }
+.bd-table tr.none td { background:var(--well); }
 </style>
 </head>
 <body>
@@ -265,6 +270,9 @@ a { color:var(--ap-accent); }
       <button type="button" data-view="one" aria-pressed="false">one capture</button>
       <button type="button" data-view="sources" aria-pressed="false">Sources</button>
       <button type="button" data-view="auto" aria-pressed="false">Rules</button>
+      <button type="button" data-view="mcap" aria-pressed="false">meetings: Captures</button>
+      <button type="button" data-view="mrules" aria-pressed="false">meetings: Rules</button>
+      <button type="button" data-view="people" aria-pressed="false">People and projects</button>
     </span>
     <span class="k">theme</span>
     <span class="seg" role="group" aria-label="Theme">
@@ -281,7 +289,7 @@ a { color:var(--ap-accent); }
       <span class="mk" aria-hidden="true"></span>
       <span class="name">Boomdrive</span>
       <span class="acct" data-when="drive card">boomdrive</span>
-      <span class="acct" data-when="came one sources auto">Charles Swanberg</span>
+      <span class="acct" data-when="came one sources auto mcap mrules people">Charles Swanberg</span>
       <span class="me">CS</span>
     </div>
 
@@ -362,7 +370,7 @@ a { color:var(--ap-accent); }
       </div>
     </div>
 
-    <div class="bd-console" data-when="came one sources auto">
+    <div class="bd-console" data-when="came one sources auto mcap mrules people">
       <nav aria-label="Account">
         <span class="acct"><b>Charles Swanberg</b><small>boomdrive.dev</small></span>
         <a href="#">Overview</a>
@@ -370,9 +378,10 @@ a { color:var(--ap-accent); }
         <a href="#">Machines</a>
         <a href="#">Repositories <span class="c">18</span></a>
         <a href="#" data-go="came">Inbox <span class="c you">6 unmoved</span></a>
-        <a href="#" class="sub" data-nav="came one" data-go="came">Captures</a>
+        <a href="#" class="sub" data-nav="came one mcap" data-go="came">Captures</a>
         <a href="#" class="sub" data-nav="sources" data-go="sources">Sources <span class="c bad">1 failed</span></a>
-        <a href="#" class="sub" data-nav="auto" data-go="auto">Rules <span class="c">4</span></a>
+        <a href="#" class="sub" data-nav="auto mrules" data-go="auto">Rules</a>
+        <a href="#" class="sub" data-nav="people" data-go="people">People and projects</a>
         <a href="#">Releases <span class="c">4</span></a>
         <a href="#">Plan</a>
         <div class="grp">drives</div>
@@ -407,6 +416,12 @@ a { color:var(--ap-accent); }
             <span class="f"><span aria-pressed="true">all</span><span>releases</span><span>meetings</span><span>palette and channels</span><span>timber</span><span>folder</span><span>Boom</span></span>
             <span class="k">move</span>
             <span class="f"><span aria-pressed="true">any</span><span>unmoved</span><span>proposed</span><span>rule</span><span>attached</span><span>dropped</span><span>unread</span></span>
+            <span class="k">project</span>
+            <span class="f"><span aria-pressed="true">any</span><span>none listed</span></span>
+            <span class="k">speaker</span>
+            <span class="f"><span aria-pressed="true">anyone</span><span>you</span><span>Amy</span></span>
+            <span class="k">role</span>
+            <span class="f"><span aria-pressed="true">any</span><span>not listed</span></span>
           </div>
           <div class="sb flush">
             <table class="bd-table">
@@ -549,6 +564,197 @@ eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
           <div class="foot">No agent: landed with nothing changed by an agent. Agent: an agent stepped in. Waits: a person's turn on the rail. Each launch shows in Operation's updates panel on the drive's page.</div>
         </section>
       </main>
+
+      <!-- Captures of meetings, in an example drive that works for clients -->
+      <main data-when="mcap">
+        <div class="phx">
+          <div class="t">
+            <h1>Captures</h1>
+            <p class="lede">Meetings in an example drive that works for clients. Each signal shows who said it, their role from the people list, the project its meeting joined, and the rule that moved it.</p>
+          </div>
+          <span class="drv">acme <small>drive ▾</small></span>
+        </div>
+
+        <section class="bd-csec" aria-label="Captures of meetings">
+          <div class="filters">
+            <span class="k">source</span>
+            <span class="f"><span>all</span><span>releases</span><span aria-pressed="true">meetings</span><span>palette and channels</span></span>
+            <span class="k">project</span>
+            <span class="f"><span aria-pressed="true">any</span><span>Globex portal</span><span>Initech migration</span><span>Platform roadmap</span><span>none</span></span>
+            <span class="k">speaker</span>
+            <span class="f"><span aria-pressed="true">anyone</span><span>Dana Reyes</span><span>Raj Patel</span><span>Kim Lee</span><span>Sam Ortiz</span></span>
+            <span class="k">role</span>
+            <span class="f"><span aria-pressed="true">any</span><span>executive</span><span>manager</span><span>client lead</span><span>engineer</span><span>not listed</span></span>
+          </div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Event</th><th>Capture</th><th class="hide-sm">Project</th><th>Signals and their moves</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">14:00</span></td><td>Globex portal sync<small>45 min · Dana Reyes, Kim Lee, Sam Ortiz</small></td><td class="hide-sm"><span class="bd-chip">Globex portal</span><small>by its title</small></td><td><div class="became"><span class="bd-chip wait">rule a-clients-ask · urgent</span><small>1 · Kim Lee, client lead: "We need the export by the 15th."</small><span class="bd-chip">rule project-decisions · elevated</span><small>1 · Dana Reyes, executive: "We ship the portal without SSO first."</small><span class="bd-chip run">rule actions-digest</span><small>1 · Sam Ortiz, owner Sam, due Friday: "I'll send the schema."</small><span class="bd-chip">unmoved</span><small>2 · talk no rule names, for curation</small></div></td></tr>
+                <tr><td><span class="nm">10:00</span></td><td>Platform stand-up<small>15 min · 6 attendees</small></td><td class="hide-sm"><small>none</small></td><td><div class="became"><span class="bd-chip done">rule stand-ups · dropped</span><small>dropped as it landed: never read, no tokens spent</small></div></td></tr>
+                <tr><td><span class="nm">yday</span></td><td>Initech cut-over review<small>30 min · Raj Patel, two from initech.com</small></td><td class="hide-sm"><span class="bd-chip">Initech migration</span><small>by an attendee's org</small></td><td><div class="became"><span class="bd-chip">rule project-decisions · elevated</span><small>1 · Raj Patel, manager: "Cut-over moves to the 20th."</small><span class="bd-chip run">rule actions-digest</span><small>2 · owners Raj and Sam, each with a date</small></div></td></tr>
+                <tr><td><span class="nm">yday</span></td><td>Lunch and learn: Rust<small>50 min · 11 attendees</small></td><td class="hide-sm"><small>none</small></td><td><div class="became"><span class="bd-chip">unmoved</span><small>3 · no project, no rule: curation's</small></div></td></tr>
+                <tr><td><span class="nm">Mon</span></td><td>Globex and Initech: shared vendor call<small>40 min · orgs of both projects</small></td><td class="hide-sm"><small>none: its title and its orgs each mark two projects</small></td><td><div class="became"><span class="bd-chip">unmoved</span><small>2 · no project joined, so no project rule matched</small></div></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="foot">The project and each role are joined from the people list as it stands, by weir's own code, each time the page reads. A meeting that two projects could claim joins neither.</div>
+        </section>
+      </main>
+
+      <!-- Rules for meetings -->
+      <main data-when="mrules">
+        <div class="phx">
+          <div class="t">
+            <h1>Rules</h1>
+            <p class="lede">The example drive's policy for meetings, in order: the first rule that matches gives the move. A rule reads facts alone, never what was said.</p>
+          </div>
+          <span class="drv">acme <small>drive ▾</small></span>
+        </div>
+
+        <section class="bd-csec" aria-labelledby="mr-h">
+          <div class="sh"><h2 id="mr-h">Meetings<span class="cnt">4 rules</span></h2><span class="sa"><a class="bd-btn" href="#">Change</a></span><p class="sub">Read from <code>.config/millpond.toml</code> in acme/handbook. Releases' rules sit above these, as on the boomdrive drive.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Rule</th><th>When</th><th>Move</th><th class="hide-sm">Window</th><th class="num">This week</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">stand-ups</span><small>runs as the meeting lands, before any reader</small></td><td><span class="whn"><span>title contains "stand-up"</span></span></td><td><span class="bd-chip done">drop</span><small>"a stand-up"</small></td><td class="hide-sm">none</td><td class="num">23 dropped</td></tr>
+                <tr><td><span class="nm">a-clients-ask</span><small>a request on a client's project</small></td><td><span class="whn"><span>says is request</span><span>project.client is true</span><span>speaker.role is executive, or speaker.client is true</span></span></td><td><span class="bd-chip wait">a person's turn</span><small>urgent · "a client's ask"</small></td><td class="hide-sm">none: at once</td><td class="num">2 asked</td></tr>
+                <tr><td><span class="nm">project-decisions</span><small>who said it carries the weight</small></td><td><span class="whn"><span>says is decision</span><span>project exists</span><span>speaker.role in manager, executive</span></span></td><td><span class="bd-chip wait">a person's turn</span><small>elevated · "a decision on a project"</small></td><td class="hide-sm">17:00 each working day</td><td class="num">5 gathered</td></tr>
+                <tr><td><span class="nm">actions-digest</span><small>owned and dated actions</small></td><td><span class="whn"><span>says is action</span><span>owner exists</span><span>due exists</span></span></td><td><span class="bd-chip run">launches digest@1</span><small>normal · in acme/handbook</small></td><td class="hide-sm">08:00 each working day</td><td class="num">5 digests</td></tr>
+                <tr class="none"><td><span class="nm">no rule</span><small>anyone else's talk</small></td><td><span class="whn"><span>anything no rule above matches</span></span></td><td><span class="bd-chip">unmoved</span><small>curation's, in its next run</small></td><td class="hide-sm">curation's</td><td class="num">31 left</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="foot">The weight of a proposed intent stays a count of its signals, their sources and their span. A rule's priority is its keeper's, set here, and no fact sets it.</div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="mt-h">
+          <div class="sh"><h2 id="mt-h">The same rules, as the file holds them</h2></div>
+          <pre class="printed">[[rules]]
+name = "stand-ups"
+when = { fact = "title", contains = "stand-up" }
+drop = "a stand-up"
+
+[[rules]]
+name = "a-clients-ask"
+when = { all = [
+  { fact = "says", is = "request" },
+  { fact = "project.client", is = true },
+  { any = [
+    { fact = "speaker.role", is = "executive" },
+    { fact = "speaker.client", is = true },
+  ] },
+] }
+person = "a client's ask"
+priority = "urgent"
+
+[[rules]]
+name = "project-decisions"
+when = { all = [
+  { fact = "says", is = "decision" },
+  { fact = "project", exists = true },
+  { fact = "speaker.role", in = ["manager", "executive"] },
+] }
+person = "a decision on a project"
+priority = "elevated"
+window = "0 17 * * 1-5"
+
+[[rules]]
+name = "actions-digest"
+when = { all = [
+  { fact = "says", is = "action" },
+  { fact = "owner", exists = true },
+  { fact = "due", exists = true },
+] }
+kind = "digest"
+repository = "acme/handbook"
+priority = "normal"
+window = "0 8 * * 1-5"</pre>
+        </section>
+      </main>
+
+      <!-- People and projects -->
+      <main data-when="people">
+        <div class="phx">
+          <div class="t">
+            <h1>People and projects</h1>
+            <p class="lede">The example drive's people list: who someone is, which org an address belongs to, and which project a meeting is about. Rules and filters join from it, so who is a manager or a client is looked up, never read.</p>
+          </div>
+          <span class="drv">acme <small>drive ▾</small></span>
+        </div>
+
+        <section class="bd-csec" aria-labelledby="pj-h">
+          <div class="sh"><h2 id="pj-h">Projects<span class="cnt">3</span></h2><p class="sub">A meeting joins a project by its title, then by its attendees' orgs, then by the projects its attendees name. What two projects hold joins neither.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Project</th><th>Orgs</th><th class="hide-sm">Teams</th><th class="hide-sm">Repositories</th><th>Titles that mark it</th><th class="num">This week</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">Globex portal</span></td><td>Globex <span class="bd-chip wait">client</span></td><td class="hide-sm">web</td><td class="hide-sm">acme/web-app</td><td>"Globex", "portal sync"</td><td class="num">4 meetings</td></tr>
+                <tr><td><span class="nm">Initech migration</span></td><td>Initech <span class="bd-chip wait">client</span></td><td class="hide-sm">platform</td><td class="hide-sm">acme/infra</td><td>"Initech", "cut-over"</td><td class="num">2 meetings</td></tr>
+                <tr><td><span class="nm">Platform roadmap</span></td><td><small>none: our own</small></td><td class="hide-sm">platform</td><td class="hide-sm">acme/infra</td><td>"roadmap"</td><td class="num">1 meeting</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="pp-h">
+          <div class="sh"><h2 id="pp-h">People<span class="cnt">4</span></h2><p class="sub">An attendee joins by address, and a speaker by a name the transcript gives. A name two people hold joins neither.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Person</th><th>Role</th><th class="hide-sm">Teams</th><th class="hide-sm">Addresses and names</th><th>Projects</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">Dana Reyes</span></td><td>executive</td><td class="hide-sm">web</td><td class="hide-sm">dana@acme.com · Dana</td><td>Globex portal</td></tr>
+                <tr><td><span class="nm">Raj Patel</span></td><td>manager</td><td class="hide-sm">platform</td><td class="hide-sm">raj@acme.com · Raj</td><td>Initech migration, Platform roadmap</td></tr>
+                <tr><td><span class="nm">Sam Ortiz</span></td><td>engineer</td><td class="hide-sm">web, platform</td><td class="hide-sm">sam@acme.com · Sam</td><td><small>none named</small></td></tr>
+                <tr><td><span class="nm">Kim Lee</span></td><td>client lead</td><td class="hide-sm"><small>none</small></td><td class="hide-sm">kim@globex.com · Kim</td><td>Globex portal</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="po-h">
+          <div class="sh"><h2 id="po-h">Orgs<span class="cnt">3</span></h2></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Org</th><th>Domains</th><th>Client</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">Acme</span></td><td>acme.com</td><td><small>no: our own</small></td></tr>
+                <tr><td><span class="nm">Globex</span></td><td>globex.com</td><td><span class="bd-chip wait">client</span></td></tr>
+                <tr><td><span class="nm">Initech</span></td><td>initech.com</td><td><span class="bd-chip wait">client</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="foot">Read from <code>.config/millpond.toml</code> in acme/handbook, as millpond recorded its last version in its store. A change is a chore on the drive's rail.</div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="pt-h">
+          <div class="sh"><h2 id="pt-h">As the file holds them</h2></div>
+          <pre class="printed">[about] # what a reader's about picks from, with each project's name
+teams = ["web", "platform"]
+repositories = ["acme/web-app", "acme/infra"]
+
+[[project]]
+name = "Globex portal"
+orgs = ["Globex"]
+teams = ["web"]
+repositories = ["acme/web-app"]
+titles = ["Globex", "portal sync"] # a title holding one of these marks the meeting
+
+[[person]]
+name = "Dana Reyes"
+addresses = ["dana@acme.com"]
+names = ["Dana", "Dana Reyes"]
+role = "executive"
+teams = ["web"]
+projects = ["Globex portal"]
+
+[[org]]
+name = "Globex"
+domains = ["globex.com"]
+client = true</pre>
+        </section>
+      </main>
     </div>
   </div>
 </div>
@@ -562,6 +768,7 @@ eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
     <li><b>Captures</b> lists each event with its signals and their moves, including what a rule launched, what was attached or dropped, and what no host could read. A capture opens to its signals, its facts, where its raw material lies, and its lineage.</li>
     <li><b>Sources</b> shows each source's host, schedule and last runs, with what a failed run printed. millpond records each run's end in its store for the drive.</li>
     <li><b>Rules</b> shows each rule of the drive's policy and how its launches went. The policy lives in a file in one repository that the drive names, and a change is a chore that sluice lands.</li>
+    <li><b>Meetings, in an example drive that works for clients.</b> "meetings: Captures" shows who said each signal, their role from the people list, and the project its meeting joined, with project, speaker and role as filters. "meetings: Rules" holds four rules in order: stand-ups dropped as they land, a client's ask on a project at urgent, a manager's or an executive's decision on a project at elevated, and owned, dated actions gathered into a digest each morning. Anything else is curation's. "People and projects" shows the people list with its projects. The console joins with weir's own code, from the settings millpond recorded in its store.</li>
     <li><b>The names, kinds, dates and numbers are made up</b> for the mockup, except research@1 and chore@3, which are kinds that exist.</li>
   </ol>
 </section>
@@ -582,7 +789,7 @@ eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
   document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
 
   const params = new URLSearchParams(location.search);
-  const views = ['drive', 'card', 'came', 'one', 'sources', 'auto'];
+  const views = ['drive', 'card', 'came', 'one', 'sources', 'auto', 'mcap', 'mrules', 'people'];
   setView(views.includes(params.get('view')) ? params.get('view') : 'came');
   setTheme(params.get('theme') || '');
 </script>
