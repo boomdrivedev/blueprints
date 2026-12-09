@@ -76,8 +76,8 @@ Captures for this drive. No capture or signal is a card on the board.
 ## 2. The console's Inbox section
 
 A section between Repositories and Releases, with a drive picker at its
-head, since each drive has one inbox. Its three pages read; none of
-them changes anything. Each row has "Open on the drive", which opens it
+head, since each drive has one inbox. Its pages read; none of them
+changes anything. Each row has "Open on the drive", which opens it
 in the drive's drawer, where the rail's answers are given.
 
 | Page | What it shows |
@@ -85,10 +85,27 @@ in the drive's drawer, where the rail's answers are given.
 | **Captures** | Each capture, newest first: its event's time, its source, its title, and its signals with the move each took. Filters by source and by move: unmoved, proposed, rule, attached, dropped and unread. A capture opens to its signals with their quotes, the facts read from it such as a version or a meeting's attendees, the host and path of its raw material, and its lineage. |
 | **Sources** | Each source: what it listens to, its host, its schedule, its last run and whether it failed, its captures this week, and its last runs. The cloud's own words, from the palette and channels, show as a source with no host. |
 | **Rules** | Each rule of the drive's policy: what it matches, the kind it launches and in which repository, its window, and this week's count of launches, those that landed with no agent, those an agent stepped into, and those that wait on a person. It shows the host that recorded the settings and when, and the command that records new ones. |
+| **Projects** | The drive's projects, which belong to no source: each with its managers, orgs, repositories and the titles that mark it, and what each source's domain points at it, its meetings, its publishes and the dependencies its repositories pin. |
+| **People**, the meetings' domain | Each person with their role, teams, addresses and projects, and each org with its domains and whether it is a client: what a meeting's attendees and speakers join to. |
+| **Dependencies**, the releases' domain | Each dependency by its identity, its upstream read from the identity's namespace, its tier and cadence, each repository's pin with that repository's project, its newest release and level, the advisories that name it, and the acknowledgements on its releases. It reads headwater's store for the drive. |
+
+Each source brings a domain of its own, and the console shows each the
+same way: one page under "each source's domain", in the domain's own
+words. Captures filters by each source's facts the same way: speaker
+and role for meetings, dependency and level for releases. A source that
+brings a domain later brings its page beside these. Projects stand at
+the drive's level, and both domains point at them.
+
+The Dependencies page needs headwater's records in the cloud.
+headwater's statement keeps its held state, each scan's findings and
+each acknowledgement, in each repository's git directory, which only a
+host with a clone reads. Under the accepted rule that a tool's records
+for a drive are its store's events, headwater keeps them as its store
+for the drive.
 
 | Option | What it costs |
 |---|---|
-| **A. One Inbox section in the console, three pages, a drive picker** | One section to build. Reading the inbox means leaving the drive's page, which is the point: the drive's page stays the daily view. |
+| **A. One Inbox section in the console: Captures, Sources, Rules and Projects, a page for each source's domain, and a drive picker** | One section to build. Reading the inbox means leaving the drive's page, which is the point: the drive's page stays the daily view. |
 | B. An Inbox tab on each drive's page beside the board | The accepted shape of the drive's page is a header, the gauge, the rail, the board and one drawer, and a tab adds a second page to it. |
 | C. Sources in the console, and the drive's drawer listing what came in | Two places to look for one inbox. |
 
@@ -120,7 +137,7 @@ with the host and the time. millpond refuses settings that do not read,
 naming the field. Every host of the drive reads the same settings, with
 the inbox.
 
-The console's Rules and People and projects pages read the same event.
+The console's Rules, Projects and People pages read the same event.
 Each shows the host that recorded the settings and when, and the
 command that records new ones. The settings' text, as the mockup draws
 it, holds the sources, the people list and the policy:
@@ -223,7 +240,8 @@ intent nests its elaborations, plans and bolts.
 
 Asked on 2026-12-09: rules on meeting captures, projects to track
 meetings by, and the weight of who said something. The mockup's
-"acme: Captures", "acme: Rules" and "acme: People and projects" views
+"acme: Captures", "acme: Rules", "acme: Projects" and "acme: People"
+views
 draw it, in an example drive that works for clients.
 
 Read on main of weir and in Boom on 2026-12-09.
@@ -268,7 +286,8 @@ flowchart LR
 
 **Recommendation: A**, with the reader's `about` also picking from the
 projects' names, for a signal about a project that its meeting did not
-join. The settings, as the mockup's "acme: People and projects" shows them:
+join. The settings, as the mockup's "acme: Projects" and "acme: People"
+show them:
 
 ```toml
 [[project]]
@@ -352,7 +371,7 @@ cloud, and weir's code to join them.
 | B. millpond writes each signal's joined facts with it | Breaks the accepted rule that a joined fact is in no record; a change to the people list would not reach a signal already written. |
 | C. The page joins in its own code | A second reader of the people list, which an accepted weir rule forbids. |
 
-**Recommendation: A.** The Rules and "People and projects" pages read
+**Recommendation: A.** The Rules, Projects and People pages read
 the same `SettingsSet`.
 
 ## 8. Releases, down to each pin and up to each manager
@@ -473,8 +492,10 @@ accept the claims:
 - **weir:** `[[project]]` in the people list, a person's `projects`,
   and the joined facts `project`, `project.org` and `project.client`.
 - **millpond:** a reader's `about` checked against the projects too.
-- **boomdrive-cloud:** the People and projects page, the project,
-  speaker and role filters, and weir's join built for the cloud.
+- **boomdrive-cloud:** the Projects, People and Dependencies pages,
+  the filters by project and by each source's facts, and weir's join
+  built for the cloud.
+- **headwater:** its held state as its store for each drive.
 - **headwater:** one capture for each release across the drive's
   repositories, with `pinned_by`.
 - **weir:** a rule aimed at each pinning repository, or at the persons
@@ -498,6 +519,7 @@ Four narratives hold the claims, each one batch for one accept:
   boomdrive-cloud. It proposes
   `the-console-reads-each-drives-inbox-in-detail`,
   `the-console-joins-facts-with-weir-policys-own-code`,
+  `headwater-keeps-its-held-state-as-its-store-for-each-drive`,
   `inception-draws-intents-and-heads-with-the-inboxs-count`,
   `a-proposed-intents-card-names-how-to-work-it` and
   `a-sources-failed-run-is-an-attention-line`, and new versions of
