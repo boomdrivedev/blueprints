@@ -381,19 +381,25 @@ accept the claims:
 
 ## In Boom
 
-Two narratives hold the claims, each one batch for one accept:
+Three narratives hold the claims, each one batch for one accept:
 
 - `the-drives-inbox-on-its-page-and-in-the-console`, for
   boomdrive-cloud. It proposes
   `the-console-reads-each-drives-inbox-in-detail`,
+  `the-console-joins-facts-with-weir-policys-own-code`,
   `inception-draws-intents-and-heads-with-the-inboxs-count`,
   `a-proposed-intents-card-names-how-to-work-it` and
   `a-sources-failed-run-is-an-attention-line`, and new versions of
   `a-curation-run-opens-no-intent-and-starts-no-work` and
   `a-chore-with-no-bolt-is-proposed-on-its-repository`.
 - `millponds-runs-and-settings-for-a-drive`, for millpond. It proposes
-  `millpond-records-the-end-of-each-run-in-its-store` and
-  `a-drives-millpond-settings-live-in-a-repository-the-drive-names`.
+  `millpond-records-the-end-of-each-run-in-its-store`,
+  `a-drives-millpond-settings-live-in-a-repository-the-drive-names`,
+  `millpond-records-each-version-of-its-settings-in-its-store` and
+  `a-readers-about-names-a-team-a-repository-or-a-project`.
+- `a-meetings-project-in-the-people-list`, for weir. It proposes
+  `a-project-is-an-entry-of-the-people-list` and
+  `a-capture-joins-one-project-or-none`.
 
 ## What was decided
 
