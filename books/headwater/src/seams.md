@@ -37,7 +37,7 @@ same store (50).
 
 <figure class="hw">
 <div class="hw-scroll">
-<svg viewBox="0 0 800 368" role="img" aria-label="The core, which knows git and decides what is new, reaches five seams: the dependency description, the release source, the notes source, the advisory source and the store. Under each are its profiles. The first set is the watch list, npm and Python descriptions; deps.dev and GitHub releases; the GitHub release notes; OSV; and the git directory. Later profiles are Cargo, Go, mise, GitHub Actions and container images; a registry's own API and ecosyste.ms; and the changelog.">
+<svg viewBox="0 0 800 368" role="img" aria-label="The core, which knows git and decides what is new, reaches five seams: the dependency description, the release source, the notes source, the advisory source and the store. Under each are its profiles. The first set is the watch list, npm and Python descriptions; deps.dev and GitHub releases; the GitHub release notes; OSV; and headwater's store for the drive. Later profiles are Cargo, Go, mise, GitHub Actions and container images; a registry's own API and ecosyste.ms; and the changelog.">
 <defs>
 <marker id="hw-s-m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="hw-hd"/></marker>
 </defs>
@@ -85,7 +85,7 @@ same store (50).
 <rect x="640" y="140" width="144" height="212" rx="8" class="hw-bx"/>
 <text x="652" y="164" class="hw-t">store</text>
 <text x="652" y="202" class="hw-ms">B.5</text>
-<text x="652" y="230" class="hw-ma">git directory</text>
+<text x="652" y="230" class="hw-ma">the drive's store</text>
 </svg>
 </div>
 <figcaption>The core reaches everything that is not git through five seams, and a profile binds each one (51). Each column lists the first set first. A new profile changes nothing in the core: it implements its seam's contract and passes the one suite (52).</figcaption>
