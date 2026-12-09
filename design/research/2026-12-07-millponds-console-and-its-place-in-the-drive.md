@@ -469,6 +469,79 @@ priority = "normal"
 window = "0 8 * * 1"
 ```
 
+## 9. How a meeting finds its people and its project
+
+Asked on 2026-12-09: what the join is, whether it is a large body of
+code, and how a transcript is mapped to people, teams and projects.
+
+Read on main of weir (47487cc) and millpond (31bd37b), and in their
+statements, on 2026-12-09.
+
+A meeting goes through four steps. Only the second is a model's
+judgement, and millpond checks what it gives. A rule joins nothing: it
+reads the facts the first three steps give.
+
+```mermaid
+flowchart LR
+  a["1 the meeting service<br/>states attendees"] --> r["2 a reader reads<br/>the transcript"]
+  r --> j["3 the host looks up<br/>the settings"]
+  j --> p["4 a rule reads<br/>the facts"]
+```
+
+| Step | What it gives | How | State |
+|---|---|---|---|
+| 1. The adapter states | each attendee, an address where the service gives one; the meeting's length | copied from the meeting service, no judgement | decided (weir 66, 118); the meeting-file adapter is built and states neither, and no meeting service's adapter is built |
+| 2. A reader reads | for each signal: what it says, its speaker, what it is about, its owner, its due date | a session reads the transcript; millpond takes a speaker only as a name that stands in the transcript, and an `about` only from the settings' list | decided (millpond 33, 108; weir 120); millpond's tick on main starts no reader |
+| 3. The host joins | each attendee's and speaker's person, role, teams and org, and whether the org is a client | a lookup in the drive's settings: an address in a person's `addresses`, a domain in an org's `domains`, a speaker's name in a person's `names`, case evened; a value that two entries hold joins neither | built: weir `crates/weir-policy/src/people.rs`, 365 lines |
+| 3. The host joins | the meeting's project | the same lookup in four steps, the first that finds one project giving it: the repository, a title, the attendees' orgs, the attendees' projects | proposed (weir 130) |
+| 4. A rule reads | the move | the rules in order, on facts alone | built: weir `crates/weir-policy/src/policy.rs` |
+
+The join is a lookup in a small table, the way a database joins a row
+to a reference table. It needs no framework: a rules engine or a
+Datalog library would add a language to learn for a one-step lookup.
+
+**Recommendation:** keep the join as code in weir-policy, and write the
+project's four steps as a list of lookups that one function walks, so
+that each join is one line of that list. The join then stays a few
+hundred lines, each tested by the cases weir's statement already gives.
+
+Where it can fail is a name. A transcript service writes a speaker as
+it heard them, "Dana" or "Speaker 2", and a name that no person holds
+joins nobody. The signal is still taken, with no role and no project.
+So the keeper needs to see what joined nobody.
+
+**Recommendation:** the People page lists the speaker names and the
+attendee addresses of the last 30 days that joined nobody, each with
+how many signals it holds, and an action to add it to a person. A name
+that two persons hold shows there too.
+
+### Not now: a new adapter in the console
+
+Captures, Sources and Rules show any adapter: its runs, its captures
+and the facts it states, with no page of its own. People, Projects and
+Dependencies are pages of a domain, not of an adapter. A second meeting
+service adds no page, because it feeds the same people list. A new
+domain, such as support tickets and their customers, needs a page that
+Boomdrive builds.
+
+**Recommendation, when it is needed:** an adapter's declaration (weir
+11) lists the facts it states, each with a label, so that Captures can
+name its filters. An adapter adds no menu item and brings no page of
+its own.
+
+### Not now: adapters from others
+
+An adapter is a program that a host runs from its declaration (weir
+11), with the host user's rights and the secrets the declaration
+names. One written by someone else could read the host's other files
+and send them anywhere.
+
+| Risk | What the design already does | What it would take |
+|---|---|---|
+| The adapter's code reads or sends what it should not | nothing: the host trusts every adapter it runs | run each adapter in a sandbox with its own secrets and the network hosts its declaration names: a WebAssembly component, as Zed's extensions and Extism do, or a sandboxed service; pin each adapter's version by its hash |
+| What it offers carries words meant to steer an agent | a rule reads facts alone, never text (weir 125); a joined fact comes from the host alone; a reader's facts are checked against the transcript and the settings' lists | keep every agent that reads a source's text and can change code behind a person, which is the question the Inception talk holds about a failed update |
+| It states a fact that only the host should give | a fact's name gives its sort (weir 117) | check that a host refuses an offer that states a joined name, such as `speaker.role` |
+
 ## What it takes
 
 Each is proposed, for the design agent to turn into units once you
@@ -501,6 +574,10 @@ accept the claims:
   is for.
 - **the planner:** change 3.6 of the cloud's roadmap says the console's
   Captures, not Inception, shows captures and signals.
+- **weir:** the project's join as a list of lookups that one function
+  walks.
+- **boomdrive-cloud:** the People page's list of names and addresses
+  that joined nobody, with an action to add each to a person.
 - **the design agent:** the research talk on the path into Inception,
   `research--how-an-intent-enters-inception-and-which-path-it-takes`.
 
