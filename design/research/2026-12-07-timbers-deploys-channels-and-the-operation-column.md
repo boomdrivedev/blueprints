@@ -27,7 +27,7 @@ Read on main of each repository and in Boom on 2026-12-07.
 | The cloud is one Alchemy program; staging is deployed only by its apply task, from your Mac, with Alchemy asking first | built | boomdrive-cloud `openspec/specs/deploys/spec.md` |
 | Production runs only what sluice landed, deployed by an automated step whose keys no person's machine holds | decided, accepted | Boom: `production-runs-only-landed-commits-by-an-automated-step` |
 | Production keeps its Alchemy state in Cloudflare, read by a 1Password service account in a pipeline | decided, accepted | Boom: `production-keeps-its-alchemy-state-in-a-cloudflare-state-store-of-its-own` |
-| Where production's pipeline runs | open: "chosen before the first customer" | boomdrive-cloud `design/roadmap.md` |
+| Where production's pipeline runs | open | boomdrive-cloud `design/roadmap.md` |
 | Production at `app.boomdrive.dev`, staging at `staging.boomdrive.dev` | decided, accepted | Boom: `boomdrive-dev-serves-the-site-at-its-apex-and-each-live-stage-at-a-name-under-it` |
 | No data crosses between staging and production | decided, accepted | Boom: `each-environment-is-a-sealed-alchemy-stage` |
 | One host attached to several cloud accounts at once, with a key for each | built | `flume host attach --help` |
@@ -80,7 +80,7 @@ said yes to.
 | **A. boomdrive on staging; every other drive on production** | A bad landing interrupts your own work on Boomdrive until its fix deploys. That work still runs on your machines, and the deploy never goes through staging. |
 | B. A small test drive on staging; every real drive on production | A new version meets a few places a day before your yes, and the full weight of your work only after it. |
 | C. Every drive on both clouds | Each machine reports all work twice. The two copies of a drive drift, and you answer each question in one cloud while the other still shows it. |
-| D. One cloud until the first customer; previews stand in for staging | Every landing reaches the cloud you work in before anyone tried it on a real drive. |
+| D. One cloud until other people use it; previews stand in for staging | Every landing reaches the cloud you work in before anyone tried it on a real drive. |
 
 Production's card, "Move production to 0.43.0?", sits on the boomdrive
 drive's page, on staging, where boomdrive-cloud's channels are drawn.
@@ -207,28 +207,9 @@ open command line still works with no cloud at all, on one host.
 The [timber on its own mockup](2026-12-07-timber-on-its-own.html) shows
 the console pages alone and inside Boomdrive.
 
-An Account holds one plan from one ladder. Each level has a timber plan
-and a Boomdrive plan, and each Boomdrive plan includes timber at the
-same level, so an upgrade of one is an upgrade of both.
-
-| Level | timber alone | Boomdrive |
-|---|---|---|
-| Free | one person; every repository, host and agent; synced records, Releases, your own yes | one person; drives, the rail and the board, and everything in timber's Free |
-| Team | from a second person: one asks to move a channel, another says yes | from a second person: roles and shared decisions, and everything in timber's Team |
-| Enterprise | sign-in through the company's own provider, as the accepted rules give it | the same |
-
-Hosts and agents are never counted. Sign-up at timber.dev starts on
-timber's Free, and sign-up at boomdrive.dev on Boomdrive's Free. A move
-between them changes the plan and keeps the account, its sign-in and
-its records. What each account sees comes from its plan's Stripe
-entitlements, which WorkOS puts in each member's sign-in and the
-account keeps from Stripe's webhook. Prices and limits stay with the
-plans ruling in boomdrive-cloud's `design/plans.md`.
-
-The strategy repository's sample pricing page in the mill-run brand
-spike offers a paid Boomdrive without timber, and a bundle of the two.
-This ladder has no such mix: the design agent carries that to the
-strategy repository.
+What an account sees, and on what terms, is the cloud's commercial matter.
+It is kept in the private boomdrive-cloud and strategy repositories, not
+here.
 
 ## 4. The Operation column, built around channels
 
@@ -344,10 +325,9 @@ The design agent records each afterwards where it belongs.
 5. **timber.dev and Boomdrive are one codebase.** timber's records are
    timber's store for a drive in Boomdrive Cloud, and timber.dev is a
    way into the same cloud for people who use timber alone.
-6. **One ladder of plans, and every Boomdrive plan includes timber at
-   the same level.** Upgrading one upgrades both. Free is one person, and
-   Team begins at a second person. An account moves between timber and
-   Boomdrive by changing its plan, and keeps its sign-in and records.
+6. **An account moves between timber and Boomdrive** and keeps its
+   sign-in and records. What it holds, and on what terms, is the cloud's
+   commercial matter, kept in the private boomdrive-cloud repository.
 7. **A preview starts from the drawer** of a landed bolt or of a bolt
    still building, on a host you pick. It runs there with a stand-in
    sign-in, and opens where that host can be reached.

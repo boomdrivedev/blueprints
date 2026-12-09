@@ -419,8 +419,7 @@ elaboration, a planning run, a curation run or a member's own ask"
 - How a planner, crew's or Boomdrive's, carries out a rule's item
   without judging it.
 - What carries a drive's publish to another drive: timber's channel and
-  headwater's lookup, or the control plane's subscriptions, which the
-  context pack has push-based and paid.
+  headwater's lookup, or the control plane's subscriptions.
 - Two loose ends from the brief: millpond's adapter table (C.12) lacks
   the adapter timber's section 9 promises, and timber's book
   (`books/timber/src/family.md`, `open.md`) still lists Attic and the
