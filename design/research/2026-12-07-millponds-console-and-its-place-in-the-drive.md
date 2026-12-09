@@ -209,6 +209,12 @@ Two things are open:
    into Bolt plan and Construction, or how its bolts show it.
 2. **The roadmap's change 3.6** puts captures and signals in Inception,
    where this design puts them in the console's Captures.
+3. **Which of millpond's work is an intent.** Boom's accepted
+   `millpond-calls-the-work-curation-proposes-an-intent` says the word
+   item goes from millpond, and the planner's bolt
+   `millpond-calls-its-work-an-intent` renames every item. A rule's
+   release update is an item too, and the person ruled that it carries
+   no intent (section 8).
 
 ## 7. Meetings: who said it, and which project
 
@@ -421,7 +427,9 @@ chore with an intent.
 
 One thing is open: `update@1` reaches an agent when its command or the
 merge queue's gate fails (flume's statement, the update-ladder talk of
-2026-11-12). That agent works with no intent.
+2026-11-12). That agent works with no intent. The person sent this
+question to the Inception talk on 2026-12-09, with every question about
+intents.
 
 ### Up: each project's managers
 
