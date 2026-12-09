@@ -251,7 +251,7 @@ a { color:var(--ap-accent); }
 .whn span { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-1); }
 .bd-table tr.none td { background:var(--well); }
 
-/* a release fanned out, a digest's release, linked drives */
+/* a release fanned out, and a digest's release */
 .fan { display:flex; flex-direction:column; gap:2px; margin:2px 0 0 10px; padding-left:8px; border-left:2px solid var(--ap-line); }
 .fan span { font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
 .fan b { font:500 11.5px/16px var(--font-mono); color:var(--ap-fg-1); }
@@ -261,14 +261,6 @@ a { color:var(--ap-accent); }
 .rel small { font-size:11.5px; color:var(--ap-fg-3); }
 .rel p { margin:4px 0 0; font-size:13px; line-height:19px; color:var(--ap-fg-2); }
 .bd-dc.tell { border-color:var(--ap-line); margin-bottom:10px; }
-.drives { display:grid; gap:8px; margin-bottom:16px; padding:14px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
-.drives .dv { padding:8px 10px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--well); }
-.drives .dv.up { border-color:var(--ap-accent); background:var(--accent-soft); }
-.drives .dv b { display:block; font:700 14px/20px var(--font-display); color:var(--ap-fg); }
-.drives .dv small { display:block; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
-.drives .arrows { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 24px; font:500 11.5px/16px var(--font-mono); color:var(--ap-accent); }
-.drives .row { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
-@media (max-width:760px) { .drives .row { grid-template-columns:minmax(0,1fr); } }
 </style>
 </head>
 <body>
@@ -293,7 +285,6 @@ a { color:var(--ap-accent); }
       <button type="button" data-view="mrules" aria-pressed="false">acme: Rules</button>
       <button type="button" data-view="people" aria-pressed="false">acme: People and projects</button>
       <button type="button" data-view="digest" aria-pressed="false">a manager's digest</button>
-      <button type="button" data-view="linked" aria-pressed="false">drives, linked</button>
     </span>
     <span class="k">theme</span>
     <span class="seg" role="group" aria-label="Theme">
@@ -311,7 +302,7 @@ a { color:var(--ap-accent); }
       <span class="name">Boomdrive</span>
       <span class="acct" data-when="drive card">boomdrive</span>
       <span class="acct" data-when="digest">acme · signed in as Raj Patel</span>
-      <span class="acct" data-when="came one sources auto mcap mrules people linked">Charles Swanberg</span>
+      <span class="acct" data-when="came one sources auto mcap mrules people">Charles Swanberg</span>
       <span class="me">CS</span>
     </div>
 
@@ -428,7 +419,7 @@ a { color:var(--ap-accent); }
       </div>
     </div>
 
-    <div class="bd-console" data-when="came one sources auto mcap mrules people linked">
+    <div class="bd-console" data-when="came one sources auto mcap mrules people">
       <nav aria-label="Account">
         <span class="acct"><b>Charles Swanberg</b><small>boomdrive.dev</small></span>
         <a href="#">Overview</a>
@@ -879,55 +870,6 @@ domains = ["globex.com"]
 client = true</pre>
         </section>
       </main>
-
-      <!-- drives, linked: an executive's drive watching each team's drive -->
-      <main data-when="linked">
-        <div class="phx">
-          <div class="t">
-            <h1>Sources</h1>
-            <p class="lede">An executive's drive, which holds no code. Its sources are the team drives' publishes; its rules roll them up into one page a week, and drop the patches.</p>
-          </div>
-          <span class="drv">acme-exec <small>drive ▾</small></span>
-        </div>
-
-        <div class="drives" aria-label="Drives, linked">
-          <div class="dv up"><b>acme-exec</b><small>Dana Reyes · watches each team's publishes</small><small>publishes down: quarterly strategy, a client's request</small></div>
-          <div class="arrows"><span>↑ versions, with their notes</span><span>↓ strategy and requests</span></div>
-          <div class="row">
-            <div class="dv"><b>acme-web</b><small>timber publishes acme/web-app</small></div>
-            <div class="dv"><b>acme-mobile</b><small>timber publishes acme/mobile</small></div>
-            <div class="dv"><b>acme-platform</b><small>timber publishes acme/infra</small></div>
-          </div>
-        </div>
-
-        <section class="bd-csec" aria-labelledby="ls-h">
-          <div class="sh"><h2 id="ls-h">Sources<span class="cnt">3</span></h2><p class="sub">headwater reads each team drive's publishes from that drive's timber store, which the cloud syncs, under this account's grant to read it.</p></div>
-          <div class="sb flush">
-            <table class="bd-table">
-              <thead><tr><th>Source</th><th class="hide-sm">Host</th><th class="hide-sm">Schedule</th><th>Last run</th><th class="num">This week</th></tr></thead>
-              <tbody>
-                <tr><td><span class="nm">acme-web's publishes</span><small>headwater · each version of acme/web-app</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every hour</td><td><span class="bd-chip run">08:00 · ok</span></td><td class="num">3 captures</td></tr>
-                <tr><td><span class="nm">acme-mobile's publishes</span><small>headwater · each version of acme/mobile</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every hour</td><td><span class="bd-chip run">08:00 · ok</span></td><td class="num">2 captures</td></tr>
-                <tr><td><span class="nm">acme-platform's publishes</span><small>headwater · each version of acme/infra</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every hour</td><td><span class="bd-chip run">08:00 · ok</span></td><td class="num">6 captures</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="bd-csec" aria-labelledby="lr-h">
-          <div class="sh"><h2 id="lr-h">Rules<span class="cnt">2</span></h2></div>
-          <div class="sb flush">
-            <table class="bd-table">
-              <thead><tr><th>Rule</th><th>When</th><th>Move</th><th class="hide-sm">Window</th><th class="num">This week</th></tr></thead>
-              <tbody>
-                <tr><td><span class="nm">team-patches</span></td><td><span class="whn"><span>source is release</span><span>level is patch</span></span></td><td><span class="bd-chip done">drop</span><small>"patches are the teams' business"</small></td><td class="hide-sm">none</td><td class="num">6 dropped</td></tr>
-                <tr><td><span class="nm">team-releases</span></td><td><span class="whn"><span>source is release</span><span>level in minor, major</span></span></td><td><span class="bd-chip run">launches digest@1</span><small>normal · to Dana Reyes · one page across teams</small></td><td class="hide-sm">08:00 Mondays</td><td class="num">5 · 1 digest</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="foot">Each team drive decides its own work, and the executive's drive decides what a team's version means to it. The publisher states facts; the watcher's rules give the move.</div>
-        </section>
-      </main>
     </div>
   </div>
 </div>
@@ -943,7 +885,6 @@ client = true</pre>
     <li><b>Rules</b> shows each rule of the drive's policy and how its launches went. The policy lives in a file in one repository that the drive names, and a change is a chore that sluice lands.</li>
     <li><b>Meetings, in an example drive that works for clients.</b> "acme: Captures" shows who said each signal, their role from the people list, and the project its meeting joined, with project, speaker and role as filters. "acme: Rules" holds four rules in order: stand-ups dropped as they land, a client's ask on a project at urgent, a manager's or an executive's decision on a project at elevated, and owned, dated actions gathered into a digest each morning. Anything else is curation's. "acme: People and projects" shows the people list with its projects. The console joins with weir's own code, from the settings millpond recorded in its store.</li>
     <li><b>Down and up.</b> On acme's Rules, a library's release updates each repository of the drive that pins it: an advisory at high and at once, patches and minors at low every 30 minutes, a major as an agent's fix each Monday. acme's Captures shows tokio 1.43.0 launching three places, one for each repository that pins it. Up, a publish of the drive's own repository joins its project, a minor or a major goes into Monday's digest for the project's managers, and a patch is dropped as the team's own business. "a manager's digest" shows that page on Raj Patel's rail.</li>
-    <li><b>Drives, linked.</b> An executive's drive holds no code. Its sources are each team drive's publishes, which headwater reads from that drive's timber store through the cloud, and its rules give one page across teams each Monday.</li>
     <li><b>The names, kinds, dates and numbers are made up</b> for the mockup, except research@1 and chore@3, which are kinds that exist.</li>
   </ol>
 </section>
@@ -964,7 +905,7 @@ client = true</pre>
   document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
 
   const params = new URLSearchParams(location.search);
-  const views = ['drive', 'card', 'came', 'one', 'sources', 'auto', 'mcap', 'mrules', 'people', 'digest', 'linked'];
+  const views = ['drive', 'card', 'came', 'one', 'sources', 'auto', 'mcap', 'mrules', 'people', 'digest'];
   setView(views.includes(params.get('view')) ? params.get('view') : 'came');
   setTheme(params.get('theme') || '');
 </script>
