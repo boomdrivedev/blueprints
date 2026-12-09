@@ -23,12 +23,12 @@ Read on main of each repository and in Boom on 2026-12-07.
 
 | What | State | Where it was read |
 |---|---|---|
-| millpond takes each event once, keeps its raw files on the machine that took it, runs its sources on a timer, and launches what a rule matches | built: `land`, `run`, `tick`, `status` and `items` | millpond `crates/millpond/src/main.rs`, `openspec/specs/` |
+| millpond takes each event once, keeps its raw files on the machine that took it, runs its sources on a timer, and launches what a rule matches | built: `land`, `run`, `tick`, `status`, `items` and `settings` | millpond `crates/millpond/src/main.rs`, `openspec/specs/` |
 | Claude reads and sorts what came in through millpond's tools, millpond sends work to flume, and a herdr panel shows what waits | decided, not built | blueprints `design/millpond/requirements.md`, parts A.6 to A.9 and section 9; millpond's site roadmap, steps P4 to P6 |
 | millpond's README says no code exists | out of date: the code above is on main | millpond `README.md` |
-| The inbox is a shared git branch, with its settings in `.config/millpond.toml` at that branch's root | built | millpond `crates/millpond/src/settings.rs` |
-| Each source's last run, and only its last, is kept in a file on the machine that ran it, and `millpond status` reports it there | built | millpond `crates/millpond/src/state.rs` |
-| millpond keeps a store for each drive, synced through the cloud, in place of the branch: what came in, what Claude read from it, the work it became and where that work went | decided, not built | boomdrive-cloud `design/roadmap.md`, change 3.1; Boom `each-tool-keeps-its-own-store-for-each-drive`, `a-drive-copies-one-inbox-whole` |
+| The inbox is millpond's store for the drive, synced through the cloud; its settings are the newest `v1.SettingsSet`, the text whole as `millpond settings --set` recorded it, with the host and the time | built; the claim is proposed by millpond's own change | millpond `crates/millpond/src/events/v1.rs`; Boom `millponds-settings-are-the-newest-settingsset-of-its-store` |
+| Each adapter's cursor, the status of its last run and its lock stay on the host that runs it, outside the store, and `millpond status` reports them there | built; the claim is proposed by millpond's own change | millpond `crates/millpond/src/state.rs`; Boom `millponds-raw-bank-and-each-adapters-state-stay-on-their-host` |
+| Version 1 of millpond's store schema: a capture taken, captures imported, an item closed or sent, a send read or landed, and settings set; no event for a run | built | millpond `crates/millpond/src/events/mod.rs` |
 | The page shows the drive's inbox under Inception, and your answers go into millpond's store | decided, not built | boomdrive-cloud `design/roadmap.md`, changes 3.6 and 3.7; `design/from-crew-to-boomdrive.html`, the update path |
 | The Inception column is on the board, with nothing in it | built | boomdrive-cloud `packages/ui/src/components/board.tsx` |
 | What millpond launches by itself shows in Operation's updates panel and asks you nothing | decided, accepted | Boom `millponds-rules-launch-through-flume-and-the-board-shows-the-update-ladder`; the panel is section 08 of `design/research/2026-11-11-update-ladder.html` |
@@ -84,7 +84,7 @@ in the drive's drawer, where the rail's answers are given.
 |---|---|
 | **Captures** | Each capture, newest first: its event's time, its source, its title, and its signals with the move each took. Filters by source and by move: unmoved, proposed, rule, attached, dropped and unread. A capture opens to its signals with their quotes, the facts read from it such as a version or a meeting's attendees, the host and path of its raw material, and its lineage. |
 | **Sources** | Each source: what it listens to, its host, its schedule, its last run and whether it failed, its captures this week, and its last runs. The cloud's own words, from the palette and channels, show as a source with no host. |
-| **Rules** | Each rule of the drive's policy: what it matches, the kind it launches and in which repository, its window, and this week's count of launches, those that landed with no agent, those an agent stepped into, and those that wait on a person. It links to the file that holds the policy, and "Change" raises a chore on the rail. |
+| **Rules** | Each rule of the drive's policy: what it matches, the kind it launches and in which repository, its window, and this week's count of launches, those that landed with no agent, those an agent stepped into, and those that wait on a person. It shows the host that recorded the settings and when, and the command that records new ones. |
 
 | Option | What it costs |
 |---|---|
@@ -97,36 +97,35 @@ beside Machines and Repositories, and leaves the drive's page as it is.
 
 ## 3. The runs the Sources page shows
 
-The Sources page needs each source's runs, and the cloud holds none of
-them: millpond keeps only the last run, in a file on the machine that
-ran it.
+The Sources page needs each source's runs. The cloud holds none of
+them: a host keeps each adapter's last status in a file of its own, and
+version 1 of millpond's store schema has no event for a run.
 
 | Option | What it costs |
 |---|---|
-| **A. The end of each run is a record in millpond's store for the drive**: when it ran, on which machine, how many events it offered, how many were new, and, for a failure, its last lines with every secret taken out | A source that runs every 30 minutes adds 48 records a day. The machine's own file stays, for `millpond status` without the cloud. |
+| **A. The end of each run is a `v2.RunEnded` event in millpond's store, which version 2 of its schema adds**: the adapter, the host, the run's times, the counts of offers taken and held, how it ended, and a failure's last lines with every secret taken out | A source that runs every 30 minutes adds 48 events a day. The cloud speaks version 2 before millpond offers it. The host keeps its cursor, status and lock for `millpond status`. |
 | B. flume's link from each machine to the cloud carries millpond's last run | One tool carrying another's records, which the accepted rule of a store for each tool forbids. |
 | C. Sources shows only what each source brought in, and no runs | A source that has stopped shows only as silence. |
 
-**Recommendation: A.** It joins change 3.1, which builds the store.
+**Recommendation: A.** millpond's own change keeps an adapter's state
+on its host because no reader off the host read it. The console is
+such a reader, so the end of each run becomes an event too, and that
+change's claim takes a new version saying so.
 
-## 4. Where the settings live once the inbox is a store
+## 4. Where the settings live
 
-Today the settings file sits at the root of the inbox's branch. Once
-millpond keeps a store for each drive in place of the branch, that file
-has no branch to sit on.
+A drive's settings are the newest `SettingsSet` of millpond's store:
+the text whole, as `millpond settings --set` recorded it on a host,
+with the host and the time. millpond refuses settings that do not read,
+naming the field. Every host of the drive reads the same settings, with
+the inbox.
 
-| Option | What it costs |
-|---|---|
-| **A. A file in one repository the drive names for it**, changed by a chore that sluice merges | Each drive names that repository once. A change waits for its checks. |
-| B. Records in millpond's store, changed from the console | A change runs with no review and no checks, and a fleet that writes settings by Nix gets a second writer beside it. |
-| C. The policy machine's own settings | One drive's settings live on one machine, and move when that machine changes. |
-
-**Recommendation: A.** A setting that launches agents is reviewed and
-checked like any other change, and the Rules page links to it. The
-file keeps the shape millpond reads today:
+The console's Rules and People and projects pages read the same event.
+Each shows the host that recorded the settings and when, and the
+command that records new ones. The settings' text, as the mockup draws
+it, holds the sources, the people list and the policy:
 
 ```toml
-# .config/millpond.toml, in the repository the drive names for its inbox
 [adapters.releases]           # headwater's releases of what the drive's repositories pin
 host = "deneb"
 schedule = "*/30 * * * *"     # every 30 minutes
@@ -146,6 +145,9 @@ priority = "normal"
 window = "*/10 * * * *"       # gathers what matched in 10 minutes into one launch
 ```
 
+A setting that launches agents changes with no review and no checks
+beyond millpond's reading of it. The record of who recorded each
+version, and when, is the store's.
 
 ## 5. A proposed intent's card: what the signals become, and how to work them
 
@@ -346,12 +348,12 @@ cloud, and weir's code to join them.
 
 | Option | What it costs |
 |---|---|
-| **A. millpond records each version of the settings it reads in its store; the console joins with weir's own code, built for the cloud** | The settings, names and addresses among them, sync to the cloud with the inbox. weir's code builds for a second target. |
+| **A. The console reads the newest `SettingsSet` of millpond's store, and joins with weir's own code, built for the cloud** | The settings, names and addresses among them, sync to the cloud with the inbox. weir's code builds for a second target. |
 | B. millpond writes each signal's joined facts with it | Breaks the accepted rule that a joined fact is in no record; a change to the people list would not reach a signal already written. |
 | C. The page joins in its own code | A second reader of the people list, which an accepted weir rule forbids. |
 
 **Recommendation: A.** The Rules and "People and projects" pages read
-the same recorded settings.
+the same `SettingsSet`.
 
 ## 8. Releases, down to each pin and up to each manager
 
@@ -465,14 +467,12 @@ accept the claims:
 - **boomdrive-cloud:** a proposed intent's card that names its route,
   the drawer to change it, and the rail's line for a source whose run
   failed.
-- **millpond:** the end of each run as a record in its store for the
-  drive, and its policy read from a file in the repository a drive
-  names, inside the roadmap's change 3.1.
+- **millpond:** version 2 of its store's schema, with `v2.RunEnded` at
+  the end of each run.
 - **millpond:** its README brought up to what main holds.
 - **weir:** `[[project]]` in the people list, a person's `projects`,
   and the joined facts `project`, `project.org` and `project.client`.
-- **millpond:** each version of the settings it reads, recorded in its
-  store, and a reader's `about` checked against the projects too.
+- **millpond:** a reader's `about` checked against the projects too.
 - **boomdrive-cloud:** the People and projects page, the project,
   speaker and role filters, and weir's join built for the cloud.
 - **headwater:** one capture for each release across the drive's
@@ -504,10 +504,11 @@ Four narratives hold the claims, each one batch for one accept:
   `a-curation-run-opens-no-intent-and-starts-no-work` and
   `a-chore-with-no-bolt-is-proposed-on-its-repository`.
 - `millponds-runs-and-settings-for-a-drive`, for millpond. It proposes
-  `millpond-records-the-end-of-each-run-in-its-store`,
-  `a-drives-millpond-settings-live-in-a-repository-the-drive-names`,
-  `millpond-records-each-version-of-its-settings-in-its-store` and
-  `a-readers-about-names-a-team-a-repository-or-a-project`.
+  `millpond-records-the-end-of-each-run-in-its-store` and
+  `a-readers-about-names-a-team-a-repository-or-a-project`, and holds
+  millpond's own `millponds-settings-are-the-newest-settingsset-of-its-store`
+  and a new version of its
+  `millponds-raw-bank-and-each-adapters-state-stay-on-their-host`.
 - `a-meetings-project-in-the-people-list`, for weir. It proposes
   `a-project-is-an-entry-of-the-people-list` and
   `a-capture-joins-one-project-or-none`, and a new version of
@@ -536,5 +537,6 @@ accept.
    an elaboration, such as a mockup, or a chore.** Section 5 gives the
    design, and its recommendation is in Boom as a proposed decision.
 3. **The mockup is the design of the console's Inbox section and of the
-   proposed intent's card.** Its sections 3 and 4, the runs and where
-   the policy lives, are in Boom as proposed decisions.
+   proposed intent's card.** Its section 3, the runs, is in Boom as a
+   proposed decision. Its settings are the newest `SettingsSet`, as
+   millpond's own change proposes.

@@ -598,7 +598,7 @@ eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
         </div>
 
         <section class="bd-csec" aria-labelledby="au-h">
-          <div class="sh"><h2 id="au-h">Rules<span class="cnt">4</span></h2><span class="sa"><a class="bd-btn" href="#">Change</a></span><p class="sub">Read from <code>.config/millpond.toml</code> in boomdrivedev/boomdrive. Change raises a chore on the drive's rail, and a change holds once sluice lands it.</p></div>
+          <div class="sh"><h2 id="au-h">Rules<span class="cnt">4</span></h2><span class="sa"><a class="bd-btn" href="#">Settings text</a></span><p class="sub">From the drive's settings, recorded by deneb on 8 December at 09:12. New settings are recorded on a host with <code>millpond settings --set</code>.</p></div>
           <div class="sb flush">
             <table class="bd-table">
               <thead><tr><th>Rule</th><th class="hide-sm">Launches</th><th class="hide-sm">Window</th><th class="num">Launched</th><th class="num">No agent</th><th class="num">Agent</th><th class="num">Waits</th></tr></thead>
@@ -665,7 +665,7 @@ eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
         </div>
 
         <section class="bd-csec" aria-labelledby="rr-h">
-          <div class="sh"><h2 id="rr-h">Releases<span class="cnt">5 rules</span></h2><span class="sa"><a class="bd-btn" href="#">Change</a></span><p class="sub">Down: a library's release updates each repository of the drive that pins it. Up: what the drive's own repositories publish rolls up to each project's managers.</p></div>
+          <div class="sh"><h2 id="rr-h">Releases<span class="cnt">5 rules</span></h2><span class="sa"><a class="bd-btn" href="#">Settings text</a></span><p class="sub">Down: a library's release updates each repository of the drive that pins it. Up: what the drive's own repositories publish rolls up to each project's managers.</p></div>
           <div class="sb flush">
             <table class="bd-table">
               <thead><tr><th>Rule</th><th>When</th><th>Move</th><th class="hide-sm">Window</th><th class="num">This week</th></tr></thead>
@@ -682,7 +682,7 @@ eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
         </section>
 
         <section class="bd-csec" aria-labelledby="mr-h">
-          <div class="sh"><h2 id="mr-h">Meetings<span class="cnt">4 rules</span></h2><span class="sa"><a class="bd-btn" href="#">Change</a></span><p class="sub">Read from <code>.config/millpond.toml</code> in acme/handbook. Releases' rules sit above these, as on the boomdrive drive.</p></div>
+          <div class="sh"><h2 id="mr-h">Meetings<span class="cnt">4 rules</span></h2><p class="sub">From the drive's settings, recorded by deneb on 8 December at 09:12. New settings are recorded on a host with <code>millpond settings --set</code>.</p></div>
           <div class="sb flush">
             <table class="bd-table">
               <thead><tr><th>Rule</th><th>When</th><th>Move</th><th class="hide-sm">Window</th><th class="num">This week</th></tr></thead>
@@ -699,7 +699,7 @@ eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
         </section>
 
         <section class="bd-csec" aria-labelledby="mt-h">
-          <div class="sh"><h2 id="mt-h">The same rules, as the file holds them</h2></div>
+          <div class="sh"><h2 id="mt-h">The same rules, as the settings hold them</h2></div>
           <pre class="printed">[[rules]]
 name = "advisory"
 when = { all = [{ fact = "advisory", exists = true }, { fact = "pinned_by", exists = true }] }
@@ -839,11 +839,11 @@ window = "0 8 * * 1-5"</pre>
               </tbody>
             </table>
           </div>
-          <div class="foot">Read from <code>.config/millpond.toml</code> in acme/handbook, as millpond recorded its last version in its store. A change is a chore on the drive's rail.</div>
+          <div class="foot">From the drive's settings, the newest that millpond recorded in its store: by deneb on 8 December at 09:12. New settings are recorded on a host with <code>millpond settings --set</code>.</div>
         </section>
 
         <section class="bd-csec" aria-labelledby="pt-h">
-          <div class="sh"><h2 id="pt-h">As the file holds them</h2></div>
+          <div class="sh"><h2 id="pt-h">As the settings hold them</h2></div>
           <pre class="printed">[about] # what a reader's about picks from, with each project's name
 teams = ["web", "platform"]
 repositories = ["acme/web-app", "acme/infra", "acme/platform-tools"]
@@ -882,7 +882,7 @@ client = true</pre>
     <li><b>The console's Inbox reads the same inbox in detail.</b> It sits between Repositories and Releases, with a drive picker, since each drive has one inbox. It answers nothing: each capture has "Open on the drive", and the answer is given there.</li>
     <li><b>Captures</b> lists each event with its signals and their moves, including what a rule launched, what was attached or dropped, and what no host could read. A capture opens to its signals, its facts, where its raw material lies, and its lineage.</li>
     <li><b>Sources</b> shows each source's host, schedule and last runs, with what a failed run printed. millpond records each run's end in its store for the drive.</li>
-    <li><b>Rules</b> shows each rule of the drive's policy and how its launches went. The policy lives in a file in one repository that the drive names, and a change is a chore that sluice lands.</li>
+    <li><b>Rules</b> shows each rule of the drive's policy and how its launches went. The policy is part of the drive's settings, the newest that millpond recorded in its store, shown with the host that recorded it and when.</li>
     <li><b>Meetings, in an example drive that works for clients.</b> "acme: Captures" shows who said each signal, their role from the people list, and the project its meeting joined, with project, speaker and role as filters. "acme: Rules" holds four rules in order: stand-ups dropped as they land, a client's ask on a project at urgent, a manager's or an executive's decision on a project at elevated, and owned, dated actions gathered into a digest each morning. Anything else is curation's. "acme: People and projects" shows the people list with its projects. The console joins with weir's own code, from the settings millpond recorded in its store.</li>
     <li><b>Down and up.</b> On acme's Rules, a library's release updates each repository of the drive that pins it: an advisory at high and at once, patches and minors at low every 30 minutes, a major as an agent's fix each Monday. acme's Captures shows tokio 1.43.0 launching three places, one for each repository that pins it. Up, a publish of the drive's own repository joins its project, a minor or a major goes into Monday's digest for the project's managers, and a patch is dropped as the team's own business. "a manager's digest" shows that page on Raj Patel's rail.</li>
     <li><b>The names, kinds, dates and numbers are made up</b> for the mockup, except research@1 and chore@3, which are kinds that exist.</li>
