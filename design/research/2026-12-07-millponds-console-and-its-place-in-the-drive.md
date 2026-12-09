@@ -514,7 +514,7 @@ accept the claims:
 
 ## In Boom
 
-Three narratives hold the claims, each one batch for one accept:
+Four narratives hold the claims, each one batch for one accept:
 
 - `the-drives-inbox-on-its-page-and-in-the-console`, for
   boomdrive-cloud. It proposes
@@ -532,7 +532,19 @@ Three narratives hold the claims, each one batch for one accept:
   `a-readers-about-names-a-team-a-repository-or-a-project`.
 - `a-meetings-project-in-the-people-list`, for weir. It proposes
   `a-project-is-an-entry-of-the-people-list` and
-  `a-capture-joins-one-project-or-none`.
+  `a-capture-joins-one-project-or-none`, and a new version of
+  `a-rule-reads-facts-and-age-alone-and-its-keeper-sets-its-outcome`.
+- `a-release-goes-down-to-each-pin-and-up-to-each-manager`, for the
+  whole system. It proposes
+  `a-releases-capture-names-each-repository-of-the-drive-that-pins-it`
+  for headwater, `a-rule-aims-its-move-at-what-a-fact-names` for weir,
+  `a-rules-item-sends-a-place-to-each-repository-that-pins-its-releases`
+  for millpond, `a-digest-kind-writes-one-page-from-a-windows-releases`
+  for Boomdrive's kinds,
+  `a-digest-reaches-each-person-it-is-for-as-a-card` for
+  boomdrive-cloud, and
+  `a-drive-reads-another-drives-publishes-through-headwater` for
+  headwater and boomdrive-cloud.
 
 ## What was decided
 
