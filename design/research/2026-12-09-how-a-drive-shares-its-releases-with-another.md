@@ -52,7 +52,11 @@ repository's statements, and in Boom.
 |---|---|---|
 | A release reaches a machine through each repository that pins it, each moving its pin only once its own checks pass with the release | decided, accepted | Boom: `a-host-takes-a-release-only-through-each-pin-that-gated-it` |
 | The watcher sees a release, the drive's policy starts an update run, sluice merges the pin, CI publishes the next release; "a rule in one drive can watch a release of another drive's repository, as afterthought's rule watches crew's releases" | decided, accepted | Boom: the narrative `how-a-set-release-reaches-each-host` |
-| A channel's history lives only in timber's records for the publishing drive, which sync through that drive's cloud | decided | timber's statement, C.13 (`design/timber/requirements.md`) |
+| The family's tools reach machines as git release tags pinned in each flake, with their built files from the family's Nix cache; no repository of the family publishes through timber or has a timber policy | built | boomdrive `flake.nix`; crew `flake.nix`; no `.config/timber.toml` on main of flume, crew, boomdrive, headwater, weir or timber |
+| A channel's history lives only in timber's records for the publishing drive, which sync through that drive's cloud | decided, not built: timber keeps a channel's history in git or in the registry today, and the move to the drive's records is on its roadmap | timber's statement, C.13 (`design/timber/requirements.md`); timber `crates/timber/src/profiles/ledger/` |
+| timber reads a channel from the registry: the name that points at its version, then each signed move back to the first | built, for a repository's own channels | timber `crates/timber/src/profiles/ledger/store/mod.rs` |
+| One registry holds the family's packages, public for the tools and private for swancloud, and a reader finds a package by its name and version alone | decided | timber record 0040 (in timber's git history; its records are in Boom now) |
+| A machine names the other signers it trusts, one key each, in its timber settings | built | timber `openspec/specs/host-bindings/spec.md` |
 | Every move of a channel is signed by whoever made it: CI for beta, your passkey for stable | decided | timber's statement, 32 and 97 |
 | Each signed move is also attached to the version in the publisher's registry, and travels with the version wherever it is copied | decided | timber's statement, 39, 103 and C.14 |
 | A repository that reads another's versions reads them from the registry, and reaches no repository but its own | decided | timber's statement, 113 |
@@ -70,7 +74,14 @@ repository's statements, and in Boom.
 So the built path works across two drives only on a machine that keeps
 a checkout of the publisher's repository in the publisher's drive.
 deneb does, because it serves every drive. A Willdan machine, or a CI
-job, does not.
+job, does not. And no beta or stable exists yet for the family's tools:
+a release is a git tag, and the watcher reads it as it reads any
+project's tags.
+
+Once the channel's history moves into the drive's records, as decided,
+the registry is the one place outside the drive that still holds every
+signed move. timber already reads a channel there for the repository's
+own channels.
 
 ## Four ways to carry a release across
 
@@ -109,9 +120,10 @@ Why A:
 - It is the only way that works for every drive: the same account or
   another, staging or production, Boomdrive Cloud or a person's laptop
   with no cloud.
-- timber already writes everything it reads. Each move is signed by the
-  person or the job that made it and attached to the version in the
-  registry.
+- timber already writes everything it reads, and already reads a
+  channel from the registry for its own repository. The person or the
+  job that made each move signs it, and timber attaches it to the
+  version in the registry.
 - No signature that the watching side does not check moves its pin. A
   registry that answered an old version, or a version nobody said yes
   to, is refused, because the move to it carries no signature from a
@@ -138,9 +150,8 @@ kinds = ["promotion"]
 approvers = ["chuck"]
 ```
 
-The watching repository names what it watches, the channel it follows,
-and whom it trusts to move that channel. The first half is the
-watcher's file as it is built today; the second half is new.
+The watching repository names what it watches and the channel it
+follows, in the watcher's file as it is built today:
 
 ```toml
 # swancloud/.config/headwater.toml
@@ -150,11 +161,20 @@ release_lookups = ["timber", "github-releases"]
 [[timber]]
 prefixes = ["pkg:github/boomdrivedev/"]
 channel = "stable"
+```
 
-# new: the publisher's signers this repository trusts for each move
-[[timber.trust]]
-prefixes = ["pkg:github/boomdrivedev/"]
-signers = { ci = "kms:arn:aws:kms:us-east-1:<account>:key/<id>", chuck = "ssh-ed25519 AAAA… chuck" }
+It names whom it trusts to move another repository's channels in its
+own timber policy, so the trust travels with the repository to every
+machine and CI job that checks it out. The table is new; each line
+takes the form a machine's trust table already takes, one key per
+signer.
+
+```toml
+# swancloud/.config/timber.toml
+# new: whose signed moves count in the boomdrivedev repositories' channels
+[follows."boomdrivedev/*"]
+ci    = "arn:aws:kms:us-east-1:<account>:key/<id>"
+chuck = "ssh-ed25519 AAAA… chuck"
 ```
 
 Once timber signs with GitHub's own identity for a CI job, the trust
@@ -206,21 +226,25 @@ release, and each drive's own policy still decides.
 
 Each is proposed, for the design agent to turn into records and units:
 
+- **the boomdrive drive's repositories, first:** each tool publishes
+  through timber from its CI on main, with a timber policy naming its
+  signers and who says yes to stable. Until then a release is a git tag,
+  and no drive has a stable to follow.
 - **timber:** a reader outside the publishing drive reads a channel from
-  the publisher's registry: the version the channel names and the signed
-  moves attached there, each checked against the signers the reader
-  trusts. It never goes back past a move it has already read unless a
-  newer signed move says so, and it says when it read. This amends
-  timber's statement at 60, beside 103 and 113.
-- **headwater:** its timber lookup reads that way for a repository of
-  another drive, with the trust table; it reports a move of the channel
-  behind the pin; section 10's question closes on this page.
-- **the boomdrive drive's repositories:** a timber policy in each that
-  publishes, naming its signers and who says yes to stable. No
-  repository of the family has one yet (read on 2026-12-07).
-- **afterthought, willdan and madswan:** the watcher's file in each
-  repository that pins the family's tools, following stable and naming
-  the boomdrive drive's signers.
+  the publisher's registry, as timber already reads its own: the
+  version the channel names and the signed moves attached there, each
+  checked against the signers the reader's policy trusts for that
+  repository. It never goes back past a move it has already read unless
+  a newer signed move says so, and it says when it read. This amends
+  timber's statement at 60, beside 103 and 113, and adds the trust table
+  to the policy file.
+- **headwater:** its timber lookup asks timber that read for a
+  repository of another drive, on any machine or CI job, with no
+  checkout of the publisher; it reports a move of the channel behind the
+  pin; section 10's question closes on this page.
+- **afterthought, willdan and madswan:** the watcher's file and the
+  trust table in each repository that pins the family's tools,
+  following stable.
 
 ## What was decided
 
