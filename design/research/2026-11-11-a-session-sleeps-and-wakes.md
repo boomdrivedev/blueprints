@@ -434,7 +434,7 @@ the move stays open.
   own settings, MCP servers among them where the program takes them so,
   reach it by a file in the place's own folder (196).
 - **Boomdrive's board has four fixed columns.** Inception, Bolt plan,
-  Construction and Operation, for every customer, which a member may
+  Construction and Operation, for every account, which a member may
   filter, colour or group and never add to or rename (boomdrive-cloud
   core.76, record 0034).
 - **The cloud keeps no code, and its dispatch agent is its own
