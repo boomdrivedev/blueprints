@@ -583,7 +583,8 @@ accept the claims:
 
 ## In Boom
 
-Four narratives hold the claims, each one batch for one accept:
+Four narratives hold the claims. The person accepted all four, with every
+claim they include, on 2026-12-09 in one entry, 3876:
 
 - `the-drives-inbox-on-its-page-and-in-the-console`, for
   boomdrive-cloud. It proposes
@@ -615,8 +616,9 @@ Four narratives hold the claims, each one batch for one accept:
 ## What was decided
 
 Each decision below is the person's, made in this talk from 2026-12-07
-to 2026-12-09. The claims that hold them wait in Boom for the person's
-accept.
+to 2026-12-09. The claims that hold items 1 to 3 are accepted in Boom.
+Items 5 and 6 wait for the Inception talk, with every question about
+intents.
 
 1. **The account's console holds a section for a drive's inbox and its
    sources, read in detail; the rail and the board stay the daily
