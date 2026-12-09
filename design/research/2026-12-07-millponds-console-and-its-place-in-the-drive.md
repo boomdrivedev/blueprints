@@ -280,7 +280,7 @@ flowchart LR
 
 | Option | What it costs |
 |---|---|
-| **A. A project is an entry of the people list.** A meeting joins it from its title, its attendees' orgs or the projects its attendees name, as it lands | One more table in the settings for the keeper to keep. A meeting that two projects could claim joins neither. |
+| **A. A project is an entry of the drive's settings, beside the people list.** A meeting joins it from its title, its attendees' orgs or the projects its attendees name, as it lands | One more table in the settings for the keeper to keep. A meeting that two projects could claim joins neither. |
 | B. A reader picks the project from the drive's projects, as it picks `about` | Every project rule waits for a reading, and a model guesses what the settings could look up. |
 | C. A project is a repository or a team, which `about` already names | A client's project across two repositories, or one with no repository yet, has no name. |
 
@@ -447,7 +447,7 @@ project's managers, and drops its patches.
 
 | Option | What it costs |
 |---|---|
-| **A. A rule aims at the persons a joined fact names: `to = "project.managers"`** | The keeper writes one rule for every project. The project's managers are kept in the people list. |
+| **A. A rule aims at the persons a joined fact names: `to = "project.managers"`** | The keeper writes one rule for every project. The project's managers are persons of the people list. |
 | B. A rule for each manager, naming the person | A rule to change each time a project changes hands. |
 | C. Curation proposes each week's rollup | A model judges each week what a written rule decides. |
 
@@ -489,7 +489,8 @@ accept the claims:
 - **millpond:** version 2 of its store's schema, with `v2.RunEnded` at
   the end of each run.
 - **millpond:** its README brought up to what main holds.
-- **weir:** `[[project]]` in the people list, a person's `projects`,
+- **weir:** `[[project]]` in the drive's settings, beside the people
+  list, a person's `projects`,
   and the joined facts `project`, `project.org` and `project.client`.
 - **millpond:** a reader's `about` checked against the projects too.
 - **boomdrive-cloud:** the Projects, People and Dependencies pages,
@@ -531,8 +532,8 @@ Four narratives hold the claims, each one batch for one accept:
   millpond's own `millponds-settings-are-the-newest-settingsset-of-its-store`
   and a new version of its
   `millponds-raw-bank-and-each-adapters-state-stay-on-their-host`.
-- `a-meetings-project-in-the-people-list`, for weir. It proposes
-  `a-project-is-an-entry-of-the-people-list` and
+- `a-project-in-the-drives-settings`, for weir. It proposes
+  `a-project-is-an-entry-of-the-drives-settings` and
   `a-capture-joins-one-project-or-none`, and a new version of
   `a-rule-reads-facts-and-age-alone-and-its-keeper-sets-its-outcome`.
 - `a-release-goes-down-to-each-pin-and-up-to-each-manager`, for the
