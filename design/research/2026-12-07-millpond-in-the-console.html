@@ -263,14 +263,16 @@ a { color:var(--ap-accent); }
 .bd-dc.tell { border-color:var(--ap-line); margin-bottom:10px; }
 
 .bd-console nav .sub2 { display:block; margin:8px 10px 2px 22px; font:500 9.5px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-4); }
+
+.dp .beyond { margin:6px 2px; font-size:11.5px; line-height:16px; color:var(--ap-fg-4); }
 </style>
 </head>
 <body>
 
 <header class="intro">
   <h1>millpond in the console, and on the drive's page</h1>
-  <p>A rough mockup for the research talk on millpond's place in the drive. The drive's page stays the daily view: the rail asks, and Inception draws each intent as a thread with its elaborations as beads. A proposed intent's card answers what it is and how to work it at once: an elaboration of a kind, or a chore. The account's console gains an Inbox section, where you read a drive's inbox in detail: its captures and their signals, its sources and their runs, and its rules. Both read millpond's store for the drive.</p>
-  <p class="cite">rests on the-lineage · a-drive-copies-one-inbox-whole · each-sorts-form-is-fixed · what-a-member-makes-is-approved-by-their-act · an-intent-has-at-most-one-elaboration-awaiting-approval · the-console-answers-no-decision · millponds-rules-launch-through-flume-and-the-board-shows-the-update-ladder · an-unreadable-capture-is-an-attention-line · the design system's Console, Section, DataTable and DecisionCard · beside: 2026-12-07-millponds-console-and-its-place-in-the-drive.md</p>
+  <p>A rough mockup for the research talk on millpond's place in the drive. The drive's page stays the daily view: the rail shows what fails in the inbox, Operation what its rules launched, and the head of Inception counts what is still unmoved. The account's console gains an Inbox section, where you read a drive's inbox in detail: its captures and their signals, its sources and their runs, and its rules. Both read millpond's store for the drive.</p>
+  <p class="cite">rests on a-drive-copies-one-inbox-whole · the-console-answers-no-decision · millponds-rules-launch-through-flume-and-the-board-shows-the-update-ladder · an-unreadable-capture-is-an-attention-line · the design system's Console, Section, DataTable and DecisionCard · beside: 2026-12-07-millponds-console-and-its-place-in-the-drive.md</p>
 </header>
 
 <div class="ctl">
@@ -278,7 +280,6 @@ a { color:var(--ap-accent); }
     <span class="k">show</span>
     <span class="seg" role="group" aria-label="What the mockup shows">
       <button type="button" data-view="drive" aria-pressed="false">the drive's page</button>
-      <button type="button" data-view="card" aria-pressed="false">a proposed intent</button>
       <button type="button" data-view="came" aria-pressed="true">Captures</button>
       <button type="button" data-view="one" aria-pressed="false">one capture</button>
       <button type="button" data-view="sources" aria-pressed="false">Sources</button>
@@ -304,7 +305,7 @@ a { color:var(--ap-accent); }
     <div class="bd-top">
       <span class="mk" aria-hidden="true"></span>
       <span class="name">Boomdrive</span>
-      <span class="acct" data-when="drive card">boomdrive</span>
+      <span class="acct" data-when="drive">boomdrive</span>
       <span class="acct" data-when="digest">acme · signed in as Raj Patel</span>
       <span class="acct" data-when="came one sources auto mcap mrules people ppl deps">Charles Swanberg</span>
       <span class="me">CS</span>
@@ -313,80 +314,20 @@ a { color:var(--ap-accent); }
     <!-- the drive's page, cut down to the rail and the board -->
     <div class="dp" data-when="drive">
       <aside class="rail" aria-label="Waiting on you">
-        <span class="k">waiting on you · 3</span>
-        <div class="bd-dc">
-          <div class="h"><span class="n">525</span><span>intent proposed · curation</span></div>
-          <div class="title">The console shows each source's runs</div>
-          <div class="tail">2 signals: the palette, Weekly with Amy</div>
-          <div class="via">work it as <b>mockup@1</b>, an elaboration · boomdrive-cloud</div>
-          <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><button type="button" class="bd-btn" data-go="card">route <span class="bd-key">r</span></button><span class="bd-btn">split <span class="bd-key">s</span></span><span class="bd-btn">drop <span class="bd-key">d</span></span></div>
-        </div>
-        <div class="bd-dc">
-          <div class="h"><span class="n">526</span><span>intent proposed · curation</span></div>
-          <div class="title">millpond's README says what main holds</div>
-          <div class="tail">1 signal: a research talk's finding</div>
-          <div class="via">work it as <b>chore@3</b> on millpond · no elaboration</div>
-          <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><span class="bd-btn">route <span class="bd-key">r</span></span><span class="bd-btn">drop <span class="bd-key">d</span></span></div>
-        </div>
+        <span class="k">from the inbox · 1</span>
         <div class="att"><b>Source meetings, Zoom failed on vega.</b> Its run at 08:00 failed: the Zoom sign-in expired. Sign in again on vega.</div>
       </aside>
       <div class="board">
         <div class="col">
           <h3>Inception</h3>
           <a class="inboxlink" href="#" data-go="came">Inbox · 6 unmoved <span>↗</span></a>
-          <div class="thread"><b>Pending You cards carry the exact words</b><small>intent 517 · 3 signals</small>
-            <div class="bead done">research@1 · claims accepted</div>
-            <div class="bead">mockup@1 · working</div>
-          </div>
-          <div class="thread"><b>flume's held stages</b><small>intent 509 · 4 signals</small>
-            <div class="bead wait">research@1 · 5 claims wait on you</div>
-          </div>
+          <p class="beyond">What Inception draws below its count is the subject of its own talk.</p>
         </div>
-        <div class="col faint"><h3>Bolt plan</h3><div class="card"><b>timber's store for each drive</b><small>intent 488 · 3 units</small></div></div>
-        <div class="col faint"><h3>Construction</h3><div class="card"><b>The account's records become plain tables</b><small>unit 2 of 3</small></div></div>
+        <div class="col faint"><h3>Bolt plan</h3></div>
+        <div class="col faint"><h3>Construction</h3></div>
         <div class="col faint"><h3>Operation</h3><div class="card"><b>Updates this week</b><small>14 launched by rules · 12 landed with no agent</small></div></div>
       </div>
     </div>
-
-    <!-- a proposed intent, opened in the drawer -->
-    <div class="drawer" data-when="card">
-      <div class="under" aria-hidden="true"><div class="bd-dc"><div class="h"><span class="n">525</span><span>intent proposed</span></div><div class="title">The console shows each source's runs</div></div></div>
-      <div class="sheet">
-        <h1>The console shows each source's runs</h1>
-        <p class="lede">Intent 525 · proposed by curation at 13:31 · repository boomdrive-cloud</p>
-
-        <section class="bd-csec" aria-labelledby="sig-h">
-          <div class="sh"><h2 id="sig-h">Signals<span class="cnt">2</span></h2><p class="sub">Each one opens its capture at that signal.</p></div>
-          <div class="q">
-            <blockquote>the console should show each source's runs</blockquote>
-            <div class="meta"><span>you · the palette · 12:48</span></div>
-          </div>
-          <div class="q">
-            <blockquote>I want to see when a meeting source stopped, without waiting for nothing to come in.</blockquote>
-            <div class="meta"><span>you · Weekly with Amy · line 92</span></div>
-          </div>
-        </section>
-
-        <section class="bd-csec you" aria-labelledby="rt-h">
-          <div class="sh"><h2 id="rt-h">How to work it</h2><p class="sub">Curation proposes one. The kinds are those that take an intent and that a host of this drive holds.</p></div>
-          <div class="sb">
-            <div class="route" role="radiogroup" aria-label="How to work it">
-              <span class="k">an elaboration: proposes claims to Boom</span>
-              <label class="on"><span class="dot"></span><span><b>mockup@1</b> · curation's proposal<small>makes a page you open and try, then proposes its claims</small></span></label>
-              <label><span class="dot"></span><span><b>research@1</b><small>a talk with you, ended when you say it is done</small></span></label>
-              <label><span class="dot"></span><span><b>explore@1</b><small>reads and writes what it finds, then ends itself</small></span></label>
-              <span class="k">a chore: lands with no elaboration and no plan</span>
-              <label><span class="dot"></span><span><b>chore@3</b> on boomdrive-cloud ▾<small>a change that needs no design, landed by sluice</small></span></label>
-              <span class="k">another intent</span>
-              <label><span class="dot"></span><span><b>add its signals to an open intent</b> ▾<small>intent 517 · Pending You cards carry the exact words</small></span></label>
-            </div>
-            <div class="acts" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px"><span class="bd-btn yes">yes, as mockup@1 <span class="bd-key">y</span></span><span class="bd-btn">split <span class="bd-key">s</span></span><span class="bd-btn">drop <span class="bd-key">d</span></span></div>
-            <p class="rec">Your yes records <code>intent-answered</code> and <code>routed</code> in millpond's store, and flume launches mockup@1 with the intent as its input. A chore's yes records the same two, and flume launches chore@3. Adding the signals to another intent drops this one and attaches each signal there.</p>
-          </div>
-        </section>
-      </div>
-    </div>
-
 
     <!-- a manager's digest: the card on Raj Patel's rail, opened in the drawer -->
     <div class="drawer" data-when="digest">
@@ -485,7 +426,7 @@ a { color:var(--ap-accent); }
               <tbody>
                 <tr><td><span class="nm">14:20</span></td><td class="src hide-sm">releases</td><td>tokio 1.43.0<small>pinned by sluice and flume</small></td><td><div class="became"><span class="bd-chip run">rule family</span><small>1 signal · launched update@2 on sluice · landed 14:41, no agent</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
                 <tr><td><span class="nm">13:05</span></td><td class="src hide-sm">meetings</td><td>Weekly with Amy<small>Wispr Flow · 45 min · you, Amy</small></td><td><div class="became"><span class="bd-chip wait">proposed</span><small>3 signals · 2 in intent 523, 1 in intent 525, waiting on you</small></div></td><td class="act"><button type="button" class="bd-btn" data-go="one">Open</button></td></tr>
-                <tr><td><span class="nm">12:48</span></td><td class="src hide-sm">palette</td><td>"the console should show each source's runs"<small>typed by you on the boomdrive drive</small></td><td><div class="became"><span class="bd-chip wait">proposed</span><small>1 signal · in intent 525, waiting on you</small></div></td><td class="act"><button type="button" class="bd-btn" data-go="card">Open</button></td></tr>
+                <tr><td><span class="nm">12:48</span></td><td class="src hide-sm">palette</td><td>"the console should show each source's runs"<small>typed by you on the boomdrive drive</small></td><td><div class="became"><span class="bd-chip wait">proposed</span><small>1 signal · in intent 525, waiting on you</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
                 <tr><td><span class="nm">11:30</span></td><td class="src hide-sm">timber</td><td>staging refused boomdrive-cloud 0.43.0<small>the deploy job · its apply failed</small></td><td><div class="became"><span class="bd-chip">attached</span><small>1 signal · to intent 520, the staging deploy</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
                 <tr><td><span class="nm">10:02</span></td><td class="src hide-sm">releases</td><td>react 19.0.1<small>pinned by boomdrive-cloud</small></td><td><div class="became"><span class="bd-chip done">dropped</span><small>1 signal · intent 498, React 19, takes it</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
                 <tr><td><span class="nm">09:15</span></td><td class="src hide-sm">folder</td><td>notes-from-the-call.pdf<small>dropped in vega's inbox folder</small></td><td><div class="became"><span class="bd-chip bad">unread</span><small>its raw file is on vega, which no host that reads the inbox reaches</small></div></td><td class="act"><a class="bd-btn" href="#">Open</a></td></tr>
@@ -946,8 +887,7 @@ client = true</pre>
 <section class="notes" aria-labelledby="notes-h">
   <h2 id="notes-h">What the page shows</h2>
   <ol>
-    <li><b>The drive's page stays the daily view.</b> The rail asks, and the board's Inception column draws each open intent as a thread with its elaborations as beads. Its head counts the unmoved signals and opens the console's Captures for the drive. No capture or signal is a card on the board.</li>
-    <li><b>A proposed intent's card answers what it is and how to work it at once.</b> Curation proposes the route: an elaboration of a kind, or a chore. The card names it, and its yes records both answers. "route" opens the drawer, where you pick another kind, a chore on another repository, or an open intent to add the signals to.</li>
+    <li><b>The drive's page stays the daily view.</b> The rail shows what fails in the inbox, such as a source whose run failed. Operation shows what a rule launched. The inbox leads into Inception at its head, which counts the unmoved signals and opens the console's Captures. How a signal becomes an intent, how Inception draws it, and which path it takes are a research talk of their own.</li>
     <li><b>The console's Inbox reads the same inbox in detail.</b> It sits between Repositories and Releases, with a drive picker, since each drive has one inbox. It answers nothing: each capture has "Open on the drive", and the answer is given there.</li>
     <li><b>Captures</b> lists each event with its signals and their moves, including what a rule launched, what was attached or dropped, and what no host could read. A capture opens to its signals, its facts, where its raw material lies, and its lineage.</li>
     <li><b>Sources</b> shows each source's host, schedule and last runs, with what a failed run printed. millpond records each run's end in its store for the drive.</li>
@@ -974,7 +914,7 @@ client = true</pre>
   document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
 
   const params = new URLSearchParams(location.search);
-  const views = ['drive', 'card', 'came', 'one', 'sources', 'auto', 'mcap', 'mrules', 'people', 'ppl', 'deps', 'digest'];
+  const views = ['drive', 'came', 'one', 'sources', 'auto', 'mcap', 'mrules', 'people', 'ppl', 'deps', 'digest'];
   setView(views.includes(params.get('view')) ? params.get('view') : 'came');
   setTheme(params.get('theme') || '');
 </script>
