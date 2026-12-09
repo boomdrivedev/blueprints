@@ -626,7 +626,7 @@ eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
                 <tr><td><span class="nm">project-patches</span><small>up</small></td><td><span class="whn"><span>source is publish</span><span>level is patch</span><span>project exists</span></span></td><td><span class="bd-chip done">drop</span><small>"patches are the team's own business"</small></td><td class="hide-sm">none</td><td class="num">9 dropped</td></tr>
                 <tr><td><span class="nm">project-release-notes</span><small>up</small></td><td><span class="whn"><span>source is publish</span><span>level in minor, major</span><span>project exists</span></span></td><td><span class="bd-chip run">launches digest@1</span><small>normal · to the project's managers</small></td><td class="hide-sm">08:00 Mondays</td><td class="num">4 · 3 digests</td></tr>
                 <tr><td><span class="nm">point-releases</span><small>down</small></td><td><span class="whn"><span>level in patch, minor</span><span>pinned_by exists</span></span></td><td><span class="bd-chip run">launches update@2</span><small>low · in each repository that pins it</small></td><td class="hide-sm">every 30 min</td><td class="num">12 · 19 places</td></tr>
-                <tr><td><span class="nm">majors</span><small>down</small></td><td><span class="whn"><span>level is major</span><span>pinned_by exists</span></span></td><td><span class="bd-chip run">launches fix@3</span><small>normal · an agent, with the notes · in each repository that pins it</small></td><td class="hide-sm">09:00 Mondays</td><td class="num">1 · 2 places</td></tr>
+                <tr><td><span class="nm">majors</span><small>down</small></td><td><span class="whn"><span>level is major</span><span>pinned_by exists</span></span></td><td><span class="bd-chip wait">a person's turn</span><small>on the rail · from there a chore with an intent</small></td><td class="hide-sm">none</td><td class="num">1 waits</td></tr>
               </tbody>
             </table>
           </div>
@@ -692,10 +692,7 @@ window = "*/30 * * * *"
 [[rules]]
 name = "majors"
 when = { all = [{ fact = "level", is = "major" }, { fact = "pinned_by", exists = true }] }
-kind = "fix"
-repositories = "pinning"
-priority = "normal"
-window = "0 9 * * 1"
+person = "a major release"            # a person's turn: a chore with an intent
 
 [[rules]]
 name = "stand-ups"
@@ -893,7 +890,7 @@ client = true</pre>
     <li><b>Sources</b> shows each source's host, schedule and last runs, with what a failed run printed. millpond records each run's end in its store for the drive.</li>
     <li><b>Rules</b> shows each rule of the drive's policy and how its launches went. The policy is part of the drive's settings, the newest that millpond recorded in its store, shown with the host that recorded it and when.</li>
     <li><b>Meetings, in an example drive that works for clients.</b> "acme: Captures" shows who said each signal, their role from the people list, and the project its meeting joined, with project, speaker and role as filters. "acme: Rules" holds four rules in order: stand-ups dropped as they land, a client's ask on a project at urgent, a manager's or an executive's decision on a project at elevated, and owned, dated actions gathered into a digest each morning. Anything else is curation's. "acme: Projects" shows the drive's projects, which no source owns. Each source's domain has a page of its own, drawn the same way: "acme: People" for meetings, the persons and orgs that attendees and speakers join to, and "acme: Dependencies" for releases, each dependency by its identity, its upstream, each repository's pin with that repository's project, its newest release, its advisories and its acknowledgements. The console joins with weir's own code, from the settings millpond recorded in its store.</li>
-    <li><b>Down and up.</b> On acme's Rules, a library's release updates each repository of the drive that pins it: an advisory at high and at once, patches and minors at low every 30 minutes, a major as an agent's fix each Monday. acme's Captures shows tokio 1.43.0 launching three places, one for each repository that pins it. Up, a publish of the drive's own repository joins its project, a minor or a major goes into Monday's digest for the project's managers, and a patch is dropped as the team's own business. "a manager's digest" shows that page on Raj Patel's rail.</li>
+    <li><b>Down and up.</b> On acme's Rules, a library's release updates each repository of the drive that pins it: an advisory at high and at once, patches and minors at low every 30 minutes, a major as a person's turn on the rail. acme's Captures shows tokio 1.43.0 launching three places, one for each repository that pins it. Up, a publish of the drive's own repository joins its project, a minor or a major goes into Monday's digest for the project's managers, and a patch is dropped as the team's own business. "a manager's digest" shows that page on Raj Patel's rail.</li>
     <li><b>The names, kinds, dates and numbers are made up</b> for the mockup, except research@1 and chore@3, which are kinds that exist.</li>
   </ol>
 </section>

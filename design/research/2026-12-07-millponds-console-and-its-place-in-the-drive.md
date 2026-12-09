@@ -195,6 +195,12 @@ f2ce8e3, kept for reference) and in Boom on 2026-12-07.
 | Curation routes a signal to a chore with no intent | decided, accepted, and at odds with the lineage | Boom `a-curation-run-opens-no-intent-and-starts-no-work`, `a-chore-with-no-bolt-is-proposed-on-its-repository` |
 | The page shows captures and signals in Inception | in the cloud's roadmap, change 3.6 | boomdrive-cloud `design/roadmap.md` |
 
+The person set the direction for that talk on 2026-12-09: "I think we
+can connect straight to chore with the intent to satisfy the lineage.
+That, to me, sounds reasonable. We just need to get the design ironed
+out." A signal can go straight to a chore, and the chore carries an
+intent, so the lineage holds. How is that talk's to design.
+
 Two things are open:
 
 1. **How an intent draws once its work moves on.** Boom fixes the
@@ -402,8 +408,20 @@ priority = "low"
 window = "*/30 * * * *"
 ```
 
-The advisory rule is the same at high with no window, and the majors
-rule launches `fix` each Monday at nine, an agent with the notes.
+A rule's update carries no intent. The person on 2026-12-09: "having
+automatic release without intent is a desired path: no agentic move,
+… a straight Dependabot-style update." The update's command moves
+the pins and the place lands, as flume's `update@1` already runs its
+command stage with no agent.
+
+The advisory rule is the same at high with no window. No rule launches
+work for a major release: the majors rule gives it to a person on the
+rail, and from there it goes the way the person set for Inception, a
+chore with an intent.
+
+One thing is open: `update@1` reaches an agent when its command or the
+merge queue's gate fails (flume's statement, the update-ladder talk of
+2026-11-12). That agent works with no intent.
 
 ### Up: each project's managers
 
@@ -528,3 +546,8 @@ accept.
 4. **How a signal becomes an intent, and which path it takes, is a
    research talk of its own.** This talk goes no further than the count
    at the head of Inception.
+5. **A signal can go straight to a chore, and the chore carries an
+   intent, so the lineage holds.** Its design is the Inception talk's.
+6. **A rule's release update carries no intent and moves no agent,**
+   as Dependabot updates a dependency. A major release is a person's
+   turn on the rail, not a rule's launch.
