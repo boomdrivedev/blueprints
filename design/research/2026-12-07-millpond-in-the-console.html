@@ -261,6 +261,8 @@ a { color:var(--ap-accent); }
 .rel small { font-size:11.5px; color:var(--ap-fg-3); }
 .rel p { margin:4px 0 0; font-size:13px; line-height:19px; color:var(--ap-fg-2); }
 .bd-dc.tell { border-color:var(--ap-line); margin-bottom:10px; }
+
+.bd-console nav .sub2 { display:block; margin:8px 10px 2px 22px; font:500 9.5px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-4); }
 </style>
 </head>
 <body>
@@ -283,7 +285,9 @@ a { color:var(--ap-accent); }
       <button type="button" data-view="auto" aria-pressed="false">Rules</button>
       <button type="button" data-view="mcap" aria-pressed="false">acme: Captures</button>
       <button type="button" data-view="mrules" aria-pressed="false">acme: Rules</button>
-      <button type="button" data-view="people" aria-pressed="false">acme: People and projects</button>
+      <button type="button" data-view="people" aria-pressed="false">acme: Projects</button>
+      <button type="button" data-view="ppl" aria-pressed="false">acme: People</button>
+      <button type="button" data-view="deps" aria-pressed="false">acme: Dependencies</button>
       <button type="button" data-view="digest" aria-pressed="false">a manager's digest</button>
     </span>
     <span class="k">theme</span>
@@ -302,7 +306,7 @@ a { color:var(--ap-accent); }
       <span class="name">Boomdrive</span>
       <span class="acct" data-when="drive card">boomdrive</span>
       <span class="acct" data-when="digest">acme · signed in as Raj Patel</span>
-      <span class="acct" data-when="came one sources auto mcap mrules people">Charles Swanberg</span>
+      <span class="acct" data-when="came one sources auto mcap mrules people ppl deps">Charles Swanberg</span>
       <span class="me">CS</span>
     </div>
 
@@ -419,7 +423,7 @@ a { color:var(--ap-accent); }
       </div>
     </div>
 
-    <div class="bd-console" data-when="came one sources auto mcap mrules people">
+    <div class="bd-console" data-when="came one sources auto mcap mrules people ppl deps">
       <nav aria-label="Account">
         <span class="acct"><b>Charles Swanberg</b><small>boomdrive.dev</small></span>
         <a href="#">Overview</a>
@@ -430,7 +434,10 @@ a { color:var(--ap-accent); }
         <a href="#" class="sub" data-nav="came one mcap" data-go="came">Captures</a>
         <a href="#" class="sub" data-nav="sources" data-go="sources">Sources <span class="c bad">1 failed</span></a>
         <a href="#" class="sub" data-nav="auto mrules" data-go="auto">Rules</a>
-        <a href="#" class="sub" data-nav="people" data-go="people">People and projects</a>
+        <a href="#" class="sub" data-nav="people" data-go="people">Projects</a>
+        <span class="sub2">each source's domain</span>
+        <a href="#" class="sub" data-nav="ppl" data-go="ppl">People <span class="c">meetings</span></a>
+        <a href="#" class="sub" data-nav="deps" data-go="deps">Dependencies <span class="c">releases</span></a>
         <a href="#">Releases <span class="c">4</span></a>
         <a href="#">Plan</a>
         <div class="grp">drives</div>
@@ -561,9 +568,9 @@ a { color:var(--ap-accent); }
             <table class="bd-table">
               <thead><tr><th>Source</th><th class="hide-sm">Host</th><th class="hide-sm">Schedule</th><th>Last run</th><th class="num">This week</th></tr></thead>
               <tbody>
-                <tr><td><span class="nm">releases</span><small>headwater · what the drive's 15 repositories pin</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every 30 min</td><td><span class="bd-chip run">14:00 · ok</span><small>2 taken, 40 held</small></td><td class="num">31 captures</td></tr>
-                <tr><td><span class="nm">meetings, Wispr Flow</span><small>eddy · your recorded meetings</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every hour</td><td><span class="bd-chip run">13:00 · ok</span><small>1 taken</small></td><td class="num">6 captures</td></tr>
-                <tr class="failed"><td><span class="nm">meetings, Zoom</span><small>eddy · your Zoom recordings</small></td><td class="hide-sm">vega</td><td class="hide-sm">every hour</td><td><span class="bd-chip bad">08:00 · failed</span><small>5 runs failed since</small></td><td class="num">0 captures</td></tr>
+                <tr><td><span class="nm">releases</span><small>headwater · what the drive's 15 repositories pin · its domain: Dependencies</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every 30 min</td><td><span class="bd-chip run">14:00 · ok</span><small>2 taken, 40 held</small></td><td class="num">31 captures</td></tr>
+                <tr><td><span class="nm">meetings, Wispr Flow</span><small>eddy · your recorded meetings · its domain: People</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every hour</td><td><span class="bd-chip run">13:00 · ok</span><small>1 taken</small></td><td class="num">6 captures</td></tr>
+                <tr class="failed"><td><span class="nm">meetings, Zoom</span><small>eddy · your Zoom recordings · its domain: People</small></td><td class="hide-sm">vega</td><td class="hide-sm">every hour</td><td><span class="bd-chip bad">08:00 · failed</span><small>5 runs failed since</small></td><td class="num">0 captures</td></tr>
                 <tr><td><span class="nm">folder</span><small>files dropped in <code>~/Inbox/boomdrive</code></small></td><td class="hide-sm">vega</td><td class="hide-sm">every 5 min</td><td><span class="bd-chip run">14:25 · ok</span><small>nothing new</small></td><td class="num">1 capture</td></tr>
                 <tr><td><span class="nm">palette and channels</span><small>what you type that answers nothing</small></td><td class="hide-sm">the cloud</td><td class="hide-sm">as it comes</td><td><small>last at 12:48</small></td><td class="num">4 captures</td></tr>
                 <tr><td><span class="nm">timber</span><small>versions refused and deploys failed</small></td><td class="hide-sm">deneb, the deploy job</td><td class="hide-sm">as it comes</td><td><small>last at 11:30</small></td><td class="num">1 capture</td></tr>
@@ -634,6 +641,10 @@ eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
             <span class="f"><span aria-pressed="true">anyone</span><span>Dana Reyes</span><span>Raj Patel</span><span>Kim Lee</span><span>Sam Ortiz</span></span>
             <span class="k">role</span>
             <span class="f"><span aria-pressed="true">any</span><span>executive</span><span>manager</span><span>client lead</span><span>engineer</span><span>not listed</span></span>
+            <span class="k">dependency</span>
+            <span class="f"><span aria-pressed="true">any</span><span>pkg:cargo/tokio</span><span>pkg:cargo/openssl</span><span>pkg:npm/%40tanstack/react-query</span></span>
+            <span class="k">level</span>
+            <span class="f"><span aria-pressed="true">any</span><span>major</span><span>minor</span><span>patch</span></span>
           </div>
           <div class="sb flush">
             <table class="bd-table">
@@ -788,58 +799,28 @@ window = "0 8 * * 1-5"</pre>
         </section>
       </main>
 
-      <!-- People and projects -->
+      <!-- Projects: the drive's own, which each source's domain points at -->
       <main data-when="people">
         <div class="phx">
           <div class="t">
-            <h1>People and projects</h1>
-            <p class="lede">The example drive's people list: who someone is, which org an address belongs to, and which project a meeting is about. Rules and filters join from it, so who is a manager or a client is looked up, never read.</p>
+            <h1>Projects</h1>
+            <p class="lede">The drive's projects. They belong to no source: a meeting points at one by its title or its attendees' orgs, a publish by its repository, and a dependency through the repositories that pin it.</p>
           </div>
           <span class="drv">acme <small>drive ▾</small></span>
         </div>
 
         <section class="bd-csec" aria-labelledby="pj-h">
-          <div class="sh"><h2 id="pj-h">Projects<span class="cnt">3</span></h2><p class="sub">A publish joins a project by its repository. A meeting joins one by its title, then by its attendees' orgs, then by the projects its attendees name. What two projects hold joins neither.</p></div>
+          <div class="sh"><h2 id="pj-h">Projects<span class="cnt">3</span></h2><p class="sub">From the drive's settings, recorded by deneb on 8 December at 09:12. What two projects hold joins neither.</p></div>
           <div class="sb flush">
             <table class="bd-table">
-              <thead><tr><th>Project</th><th>Managers</th><th>Orgs</th><th class="hide-sm">Teams</th><th class="hide-sm">Repositories</th><th class="hide-sm">Titles that mark it</th><th class="num">This week</th></tr></thead>
+              <thead><tr><th>Project</th><th>Managers</th><th>Orgs</th><th class="hide-sm">Repositories</th><th class="hide-sm">Titles that mark it</th><th>From meetings</th><th>From releases</th></tr></thead>
               <tbody>
-                <tr><td><span class="nm">Globex portal</span></td><td>Dana Reyes</td><td>Globex <span class="bd-chip wait">client</span></td><td class="hide-sm">web</td><td class="hide-sm">acme/web-app</td><td class="hide-sm">"Globex", "portal sync"</td><td class="num">4 meetings · 2 publishes</td></tr>
-                <tr><td><span class="nm">Initech migration</span></td><td>Raj Patel</td><td>Initech <span class="bd-chip wait">client</span></td><td class="hide-sm">platform</td><td class="hide-sm">acme/infra</td><td class="hide-sm">"Initech", "cut-over"</td><td class="num">2 meetings · 3 publishes</td></tr>
-                <tr><td><span class="nm">Platform roadmap</span></td><td>Raj Patel</td><td><small>none: our own</small></td><td class="hide-sm">platform</td><td class="hide-sm">acme/platform-tools</td><td class="hide-sm">"roadmap"</td><td class="num">1 meeting · 1 publish</td></tr>
+                <tr><td><span class="nm">Globex portal</span><small>team web</small></td><td>Dana Reyes</td><td>Globex <span class="bd-chip wait">client</span></td><td class="hide-sm">acme/web-app</td><td class="hide-sm">"Globex", "portal sync"</td><td>4 meetings<small>3 people · 2 orgs</small></td><td>2 publishes<small>34 dependencies pinned</small></td></tr>
+                <tr><td><span class="nm">Initech migration</span><small>team platform</small></td><td>Raj Patel</td><td>Initech <span class="bd-chip wait">client</span></td><td class="hide-sm">acme/infra</td><td class="hide-sm">"Initech", "cut-over"</td><td>2 meetings<small>2 people · 2 orgs</small></td><td>3 publishes<small>21 dependencies · 1 affected</small></td></tr>
+                <tr><td><span class="nm">Platform roadmap</span><small>team platform</small></td><td>Raj Patel</td><td><small>none: our own</small></td><td class="hide-sm">acme/platform-tools</td><td class="hide-sm">"roadmap"</td><td>1 meeting<small>2 people</small></td><td>1 publish<small>12 dependencies pinned</small></td></tr>
               </tbody>
             </table>
           </div>
-        </section>
-
-        <section class="bd-csec" aria-labelledby="pp-h">
-          <div class="sh"><h2 id="pp-h">People<span class="cnt">4</span></h2><p class="sub">An attendee joins by address, and a speaker by a name the transcript gives. A name two people hold joins neither.</p></div>
-          <div class="sb flush">
-            <table class="bd-table">
-              <thead><tr><th>Person</th><th>Role</th><th class="hide-sm">Teams</th><th class="hide-sm">Addresses and names</th><th>Projects</th></tr></thead>
-              <tbody>
-                <tr><td><span class="nm">Dana Reyes</span></td><td>executive</td><td class="hide-sm">web</td><td class="hide-sm">dana@acme.com · Dana</td><td>Globex portal</td></tr>
-                <tr><td><span class="nm">Raj Patel</span></td><td>manager</td><td class="hide-sm">platform</td><td class="hide-sm">raj@acme.com · Raj</td><td>Initech migration, Platform roadmap</td></tr>
-                <tr><td><span class="nm">Sam Ortiz</span></td><td>engineer</td><td class="hide-sm">web, platform</td><td class="hide-sm">sam@acme.com · Sam</td><td><small>none named</small></td></tr>
-                <tr><td><span class="nm">Kim Lee</span></td><td>client lead</td><td class="hide-sm"><small>none</small></td><td class="hide-sm">kim@globex.com · Kim</td><td>Globex portal</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="bd-csec" aria-labelledby="po-h">
-          <div class="sh"><h2 id="po-h">Orgs<span class="cnt">3</span></h2></div>
-          <div class="sb flush">
-            <table class="bd-table">
-              <thead><tr><th>Org</th><th>Domains</th><th>Client</th></tr></thead>
-              <tbody>
-                <tr><td><span class="nm">Acme</span></td><td>acme.com</td><td><small>no: our own</small></td></tr>
-                <tr><td><span class="nm">Globex</span></td><td>globex.com</td><td><span class="bd-chip wait">client</span></td></tr>
-                <tr><td><span class="nm">Initech</span></td><td>initech.com</td><td><span class="bd-chip wait">client</span></td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="foot">From the drive's settings, the newest that millpond recorded in its store: by deneb on 8 December at 09:12. New settings are recorded on a host with <code>millpond settings --set</code>.</div>
         </section>
 
         <section class="bd-csec" aria-labelledby="pt-h">
@@ -850,13 +831,57 @@ repositories = ["acme/web-app", "acme/infra", "acme/platform-tools"]
 
 [[project]]
 name = "Globex portal"
-managers = ["Dana Reyes"]          # persons of this list; a rule's to reaches them
+managers = ["Dana Reyes"]          # persons of the people list
 orgs = ["Globex"]
 teams = ["web"]
-repositories = ["acme/web-app"]   # a publish of one of these is about the project
-titles = ["Globex", "portal sync"] # a title holding one of these marks the meeting
+repositories = ["acme/web-app"]    # a publish of one of these is about the project
+titles = ["Globex", "portal sync"] # a meeting whose title holds one of these is about it</pre>
+        </section>
+      </main>
 
-[[person]]
+      <!-- People: the meetings' domain -->
+      <main data-when="ppl">
+        <div class="phx">
+          <div class="t">
+            <h1>People</h1>
+            <p class="lede">The meetings' domain: who someone is, and which org an address belongs to. A meeting's attendees join by address, and its speakers by a name the transcript gives, so who is a manager or a client is looked up, never read.</p>
+          </div>
+          <span class="drv">acme <small>drive ▾</small></span>
+        </div>
+
+        <section class="bd-csec" aria-labelledby="pp-h">
+          <div class="sh"><h2 id="pp-h">People<span class="cnt">4</span></h2><p class="sub">A name or an address that two people hold joins neither.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Person</th><th>Role</th><th class="hide-sm">Teams</th><th class="hide-sm">Addresses and names</th><th>Projects</th><th class="num">Meetings</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">Dana Reyes</span></td><td>executive</td><td class="hide-sm">web</td><td class="hide-sm">dana@acme.com · Dana</td><td>Globex portal</td><td class="num">5</td></tr>
+                <tr><td><span class="nm">Raj Patel</span></td><td>manager</td><td class="hide-sm">platform</td><td class="hide-sm">raj@acme.com · Raj</td><td>Initech migration, Platform roadmap</td><td class="num">4</td></tr>
+                <tr><td><span class="nm">Sam Ortiz</span></td><td>engineer</td><td class="hide-sm">web, platform</td><td class="hide-sm">sam@acme.com · Sam</td><td><small>none named</small></td><td class="num">6</td></tr>
+                <tr><td><span class="nm">Kim Lee</span></td><td>client lead</td><td class="hide-sm"><small>none</small></td><td class="hide-sm">kim@globex.com · Kim</td><td>Globex portal</td><td class="num">2</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="po-h">
+          <div class="sh"><h2 id="po-h">Orgs<span class="cnt">3</span></h2><p class="sub">A domain that two orgs hold joins neither.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Org</th><th>Domains</th><th>Client</th><th>Projects</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">Acme</span></td><td>acme.com</td><td><small>no: our own</small></td><td><small>none</small></td></tr>
+                <tr><td><span class="nm">Globex</span></td><td>globex.com</td><td><span class="bd-chip wait">client</span></td><td>Globex portal</td></tr>
+                <tr><td><span class="nm">Initech</span></td><td>initech.com</td><td><span class="bd-chip wait">client</span></td><td>Initech migration</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="foot">From the drive's settings, recorded by deneb on 8 December at 09:12. New settings are recorded on a host with <code>millpond settings --set</code>.</div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="ps-h">
+          <div class="sh"><h2 id="ps-h">As the settings hold them</h2></div>
+          <pre class="printed">[[person]]
 name = "Dana Reyes"
 addresses = ["dana@acme.com"]
 names = ["Dana", "Dana Reyes"]
@@ -868,6 +893,50 @@ projects = ["Globex portal"]
 name = "Globex"
 domains = ["globex.com"]
 client = true</pre>
+        </section>
+      </main>
+
+      <!-- Dependencies: the releases' domain -->
+      <main data-when="deps">
+        <div class="phx">
+          <div class="t">
+            <h1>Dependencies</h1>
+            <p class="lede">The releases' domain: each dependency of the drive's repositories by its identity, its upstream, each repository's pin, the releases newer than the pins, the advisories that name it, and the acknowledgements on its releases. Read from headwater's store for the drive.</p>
+          </div>
+          <span class="drv">acme <small>drive ▾</small></span>
+        </div>
+
+        <div class="counts" aria-label="Dependencies">
+          <div class="n"><b>58</b><span>dependencies</span></div>
+          <div class="n"><b>9</b><span>with a newer release</span></div>
+          <div class="n bad"><b>1</b><span>affected by an advisory</span></div>
+          <div class="n"><b>2</b><span>acknowledged</span></div>
+          <div class="n"><b>4</b><span>tiers, all scanned on time</span></div>
+          <div class="n"><b>0</b><span>unread</span></div>
+        </div>
+
+        <section class="bd-csec" aria-labelledby="dp-h">
+          <div class="filters">
+            <span class="k">project</span>
+            <span class="f"><span aria-pressed="true">any</span><span>Globex portal</span><span>Initech migration</span><span>Platform roadmap</span></span>
+            <span class="k">upstream</span>
+            <span class="f"><span aria-pressed="true">any</span><span>@tanstack</span><span>actions</span><span>library</span></span>
+            <span class="k">tier</span>
+            <span class="f"><span aria-pressed="true">any</span><span>security</span><span>web</span><span>ci</span><span>default</span></span>
+          </div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Dependency</th><th class="hide-sm">Upstream</th><th class="hide-sm">Tier</th><th>Pins, by repository</th><th>Newest release</th><th>Advisories and acknowledgements</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">pkg:cargo/openssl</span></td><td class="hide-sm"><small>none in its identity</small></td><td class="hide-sm">security<small>every hour</small></td><td><span class="fan"><span><b>acme/infra</b> 0.10.66 · Initech migration</span></span></td><td>0.10.68 <span class="bd-chip">patch</span></td><td><span class="bd-chip bad">affected</span><small>an advisory names 0.10.66 · rule advisory launched update@2</small></td></tr>
+                <tr><td><span class="nm">pkg:cargo/tokio</span></td><td class="hide-sm"><small>none in its identity</small></td><td class="hide-sm">default<small>every day</small></td><td><span class="fan"><span><b>acme/web-app</b> 1.43.0 · Globex portal</span><span><b>acme/infra</b> 1.43.0 · Initech migration</span><span><b>acme/platform-tools</b> 1.43.0 · Platform roadmap</span></span></td><td>1.43.0 <small>every pin moved at 14:41 to 15:02</small></td><td><small>none</small></td></tr>
+                <tr><td><span class="nm">pkg:npm/%40tanstack/react-query</span></td><td class="hide-sm">@tanstack</td><td class="hide-sm">web<small>every 6 hours</small></td><td><span class="fan"><span><b>acme/web-app</b> 5.59.0 · Globex portal</span></span></td><td>5.62.0 <span class="bd-chip">minor</span></td><td><small>none · in the next point-releases window</small></td></tr>
+                <tr><td><span class="nm">pkg:github/actions/checkout</span></td><td class="hide-sm">actions</td><td class="hide-sm">ci<small>every week</small></td><td><span class="fan"><span><b>acme/web-app</b> v4 · Globex portal</span><span><b>acme/infra</b> v4 · Initech migration</span></span></td><td>v5 <span class="bd-chip wait">major</span></td><td><span class="bd-chip">skipped</span><small>until a newer release, by Raj Patel</small></td></tr>
+                <tr><td><span class="nm">pkg:docker/library/postgres</span></td><td class="hide-sm">library</td><td class="hide-sm">default<small>every day</small></td><td><span class="fan"><span><b>acme/infra</b> 16.4 · Initech migration</span></span></td><td>17.2 <span class="bd-chip wait">major</span></td><td><span class="bd-chip">dismissed</span><small>by Raj Patel, for 17.2</small></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="foot">A dependency's upstream is read from its identity's namespace. Its project is the project of each repository that pins it, so one dependency can point at several projects.</div>
         </section>
       </main>
     </div>
@@ -883,7 +952,7 @@ client = true</pre>
     <li><b>Captures</b> lists each event with its signals and their moves, including what a rule launched, what was attached or dropped, and what no host could read. A capture opens to its signals, its facts, where its raw material lies, and its lineage.</li>
     <li><b>Sources</b> shows each source's host, schedule and last runs, with what a failed run printed. millpond records each run's end in its store for the drive.</li>
     <li><b>Rules</b> shows each rule of the drive's policy and how its launches went. The policy is part of the drive's settings, the newest that millpond recorded in its store, shown with the host that recorded it and when.</li>
-    <li><b>Meetings, in an example drive that works for clients.</b> "acme: Captures" shows who said each signal, their role from the people list, and the project its meeting joined, with project, speaker and role as filters. "acme: Rules" holds four rules in order: stand-ups dropped as they land, a client's ask on a project at urgent, a manager's or an executive's decision on a project at elevated, and owned, dated actions gathered into a digest each morning. Anything else is curation's. "acme: People and projects" shows the people list with its projects. The console joins with weir's own code, from the settings millpond recorded in its store.</li>
+    <li><b>Meetings, in an example drive that works for clients.</b> "acme: Captures" shows who said each signal, their role from the people list, and the project its meeting joined, with project, speaker and role as filters. "acme: Rules" holds four rules in order: stand-ups dropped as they land, a client's ask on a project at urgent, a manager's or an executive's decision on a project at elevated, and owned, dated actions gathered into a digest each morning. Anything else is curation's. "acme: Projects" shows the drive's projects, which no source owns. Each source's domain has a page of its own, drawn the same way: "acme: People" for meetings, the persons and orgs that attendees and speakers join to, and "acme: Dependencies" for releases, each dependency by its identity, its upstream, each repository's pin with that repository's project, its newest release, its advisories and its acknowledgements. The console joins with weir's own code, from the settings millpond recorded in its store.</li>
     <li><b>Down and up.</b> On acme's Rules, a library's release updates each repository of the drive that pins it: an advisory at high and at once, patches and minors at low every 30 minutes, a major as an agent's fix each Monday. acme's Captures shows tokio 1.43.0 launching three places, one for each repository that pins it. Up, a publish of the drive's own repository joins its project, a minor or a major goes into Monday's digest for the project's managers, and a patch is dropped as the team's own business. "a manager's digest" shows that page on Raj Patel's rail.</li>
     <li><b>The names, kinds, dates and numbers are made up</b> for the mockup, except research@1 and chore@3, which are kinds that exist.</li>
   </ol>
@@ -905,7 +974,7 @@ client = true</pre>
   document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
 
   const params = new URLSearchParams(location.search);
-  const views = ['drive', 'card', 'came', 'one', 'sources', 'auto', 'mcap', 'mrules', 'people', 'digest'];
+  const views = ['drive', 'card', 'came', 'one', 'sources', 'auto', 'mcap', 'mrules', 'people', 'ppl', 'deps', 'digest'];
   setView(views.includes(params.get('view')) ? params.get('view') : 'came');
   setTheme(params.get('theme') || '');
 </script>
