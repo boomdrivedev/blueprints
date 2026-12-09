@@ -221,7 +221,7 @@ intent nests its elaborations, plans and bolts.
 
 Asked on 2026-12-09: rules on meeting captures, projects to track
 meetings by, and the weight of who said something. The mockup's
-"meetings: Captures", "meetings: Rules" and "People and projects" views
+"acme: Captures", "acme: Rules" and "acme: People and projects" views
 draw it, in an example drive that works for clients.
 
 Read on main of weir and in Boom on 2026-12-09.
@@ -266,7 +266,7 @@ flowchart LR
 
 **Recommendation: A**, with the reader's `about` also picking from the
 projects' names, for a signal about a project that its meeting did not
-join. The settings, as the mockup's "People and projects" shows them:
+join. The settings, as the mockup's "acme: People and projects" shows them:
 
 ```toml
 [[project]]
@@ -293,7 +293,7 @@ they follow the settings when a project changes.
 
 ### The meeting rules
 
-The mockup's "meetings: Rules" holds them, in order:
+The mockup's "acme: Rules" holds them, in order:
 
 ```toml
 [[rules]]
@@ -353,6 +353,128 @@ cloud, and weir's code to join them.
 **Recommendation: A.** The Rules and "People and projects" pages read
 the same recorded settings.
 
+## 8. Releases, down to each pin and up to each manager
+
+Asked on 2026-12-09: headwater's main use, a library's release pulled
+down into each project that pins it, and the reverse, release notes
+rolled up to the managers of a project, from the beginning. The design
+is the update ladder's (`2026-11-11-update-ladder.html`, sections 03,
+05 and 06, and `2026-11-11-a-new-version-reaches-every-machine.md`).
+The mockup's "acme: Rules", "acme: Captures", "a manager's digest" and
+"drives, linked" views draw it.
+
+Read on main of headwater and weir, and in Boom, on 2026-12-09.
+
+| What | State | Where it was read |
+|---|---|---|
+| headwater's capture: one repository a run, one capture for each release newer than its pin, keyed by the release alone | built | headwater `crates/headwater/src/main.rs`; its statement, the adapter's capture |
+| A rule launches in the one repository it names | built | weir `crates/weir-policy/tests/c9.toml` |
+| A rule's item that names a kind launches through flume, and the board shows it in Operation | decided, accepted | Boom `millponds-rules-launch-through-flume-and-the-board-shows-the-update-ladder` |
+| timber's publishes reach millpond as captures | decided, accepted | Boom `a-store-syncs-only-through-boomdrive-cloud` |
+| headwater reads another drive's publish; what carries it between drives is open | designed | blueprints `design/headwater/requirements.md`, C.3 and section 10 |
+| A `digest` kind: an agent reads the week's notes and writes one page | proposed in the ladder | blueprints `design/research/2026-11-11-update-ladder.html`, 06 |
+| An executive's drive watching each team's drive | proposed in the ladder | the same, 06 |
+
+One gap shows at once. A drive has one inbox, and the key names the
+release alone. So when two repositories of a drive pin tokio, the
+second repository's offer of tokio 1.43.0 is held as already taken,
+and only the first repository is updated.
+
+```mermaid
+flowchart TB
+  lib(["a library's release"]) --> hw["headwater: one capture,<br/>pinned_by: 3 repositories"]
+  hw --> rule["a rule aimed at<br/>each pinning repository"]
+  rule --> p1["update in acme/web-app"]
+  rule --> p2["update in acme/infra"]
+  rule --> p3["update in acme/platform-tools"]
+  pub(["timber publishes<br/>acme/infra 2.4.0"]) --> join["joins its project<br/>by its repository"]
+  join --> dg["digest each Monday<br/>to the project's managers"]
+  dg --> mgr["Raj Patel's rail"]
+  team["each team drive's publishes"] --> exec["the executive's drive:<br/>one page across teams"]
+```
+
+### Down: each repository that pins it
+
+| Option | What it costs |
+|---|---|
+| **A. One capture for each release, stating each repository of the drive that pins it; a rule aims its launch at each of them** | headwater reads every repository of the drive in one run. A rule's item sends one place for each repository. |
+| B. One capture for each repository's pin, its key naming the repository | One release is several captures, against the accepted rule of one event, one capture. |
+| C. A rule for each repository | The keeper writes and keeps the same rule once for each repository, and a new repository has none. |
+
+**Recommendation: A.** The rule's keeper still sets the move: "update,
+in each repository that pins it". The fact says which repositories
+those are.
+
+```toml
+[[rules]]
+name = "point-releases"
+when = { all = [{ fact = "level", in = ["patch", "minor"] }, { fact = "pinned_by", exists = true }] }
+kind = "update"
+repositories = "pinning"   # each repository of the drive that pins the release
+priority = "low"
+window = "*/30 * * * *"
+```
+
+The advisory rule is the same at high with no window, and the majors
+rule launches `fix` each Monday at nine, an agent with the notes.
+
+### Up: each project's managers
+
+A project names its managers, persons of the people list. A publish of
+the drive's own repository joins its project by that repository, as a
+meeting joins one by its title. A rule gathers a week's minor and
+major publishes of a project into one `digest` launch, aimed at the
+project's managers, and drops its patches.
+
+| Option | What it costs |
+|---|---|
+| **A. A rule aims at the persons a joined fact names: `to = "project.managers"`** | The keeper writes one rule for every project. The project's managers are kept in the people list. |
+| B. A rule for each manager, naming the person | A rule to change each time a project changes hands. |
+| C. Curation proposes each week's rollup | A model judges each week what a written rule decides. |
+
+**Recommendation: A.** The digest's page reaches each manager as a card
+on their rail, the "for you" card the mockup draws, and opens to the
+page in the drawer.
+
+```toml
+[[project]]
+name = "Initech migration"
+managers = ["Raj Patel"]
+repositories = ["acme/infra"]
+
+[[rules]]
+name = "project-release-notes"
+when = { all = [
+  { fact = "source", is = "publish" },
+  { fact = "level", in = ["minor", "major"] },
+  { fact = "project", exists = true },
+] }
+kind = "digest"
+repository = "acme/handbook"
+to = "project.managers"
+priority = "normal"
+window = "0 8 * * 1"
+```
+
+### Drives, linked
+
+The ladder draws an executive's drive that watches each team's drive.
+A team's version reaches the executive as a capture; the executive's
+strategy and a client's request reach the teams the same way. The
+publisher states facts, and each watching drive's own rules decide what
+they mean there.
+
+| Option | What it costs |
+|---|---|
+| **A. headwater, in the watching drive, reads each watched drive's publishes from that drive's timber store, which the cloud syncs, under the account's grant to read it** | A watching drive needs a grant on each drive it watches. |
+| B. timber offers each publish to the inbox of each drive that watches it | The publisher keeps a list of its watchers, and decides what reaches them. |
+| C. One inbox shared by the drives | Against the accepted rule that a drive syncs one inbox, read whole or not at all. |
+
+**Recommendation: A.** It settles the carriage that headwater's
+statement leaves open. The ladder drew the executive's drive with no
+host. Here a host of the account runs its sources, and the drive names
+a repository for its settings, as every drive does.
+
 ## What it takes
 
 Each is proposed, for the design agent to turn into units once you
@@ -374,6 +496,17 @@ accept the claims:
   store, and a reader's `about` checked against the projects too.
 - **boomdrive-cloud:** the People and projects page, the project,
   speaker and role filters, and weir's join built for the cloud.
+- **headwater:** one capture for each release across the drive's
+  repositories, with `pinned_by`; another drive's publishes read from
+  its timber store through the cloud.
+- **weir:** a rule aimed at each pinning repository, or at the persons
+  a joined fact names; a project's managers; a publish joined to its
+  project by its repository.
+- **millpond:** a rule's item that sends one place for each pinning
+  repository.
+- **flume, or a kind source:** the `digest` kind.
+- **boomdrive-cloud:** the digest raised as a card for each person it
+  is for.
 - **the planner:** change 3.6 of the cloud's roadmap says the console's
   Captures, not Inception, shows captures and signals.
 - **the design agent:** a research talk on the Inception column, and

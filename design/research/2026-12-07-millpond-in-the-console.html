@@ -250,6 +250,25 @@ a { color:var(--ap-accent); }
 .whn { display:flex; flex-direction:column; gap:3px; }
 .whn span { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-1); }
 .bd-table tr.none td { background:var(--well); }
+
+/* a release fanned out, a digest's release, linked drives */
+.fan { display:flex; flex-direction:column; gap:2px; margin:2px 0 0 10px; padding-left:8px; border-left:2px solid var(--ap-line); }
+.fan span { font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.fan b { font:500 11.5px/16px var(--font-mono); color:var(--ap-fg-1); }
+.rel { padding:8px 0; border-bottom:1px solid var(--ap-line-soft); }
+.rel:last-child { border-bottom:0; }
+.rel b { font:600 13.5px/20px var(--font-mono); color:var(--ap-fg); }
+.rel small { font-size:11.5px; color:var(--ap-fg-3); }
+.rel p { margin:4px 0 0; font-size:13px; line-height:19px; color:var(--ap-fg-2); }
+.bd-dc.tell { border-color:var(--ap-line); margin-bottom:10px; }
+.drives { display:grid; gap:8px; margin-bottom:16px; padding:14px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.drives .dv { padding:8px 10px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--well); }
+.drives .dv.up { border-color:var(--ap-accent); background:var(--accent-soft); }
+.drives .dv b { display:block; font:700 14px/20px var(--font-display); color:var(--ap-fg); }
+.drives .dv small { display:block; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.drives .arrows { display:flex; flex-wrap:wrap; justify-content:center; gap:4px 24px; font:500 11.5px/16px var(--font-mono); color:var(--ap-accent); }
+.drives .row { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+@media (max-width:760px) { .drives .row { grid-template-columns:minmax(0,1fr); } }
 </style>
 </head>
 <body>
@@ -270,9 +289,11 @@ a { color:var(--ap-accent); }
       <button type="button" data-view="one" aria-pressed="false">one capture</button>
       <button type="button" data-view="sources" aria-pressed="false">Sources</button>
       <button type="button" data-view="auto" aria-pressed="false">Rules</button>
-      <button type="button" data-view="mcap" aria-pressed="false">meetings: Captures</button>
-      <button type="button" data-view="mrules" aria-pressed="false">meetings: Rules</button>
-      <button type="button" data-view="people" aria-pressed="false">People and projects</button>
+      <button type="button" data-view="mcap" aria-pressed="false">acme: Captures</button>
+      <button type="button" data-view="mrules" aria-pressed="false">acme: Rules</button>
+      <button type="button" data-view="people" aria-pressed="false">acme: People and projects</button>
+      <button type="button" data-view="digest" aria-pressed="false">a manager's digest</button>
+      <button type="button" data-view="linked" aria-pressed="false">drives, linked</button>
     </span>
     <span class="k">theme</span>
     <span class="seg" role="group" aria-label="Theme">
@@ -289,7 +310,8 @@ a { color:var(--ap-accent); }
       <span class="mk" aria-hidden="true"></span>
       <span class="name">Boomdrive</span>
       <span class="acct" data-when="drive card">boomdrive</span>
-      <span class="acct" data-when="came one sources auto mcap mrules people">Charles Swanberg</span>
+      <span class="acct" data-when="digest">acme · signed in as Raj Patel</span>
+      <span class="acct" data-when="came one sources auto mcap mrules people linked">Charles Swanberg</span>
       <span class="me">CS</span>
     </div>
 
@@ -370,7 +392,43 @@ a { color:var(--ap-accent); }
       </div>
     </div>
 
-    <div class="bd-console" data-when="came one sources auto mcap mrules people">
+
+    <!-- a manager's digest: the card on Raj Patel's rail, opened in the drawer -->
+    <div class="drawer" data-when="digest">
+      <div class="under" aria-hidden="true">
+        <div class="bd-dc tell"><div class="h"><span class="n">612</span><span>release notes · for you</span></div><div class="title">Initech migration, week of 7 December</div><div class="tail">2 minor, 1 major · 3 patches left to the team</div></div>
+        <div class="bd-dc tell"><div class="h"><span class="n">613</span><span>release notes · for you</span></div><div class="title">Platform roadmap, week of 7 December</div><div class="tail">1 minor</div></div>
+      </div>
+      <div class="sheet">
+        <h1>Initech migration, week of 7 December</h1>
+        <p class="lede">For Raj Patel, the project's manager · written by digest@1 on Monday at 08:00 from the week's publishes of acme/infra · rule project-release-notes</p>
+
+        <section class="bd-csec" aria-labelledby="dg-h">
+          <div class="sh"><h2 id="dg-h">What shipped</h2><p class="sub">One page across the week. Each version links to its notes, its proof and the work that landed in it.</p></div>
+          <div class="sb">
+            <div class="rel"><b>acme/infra 3.0.0</b> <span class="bd-chip wait">major</span> <small>Friday · stable</small>
+              <p>The cut-over scripts now take Initech's region as a setting, and the old single-region path is gone. Anyone who runs the scripts by hand needs the new flag.</p></div>
+            <div class="rel"><b>acme/infra 2.5.0</b> <span class="bd-chip">minor</span> <small>Wednesday · stable</small>
+              <p>A dry run of the cut-over reports each table it would move, with its row count.</p></div>
+            <div class="rel"><b>acme/infra 2.4.0</b> <span class="bd-chip">minor</span> <small>Monday · stable</small>
+              <p>The export job resumes where it stopped, so a failed night no longer starts again from the top.</p></div>
+          </div>
+          <div class="foot">3 patches this week, 2.4.1 to 2.4.3, were dropped by the rule project-patches as the team's own business. Each stays in the console's Captures.</div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="dw-h">
+          <div class="sh"><h2 id="dw-h">How it reached you</h2></div>
+          <ul class="tl">
+            <li><span class="t">Mon</span><span>timber published 2.4.0; millpond joined it to Initech migration by its repository</span><span class="who">acme/infra</span></li>
+            <li><span class="t">Fri</span><span>3.0.0 joined the same week's item</span><span class="who">rule</span></li>
+            <li><span class="t">08:00</span><span>the window closed; digest@1 read the notes and wrote this page</span><span class="who">deneb</span></li>
+            <li><span class="t">08:06</span><span>raised for the project's managers: Raj Patel</span><span class="who">#612</span></li>
+          </ul>
+        </section>
+      </div>
+    </div>
+
+    <div class="bd-console" data-when="came one sources auto mcap mrules people linked">
       <nav aria-label="Account">
         <span class="acct"><b>Charles Swanberg</b><small>boomdrive.dev</small></span>
         <a href="#">Overview</a>
@@ -570,7 +628,7 @@ eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
         <div class="phx">
           <div class="t">
             <h1>Captures</h1>
-            <p class="lede">Meetings in an example drive that works for clients. Each signal shows who said it, their role from the people list, the project its meeting joined, and the rule that moved it.</p>
+            <p class="lede">An example drive that works for clients. Each signal shows who said it and their role from the people list, the project its capture joined, and the rule that moved it. A release that several repositories pin shows each place its rule launched.</p>
           </div>
           <span class="drv">acme <small>drive ▾</small></span>
         </div>
@@ -578,7 +636,7 @@ eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
         <section class="bd-csec" aria-label="Captures of meetings">
           <div class="filters">
             <span class="k">source</span>
-            <span class="f"><span>all</span><span>releases</span><span aria-pressed="true">meetings</span><span>palette and channels</span></span>
+            <span class="f"><span aria-pressed="true">all</span><span>releases</span><span>publishes</span><span>meetings</span><span>palette and channels</span></span>
             <span class="k">project</span>
             <span class="f"><span aria-pressed="true">any</span><span>Globex portal</span><span>Initech migration</span><span>Platform roadmap</span><span>none</span></span>
             <span class="k">speaker</span>
@@ -590,6 +648,9 @@ eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
             <table class="bd-table">
               <thead><tr><th>Event</th><th>Capture</th><th class="hide-sm">Project</th><th>Signals and their moves</th></tr></thead>
               <tbody>
+                <tr><td><span class="nm">14:30</span></td><td>tokio 1.43.0<small>release · minor · pinned by 3 repositories</small></td><td class="hide-sm"><small>none: a dependency</small></td><td><div class="became"><span class="bd-chip run">rule point-releases · low</span><small>1 signal · window closed 14:30 · 3 places, one for each repository that pins it:</small><span class="fan"><span><b>acme/web-app</b> update@2 · landed 14:41, no agent</span><span><b>acme/infra</b> update@2 · landed 14:44, no agent</span><span><b>acme/platform-tools</b> update@2 · landed 15:02, an agent fixed one test</span></span></div></td></tr>
+                <tr><td><span class="nm">14:12</span></td><td>acme/infra 2.4.0<small>publish · minor · by timber on main</small></td><td class="hide-sm"><span class="bd-chip">Initech migration</span><small>by its repository</small></td><td><div class="became"><span class="bd-chip run">rule project-release-notes</span><small>1 signal · in Monday's digest for the project's managers: Raj Patel</small></div></td></tr>
+                <tr><td><span class="nm">11:05</span></td><td>acme/web-app 3.1.2<small>publish · patch</small></td><td class="hide-sm"><span class="bd-chip">Globex portal</span><small>by its repository</small></td><td><div class="became"><span class="bd-chip done">rule project-patches · dropped</span><small>"patches are the team's own business"</small></div></td></tr>
                 <tr><td><span class="nm">14:00</span></td><td>Globex portal sync<small>45 min · Dana Reyes, Kim Lee, Sam Ortiz</small></td><td class="hide-sm"><span class="bd-chip">Globex portal</span><small>by its title</small></td><td><div class="became"><span class="bd-chip wait">rule a-clients-ask · urgent</span><small>1 · Kim Lee, client lead: "We need the export by the 15th."</small><span class="bd-chip">rule project-decisions · elevated</span><small>1 · Dana Reyes, executive: "We ship the portal without SSO first."</small><span class="bd-chip run">rule actions-digest</span><small>1 · Sam Ortiz, owner Sam, due Friday: "I'll send the schema."</small><span class="bd-chip">unmoved</span><small>2 · talk no rule names, for curation</small></div></td></tr>
                 <tr><td><span class="nm">10:00</span></td><td>Platform stand-up<small>15 min · 6 attendees</small></td><td class="hide-sm"><small>none</small></td><td><div class="became"><span class="bd-chip done">rule stand-ups · dropped</span><small>dropped as it landed: never read, no tokens spent</small></div></td></tr>
                 <tr><td><span class="nm">yday</span></td><td>Initech cut-over review<small>30 min · Raj Patel, two from initech.com</small></td><td class="hide-sm"><span class="bd-chip">Initech migration</span><small>by an attendee's org</small></td><td><div class="became"><span class="bd-chip">rule project-decisions · elevated</span><small>1 · Raj Patel, manager: "Cut-over moves to the 20th."</small><span class="bd-chip run">rule actions-digest</span><small>2 · owners Raj and Sam, each with a date</small></div></td></tr>
@@ -607,10 +668,27 @@ eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
         <div class="phx">
           <div class="t">
             <h1>Rules</h1>
-            <p class="lede">The example drive's policy for meetings, in order: the first rule that matches gives the move. A rule reads facts alone, never what was said.</p>
+            <p class="lede">The example drive's policy, in order: the first rule that matches gives the move. A rule reads facts alone, never what was said or written in the notes.</p>
           </div>
           <span class="drv">acme <small>drive ▾</small></span>
         </div>
+
+        <section class="bd-csec" aria-labelledby="rr-h">
+          <div class="sh"><h2 id="rr-h">Releases<span class="cnt">5 rules</span></h2><span class="sa"><a class="bd-btn" href="#">Change</a></span><p class="sub">Down: a library's release updates each repository of the drive that pins it. Up: what the drive's own repositories publish rolls up to each project's managers.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Rule</th><th>When</th><th>Move</th><th class="hide-sm">Window</th><th class="num">This week</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">advisory</span><small>down</small></td><td><span class="whn"><span>advisory exists</span><span>pinned_by exists</span></span></td><td><span class="bd-chip run">launches update@2</span><small>high · in each repository that pins it</small></td><td class="hide-sm">none: at once</td><td class="num">1 · 2 places</td></tr>
+                <tr><td><span class="nm">project-patches</span><small>up</small></td><td><span class="whn"><span>source is publish</span><span>level is patch</span><span>project exists</span></span></td><td><span class="bd-chip done">drop</span><small>"patches are the team's own business"</small></td><td class="hide-sm">none</td><td class="num">9 dropped</td></tr>
+                <tr><td><span class="nm">project-release-notes</span><small>up</small></td><td><span class="whn"><span>source is publish</span><span>level in minor, major</span><span>project exists</span></span></td><td><span class="bd-chip run">launches digest@1</span><small>normal · to the project's managers</small></td><td class="hide-sm">08:00 Mondays</td><td class="num">4 · 3 digests</td></tr>
+                <tr><td><span class="nm">point-releases</span><small>down</small></td><td><span class="whn"><span>level in patch, minor</span><span>pinned_by exists</span></span></td><td><span class="bd-chip run">launches update@2</span><small>low · in each repository that pins it</small></td><td class="hide-sm">every 30 min</td><td class="num">12 · 19 places</td></tr>
+                <tr><td><span class="nm">majors</span><small>down</small></td><td><span class="whn"><span>level is major</span><span>pinned_by exists</span></span></td><td><span class="bd-chip run">launches fix@3</span><small>normal · an agent, with the notes · in each repository that pins it</small></td><td class="hide-sm">09:00 Mondays</td><td class="num">1 · 2 places</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="foot">A release of a dependency states which of the drive's repositories pin it; a publish of the drive's own states its repository, which joins its project. Meetings' rules follow these, below.</div>
+        </section>
 
         <section class="bd-csec" aria-labelledby="mr-h">
           <div class="sh"><h2 id="mr-h">Meetings<span class="cnt">4 rules</span></h2><span class="sa"><a class="bd-btn" href="#">Change</a></span><p class="sub">Read from <code>.config/millpond.toml</code> in acme/handbook. Releases' rules sit above these, as on the boomdrive drive.</p></div>
@@ -632,6 +710,51 @@ eddy zoom: sign in again on this machine with `eddy sign-in zoom`</pre>
         <section class="bd-csec" aria-labelledby="mt-h">
           <div class="sh"><h2 id="mt-h">The same rules, as the file holds them</h2></div>
           <pre class="printed">[[rules]]
+name = "advisory"
+when = { all = [{ fact = "advisory", exists = true }, { fact = "pinned_by", exists = true }] }
+kind = "update"
+repositories = "pinning"              # each repository of the drive that pins it
+priority = "high"
+
+[[rules]]
+name = "project-patches"
+when = { all = [
+  { fact = "source", is = "publish" },
+  { fact = "level", is = "patch" },
+  { fact = "project", exists = true },
+] }
+drop = "patches are the team's own business"
+
+[[rules]]
+name = "project-release-notes"
+when = { all = [
+  { fact = "source", is = "publish" },
+  { fact = "level", in = ["minor", "major"] },
+  { fact = "project", exists = true },
+] }
+kind = "digest"
+repository = "acme/handbook"
+to = "project.managers"               # the persons the project names
+priority = "normal"
+window = "0 8 * * 1"
+
+[[rules]]
+name = "point-releases"
+when = { all = [{ fact = "level", in = ["patch", "minor"] }, { fact = "pinned_by", exists = true }] }
+kind = "update"
+repositories = "pinning"
+priority = "low"
+window = "*/30 * * * *"
+
+[[rules]]
+name = "majors"
+when = { all = [{ fact = "level", is = "major" }, { fact = "pinned_by", exists = true }] }
+kind = "fix"
+repositories = "pinning"
+priority = "normal"
+window = "0 9 * * 1"
+
+[[rules]]
 name = "stand-ups"
 when = { fact = "title", contains = "stand-up" }
 drop = "a stand-up"
@@ -685,14 +808,14 @@ window = "0 8 * * 1-5"</pre>
         </div>
 
         <section class="bd-csec" aria-labelledby="pj-h">
-          <div class="sh"><h2 id="pj-h">Projects<span class="cnt">3</span></h2><p class="sub">A meeting joins a project by its title, then by its attendees' orgs, then by the projects its attendees name. What two projects hold joins neither.</p></div>
+          <div class="sh"><h2 id="pj-h">Projects<span class="cnt">3</span></h2><p class="sub">A publish joins a project by its repository. A meeting joins one by its title, then by its attendees' orgs, then by the projects its attendees name. What two projects hold joins neither.</p></div>
           <div class="sb flush">
             <table class="bd-table">
-              <thead><tr><th>Project</th><th>Orgs</th><th class="hide-sm">Teams</th><th class="hide-sm">Repositories</th><th>Titles that mark it</th><th class="num">This week</th></tr></thead>
+              <thead><tr><th>Project</th><th>Managers</th><th>Orgs</th><th class="hide-sm">Teams</th><th class="hide-sm">Repositories</th><th class="hide-sm">Titles that mark it</th><th class="num">This week</th></tr></thead>
               <tbody>
-                <tr><td><span class="nm">Globex portal</span></td><td>Globex <span class="bd-chip wait">client</span></td><td class="hide-sm">web</td><td class="hide-sm">acme/web-app</td><td>"Globex", "portal sync"</td><td class="num">4 meetings</td></tr>
-                <tr><td><span class="nm">Initech migration</span></td><td>Initech <span class="bd-chip wait">client</span></td><td class="hide-sm">platform</td><td class="hide-sm">acme/infra</td><td>"Initech", "cut-over"</td><td class="num">2 meetings</td></tr>
-                <tr><td><span class="nm">Platform roadmap</span></td><td><small>none: our own</small></td><td class="hide-sm">platform</td><td class="hide-sm">acme/infra</td><td>"roadmap"</td><td class="num">1 meeting</td></tr>
+                <tr><td><span class="nm">Globex portal</span></td><td>Dana Reyes</td><td>Globex <span class="bd-chip wait">client</span></td><td class="hide-sm">web</td><td class="hide-sm">acme/web-app</td><td class="hide-sm">"Globex", "portal sync"</td><td class="num">4 meetings · 2 publishes</td></tr>
+                <tr><td><span class="nm">Initech migration</span></td><td>Raj Patel</td><td>Initech <span class="bd-chip wait">client</span></td><td class="hide-sm">platform</td><td class="hide-sm">acme/infra</td><td class="hide-sm">"Initech", "cut-over"</td><td class="num">2 meetings · 3 publishes</td></tr>
+                <tr><td><span class="nm">Platform roadmap</span></td><td>Raj Patel</td><td><small>none: our own</small></td><td class="hide-sm">platform</td><td class="hide-sm">acme/platform-tools</td><td class="hide-sm">"roadmap"</td><td class="num">1 meeting · 1 publish</td></tr>
               </tbody>
             </table>
           </div>
@@ -732,13 +855,14 @@ window = "0 8 * * 1-5"</pre>
           <div class="sh"><h2 id="pt-h">As the file holds them</h2></div>
           <pre class="printed">[about] # what a reader's about picks from, with each project's name
 teams = ["web", "platform"]
-repositories = ["acme/web-app", "acme/infra"]
+repositories = ["acme/web-app", "acme/infra", "acme/platform-tools"]
 
 [[project]]
 name = "Globex portal"
+managers = ["Dana Reyes"]          # persons of this list; a rule's to reaches them
 orgs = ["Globex"]
 teams = ["web"]
-repositories = ["acme/web-app"]
+repositories = ["acme/web-app"]   # a publish of one of these is about the project
 titles = ["Globex", "portal sync"] # a title holding one of these marks the meeting
 
 [[person]]
@@ -755,6 +879,55 @@ domains = ["globex.com"]
 client = true</pre>
         </section>
       </main>
+
+      <!-- drives, linked: an executive's drive watching each team's drive -->
+      <main data-when="linked">
+        <div class="phx">
+          <div class="t">
+            <h1>Sources</h1>
+            <p class="lede">An executive's drive, which holds no code. Its sources are the team drives' publishes; its rules roll them up into one page a week, and drop the patches.</p>
+          </div>
+          <span class="drv">acme-exec <small>drive ▾</small></span>
+        </div>
+
+        <div class="drives" aria-label="Drives, linked">
+          <div class="dv up"><b>acme-exec</b><small>Dana Reyes · watches each team's publishes</small><small>publishes down: quarterly strategy, a client's request</small></div>
+          <div class="arrows"><span>↑ versions, with their notes</span><span>↓ strategy and requests</span></div>
+          <div class="row">
+            <div class="dv"><b>acme-web</b><small>timber publishes acme/web-app</small></div>
+            <div class="dv"><b>acme-mobile</b><small>timber publishes acme/mobile</small></div>
+            <div class="dv"><b>acme-platform</b><small>timber publishes acme/infra</small></div>
+          </div>
+        </div>
+
+        <section class="bd-csec" aria-labelledby="ls-h">
+          <div class="sh"><h2 id="ls-h">Sources<span class="cnt">3</span></h2><p class="sub">headwater reads each team drive's publishes from that drive's timber store, which the cloud syncs, under this account's grant to read it.</p></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Source</th><th class="hide-sm">Host</th><th class="hide-sm">Schedule</th><th>Last run</th><th class="num">This week</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">acme-web's publishes</span><small>headwater · each version of acme/web-app</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every hour</td><td><span class="bd-chip run">08:00 · ok</span></td><td class="num">3 captures</td></tr>
+                <tr><td><span class="nm">acme-mobile's publishes</span><small>headwater · each version of acme/mobile</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every hour</td><td><span class="bd-chip run">08:00 · ok</span></td><td class="num">2 captures</td></tr>
+                <tr><td><span class="nm">acme-platform's publishes</span><small>headwater · each version of acme/infra</small></td><td class="hide-sm">deneb</td><td class="hide-sm">every hour</td><td><span class="bd-chip run">08:00 · ok</span></td><td class="num">6 captures</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="bd-csec" aria-labelledby="lr-h">
+          <div class="sh"><h2 id="lr-h">Rules<span class="cnt">2</span></h2></div>
+          <div class="sb flush">
+            <table class="bd-table">
+              <thead><tr><th>Rule</th><th>When</th><th>Move</th><th class="hide-sm">Window</th><th class="num">This week</th></tr></thead>
+              <tbody>
+                <tr><td><span class="nm">team-patches</span></td><td><span class="whn"><span>source is release</span><span>level is patch</span></span></td><td><span class="bd-chip done">drop</span><small>"patches are the teams' business"</small></td><td class="hide-sm">none</td><td class="num">6 dropped</td></tr>
+                <tr><td><span class="nm">team-releases</span></td><td><span class="whn"><span>source is release</span><span>level in minor, major</span></span></td><td><span class="bd-chip run">launches digest@1</span><small>normal · to Dana Reyes · one page across teams</small></td><td class="hide-sm">08:00 Mondays</td><td class="num">5 · 1 digest</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="foot">Each team drive decides its own work, and the executive's drive decides what a team's version means to it. The publisher states facts; the watcher's rules give the move.</div>
+        </section>
+      </main>
     </div>
   </div>
 </div>
@@ -768,7 +941,9 @@ client = true</pre>
     <li><b>Captures</b> lists each event with its signals and their moves, including what a rule launched, what was attached or dropped, and what no host could read. A capture opens to its signals, its facts, where its raw material lies, and its lineage.</li>
     <li><b>Sources</b> shows each source's host, schedule and last runs, with what a failed run printed. millpond records each run's end in its store for the drive.</li>
     <li><b>Rules</b> shows each rule of the drive's policy and how its launches went. The policy lives in a file in one repository that the drive names, and a change is a chore that sluice lands.</li>
-    <li><b>Meetings, in an example drive that works for clients.</b> "meetings: Captures" shows who said each signal, their role from the people list, and the project its meeting joined, with project, speaker and role as filters. "meetings: Rules" holds four rules in order: stand-ups dropped as they land, a client's ask on a project at urgent, a manager's or an executive's decision on a project at elevated, and owned, dated actions gathered into a digest each morning. Anything else is curation's. "People and projects" shows the people list with its projects. The console joins with weir's own code, from the settings millpond recorded in its store.</li>
+    <li><b>Meetings, in an example drive that works for clients.</b> "acme: Captures" shows who said each signal, their role from the people list, and the project its meeting joined, with project, speaker and role as filters. "acme: Rules" holds four rules in order: stand-ups dropped as they land, a client's ask on a project at urgent, a manager's or an executive's decision on a project at elevated, and owned, dated actions gathered into a digest each morning. Anything else is curation's. "acme: People and projects" shows the people list with its projects. The console joins with weir's own code, from the settings millpond recorded in its store.</li>
+    <li><b>Down and up.</b> On acme's Rules, a library's release updates each repository of the drive that pins it: an advisory at high and at once, patches and minors at low every 30 minutes, a major as an agent's fix each Monday. acme's Captures shows tokio 1.43.0 launching three places, one for each repository that pins it. Up, a publish of the drive's own repository joins its project, a minor or a major goes into Monday's digest for the project's managers, and a patch is dropped as the team's own business. "a manager's digest" shows that page on Raj Patel's rail.</li>
+    <li><b>Drives, linked.</b> An executive's drive holds no code. Its sources are each team drive's publishes, which headwater reads from that drive's timber store through the cloud, and its rules give one page across teams each Monday.</li>
     <li><b>The names, kinds, dates and numbers are made up</b> for the mockup, except research@1 and chore@3, which are kinds that exist.</li>
   </ol>
 </section>
@@ -789,7 +964,7 @@ client = true</pre>
   document.querySelectorAll('[data-theme-set]').forEach(b => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
 
   const params = new URLSearchParams(location.search);
-  const views = ['drive', 'card', 'came', 'one', 'sources', 'auto', 'mcap', 'mrules', 'people'];
+  const views = ['drive', 'card', 'came', 'one', 'sources', 'auto', 'mcap', 'mrules', 'people', 'digest', 'linked'];
   setView(views.includes(params.get('view')) ? params.get('view') : 'came');
   setTheme(params.get('theme') || '');
 </script>
