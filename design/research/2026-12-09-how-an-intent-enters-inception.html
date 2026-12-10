@@ -190,6 +190,42 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; curs
 .dw-f .grow { flex:1; }
 .dw-f .say { font-size:12px; color:var(--ap-fg-3); }
 
+
+/* the elaboration's view: tabs, artifacts with notes, the terminal */
+.crumb { font-size:12px; color:var(--ap-fg-3); }
+.crumb button { color:var(--ap-accent); }
+.tabs { display:flex; gap:2px; margin:10px 0 0; border-bottom:1px solid var(--ap-line); }
+.tabs button { padding:6px 10px; font:600 12.5px/1 var(--font-sans); color:var(--ap-fg-3); border-bottom:2px solid transparent; margin-bottom:-1px; }
+.tabs button[aria-selected="true"] { color:var(--ap-fg); border-bottom-color:var(--ap-accent); }
+.art { display:flex; align-items:center; gap:8px; padding:7px 8px; border-bottom:1px solid var(--ap-line-soft); font-size:12.5px; }
+.art .ic { width:22px; height:22px; display:inline-grid; place-items:center; border:1px solid var(--ap-line); border-radius:var(--radius-xs); font:500 10px/1 var(--font-mono); color:var(--ap-fg-3); }
+.art .nm2 { flex:1; min-width:0; color:var(--ap-fg-1); }
+.art .nm2 small { display:block; font:400 10.5px/15px var(--font-mono); color:var(--ap-fg-3); }
+.art.sel { background:var(--accent-soft); }
+.viewer { position:relative; margin:10px 0 8px; padding:12px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:#fff; color:#1b1f27; }
+[data-theme="dark"] .viewer { background:#f2f1ec; }
+.viewer .bar { font:600 13px/18px var(--font-sans); margin-bottom:8px; }
+.viewer .fld { height:26px; margin:5px 0; border:1px solid #c9c7bf; border-radius:4px; padding:4px 8px; font-size:11.5px; color:#5d6370; }
+.viewer .two { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.viewer .card { margin:8px 0 6px; padding:6px 8px; border:1px solid #7d6110; border-radius:4px; background:#f6ead2; font-size:11.5px; }
+.viewer .pay { display:inline-block; margin-top:6px; padding:6px 12px; border-radius:4px; background:#1b1f27; color:#f7f6f2; font:600 12px/1 var(--font-sans); }
+.viewer mark { background:#f0e7cc; outline:1px solid #7d6110; border-radius:2px; color:inherit; }
+.pin { position:absolute; width:18px; height:18px; border-radius:50%; background:var(--ap-warn); color:#fff; font:600 10.5px/18px var(--font-mono); text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+.nt { display:grid; grid-template-columns:20px minmax(0,1fr); gap:6px; padding:6px 0; border-bottom:1px solid var(--ap-line-soft); font-size:12.5px; line-height:17px; }
+.nt .no { width:18px; height:18px; border-radius:50%; background:var(--ap-warn); color:#fff; font:600 10.5px/18px var(--font-mono); text-align:center; }
+.nt q { display:block; font-style:normal; color:var(--ap-fg-3); font-size:11.5px; }
+.nt q::before, .nt q::after { content:""; }
+.nt .by { font:400 10.5px/15px var(--font-mono); color:var(--ap-fg-3); }
+.compose { display:flex; gap:6px; margin-top:8px; }
+.compose span { flex:1; height:28px; padding:6px 8px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); font-size:12px; color:var(--ap-fg-4); }
+.term { margin:10px 0 6px; padding:10px 12px; min-height:300px; border-radius:var(--radius-sm); background:#0e1116; color:#c9cbd2; font:400 11.5px/17px var(--font-mono); white-space:pre-wrap; overflow-wrap:anywhere; }
+.term .p { color:#c9a227; }
+.term .d { color:#8c92a0; }
+.term .g { color:#45c27a; }
+.term .cur { display:inline-block; width:7px; height:13px; background:#c9cbd2; vertical-align:-2px; }
+.tline { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; font-size:12px; color:var(--ap-fg-3); }
+.tline .grow { flex:1; }
+
 .legend { max-width:1320px; margin:0 auto 40px; padding:0 16px; }
 .legend ul { margin:0; padding-left:18px; max-width:90ch; font-size:12.5px; }
 
@@ -209,7 +245,7 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; curs
 
 <header class="intro">
   <h1>Inception and an intent's drawer</h1>
-  <p>Each intent is a line with its elaborations along it, and each elaboration says what it put in Boom. Open an intent to read its drawer: where it came from, each elaboration with its decisions and rules, and the proposal waiting on you, which you answer there. From <code>2026-12-09-how-an-intent-enters-inception-and-which-path-it-takes.md</code>. The drive and its intents are made up.</p>
+  <p>Each intent is a line with its elaborations along it, and each elaboration says what it put in Boom. Open an intent to read its drawer: where it came from, each elaboration with its decisions and rules, and the proposal waiting on you, which you answer there. Open an elaboration to read its proposal, its artifacts with your notes on them, and its terminal. From <code>2026-12-09-how-an-intent-enters-inception-and-which-path-it-takes.md</code>. The drive and its intents are made up.</p>
 </header>
 
 <div class="ctl"><div class="box">
@@ -217,6 +253,7 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; curs
   <div class="bd-seg" role="group" aria-label="Drawer">
     <button type="button" data-d="checkout" aria-pressed="true">Checkout under a minute</button>
     <button type="button" data-d="api" aria-pressed="false">A self-service API</button>
+    <button type="button" data-d="elab" aria-pressed="false">An elaboration opened</button>
     <button type="button" data-d="none" aria-pressed="false">Closed</button>
   </div>
   <span class="bd-eyebrow">Theme</span>
@@ -325,7 +362,7 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; curs
         </div>
 
         <div class="el wait"><span class="dot"></span>
-          <div class="eh"><span class="k">conversation</span><span class="s">with you · waiting on you</span><span class="grow"></span><button class="bd-btn quiet">Open</button></div>
+          <div class="eh"><span class="k">conversation</span><span class="s">with you · waiting on you</span><span class="grow"></span><button class="bd-btn quiet" data-goto="elab">Open</button></div>
           <div class="mat waiting">
             <div class="mh"><span>Proposed to Boom: a narrative, 2 decisions, a rule</span><span class="grow"></span><span class="bd-marker you batch">Boom</span></div>
             <div class="cl narr"><span class="kd">narrative</span><span class="w">Saved cards first <span class="tag">proposed</span></span></div>
@@ -393,6 +430,80 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; curs
         <button class="bd-btn drop">Cancel</button>
       </div>
     </aside>
+
+    <!-- drawer: one elaboration, opened from its intent -->
+    <aside class="drawer" data-drawer="elab" aria-label="Elaboration" hidden>
+      <div class="dw-h">
+        <div class="row1"><span class="crumb"><button type="button" data-goto="checkout">Users complete checkout in under a minute</button> ›</span><span class="grow"></span><button class="bd-btn quiet" aria-label="Close">Esc</button></div>
+        <h2>conversation · Saved cards first</h2>
+        <div class="from">With you · on deneb · since 10:12 · its proposal waits on you</div>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="proposal" aria-selected="false">Proposal</button>
+          <button type="button" role="tab" data-tab="artifacts" aria-selected="true">Artifacts · 3</button>
+          <button type="button" role="tab" data-tab="terminal" aria-selected="false">Terminal</button>
+        </div>
+      </div>
+      <div class="dw-b">
+        <div data-panel="proposal" hidden>
+          <div class="mat waiting" style="margin-top:12px">
+            <div class="mh"><span>Proposed to Boom: a narrative, 2 decisions, a rule</span><span class="grow"></span><span class="bd-marker you batch">Boom</span></div>
+            <div class="cl narr"><span class="kd">narrative</span><span class="w">Saved cards first <span class="tag">proposed</span></span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">A saved card is offered before the card form <span class="tag">proposed · 1 note</span></span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">A guest can save a card without an account <span class="tag">proposed</span></span></div>
+            <div class="cl"><span class="kd">rule</span><span class="w">A card is saved only with the buyer's consent <span class="tag">proposed</span></span></div>
+          </div>
+        </div>
+
+        <div data-panel="artifacts">
+          <div class="mat" style="margin-top:12px">
+            <div class="art"><span class="ic">md</span><span class="nm2">Where saved cards help, and where they don't<small>research page · kept in Boom with the proposal</small></span></div>
+            <div class="art sel"><span class="ic">html</span><span class="nm2">checkout-one-page.html<small>mockup · kept in Boom with the proposal · 2 notes</small></span></div>
+            <div class="art"><span class="ic">▶</span><span class="nm2">The prototype, running<small>preview on deneb while its place runs</small></span><button class="bd-btn sm">Open</button></div>
+          </div>
+          <div class="viewer">
+            <div class="bar">Checkout</div>
+            <div class="two"><div class="fld">Name</div><div class="fld">Email</div></div>
+            <div class="fld">Address: start typing, checked as you type</div>
+            <div class="card"><mark>Visa ending 4242</mark> · saved · use this card</div>
+            <div class="fld">Or a new card</div>
+            <span class="pay">Pay now</span>
+            <span class="pin" style="right:20px; top:118px">1</span>
+            <span class="pin" style="left:92px; top:200px">2</span>
+          </div>
+          <div class="nt"><span class="no">1</span><div><q>Visa ending 4242</q>A guest's saved card shows here too? Then they need a way to forget it.<div class="by">you · 12:04 · on this version</div></div></div>
+          <div class="nt"><span class="no">2</span><div><q>Pay now</q>Show the total on the button.<div class="by">you · 12:06 · on this version</div></div></div>
+          <div class="compose"><span>Select something on the page to write a note…</span></div>
+          <p class="say" style="font-size:12px;color:var(--ap-fg-3);margin:8px 0 0">Notes are Boom's, on this proposal. Send back carries them to the conversation for its next round.</p>
+        </div>
+
+        <div data-panel="terminal" hidden>
+          <div class="tline"><span class="st">working</span><span>claude · conversation · deneb</span><span class="grow"></span><span>encrypted from the host</span></div>
+<div class="term"><span class="d">─ conversation · saved cards first ─────────────</span>
+<span class="p">&gt;</span> should a guest's card be kept at all?
+
+● Reading Boom: a-failed-card-keeps-the-basket@3f1a…
+● Reading payments-api: src/cards/vault.rs
+
+A guest can keep a card only by consent, and only on
+this device: the vault keys it to the browser, never
+to an account. I'll propose that as a rule beside the
+decision, and note the forget link in the mockup.
+
+<span class="g">✓</span> Proposed to Boom: narrative, 2 decisions, 1 rule
+  waiting on your round
+
+<span class="p">&gt;</span> <span class="cur"></span></div>
+          <div class="tline"><span>Watching. Typing needs the terminal's own permission.</span><span class="grow"></span><button class="bd-btn">Type</button></div>
+        </div>
+      </div>
+      <div class="dw-f">
+        <button class="bd-btn lg primary">Accept</button>
+        <button class="bd-btn lg">Send back · 2 notes</button>
+        <button class="bd-btn lg drop">Drop</button>
+        <span class="grow"></span>
+        <button class="bd-btn">End</button>
+      </div>
+    </aside>
   </div>
 </div></div>
 
@@ -401,6 +512,7 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; curs
     <li>A repository pill with a filled dot: every decision and rule the intent led to holds there. A dashed pill: some do not hold yet, and that repository's next bolt plan takes them.</li>
     <li>The ◇ Boom marker is a proposal waiting on you, a card with no number on the rail. Its round ends in Accept, Send back or Drop, each signed.</li>
     <li>The prototype on checkout runs beside the conversation, and proposes only once you answer the conversation's proposal.</li>
+    <li>An elaboration opens from its intent with three tabs: its proposal, its artifacts with your notes on them, and its terminal, relayed from the host it runs on.</li>
   </ul>
 </section>
 
@@ -413,8 +525,8 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; curs
   function drawer(d) {
     document.querySelectorAll('[data-drawer]').forEach(function (el) { el.hidden = el.getAttribute('data-drawer') !== d; });
     document.querySelector('[data-scrim]').hidden = d === 'none';
-    document.querySelectorAll('[data-open]').forEach(function (el) { el.classList.toggle('lit', el.getAttribute('data-open') === d); });
-    document.querySelectorAll('[data-lit]').forEach(function (el) { el.classList.toggle('lit', el.getAttribute('data-lit') === d); });
+    document.querySelectorAll('[data-open]').forEach(function (el) { el.classList.toggle('lit', el.getAttribute('data-open') === (d === 'elab' ? 'checkout' : d)); });
+    document.querySelectorAll('[data-lit]').forEach(function (el) { el.classList.toggle('lit', el.getAttribute('data-lit') === (d === 'elab' ? 'checkout' : d)); });
     pick(document.querySelector('[aria-label="Drawer"]'), 'data-d', d);
   }
   function theme(t) {
@@ -425,6 +537,13 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; curs
   document.querySelectorAll('[data-d]').forEach(function (b) { b.addEventListener('click', function () { drawer(b.getAttribute('data-d')); }); });
   document.querySelectorAll('[data-open]').forEach(function (b) { b.addEventListener('click', function () { drawer(b.getAttribute('data-open')); }); });
   document.querySelectorAll('[data-t]').forEach(function (b) { b.addEventListener('click', function () { theme(b.getAttribute('data-t')); }); });
+  document.querySelectorAll('[data-goto]').forEach(function (b) { b.addEventListener('click', function () { drawer(b.getAttribute('data-goto')); }); });
+  function tab(n) {
+    document.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === n)); });
+    document.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== n; });
+  }
+  document.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-tab')); }); });
+  if (new URLSearchParams(location.search).get('tab')) tab(new URLSearchParams(location.search).get('tab'));
   document.querySelector('[data-scrim]').addEventListener('click', function () { drawer('none'); });
   document.querySelectorAll('.drawer [aria-label="Close"]').forEach(function (b) { b.addEventListener('click', function () { drawer('none'); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') drawer('none'); });

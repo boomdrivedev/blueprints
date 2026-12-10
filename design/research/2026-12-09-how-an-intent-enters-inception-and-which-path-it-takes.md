@@ -222,6 +222,53 @@ Opening an intent opens its drawer:
   carries the same proposal as one card with no number.
 - **Its answers:** start another elaboration, mark it done, or cancel
   it.
+- **Each elaboration opens** in the same drawer, with its proposal, its
+  artifacts and its terminal.
+
+## An elaboration's terminal and its artifacts
+
+An elaboration opens from its intent's drawer with three tabs: its
+proposal in Boom, its artifacts with your notes on them, and its
+terminal. The mockup draws all three.
+
+- **The terminal** is relayed from the host the elaboration runs on,
+  encrypted end to end, and opens only for a member whose role carries
+  the terminal's own permission. You watch by default; typing needs that
+  permission. Decided in the cloud's accepted rules; flume's relay is
+  built, and the cloud's page for it is not.
+- **The artifacts** are what the elaboration made beside its proposal:
+  a research page, a mockup, a running prototype. Boom's accepted rule
+  links each decision to the artifacts it came from. My proposal: the
+  artifacts a proposal names are kept in Boom as files named by their
+  fingerprint, as a narrative's images already are, so they outlive
+  the elaboration's place and reach every copy of the drive. A running
+  prototype opens by its preview address while its place runs, and
+  only what it settled is kept.
+
+### Notes on an artifact
+
+Boom already takes your notes on a paragraph of any decision or
+narrative, with the words you selected, and your round carries them
+back to the elaboration that wrote it. An artifact needs the same
+notes on a page that is no paragraph: a spot on a mockup, a line of a
+page.
+
+| | Crit, on the host | Our own, in the cloud's page, notes in Boom | A third-party annotation service |
+|---|---|---|---|
+| Where notes are kept | crit's files on the host | Boom, beside the notes on decisions | the vendor's store |
+| Your round carries them back | through a bridge | already: they are Boom's notes | through a bridge |
+| From a phone, or the cloud | through a relay of crit's server | yes | yes |
+| What exists | crit, and the cloud's decision to run a review on the work's host when you ask | Boom's notes on a paragraph, with the selected words | nothing of ours |
+| Cost | a bridge, and a server for each review | a layer that anchors a note to a spot in a page or an image | the drive's work leaves for a vendor, and an account for each member |
+
+**My proposal: our own, with notes in Boom.** One store of notes means
+one round: Send back carries a mockup's notes and a decision's notes
+together. A note is anchored by the words it marks with the words
+around them, else by its position, as the W3C's annotation model does,
+so it finds its spot again in a new version of the page. The anchoring
+takes an open-source library where one does the work, by your ruling
+of 2026-12-07. Crit stays a tool on the host for reviewing a change's
+code.
 
 ## Elaborations at once, and what each sees
 
@@ -575,6 +622,8 @@ millpond's record of an item.
 | An intent's drawer shows its elaborations and the Boom material each made, reviewed within the intent. | The person, 2026-12-09: "Part of mocking this up is mocking up what the drawer looks like and being able to see an intent. An intent is going to be made up of one or more elaborations", and "We should be able to review that Boom material within the scope of the intent, I think." |
 | Running construction agents take amendments from elaborations that change work in flight. | The person, 2026-12-09: "we're going to have running agents for construction that have to get amendments based on fast-changing elaborations that adjust work in flight. That's for sure" |
 | Boom's design of the graph, of reconciling decisions against repositories, and of cheaper models first with a fall back to larger ones, is carried into Boom, so planning can use it. | The person, 2026-12-09: "I really wish we would find that Boom context for: building the graph; doing the claim reconciliation against repos; the stacking and layering of cheaper LLMs to do the evaluation, with a fallback to more expensive LLMs. That way we could really optimize how the planning process worked. I'd love to get all of that captured into Boom" |
+| Leaning, not settled: notes on an elaboration's artifacts are a feature of our own rather than an existing tool's or a third party's. | The person, 2026-12-09: "I'm leaning towards building my own" |
+| An elaboration's terminal opens from the mockup's elaboration view. | The person, 2026-12-09: "it would be nice to see in the mockup what it looks like when we can open the terminals of the elaboration sessions." |
 | Leaning, not settled: Boom keeps an intent's direction. | The person, 2026-12-09: "I am leaning towards Boom being the direction for intents". |
 | An intent can drive units in several repositories, and work reaches an intent only through what it led to. | The person, 2026-12-09: "Theoretically Intents could drive multiple units in different repos, I think. The relationship between work and Intents isn't direct as far as I'm thinking about it." |
 | millpond routes what comes in, and not all of it is an intent. Neither millpond nor flume keeps intents; whether Boom or the cloud's planning does is open. | The person, 2026-12-09: "We don't know what tool intents go in yet", "They're definitely not [flume]", and "I see millpond as being a router with lots and lots of stuff coming through it. Not everything that comes through it necessarily is an intent. I wonder if that has me leaning towards Boom or cloud planning." |
