@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moving a repository</title>
 <style>
-/* Tokens from boomdrive-cloud packages/design-system/tokens.css at e0c757c3, and the forms of src/components.css this page draws (bd-console, bd-table, bd-btn, bd-marker, bd-chip, bd-dc, bd-bolt, bd-unit, bd-sec, bd-eyebrow). The forms this page proposes are marked "proposed": the earlier-name line, the hosts' following line, the out-of-reach state and the moved line on a bolt. Fonts fall back to the system's: the page makes no external request. */
+/* Tokens from boomdrive-cloud packages/design-system/tokens.css at e0c757c3, and the forms of src/components.css this page draws (bd-console, bd-table, bd-btn, bd-marker, bd-chip, bd-dc, bd-bolt, bd-unit, bd-sec, bd-eyebrow). The forms this page proposes are marked "proposed": the earlier-name line, the hosts' following line, the out-of-reach state, the moved line on a bolt, and the rail's lines for a move. Fonts fall back to the system's: the page makes no external request. */
 :root, [data-theme="light"] {
   --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
   --ap-fg:#0e1116; --ap-fg-1:#1b1f27; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
@@ -117,11 +117,18 @@ a { color:var(--ap-accent); }
 .hosts li { display:flex; align-items:baseline; gap:6px; padding:3px 0; }
 .hosts li .h { font:500 12px/18px var(--font-mono); color:var(--ap-fg); min-width:56px; }
 
-/* Pending You */
+/* the drive's rail */
 .rail { background:var(--page); border-top:1px solid var(--ap-line); padding:12px 18px 16px; }
 .rail-h { display:flex; align-items:baseline; gap:8px; margin:0 0 10px; }
 .rail-h h2 { margin:0; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
 .rail-h .sub { font-size:12px; color:var(--ap-fg-3); }
+.grp { margin:0 0 12px; max-width:560px; }
+.grp .bd-eyebrow { margin:0 0 6px; }
+.rline { display:flex; align-items:center; gap:10px; padding:7px 10px; background:var(--card); border:1px solid var(--ap-line); border-left:3px solid var(--ap-warn); border-radius:var(--radius-sm); font-size:12.5px; line-height:18px; color:var(--ap-fg-2); }
+.rline .what { flex:1; overflow-wrap:anywhere; }
+.rline b { color:var(--ap-fg); font-weight:600; }
+.rline.done { border-left-color:var(--ap-ok); color:var(--ap-fg-3); }
+a.bd-btn { text-decoration:none; }
 .bd-dc { max-width:560px; padding:9px 10px 9px 11px; background:var(--card); border:1px solid var(--ap-accent); box-shadow:0 0 0 1px var(--ap-accent); border-radius:var(--radius-sm); }
 .bd-dc .h { display:flex; align-items:center; gap:7px; margin-bottom:2px; }
 .bd-dc .n { font:500 13px/18px var(--font-mono); color:var(--ap-fg); }
@@ -248,18 +255,19 @@ a { color:var(--ap-accent); }
           <li class="move"><span class="t">Dec 7 14:02 · from GitHub</span><b>Renamed</b> from madswan-dev/paymaster to madswan-dev/payroll</li>
           <li><span class="t">Dec 7 14:03 · deneb</span>Pointed its copy at the new address</li>
           <li class="warn"><span class="t">Dec 7 14:03 · deneb</span>Its configuration names madswan-dev/paymaster: the same repository</li>
-          <li class="warn"><span class="t">Dec 7 14:03 · waits on you</span>Boom's address for paymaster <span class="bd-marker">211 <span class="w">sign</span></span></li>
+          <li class="warn"><span class="t">Dec 7 14:03 · on the rail</span>Boom's address for paymaster <span class="bd-marker">211 <span class="w">sign</span></span></li>
           <li><span class="t">Nov 30 · Chuck</span>Added to madswan</li>
         </ol>
         <ol class="hist" data-only="transfer flight">
           <li class="move"><span class="t">Dec 7 14:02 · from GitHub</span><b>Moved</b> from afterthought/paymaster to madswan-dev/paymaster, under madswan-dev's installation of the App</li>
           <li><span class="t">Dec 7 14:03 · deneb</span>Pointed its copy at the new address</li>
-          <li class="warn"><span class="t">Dec 7 14:03 · waits on you</span>Boom's address for paymaster <span class="bd-marker">211 <span class="w">sign</span></span></li>
+          <li class="warn"><span class="t">Dec 7 14:03 · deneb</span>Its configuration names afterthought/paymaster: the same repository</li>
+          <li class="warn"><span class="t">Dec 7 14:03 · on the rail</span>Boom's address for paymaster <span class="bd-marker">211 <span class="w">sign</span></span></li>
           <li><span class="t">Nov 30 · Chuck</span>Added to madswan as afterthought/paymaster</li>
         </ol>
         <ol class="hist" data-only="reach">
           <li class="warn"><span class="t">Dec 7 14:02 · from GitHub</span><b>Left</b> afterthought's installation of the App. GitHub does not say where it went.</li>
-          <li class="warn"><span class="t">Dec 7 14:02 · waits on you</span>Install the App on its new owner, or remove it <span class="bd-marker">212 <span class="w">install</span></span></li>
+          <li class="warn"><span class="t">Dec 7 14:02 · on the rail</span>Install the App on its new owner, or remove it <span class="bd-marker">212 <span class="w">install</span></span></li>
           <li><span class="t">Nov 30 · Chuck</span>Added to madswan as afterthought/paymaster</li>
         </ol>
       </section>
@@ -271,23 +279,39 @@ a { color:var(--ap-accent); }
     </aside>
   </div>
 
-  <!-- Pending You -->
-  <section class="rail" aria-label="Pending You">
-    <div class="rail-h"><h2>Pending You</h2><span class="sub">what waits on your answer</span></div>
+  <!-- the drive's rail -->
+  <section class="rail" aria-label="The rail">
+    <div class="rail-h"><h2>The rail</h2><span class="sub">madswan · 1 waits on an answer</span></div>
 
-    <div class="bd-dc" data-only="reach">
-      <div class="h"><span class="n">212</span><span class="kind">repository</span></div>
-      <div class="title">madswan-dev/paymaster: the Boomdrive App no longer sees it</div>
-      <div class="tail">It left afterthought's installation of the App on GitHub at 14:02. If it moved to an owner the App is not installed on, install the App there and the drive follows it, with its work. Its copy on deneb waits with its work until then.</div>
-      <div class="acts"><button type="button" class="bd-btn yes">Install the App on its new owner ↗</button><button type="button" class="bd-btn drop">Remove from madswan</button></div>
+    <div class="grp" data-only="reach">
+      <div class="bd-eyebrow">Decide</div>
+      <div class="bd-dc">
+        <div class="h"><span class="n">212</span><span class="kind">repository</span><span class="prop">proposed</span></div>
+        <div class="title">madswan-dev/paymaster: the Boomdrive App no longer sees it</div>
+        <div class="tail">It left afterthought's installation of the App on GitHub at 14:02. If it moved to an owner the App is not installed on, install the App there and the drive follows it, with its work. Its copy on deneb waits with its work until then.</div>
+        <div class="acts"><a class="bd-btn yes" href="#reach">install the App ↗</a><button type="button" class="bd-btn drop">remove</button></div>
+      </div>
     </div>
 
-    <div class="bd-dc" data-only="rename transfer flight">
-      <div class="h"><span class="n">211</span><span class="kind">Boom</span></div>
-      <div class="title">Boom's address for paymaster: sign the new one</div>
-      <div class="tail">The repository moved on GitHub. Boom finds its rules by the copy's address, so sessions in it find none until you sign the new address. Run on a machine with your key:</div>
-      <div class="tail"><code data-only="rename">boom repo set paymaster --remote github.com/madswan-dev/payroll</code><code data-only="transfer flight">boom repo set paymaster --remote github.com/madswan-dev/paymaster</code></div>
-      <div class="acts"><button type="button" class="bd-btn">Copy the command</button></div>
+    <div class="grp" data-only="rename transfer flight">
+      <div class="bd-eyebrow">Approve</div>
+      <div class="bd-dc">
+        <div class="h"><span class="n">211</span><span class="kind">Boom · address</span><span class="prop">proposed</span></div>
+        <div class="title" data-only="rename">paymaster → github.com/madswan-dev/payroll</div>
+        <div class="title" data-only="transfer flight">paymaster → github.com/madswan-dev/paymaster</div>
+        <div class="tail">The same repository, GitHub id 123456789, moved Dec 7 14:02. Sessions in it find Boom's rules again once you sign its new address.</div>
+        <div class="acts"><button type="button" class="bd-btn yes">sign</button><button type="button" class="bd-btn">later</button></div>
+      </div>
+    </div>
+
+    <div class="grp" data-only="rename transfer flight">
+      <div class="bd-eyebrow">Attention</div>
+      <div class="rline"><span class="what"><b>deneb</b>'s configuration names <span data-only="rename">madswan-dev/paymaster</span><span data-only="transfer flight">afterthought/paymaster</span>: the same repository, <span data-only="rename">madswan-dev/payroll</span><span data-only="transfer flight">madswan-dev/paymaster</span> now. Change it where the file is made. <span class="prop">proposed</span></span><button type="button" class="bd-btn sm">ok</button></div>
+    </div>
+
+    <div class="grp" data-only="rename transfer flight">
+      <div class="bd-eyebrow">Recently done</div>
+      <div class="rline done"><span class="what" data-only="rename">madswan-dev/payroll followed from madswan-dev/paymaster · deneb · 14:03 <span class="prop">proposed</span></span><span class="what" data-only="transfer flight">madswan-dev/paymaster followed from afterthought/paymaster · deneb · 14:03 <span class="prop">proposed</span></span></div>
     </div>
   </section>
 </div></div>
@@ -295,12 +319,12 @@ a { color:var(--ap-accent); }
 <section class="notes">
   <h2>What each view shows</h2>
   <ul>
-    <li><b>Renamed.</b> GitHub tells the App. The repository keeps its row, its bolts and its history under its new name, with the old name under it. Each host points its copy at the new address, and a host that is off follows when it next connects. One card waits: Boom's address, which only a person signs.</li>
+    <li><b>Renamed.</b> GitHub tells the App. The repository keeps its row, its bolts and its history under its new name, with the old name under it. Each host points its copy at the new address, and a host that is off follows when it next connects. One decision waits on the rail: Boom's new address, which only a person signs. A host whose configuration names the old name gets one line that asks no answer.</li>
     <li><b>Transferred.</b> The same, where the App is installed on the new owner. The cloud now asks the new owner's installation for each token.</li>
-    <li><b>Out of the App's sight.</b> GitHub says only that the old installation no longer covers the repository. The repository stays on the drive, its copy and work stay on the host, and one card asks for the App on the new owner or a removal. Once the App is installed there, the cloud finds the same id and the view turns into the transferred one.</li>
+    <li><b>Out of the App's sight.</b> GitHub says only that the old installation no longer covers the repository. The repository stays on the drive, its copy and work stay on the host, and one decision on the rail asks for the App on the new owner or a removal. Once the App is installed there, the cloud finds the same id and the view turns into the transferred one.</li>
     <li><b>Moved with work under way.</b> The board's bolt keeps building, under the new name, with one line saying when it moved.</li>
   </ul>
-  <p>The card numbers, names and times are examples. The forms marked <span class="prop">proposed</span> are new; every other form is the design system's.</p>
+  <p>The decision numbers, names and times are examples. The forms marked <span class="prop">proposed</span> are new; every other form is the design system's.</p>
 </section>
 
 <script>

@@ -6,8 +6,8 @@ through the move. Boomdrive Cloud shows the repository under its new
 name, with the name it had before under it, and its bolts, landings and
 history stay where they were. Each host points its copy at the new
 address with no one removing or adding anything. Only a move that takes
-the repository out of the Boomdrive App's sight on GitHub asks the
-person anything, on one card in Pending You.
+the repository out of the Boomdrive App's sight on GitHub asks a
+member anything, as one decision on the drive's rail.
 
 The mockups are in
 [2026-12-09-moving-a-repository.html](2026-12-09-moving-a-repository.html),
@@ -26,7 +26,7 @@ boomdrive-cloud at `83c5bca6`, boomdrive at `cadbf0f2`, flume at
 |---|---|---|---|
 | A rename, same owner | Tells the App at once | The new name, "was" the old one, and each host's copy following | Nothing |
 | A transfer to an owner the App is installed on | Tells the App, under the new owner's installation | The same, with the new owner | Nothing |
-| A transfer to an owner the App is not installed on | Takes the repository out of the old installation; tells the App nothing more | The repository out of reach, its work paused, and one card | Installs the App on the new owner, or removes the repository from the drive |
+| A transfer to an owner the App is not installed on | Takes the repository out of the old installation; tells the App nothing more | The repository out of reach, its work paused, and one decision on the rail | Installs the App on the new owner, or removes the repository from the drive |
 | Any move while work is under way | The old address keeps working for git until it is reused | The bolt goes on under the new name, with a line saying when it moved | Nothing |
 
 A transfer to a person's own account waits up to a day for that person
@@ -72,7 +72,7 @@ the repository by its owner and name.
 | A host's ask for a token | By owner and name, matched to the name the cloud kept, and minted under the installation the cloud kept. The token names the one repository by its id. | built | `src/seam/forge.ts`, `src/github/index.ts` `mintForHost` |
 | The cloud's link to each host | Each drive's repositories by owner and name. | built, decided: `flume-hosts-socket-version-3-carries-each-drives-registered-repositories` | `sockets/flume-host/schema/v3/DriveRepositories.schema.json` |
 | flume on the host | Writes them to `host.toml`, `registered_repositories`, by owner and name. | built, decided: `flume-host-keeps-each-drives-registered-repositories-in-host-toml` | |
-| The runner's configuration | The person's own file, by owner and name. | built | boomdrive `crates/boomdrive/src/config.rs` |
+| The runner's configuration | The person's own file, by owner and name. On deneb a Nix module writes it into the Nix store, from `services.boomdrive.accounts.<account>.drives.<drive>.repositories`, and no tool can write it. | built | boomdrive `crates/boomdrive/src/config.rs`, `nix/modules/options.nix`; deneb's `~/.config/boomdrive/config.toml` |
 | The runner's copy | A folder `repositories/<owner>/<name>`, whose git config records the address it was made for. A folder whose copy records another address is "not a clone the runner made", and the runner leaves it. | built | `crates/boomdrive/src/clone.rs`, `pass.rs` |
 | flume's work in a repository | Working copies of the runner's copy, kept in a folder named from that copy's path. Its records name the repository by owner and name read from the copy's address. | built | flume `profiles/place/git_worktree/mod.rs`; cloud `stores/flume/schema/v1/PlaceLaunched.schema.json` |
 | sluice | Owner and name read from the copy's address. Its queue's branches live on GitHub and move with the repository. | built | sluice `crates/sluice-store/src/events/v1.rs` |
@@ -106,7 +106,7 @@ move: the person removes the repository and adds it again.
 | Option | What it takes | What it costs | What a member does |
 |---|---|---|---|
 | **A.** Remove and add again (decided today) | The runner reports each copy it leaves, and crew's bolts show it. | Work under way stops. The repository's history splits in two on the page. Each host's old copy and its work stay behind. Each host's configuration is edited by hand. | Removes it, adds it again, edits each host, clears the old copy. |
-| **B.** The cloud follows the move by GitHub's id and tells every host (recommended) | The App's events reach the cloud. The cloud keeps each repository's earlier names. The host link carries the id and the earlier names. The runner points its copy at the new address. | Work in the cloud, flume on the host and the runner. Every other part reads its name from the copy's address and follows with no change. | Nothing, except on the out-of-reach card. |
+| **B.** The cloud follows the move by GitHub's id and tells every host (recommended) | The App's events reach the cloud. The cloud keeps each repository's earlier names. The host link carries the id and the earlier names. The runner points its copy at the new address. | Work in the cloud, flume on the host and the runner. Every other part reads its name from the copy's address and follows with no change. | Nothing, except the out-of-reach decision on the rail. |
 | **C.** Every part names a repository by its id | Every record, file and folder keyed by the id. | Every part's records and every person's configuration change, to follow an event that is rare. A repository with no GitHub address has no id. A person cannot read an id. | Nothing. |
 
 B is recommended. The cloud is the one part that holds the fact that
@@ -165,13 +165,11 @@ sequenceDiagram
    timber's next publish carries its history to the new name (*built*).
    The inbox on each host takes a target under an earlier name as the
    same repository (*proposed*).
-7. **What only the person can do waits on one card.** The runner's
-   configuration is the person's own file, and no tool writes it
-   (`a-tools-file-is-written-only-by-its-own-module-by-hand-or-by-a-local-layer`).
-   The runner takes an earlier name in it as the same repository and its
-   status says the configuration names the old one. Boom's address for
-   the repository is a person's signed act. A card in Pending You gives
-   the exact command, once for each move. *Proposed.*
+7. **What only a member can do is on the drive's rail.** Boom's
+   address for the repository is a person's signed act, so the new
+   address waits on the rail and a member signs it there. A host whose
+   configuration still names the earlier name gets one line on the rail
+   that asks no answer, as the section on Nix below says. *Proposed.*
 
 The configuration this takes, as examples:
 
@@ -199,7 +197,7 @@ madswan-dev/paymaster: your configuration names afterthought/paymaster; it is th
 ```mermaid
 flowchart LR
   moved["moved to an owner<br/>with no App"] --> gone["out of reach"]
-  gone --> card["one card<br/>in Pending You"]
+  gone --> card["one decision<br/>on the rail"]
   card -->|install the App| back["the cloud finds id 123<br/>under the new owner"]
   card -->|remove| off["off the drive"]
   back --> follow["followed as a transfer"]
@@ -208,14 +206,15 @@ flowchart LR
 GitHub tells the App only that the old installation no longer covers
 the repository. It says nothing of where the repository went. The
 repository stays on the drive, marked out of reach. Each host keeps its
-copy and its work, and says it gets no token. One card asks the person
-to install the App on the new owner or to remove the repository. Once
+copy and its work, and says it gets no token. One decision on the rail
+asks a member to install the App on the new owner or to remove the
+repository. Once
 the App is installed there, the cloud finds the same id under the new
 installation and follows the move as a transfer. *Proposed.*
 
 A repository that leaves for an owner another Boomdrive account holds
-stays out of reach for this one. The card says only that the App no
-longer sees it, and names no other account.
+stays out of reach for this one. The decision says only that the App
+no longer sees it, and names no other account.
 
 ## Work under way during a move
 
@@ -228,15 +227,114 @@ longer sees it, and names no other account.
 - The board shows the bolt under the new name, with a line saying when
   the repository moved.
 
+## A host whose configuration is a Nix file
+
+On deneb a Nix module writes the runner's configuration into the Nix
+store, and no tool can change it. The design never writes it. After a
+move, the file names the earlier name until the person changes their
+Nix configuration and builds it again. Until then:
+
+- The runner reads the earlier names in `host.toml` and takes the
+  file's name as the same repository. It keeps its copy and its work.
+  *Proposed.*
+- The host sends the drive each name its configuration gives
+  (*decided*:
+  `a-connected-host-registers-the-repositories-its-configuration-gives-each-drive`).
+  The cloud finds the name among the repository's earlier names and
+  registers nothing new. *Proposed.*
+- The rail shows one line that asks no answer: deneb's configuration
+  names `afterthought/paymaster`, which is `madswan-dev/paymaster` now.
+  *Proposed.*
+
+One case needs a rule of its own. GitHub gives the old address to the
+next repository made at it. A file that still names that address then
+names another repository, and the host would register it to the drive.
+So the cloud registers no name that it holds as an earlier name of
+another repository, and the line on the rail says the address is now
+another repository's. *Proposed.*
+
+For the longer run, there are two ways to give a host its repositories
+with Nix:
+
+| | The Nix file holds | After a move | What it costs |
+|---|---|---|---|
+| **N1.** The file sets up the host (recommended) | The accounts and drives the host serves | Nothing to change. The host gets each drive's repositories from the cloud. | A repository is added to the drive in the cloud, not in the file. |
+| **N2.** The file also lists the repositories | Each drive's repositories, by owner and name, as today | The file names the earlier name until the person changes it | Each move asks for a change to every host's Nix configuration. |
+
+```nix
+# N1: the host serves the drive; its repositories come from the cloud
+services.boomdrive.accounts.personal.drives.madswan = { };
+
+# N2: as today, each drive's repositories by owner
+services.boomdrive.accounts.personal.drives.madswan.repositories = {
+  madswan-dev = [ "backoffice" "close" "paymaster" "website" ];
+};
+```
+
+N1 is recommended, with N2 still allowed: a list in the file registers
+each repository once, and the cloud follows it by id after that. A
+drive's repositories are the ones registered to it (*decided*:
+`a-drives-repositories-are-the-ones-registered-to-it`), and a connected
+host already reads them from the cloud into `host.toml` (*built*). A
+list in the file gives a connected host nothing it lacks, and it is the
+one place that a move leaves behind. The inbox's targets in the same
+Nix configuration name repositories too, and follow as step 6 says.
+
+## Where a repository's names are kept
+
+A repository's history on the page has two parts:
+
+- **Its names**: each name it has had, when GitHub gave it, and the
+  installation that covered it.
+- **Its work**: bolts, landings, places and releases. These are in the
+  drive's work stores already, each a LiveStore store (*decided*:
+  `the-shared-framework-is-livestore-and-effect`), under the name each
+  was made with.
+
+The names go in a plain table in the drive's object, beside
+`repositories`, with one row for each name. *Proposed.*
+
+```sql
+CREATE TABLE repository_names (
+  repository   TEXT NOT NULL REFERENCES repositories(id), -- gh-repo-123456789
+  name         TEXT NOT NULL,                             -- afterthought/paymaster
+  folded       TEXT NOT NULL,                             -- lower case, for the match
+  installation TEXT NOT NULL,                             -- gh-inst-…
+  since        TEXT NOT NULL,                             -- when GitHub gave this name
+  PRIMARY KEY (repository, name)
+);
+```
+
+A plain table, not a LiveStore store, because:
+
+- Registered repositories are plain tables, and no object keeps a log
+  beside its store (*decided* by the person, 2026-12-05:
+  `administrative-records-are-plain-tables-in-their-objects`,
+  `an-object-keeps-no-log-beside-its-store`). A row for each name is
+  what the repository is called, not a log: nothing is built again
+  from it.
+- The cloud reads it by name: a host's report, a token ask, a record
+  that a tool sent under an earlier name. It never plays it back.
+- A repository moves a few times in its life. A store for that would add
+  events, a sync and tables on each host.
+- The history of its work stays in the work stores, and the page joins
+  it to the repository through this table.
+
+A LiveStore store would be right if a host or the page changed a
+repository's names itself, offline. Neither does: only the cloud hears
+GitHub. The Account's copy of the drive's repositories takes the new
+name from the drive's object as a message, since a method writes only
+its own object (*decided*: `a-method-writes-only-its-own-objects-storage`).
+
 ## What each repository would build
 
 | Repository | What it builds |
 |---|---|
-| boomdrive-cloud | The App's events and their address; earlier names on each repository; the check by id; token asks under an earlier name; the out-of-reach state and its card; the host link's new version; the page across both names |
+| boomdrive-cloud | The App's events and their address; the names table; the check by id; token asks under an earlier name; the out-of-reach state and its decision on the rail; Boom's new address on the rail; the rail's line for a configuration that names an earlier name; the host link's new version; the page across both names |
 | flume | The host link's new version read and written to `host.toml` |
 | boomdrive (the runner) | The id recorded in each copy; the copy and its view following a new name; the status lines |
 | millpond | A target under an earlier name taken as the same repository |
-| Boom | Nothing new: the card gives the person the command they sign |
+| Boom | The new address, signed by a member from the rail |
 | timber | Nothing new: the carry is built |
 | sluice | Nothing new |
 | crew | Its plan's short name changes on a rename. Its queued unit `a-bolt-names-the-repository-the-runner-left` gives way to the cloud's out-of-reach state. |
@@ -247,7 +345,9 @@ it, so a repository that holds an Action others use is never renamed.
 
 ## What the talk settled
 
-Nothing yet.
+- The design is for Boomdrive's own page. What waits on a member is a
+  decision on the drive's rail, and nothing of it goes to Pending You.
+  Decided by the person, 2026-12-09.
 
 ## Claims for Boom
 
@@ -262,6 +362,12 @@ Proposed in the talk's batch once the talk settles them:
   name of a repository, and takes each under it as the same repository.
 - `the-host-link-carries-each-repositorys-id-and-earlier-names`.
 - `the-runner-points-its-copy-at-a-moved-repositorys-new-address`.
-- `a-repository-out-of-the-apps-sight-asks-one-question`.
+- `a-repository-out-of-the-apps-sight-asks-one-question`: as one
+  decision on the drive's rail.
+- A new version of
+  `a-connected-host-registers-the-repositories-its-configuration-gives-each-drive`:
+  a name that the drive holds as an earlier name is the same
+  repository, and a name that GitHub now gives another repository is
+  not registered.
 - A new version of `the-runner-reports-each-repository-it-leaves-and-why`,
   without its "no tool follows a move".
