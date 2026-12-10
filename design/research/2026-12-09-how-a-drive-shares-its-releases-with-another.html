@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Following another drive's releases</title>
+<style>
+/* Tokens and component styles from the Boomdrive Cloud design system, as the 2026-12-07 mockups use them. */
+:root, [data-theme="light"] {
+  --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
+  --ap-fg:#0e1116; --ap-fg-1:#1b1f27; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
+  --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b; --ap-accent:#7d6110;
+  --page:var(--ap-bg); --ground:var(--ap-bg-2); --card:var(--ap-bg); --well:var(--ap-bg-3);
+  --control:#80868f; --accent-soft:#f0e7cc; --ok-soft:#e3f1e8; --warn-soft:#f6ead2; --info:#2f5f9e; --info-soft:#e1eaf6;
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+  --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --well:var(--ap-bg-2);
+  --control:#646b78; --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412; --info:#8ab4ef; --info-soft:#18243a;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+    --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+    --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+    --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --well:var(--ap-bg-2);
+    --control:#646b78; --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412; --info:#8ab4ef; --info-soft:#18243a;
+    color-scheme:dark;
+  }
+}
+:root {
+  --radius-sm:6px; --radius-md:8px; --radius-lg:12px;
+  --font-sans:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display:'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing:border-box; }
+html, body { background:var(--ap-bg-2); }
+body { margin:0; color:var(--ap-fg-2); font:400 14px/21px var(--font-sans); -webkit-font-smoothing:antialiased; }
+a { color:var(--ap-accent); }
+code, pre { font-family:var(--font-mono); }
+code { font-size:12.5px; padding:1px 4px; background:var(--well); border:1px solid var(--ap-line-soft); border-radius:4px; }
+
+.wrap { max-width:1040px; margin:0 auto; padding:0 16px; }
+header.intro { padding:24px 0 8px; }
+header.intro h1 { margin:0 0 6px; font:700 26px/32px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+header.intro p { margin:0 0 8px; max-width:78ch; }
+.cite { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); overflow-wrap:anywhere; }
+.toc { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 4px; }
+.toc a { font:500 12px/1 var(--font-mono); padding:6px 8px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); text-decoration:none; }
+
+section.part { margin:18px 0; padding:18px 20px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-lg); }
+section.part > h2 { margin:0 0 4px; font:700 19px/25px var(--font-display); letter-spacing:-.01em; color:var(--ap-fg); }
+section.part > h2 .n { font:500 13px/1 var(--font-mono); color:var(--ap-fg-3); margin-right:8px; }
+section.part > p.lede { margin:0 0 12px; color:var(--ap-fg-3); max-width:80ch; }
+section.part h3 { margin:16px 0 6px; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+section.part p { max-width:80ch; }
+
+.decided { border-color:var(--ap-accent); background:var(--accent-soft); }
+.decided ol { margin:0; padding-left:20px; }
+.decided li { margin-bottom:8px; }
+.decided q { font-style:italic; color:var(--ap-fg-1); }
+.decided .who { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+
+figure { margin:8px 0 6px; }
+figure svg { display:block; width:100%; height:auto; max-height:420px; }
+figcaption { margin-top:6px; font-size:12.5px; color:var(--ap-fg-3); max-width:80ch; }
+
+/* diagram parts */
+.d-acct { fill:none; stroke:var(--ap-fg-4); stroke-dasharray:6 5; stroke-width:1.5; }
+.d-drive { fill:var(--well); stroke:var(--ap-line); stroke-width:1.5; }
+.d-store { fill:var(--card); stroke:var(--ap-line); stroke-width:1.2; }
+.d-out { fill:var(--accent-soft); stroke:var(--ap-accent); stroke-width:2; }
+.d-in { fill:var(--info-soft); stroke:var(--info); stroke-width:2; }
+.d-ok { fill:var(--ok-soft); stroke:var(--ap-ok); stroke-width:2; }
+.d-cloud { fill:var(--ground); stroke:var(--ap-line); stroke-width:1.2; }
+.d-t1 { fill:var(--ap-fg); font:700 17px var(--font-display); }
+.d-t2 { fill:var(--ap-fg-3); font:400 12px var(--font-mono); }
+.d-t3 { fill:var(--ap-fg-1); font:600 13.5px var(--font-sans); }
+.d-tb { fill:var(--ap-fg); font:700 14px var(--font-sans); }
+.d-ta { fill:var(--ap-accent); font:700 13px var(--font-mono); }
+.d-ti { fill:var(--info); font:700 13px var(--font-mono); }
+.d-line { stroke:var(--ap-fg-4); stroke-width:1.6; fill:none; }
+.d-link { stroke:var(--ap-accent); stroke-width:3; fill:none; }
+.d-link-i { stroke:var(--info); stroke-width:2.4; fill:none; }
+.d-dash { stroke:var(--ap-fg-4); stroke-width:1.6; fill:none; stroke-dasharray:5 4; }
+.d-head { fill:var(--ap-fg-4); }
+.d-head-a { fill:var(--ap-accent); }
+.d-head-i { fill:var(--info); }
+
+/* tables */
+.tbl { width:100%; border-collapse:collapse; font-size:13px; margin:6px 0; }
+.tbl th { text-align:left; padding:7px 10px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); border-bottom:1px solid var(--ap-line); background:var(--well); }
+.tbl td { padding:8px 10px; vertical-align:top; border-bottom:1px solid var(--ap-line-soft); }
+.tbl tr:last-child td { border-bottom:0; }
+.tbl .rec td { background:var(--accent-soft); }
+.tbl b { color:var(--ap-fg); }
+.tbl small { display:block; color:var(--ap-fg-3); font-size:11.5px; line-height:16px; }
+.st { display:inline-block; font:500 10.5px/1 var(--font-mono); padding:3px 6px; border-radius:4px; border:1px solid; white-space:nowrap; }
+.st.built { color:var(--ap-ok); border-color:var(--ap-ok); background:var(--ok-soft); }
+.st.decided { color:var(--ap-accent); border-color:var(--ap-accent); background:var(--accent-soft); }
+.st.proposed { color:var(--info); border-color:var(--info); background:var(--info-soft); }
+.st.open { color:var(--ap-warn); border-color:var(--ap-warn); background:var(--warn-soft); }
+.scroll { overflow-x:auto; }
+
+/* steps */
+.steps { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; margin:8px 0; }
+.step { padding:12px; border:1px solid var(--ap-line); border-radius:var(--radius-md); background:var(--well); }
+.step .k { font:700 22px/1 var(--font-display); color:var(--ap-accent); }
+.step b { display:block; margin:6px 0 2px; font:700 14px/19px var(--font-display); color:var(--ap-fg); }
+.step span { font-size:12.5px; line-height:18px; color:var(--ap-fg-3); }
+@media (max-width:760px) { .steps { grid-template-columns:minmax(0,1fr); } }
+
+/* console pieces, from the design system */
+.mock { margin:10px 0; padding:14px; border:1px dashed var(--ap-fg-4); border-radius:var(--radius-md); background:var(--ground); }
+.mock .lbl { margin-bottom:8px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.mocks { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
+@media (max-width:760px) { .mocks { grid-template-columns:minmax(0,1fr); } }
+.bd-dc { padding:10px 12px 12px; background:var(--card); border:2px solid var(--ap-accent); border-radius:var(--radius-sm); }
+.bd-dc .h { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--ap-fg-3); }
+.bd-dc .h .n { font:500 13px/18px var(--font-mono); color:var(--ap-fg); }
+.bd-dc .title { font:700 16px/22px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); margin-top:2px; }
+.bd-dc .tail { font-size:12.5px; line-height:18px; color:var(--ap-fg-2); margin-top:2px; }
+.bd-dc .acts { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.bd-btn { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 9px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); }
+.bd-btn.yes { border-color:var(--ap-accent); color:var(--ap-accent); background:var(--accent-soft); }
+.bd-key { display:inline-flex; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 3px; font:500 10px/1 var(--font-mono); color:var(--ap-fg-3); background:var(--well); border:1px solid var(--ap-line); border-radius:3px; }
+.bd-csec { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.bd-csec .sh { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; padding:9px 12px; border-bottom:1px solid var(--ap-line); }
+.bd-csec .sh h4 { margin:0; font:700 14px/19px var(--font-display); color:var(--ap-fg); }
+.bd-csec .sh .sub { flex-basis:100%; margin:0; font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+.bd-csec .sh .sa { margin-left:auto; }
+.bd-chip { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 7px; font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--well); border:1px solid var(--ap-line); border-radius:999px; white-space:nowrap; }
+.bd-chip.run { color:var(--ap-ok); border-color:var(--ap-ok); background:var(--ok-soft); }
+.bd-chip.link { color:var(--ap-accent); border-color:var(--ap-accent); background:var(--accent-soft); }
+.bd-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+.bd-table th { text-align:left; padding:6px 12px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); border-bottom:1px solid var(--ap-line); background:var(--well); }
+.bd-table td { padding:8px 12px; vertical-align:top; border-bottom:1px solid var(--ap-line-soft); }
+.bd-table tr:last-child td { border-bottom:0; }
+.bd-table .nm { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.bd-table small { display:block; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.bd-table tr.new td { background:var(--accent-soft); }
+pre.cfg { margin:8px 0; padding:10px 12px; overflow-x:auto; font-size:12.5px; line-height:18px; color:var(--ap-fg-1); background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
+pre.cfg .c { color:var(--ap-fg-3); }
+pre.cfg .new { color:var(--ap-accent); font-weight:600; }
+
+.caps { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin:8px 0; }
+.cap { padding:12px; border:1px solid var(--ap-line); border-left:4px solid var(--ap-accent); border-radius:var(--radius-sm); background:var(--well); }
+.cap b { display:block; font:700 14.5px/20px var(--font-display); color:var(--ap-fg); }
+.cap span { display:block; margin-top:3px; font-size:12.5px; line-height:18px; color:var(--ap-fg-2); }
+.cap .npm { margin-top:6px; font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+@media (max-width:760px) { .caps { grid-template-columns:minmax(0,1fr); } }
+
+.qs { margin:0; padding-left:20px; }
+.qs li { margin-bottom:8px; }
+.qs b { color:var(--ap-fg); }
+footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="intro">
+  <h1>Following another drive's releases</h1>
+  <p>One drive publishes releases through timber. Another drive's repositories pin them, or its managers want their notes. This page designs the link between the two: timber's store of the publishing drive is the output, headwater in the following drive is the input, and making the link sets up everything between them.</p>
+  <p class="cite">A research talk, 2026-12-09, held with the person by the design agent's researcher · beside: <a href="2026-12-09-how-a-drive-shares-its-releases-with-another.md">the talk's page</a> · rests on each-tool-keeps-its-own-store-for-each-drive · timber-dev-is-a-way-into-the-same-cloud · a-member-reaches-a-drive-only-through-a-grant · the-console-answers-no-decision · a-release-goes-down-to-each-pin-and-up-to-each-manager · the mockups <a href="2026-12-07-millpond-in-the-console.html">millpond in the console</a> and <a href="2026-12-07-timber-on-its-own.html">timber on its own</a></p>
+  <nav class="toc" aria-label="Parts">
+    <a href="#decided">decided</a><a href="#stores">1 drive and stores</a><a href="#flow">2 the flow</a><a href="#making">3 making a link</a><a href="#who">4 who may follow</a><a href="#back">5 a take-back</a><a href="#timber-dev">6 timber.dev</a><a href="#clouds">7 one cloud</a><a href="#takes">8 what it takes</a><a href="#open">9 open</a>
+  </nav>
+</header>
+
+<section class="part decided" id="decided">
+  <h2>What the person decided in this talk</h2>
+  <ol>
+    <li><b>Every drive lives on production, the boomdrive drive among them, and staging holds something else.</b> This takes back the 2026-12-07 decision that the boomdrive drive stays on staging.<br>
+      <q>I think we can move everything, keep everything on production, and set something else up on staging. I don't know that we have to build boomdrive on staging. We can back out of that decision.</q> <span class="who">the person, 2026-12-09</span></li>
+    <li><b>The link runs from timber's store of the publishing drive to headwater in the following drive, and making it sets everything up.</b> timber on a host stays the command line for that host's own checkouts.<br>
+      <q>If you connect drives, you're not necessarily connecting a package manager to a dependency file automatically but you are connecting Timber on the output to Headwater on the input on the drives. We want that connection to be automated.</q> <span class="who">the person, 2026-12-09</span></li>
+    <li><b>Who may follow: option A, leaning, to confirm on this design.</b> A public repository's releases are open to any drive; a private repository's are followed only through a grant to a named drive inside one account.<br>
+      <q>I think A probably makes sense.</q> <span class="who">the person, 2026-12-09</span></li>
+  </ol>
+</section>
+
+<section class="part" id="stores">
+  <h2><span class="n">1</span>A drive, and the stores of its tools</h2>
+  <p class="lede">A drive is what a person gets a grant on. Each tool keeps a store of its own for the drive. A link opens one store, timber's, to one tool of another drive.</p>
+  <figure>
+    <svg viewBox="0 0 780 330" role="img" aria-label="Two drives in one account, each with six tool stores; a link runs from the first drive's timber store to the second drive's headwater">
+      <defs>
+        <marker id="ha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head-a"/></marker>
+        <marker id="hg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
+      </defs>
+      <rect x="8" y="8" width="764" height="314" rx="14" class="d-acct"/>
+      <text x="24" y="32" class="d-t2">one account · sealed from every other</text>
+
+      <!-- publishing drive -->
+      <rect x="28" y="48" width="320" height="226" rx="12" class="d-drive"/>
+      <text x="46" y="78" class="d-t1">boomdrive</text>
+      <text x="46" y="98" class="d-t2">repositories · people · hosts</text>
+      <rect x="46"  y="116" width="88" height="40" rx="7" class="d-store"/><text x="90"  y="141" text-anchor="middle" class="d-t3">flume</text>
+      <rect x="144" y="116" width="88" height="40" rx="7" class="d-store"/><text x="188" y="141" text-anchor="middle" class="d-t3">sluice</text>
+      <rect x="242" y="116" width="88" height="40" rx="7" class="d-store"/><text x="286" y="141" text-anchor="middle" class="d-t3">boom</text>
+      <rect x="46"  y="166" width="88" height="40" rx="7" class="d-store"/><text x="90"  y="191" text-anchor="middle" class="d-t3">millpond</text>
+      <rect x="144" y="166" width="88" height="40" rx="7" class="d-store"/><text x="188" y="191" text-anchor="middle" class="d-t3">headwater</text>
+      <rect x="242" y="166" width="88" height="40" rx="7" class="d-out"/><text x="286" y="191" text-anchor="middle" class="d-tb">timber</text>
+      <text x="46" y="234" class="d-t2">a grant opens all of it</text>
+      <text x="46" y="252" class="d-t2">to a person</text>
+
+      <!-- following drive -->
+      <rect x="432" y="48" width="320" height="226" rx="12" class="d-drive"/>
+      <text x="450" y="78" class="d-t1">afterthought</text>
+      <text x="450" y="98" class="d-t2">repositories · people · hosts</text>
+      <rect x="450" y="116" width="88" height="40" rx="7" class="d-store"/><text x="494" y="141" text-anchor="middle" class="d-t3">flume</text>
+      <rect x="548" y="116" width="88" height="40" rx="7" class="d-store"/><text x="592" y="141" text-anchor="middle" class="d-t3">sluice</text>
+      <rect x="646" y="116" width="88" height="40" rx="7" class="d-store"/><text x="690" y="141" text-anchor="middle" class="d-t3">boom</text>
+      <rect x="450" y="166" width="88" height="40" rx="7" class="d-in"/><text x="494" y="191" text-anchor="middle" class="d-tb">headwater</text>
+      <rect x="548" y="166" width="88" height="40" rx="7" class="d-store"/><text x="592" y="191" text-anchor="middle" class="d-t3">millpond</text>
+      <rect x="646" y="166" width="88" height="40" rx="7" class="d-store"/><text x="690" y="191" text-anchor="middle" class="d-t3">timber</text>
+
+      <!-- the link -->
+      <path d="M332,186 L446,186" class="d-link" marker-end="url(#ha)"/>
+      <text x="389" y="176" text-anchor="middle" class="d-ta">link</text>
+      <text x="389" y="210" text-anchor="middle" class="d-t2">read only</text>
+
+      <!-- headwater into millpond -->
+      <path d="M538,196 L546,196" class="d-line" marker-end="url(#hg)"/>
+
+      <text x="390" y="306" text-anchor="middle" class="d-t2">the cloud syncs each store to its own drive's hosts · timber.dev and boomdrive.dev are one cloud</text>
+    </svg>
+    <figcaption>Each drive holds a store for each tool (decided, accepted: <code>each-tool-keeps-its-own-store-for-each-drive</code>). timber's records are timber's store for the drive, in the cloud (decided, accepted: <code>timber-dev-is-a-way-into-the-same-cloud</code>; not built).</figcaption>
+  </figure>
+
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th></th><th>A grant</th><th>A link</th></tr></thead>
+    <tbody>
+      <tr><td><b>Given to</b></td><td>a person, or a role in the account</td><td>another drive, and only its headwater</td></tr>
+      <tr><td><b>Opens</b></td><td>the whole drive, every store, as the role allows</td><td>timber's store, read only</td></tr>
+      <tr><td><b>Reads</b></td><td>everything the drive's page and console show</td><td>for each linked repository: its versions, its channels and every signed move of them, and each version's notes</td></tr>
+      <tr><td><b>Never reads</b></td><td></td><td>the inbox, the plan, the board, the machines, the other tools' stores</td></tr>
+      <tr><td><b>State</b></td><td><span class="st decided">decided, accepted</span> <small><code>a-member-reaches-a-drive-only-through-a-grant</code></small></td><td><span class="st proposed">proposed</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>So the drive stays whole and private, and one tool's output reaches one tool's input. That is why the link is to timber and not to the drive: a drive that follows gets releases, and nothing else of the drive it follows.</p>
+</section>
+
+<section class="part" id="flow">
+  <h2><span class="n">2</span>The flow, from a merge to an update</h2>
+  <p class="lede">The publishing drive does what it does today. The following drive's headwater reads the link, and millpond's rules decide what each release means there.</p>
+  <figure>
+    <svg viewBox="0 0 780 300" role="img" aria-label="A merge becomes a version on beta; your yes moves stable; timber's store holds it; headwater in the following drive reads it, millpond takes a capture, a rule updates each pinning repository or sends notes to managers">
+      <defs>
+        <marker id="g2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
+        <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head-a"/></marker>
+        <marker id="i2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head-i"/></marker>
+      </defs>
+      <text x="16" y="24" class="d-t2">boomdrive · publishes</text>
+      <rect x="16"  y="36" width="104" height="44" rx="22" class="d-store"/><text x="68"  y="63" text-anchor="middle" class="d-t3">merged</text>
+      <rect x="160" y="36" width="120" height="44" rx="8"  class="d-store"/><text x="220" y="63" text-anchor="middle" class="d-t3">crew 0.70.0</text>
+      <circle cx="350" cy="58" r="26" class="d-store"/><text x="350" y="63" text-anchor="middle" class="d-t3">beta</text>
+      <rect x="410" y="36" width="104" height="44" rx="8" class="d-ok"/><text x="462" y="63" text-anchor="middle" class="d-tb">your yes</text>
+      <circle cx="580" cy="58" r="30" class="d-out"/><text x="580" y="63" text-anchor="middle" class="d-tb">stable</text>
+      <path d="M120,58 L156,58" class="d-line" marker-end="url(#g2)"/>
+      <path d="M280,58 L320,58" class="d-line" marker-end="url(#g2)"/>
+      <path d="M376,58 L406,58" class="d-line" marker-end="url(#g2)"/>
+      <path d="M514,58 L546,58" class="d-line" marker-end="url(#g2)"/>
+
+      <!-- store -->
+      <path d="M640,104 a62,12 0 0,0 124,0 v42 a62,12 0 0,1 -124,0 z" class="d-out"/>
+      <ellipse cx="702" cy="104" rx="62" ry="12" class="d-out"/>
+      <text x="702" y="138" text-anchor="middle" class="d-tb">timber's store</text>
+      <path d="M610,64 C650,70 690,78 700,90" class="d-link" marker-end="url(#a2)"/>
+
+      <!-- link down -->
+      <path d="M702,160 L702,206" class="d-link" marker-end="url(#a2)"/>
+      <text x="712" y="188" class="d-ta">link</text>
+
+      <text x="430" y="200" class="d-t2">afterthought · follows</text>
+      <rect x="596" y="212" width="168" height="44" rx="8" class="d-in"/><text x="680" y="239" text-anchor="middle" class="d-tb">headwater asks</text>
+      <rect x="430" y="212" width="124" height="44" rx="8" class="d-store"/><text x="492" y="239" text-anchor="middle" class="d-t3">a capture</text>
+      <rect x="290" y="212" width="100" height="44" rx="8" class="d-store"/><text x="340" y="239" text-anchor="middle" class="d-t3">a rule</text>
+      <rect x="16" y="196" width="230" height="40" rx="8" class="d-ok"/><text x="131" y="221" text-anchor="middle" class="d-tb">update each pinning repo</text>
+      <rect x="16" y="246" width="230" height="40" rx="8" class="d-store"/><text x="131" y="271" text-anchor="middle" class="d-t3">notes to a project's managers</text>
+      <path d="M596,234 L558,234" class="d-link-i" marker-end="url(#i2)"/>
+      <path d="M430,234 L394,234" class="d-line" marker-end="url(#g2)"/>
+      <path d="M290,228 L250,218" class="d-line" marker-end="url(#g2)"/>
+      <path d="M290,242 L250,262" class="d-line" marker-end="url(#g2)"/>
+    </svg>
+  </figure>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>Step</th><th>State</th><th>Where it was read</th></tr></thead>
+    <tbody>
+      <tr><td>timber publishes a merge as a version, moves beta to it, and your yes moves stable</td><td><span class="st built">built</span></td><td>timber <code>README.md</code>; no repository of the family has a timber policy yet</td></tr>
+      <tr><td>Each version, each signed move and each version's notes are timber's store for the drive, in the cloud</td><td><span class="st decided">decided, accepted</span><small>not built</small></td><td>Boom <code>timber-dev-is-a-way-into-the-same-cloud</code>; timber's statement, a version carries its notes</td></tr>
+      <tr><td>headwater's timber lookup asks timber on its own host, for repositories checked out there</td><td><span class="st built">built</span></td><td>headwater <code>crates/headwater-lookups/src/timber.rs</code>; timber's statement, its web page</td></tr>
+      <tr class="rec"><td><b>headwater asks the cloud for a linked repository's channel: its version, the signed moves and the notes</b></td><td><span class="st proposed">proposed</span></td><td>this page</td></tr>
+      <tr><td>Each version newer than a pin is one capture in the following drive, naming each repository that pins it, with the publisher's facts</td><td><span class="st decided">decided, accepted</span></td><td>Boom <code>a-releases-capture-names-each-repository-of-the-drive-that-pins-it</code>; headwater's statement, its scenario of another drive's publish</td></tr>
+      <tr><td>A rule updates each repository that pins it, or sends the week's notes to a project's managers</td><td><span class="st decided">decided, accepted</span></td><td>Boom <code>a-release-goes-down-to-each-pin-and-up-to-each-manager</code></td></tr>
+      <tr><td>A rule's update moves the pins and merges with no agent</td><td><span class="st decided">decided</span></td><td>the millpond talk, 2026-12-09: a rule's release update carries no intent</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="part" id="making">
+  <h2><span class="n">3</span>Making a link: one choice, one yes</h2>
+  <p class="lede">The person who keeps the following drive picks what to follow. One card asks for the yes. Everything else is set up from the link.</p>
+  <div class="steps">
+    <div class="step"><span class="k">1</span><b>Pick what to follow</b><span>On the console's Sources page of the following drive: <i>Follow releases</i>, then a drive of the account, or a public repository on timber.dev, and a channel, stable unless you pick beta.</span></div>
+    <div class="step"><span class="k">2</span><b>One card on the rail</b><span>The console answers no decision, and adding a source is work a host does. So the pick raises one card on the following drive's rail.</span></div>
+    <div class="step"><span class="k">3</span><b>Your yes sets it all up</b><span>The cloud keeps the link. The host that runs the drive's sources records the settings with the new source, which sync to every host. headwater reads the link for which packages are whose.</span></div>
+  </div>
+
+  <div class="mocks">
+    <div class="mock">
+      <div class="lbl">afterthought's rail</div>
+      <div class="bd-dc">
+        <div class="h"><span class="n">531</span><span>afterthought · a source</span></div>
+        <div class="title">Follow boomdrive's stable releases?</div>
+        <div class="tail">crew, flume, sluice, timber and 3 more · headwater on deneb, every 30 minutes · your rules decide what each release does</div>
+        <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><span class="bd-btn">later <span class="bd-key">l</span></span><span class="bd-btn">which repositories</span></div>
+      </div>
+    </div>
+    <div class="mock">
+      <div class="lbl">afterthought · console · Sources, after the yes</div>
+      <div class="bd-csec">
+        <div class="sh"><h4>Sources</h4><span class="sa"><span class="bd-btn">Follow releases</span></span></div>
+        <table class="bd-table">
+          <thead><tr><th>Source</th><th>Host</th><th>Last run</th></tr></thead>
+          <tbody>
+            <tr><td><span class="nm">releases</span><small>headwater · what the drive's repositories pin from registries</small></td><td>deneb</td><td><span class="bd-chip run">14:00 · ok</span></td></tr>
+            <tr class="new"><td><span class="nm">boomdrive's releases</span><small>headwater · 7 repositories · stable · <span class="bd-chip link">linked</span></small></td><td>deneb</td><td><span class="bd-chip run">14:00 · ok</span></td></tr>
+            <tr><td><span class="nm">meetings, Zoom</span><small>eddy · your Zoom recordings</small></td><td>vega</td><td><span class="bd-chip run">13:00 · ok</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <h3>What the yes sets up</h3>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>Set up</th><th>Where</th><th>Today</th></tr></thead>
+    <tbody>
+      <tr><td><b>The link</b>: afterthought follows boomdrive's repositories on stable</td><td>the cloud, beside the account's grants</td><td><span class="st proposed">proposed</span></td></tr>
+      <tr><td><b>A source</b>, with its host and schedule</td><td>afterthought's millpond settings, synced to its hosts</td><td><span class="st built">built</span>: settings recorded on a host <small>adding one on a card's yes: <span class="st proposed">proposed</span></small></td></tr>
+      <tr><td><b>Which packages headwater asks the cloud for</b></td><td>read from the link by headwater</td><td><span class="st built">built</span>: each repository's <code>.config/headwater.toml</code> names them <small>read from the link: <span class="st proposed">proposed</span>; no repository file changes</small></td></tr>
+      <tr><td><b>Rules</b></td><td>none new: the drive's rules already match a release's facts, such as which repositories pin it, its level and its project</td><td><span class="st decided">decided, accepted</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The settings after the yes, as the console's Rules page shows their text. The <code>follows</code> line is new.</p>
+<pre class="cfg"><span class="c"># afterthought's millpond settings</span>
+[adapters.boomdrive-releases]          <span class="c"># added by your yes on card 531</span>
+host     = "deneb"
+schedule = "*/30 * * * *"
+<span class="new">follows  = { drive = "boomdrive", channel = "stable" }   # every repository the link names</span>
+
+[[rules]]                              <span class="c"># already there: the family's releases update at once</span>
+name   = "family"
+when   = { fact = "identity", contains = "pkg:github/boomdrivedev/" }
+kind   = "update"
+repositories = "pinning"
+window = "*/10 * * * *"</pre>
+</section>
+
+<section class="part" id="who">
+  <h2><span class="n">4</span>Who may follow: a repository's own visibility</h2>
+  <p class="lede">Option A. A public repository's releases are as open as its code. A private repository's releases are followed only through a grant to a named drive of the same account. Accounts stay sealed.</p>
+  <figure>
+    <svg viewBox="0 0 780 230" role="img" aria-label="A public repository's releases reach any drive in any account; a private repository's reach only a named drive in the same account">
+      <defs>
+        <marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head-a"/></marker>
+      </defs>
+      <rect x="16" y="20" width="360" height="196" rx="12" class="d-drive"/>
+      <text x="34" y="50" class="d-t1">public repository</text>
+      <text x="34" y="70" class="d-t2">crew, flume, sluice, timber</text>
+      <rect x="34" y="100" width="110" height="40" rx="8" class="d-out"/><text x="89" y="125" text-anchor="middle" class="d-tb">releases</text>
+      <path d="M144,112 L214,92"  class="d-link" marker-end="url(#a4)"/>
+      <path d="M144,120 L214,124" class="d-link" marker-end="url(#a4)"/>
+      <path d="M144,128 L214,158" class="d-link" marker-end="url(#a4)"/>
+      <text x="222" y="96"  class="d-t3">afterthought</text>
+      <text x="222" y="129" class="d-t3">willdan</text>
+      <text x="222" y="162" class="d-t3">anyone's drive</text>
+      <text x="34" y="198" class="d-t2">no grant · any account</text>
+
+      <rect x="404" y="20" width="360" height="196" rx="12" class="d-drive"/>
+      <rect x="414" y="56" width="340" height="150" rx="10" class="d-acct"/>
+      <text x="422" y="50" class="d-t1">private repository</text>
+      <text x="424" y="76" class="d-t2">acme's account</text>
+      <rect x="424" y="100" width="110" height="40" rx="8" class="d-out"/><text x="479" y="125" text-anchor="middle" class="d-tb">releases</text>
+      <path d="M534,120 L604,120" class="d-link" marker-end="url(#a4)"/>
+      <text x="612" y="116" class="d-t3">acme-exec</text>
+      <text x="612" y="134" class="d-t2">granted by name</text>
+      <text x="424" y="190" class="d-t2">a grant · this account only</text>
+    </svg>
+  </figure>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>Case</th><th>How it follows</th><th>Works</th></tr></thead>
+    <tbody>
+      <tr><td>crew to afterthought</td><td>crew is public; both drives on production</td><td><span class="st built">public today</span></td></tr>
+      <tr><td>crew to Willdan's drives, in another account</td><td>crew is public</td><td>yes, with no grant</td></tr>
+      <tr><td>acme's team drives to acme's manager's drive</td><td>private; a grant to the manager's drive, in acme's account</td><td>yes</td></tr>
+      <tr><td>acme's private library to another account's drive</td><td></td><td>no: accounts are sealed</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="mock">
+    <div class="lbl">acme · console · Releases · acme/infra</div>
+    <div class="bd-csec">
+      <div class="sh"><h4>Who can follow</h4><p class="sub">acme/infra is private, so only drives of this account that you name can follow its releases. A drive that follows reads its versions, channels and notes, and nothing else of acme-platform.</p></div>
+      <table class="bd-table">
+        <thead><tr><th>Drive</th><th>Channel</th><th>Runs</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><span class="nm">acme-exec</span><small>notes to the managers, each Monday</small></td><td>stable</td><td>3.0.0</td><td><span class="bd-btn">Remove</span></td></tr>
+          <tr><td><span class="nm">acme-web</span><small>pins acme/infra in 2 repositories</small></td><td>stable</td><td>2.9.1</td><td><span class="bd-btn">Remove</span></td></tr>
+          <tr><td colspan="4"><span class="bd-btn">Add a drive of this account</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>Giving and removing a grant is setup the console already does for people. The publisher sees each drive it named and what that drive runs. For a public repository it sees nothing: like a public package, it never learns who follows.</p>
+</section>
+
+<section class="part" id="back">
+  <h2><span class="n">5</span>When you take a release back</h2>
+  <p class="lede">A move back on stable is a signed move like any other. It reaches every following drive at its next read, and each drive's rule moves its pin back with no agent.</p>
+  <figure>
+    <svg viewBox="0 0 780 170" role="img" aria-label="Stable moves from 0.69.2 to 0.70.0 and back; afterthought's pin follows both moves">
+      <defs>
+        <marker id="g5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
+        <marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head-a"/></marker>
+      </defs>
+      <text x="16" y="46" class="d-t2">crew stable</text>
+      <rect x="140" y="24" width="110" height="36" rx="18" class="d-store"/><text x="195" y="47" text-anchor="middle" class="d-t3">0.69.2</text>
+      <rect x="330" y="24" width="110" height="36" rx="18" class="d-out"/><text x="385" y="47" text-anchor="middle" class="d-tb">0.70.0</text>
+      <rect x="560" y="24" width="110" height="36" rx="18" class="d-store"/><text x="615" y="47" text-anchor="middle" class="d-t3">0.69.2</text>
+      <path d="M250,42 L326,42" class="d-line" marker-end="url(#g5)"/><text x="288" y="34" text-anchor="middle" class="d-t2">your yes</text>
+      <path d="M440,42 L556,42" class="d-link" marker-end="url(#a5)"/><text x="498" y="34" text-anchor="middle" class="d-ta">moved back</text>
+
+      <text x="16" y="126" class="d-t2">afterthought pin</text>
+      <rect x="140" y="104" width="110" height="36" rx="8" class="d-store"/><text x="195" y="127" text-anchor="middle" class="d-t3">0.69.2</text>
+      <rect x="330" y="104" width="110" height="36" rx="8" class="d-in"/><text x="385" y="127" text-anchor="middle" class="d-tb">0.70.0</text>
+      <rect x="560" y="104" width="110" height="36" rx="8" class="d-in"/><text x="615" y="127" text-anchor="middle" class="d-tb">0.69.2</text>
+      <path d="M385,62 L385,100" class="d-dash" marker-end="url(#g5)"/>
+      <path d="M615,62 L615,100" class="d-dash" marker-end="url(#g5)"/>
+      <text x="700" y="127" class="d-t2">no agent</text>
+    </svg>
+    <figcaption>One version back is always safe (decided, accepted: <code>a-release-never-drops-what-the-one-before-reads</code>). The capture says the channel moved back, so a rule can test it; how a rule says "follow the move back" is part of the following drive's rules.</figcaption>
+  </figure>
+</section>
+
+<section class="part" id="timber-dev">
+  <h2><span class="n">6</span>What timber.dev can do that a package registry can't</h2>
+  <p class="lede">A registry answers "what versions exist". timber's store answers who said yes, where each version runs, what changed and what was taken back. A link carries that to every drive that follows. Each is proposed.</p>
+  <div class="caps">
+    <div class="cap"><b>Follow a yes, not the newest tag</b><span>A following drive takes what the publisher's person said yes to on stable, signed by their passkey, and never a version tagged and not yet approved.</span><span class="npm">a registry: the newest version, or a tag anyone with publish rights moves</span></div>
+    <div class="cap"><b>Every move checked by the follower</b><span>Each move of a channel is signed by whoever made it: CI for beta, a person for stable. The following side checks the chain before its pin moves.</span><span class="npm">a registry: provenance of the build at most, nothing of the promotion</span></div>
+    <div class="cap"><b>A take-back reaches every follower</b><span>Moving stable back moves every following drive's pin back at its next read, with no agent and no issue filed.</span><span class="npm">a registry: deprecate a version, and hope someone reads the warning</span></div>
+    <div class="cap"><b>Notes travel with the version</b><span>Each version carries its notes, made once from what merged. A following drive's managers get one page a week across every drive they follow.</span><span class="npm">a registry: a link to a changelog, if the publisher wrote one</span></div>
+    <div class="cap"><b>The publisher's own run time as a fact</b><span>"boomdrive's production has run 0.70.0 for 3 days" is a fact a rule can test: wait to update until the publisher has run it two days with nothing back.</span><span class="npm">a registry: no idea whether the publisher runs it at all</span></div>
+    <div class="cap"><b>Releases that are not packages</b><span>A website, a service or a deploy has channels too. A drive can follow a service's production and update its client when the service's stable moves.</span><span class="npm">a registry: packages only</span></div>
+  </div>
+  <p>One more is for later, inside an account only: each following drive's result comes back to the publisher, which version it took and whether its checks passed, so a version can wait on stable until the drives that use it have taken it on beta. Which accounts get each of these is the cloud's own matter, kept in its private repository.</p>
+</section>
+
+<section class="part" id="clouds">
+  <h2><span class="n">7</span>Every drive on one cloud</h2>
+  <p class="lede">Decided in this talk: every drive lives on production, the boomdrive drive among them. A link never crosses between clouds, because both ends are on production.</p>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>What it changes</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>The boomdrive drive moves to production with willdan, afterthought and madswan, each once its work on staging has drained</td><td><span class="st decided">decided</span> <small>the person, 2026-12-09; it takes back the 2026-12-07 decision that the boomdrive drive stays on staging</small></td></tr>
+      <tr><td>The card "Move production to 0.43.0?" sits on the boomdrive drive's page, now on production. When production is down, you move it from your Mac with <code>timber promote</code> and <code>gh workflow run</code>, as decided on 2026-12-07</td><td><span class="st decided">decided</span> <small>the Mac path stands; the card's place follows the drive</small></td></tr>
+      <tr><td>A bad landing of the cloud reaches staging first, and no real drive's work runs there</td><td><span class="st proposed">proposed</span></td></tr>
+      <tr><td>What staging holds</td><td><span class="st open">open</span> <small>the nearest choice from 2026-12-07: a small test drive that a few places run through each version before your yes</small></td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="part" id="takes">
+  <h2><span class="n">8</span>What it takes</h2>
+  <p class="lede">Each is proposed, for the design agent to turn into records and units.</p>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>Repository</th><th>Work</th></tr></thead>
+    <tbody>
+      <tr><td><b>the family's tools</b></td><td>each publishes through timber from CI on main, with a policy naming who says yes to stable; until then a release is a git tag and there is no stable to follow</td></tr>
+      <tr><td><b>timber</b></td><td>timber's store for each drive, already on the road; how long each version has run on each environment, as a fact a follower can read</td></tr>
+      <tr><td><b>boomdrive-cloud</b></td><td>the link, kept beside the grants; <i>Follow releases</i> on Sources and its card; <i>Who can follow</i> on a private repository's Releases page; answering a host of the following drive with a linked repository's channels, signed moves and notes</td></tr>
+      <tr><td><b>headwater</b></td><td>its timber lookup asks the cloud for a linked repository, with the host's own attachment, and still asks timber on the host for the host's own checkouts; which packages are linked, read from the link</td></tr>
+      <tr><td><b>millpond</b></td><td>a source added on a card's yes; <code>follows</code> in its settings</td></tr>
+      <tr><td><b>weir</b></td><td>rules that test the publisher's facts: who moved the channel, a move back, how long the publisher has run it</td></tr>
+      <tr><td><b>ops</b></td><td>the boomdrive drive drained on staging and added on production, with the other drives; what staging holds, once decided</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="part" id="open">
+  <h2><span class="n">9</span>Open, for the person</h2>
+  <ol class="qs">
+    <li><b>Option A as drawn in part 4:</b> public repositories open to any drive, private ones through a grant to a named drive of one account?</li>
+    <li><b>Does a link show where the publisher runs each version</b>, its environments, or only how long it has run?</li>
+    <li><b>What staging holds</b>, now that no real drive lives there.</li>
+    <li><b>Which of part 6's capabilities</b> belong to timber.dev's first version.</li>
+  </ol>
+</section>
+
+<footer>The versions, names and counts in the mockups are made up.</footer>
+</div>
+</body>
+</html>
