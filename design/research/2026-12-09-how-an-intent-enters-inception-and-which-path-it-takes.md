@@ -1,19 +1,24 @@
 # How an intent enters Inception, and which path it takes
 
 An intent is one thread of design work about one subject, held open
-until you close it. Work reaches a drive from many places: you, agents
-at work, Boom, the drive's tools and people outside the drive. Only
-three things make or feed an intent: your own act, which opens one at
-once; curation, which proposes one on a card for your yes; and new
-material about an open intent, which proposes that intent's next
-elaboration. Each elaboration runs one kind, and the kind is the path:
-research, a conversation with you, a prototype, or the statement of
-what a system must always do. Every path ends with its findings
-proposed in Boom, and planning takes the intent once you accept them.
+until you close it. It is the drive's direction: every agent that works
+for an intent starts from it, and an agent unsure what its work is for
+reads the intent again to decide. Work reaches a drive from many
+places: you, agents at work, Boom, the drive's tools and people outside
+the drive. Only three things make or feed an intent: your own act,
+which opens one at once; curation, which proposes one on a card for
+your yes; and new material about an open intent, which proposes that
+intent's next elaboration. Each elaboration runs one kind, and the kind
+is the path: research, a conversation with you, a prototype, or the
+statement of what a system must always do. Every path ends with its
+findings proposed in Boom, and planning takes the intent once you
+accept them.
 
-Each step below says whether it is **built**, **decided** (an accepted
-rule or record, or the cloud's roadmap, with nothing built), or **my
-proposal**. The last section says where each was read.
+Which tool keeps intents is not settled; the section on where intents
+live weighs the four homes. Each step below says whether it is
+**built**, **decided** (an accepted rule or record, or the cloud's
+roadmap, with nothing built), or **my proposal**. The last section
+says where each was read.
 
 ## Where work comes from
 
@@ -100,7 +105,8 @@ it.
 ```text
 #418  Intent proposed: the drive's page loads its stores in parallel
       4 signals, from 2 meetings and 1 note, over 6 days
-      First: research · "the page waits on flume's store before boom's"
+      First: research, chosen by curation
+             "the page waits on flume's store before boom's"
       [ Yes ]  [ Another kind ▾ ]  [ Split… ]  [ Drop ]
 ```
 
@@ -115,7 +121,7 @@ meanwhile joins that one.
 
 ```mermaid
 flowchart LR
-  open["intent open"] --> r["research<br/>an agent alone; ends itself"]
+  open["intent open"] --> r["research<br/>reads widely, then talks with you"]
   open --> c["conversation<br/>with you; ends when you end it"]
   open --> p["prototype<br/>something to try; ends when you finish it"]
   open --> f["fundamentals<br/>what a system must always do"]
@@ -136,20 +142,118 @@ several intents, with one card and one session. When an intent's work
 is all done, its card offers you its close; you close it, or keep it
 open for more.
 
-The kind on an elaboration comes from, in order: your own pick, by
-`/elaborate <kind>` or on the card; the kind a finding names; and the
-drive's default, research. Every intent waits on one that you can
-change before your yes. A kind that no host of the drive runs is
-refused, and the card stays with you.
+The kind on an elaboration comes from, first to last: your own pick,
+by `/elaborate <kind>` or on the card; the kind a finding names;
+curation's choice from the signals; and the drive's default, research.
+Curation reads a question asked in a meeting as research, a reaction to
+a page you tried as a prototype, and two people who disagree as a
+conversation with you. The card says whose choice the kind was, and
+you change it before your yes. A kind that no host of the drive runs
+is refused, and the card stays with you.
+
+## Research, an elaboration kind
+
+Research reads widely before it brings you anything: the web, the
+drive's repositories and their records, Boom's decisions and rules
+that the intent's signals argue with, and what earlier elaborations of
+the intent found. It then talks the design through with you, and its
+last stage proposes the findings to Boom.
+
+```mermaid
+flowchart LR
+  in["the intent<br/>its signals, its earlier findings"] --> s1["read<br/>alone: the web, repositories,<br/>Boom, earlier findings"]
+  s1 --> s2["talk<br/>with you, until you end it"]
+  s2 --> s3["propose<br/>the design and its records<br/>to Boom"]
+  s3 -->|"you accept"| done["done"]
+  s1 -.->|"found beyond the intent"| inbox["the inbox"]
+  s2 -.->|"a question only you answer"| card["a card"]
+```
 
 ```toml
-# a drive's own kind, in its repository's flume declaration
-[kinds.conversation]
-input = "intent"        # flume's rule: each kind takes one input
-label = "inception"     # its share of the drive's agents
-# its last stage proposes the design and its records to Boom,
-# and waits on your accept, which ends it
+# my proposal, in the declaration of Boomdrive's own kinds
+[kinds.research]
+input = "intent"          # flume's rule: each kind takes one input
+label = "inception"       # its share of the drive's agents
+
+[[kinds.research.stages]]
+name = "read"             # alone; its prompt sends it to the web and the
+prompt = "research/read.md"  # drive's context; it ends on a page of what
+                          # it found, each finding with its source
+
+[[kinds.research.stages]]
+name = "talk"
+prompt = "research/talk.md"
+conversation = true       # ends only when you end it
+
+[[kinds.research.stages]]
+name = "propose"          # proposes to Boom, and waits on your accept
+prompt = "research/propose.md"
 ```
+
+The read stage's page stays as the place the findings came from. A
+launch you start yourself may leave out the talk, and research then
+proposes straight after its reading.
+
+## What an intent must do
+
+Boom's decisions and rules drive work: you accept each one with your
+key, every agent gets the ones that bind its repository, a change to
+one makes planning due, and each landing is judged against them. An
+intent drives work the same way.
+
+1. **Your yes is signed and kept.** Your own act is your yes; curation's
+   card waits on it.
+2. **Every agent that works for an intent starts from it,** with its
+   words, its goals and its signals, and can ask for it again, with
+   what has been decided under it, whenever it is unsure what its work
+   is for. flume's rule already puts the intent's words in each agent's
+   standing prompt (decided, not built).
+3. **It has versions.** Its words can be sharpened. Work in flight keeps
+   the version it started with, and new work takes the newest.
+4. **Everything done for it names it by version:** each elaboration, each
+   finding, its plan, each unit, each merge and each deploy. Any of
+   them walks back to the intent it served.
+5. **A new version makes its plan due again,** as a changed decision
+   does.
+6. **It bounds what an agent offers.** A finding inside the intent's
+   subject feeds the intent; one outside it goes to the inbox.
+7. **Only your close ends it,** offered once all its work is done.
+
+## Where intents live
+
+Four homes can hold intents. flume is none of them: it runs each
+elaboration and carries the intent into it whole, and keeps no intent
+of its own.
+
+| | millpond, as its item | Boom, beside its decisions and rules | the cloud's planning | a tool of its own |
+|---|---|---|---|---|
+| Your yes, signed | not built: millpond's acts carry no key | built: Boom's accept | the page's own act | to build |
+| Served to agents at start and on ask | to build | built: Boom's hook and query | only inside each launch; no host keeps a copy | to build |
+| Versions, work keeping its own | to build | built: a new version supersedes | to build | to build |
+| Links by hash, walked back | built for signals and sends | built | to build | to build |
+| Runs on a drive with no cloud | yes | yes | no | yes |
+| What fits badly | an item is a batch of signals sent once; a rule's item is no intent, and an intent outlives its item | a decision stands until replaced, and an intent ends when you close it | hosts never copy planning's store | a second store, sync, signing and hook beside Boom's |
+
+**My proposal: Boom keeps intents, as a record of their own beside
+decisions and rules, and millpond keeps the item that proposed one.**
+Six of the seven things an intent must do are things Boom already does
+for its decisions and rules, on a drive with or without the cloud.
+Boom gains the one it lacks: an intent ends, so it takes your close as
+an act of its own. millpond's item stays what it is in millpond's own
+design, the signals curation joined and where they were sent; an item
+sent to an intent is that intent's evidence, named by hash from the
+intent.
+
+The cost, if you choose it:
+
+- Boom: the intent kind, its close, and the intent a session serves in
+  its hook's layers.
+- The accepted decision that renamed millpond's item an intent is
+  replaced; the lineage's intent steps move from millpond to Boom.
+- flume keeps carrying an intent whole into each launch, by its name
+  and version in Boom.
+- An elaboration waiting on your yes is a launch waiting on it, kept
+  where the drive keeps launches.
 
 ## What skips Inception
 
@@ -159,51 +263,25 @@ label = "inception"     # its share of the drive's agents
 - **A unit you put on a bolt** from a capture is approved by that act
   and joins the bolt.
 
-## What needs your ruling
+## What carries over from sounding
 
-### 1. Which tool keeps the intent
+sounding was designed as the tool that ran elaborations, one question
+at a time. It is one of flume's kinds now, with no tool of its own. Its
+design still holds these:
 
-The lineage and the cloud's roadmap say millpond records the proposed
-intent, your yes, its route and its close, as events in its store. One
-of the cloud's rules lists intents and elaborations among the cloud's
-own planning objects, each with tables of its own.
+| From sounding | Where it goes |
+|---|---|
+| The session reads beyond its inputs: other repositories, documentation, the web | research's read stage |
+| A sounding is based on earlier ones, and starts from their whole record | an elaboration starts from its intent's earlier findings, which the cloud's rule for a launch's words already lists |
+| Three ways out: a conclusion, an offer of something found beyond the question, a question only you answer | findings proposed to Boom; a capture in the inbox; a card |
+| Go on: another round in the same place, your notes joining its question | your notes in Boom reopen the elaboration that made the design (decided) |
+| A conclusion never becomes a signal; an accepted one settles later signals on its subject | curation answers a later signal by naming the accepted decision |
+| A standing sounding starts a round when a signal on its subject lands | an open intent proposes its next elaboration when new material reaches it |
+| Prototype code never merges from its branch | a prototype's findings reach main only through a plan you approve |
 
-**My proposal: millpond keeps the intent and its decisions.** Its
-store already holds the signals that make an intent and each send to
-flume. Each tool then records the acts on what it owns, with no
-exception: millpond the intent, flume each elaboration as it runs,
-Boom the findings and your accept, the cloud's planning the plans and
-bolts. The cloud's rule changes to list bolts, units and bolt plans
-alone. The cost is four events in millpond: answered, routed, closed
-and split.
-
-### 2. Who names the kind on curation's card
-
-Nothing decided says whether curation may name a kind. Today the
-order is your pick, a finding's, then the drive's default.
-
-**My proposal: curation names the kind it judges fits from the
-signals, between a finding's and the default.** A question asked in a
-meeting reads as research; a reaction to a page you tried, as a
-prototype; two people who disagree, as a conversation with you. You
-still change it before your yes. The cost is one line of curation's
-instructions and the card showing whose choice the kind was.
-
-### 3. The research talk becomes the conversation kind
-
-Today a research talk takes no intent and ends with a page in
-blueprints, and the design agent writes its records afterwards.
-
-**My proposal:** the talk becomes the conversation kind: it takes an
-intent, and its last step proposes the design and its records to Boom,
-where you accept them. The page stays as the place they came from.
-
-### Settled by the written rules
-
-flume's own plan kind writes a plan and then code from an intent, with
-no plan that you approved. Since every change comes from a plan you
-approved, a drive never offers it on an intent. This is mine to rule,
-and it changes no record.
+What goes: sounding's own command line, its record kept beside each
+repository, its `sounding/<name>` branches, and its conclusion as
+millpond's record of an item.
 
 ## What is built today
 
@@ -217,7 +295,13 @@ and it changes no record.
 
 ## What the talk settled
 
-Nothing yet.
+| Settled | Who settled it |
+|---|---|
+| Curation may choose the first elaboration's kind on its card, after your pick and a finding's, before the drive's default. | The person, 2026-12-09: "I agree with curation being able to pick a kind." |
+| Research is an elaboration kind, and its prompting sends its agent to read widely on the web and in the drive's context. | The person, 2026-12-09: "It's research and I think it's meant to be a type of elaboration", and "the idea was that we might actually have additional prompting that has the agent go do a lot of web and context research". |
+| Intents drive work as Boom's decisions and rules do, and an agent unsure of its direction aligns by its intent. | The person, 2026-12-09: "We want them driving the functionality the same way claims from Boom drive functionality. We want agents to be able to help align themselves when they're confused by using the intent as the direction." |
+| flume keeps no intents; which tool does is open. | The person, 2026-12-09: "We don't know what tool intents go in yet. It's not clear whether they're the same as the inbox items from Millpond or something different." |
+| A drive never offers flume's own plan kind on an intent, since it writes code from no plan you approved. | Boom's accepted rule `every-change-comes-from-an-approved-plan`. |
 
 ## Where I read it, 2026-12-09
 
@@ -227,6 +311,11 @@ Nothing yet.
   `definitions/elaboration.yaml` and `definitions/elaboration-types/`;
   the book's `how/page-and-palette.md` and `how/the-loop.md`; the
   mockups' README and `rail-and-board.html`.
+- sounding at `88fd018` (its README), and its book here,
+  `books/sounding/src/`: the index, the question, deciding, the setups
+  and the open questions. The capture design, `design/capture/design.md`:
+  what each tool owns, the flow, items, and sounding's section. crew's
+  rejected record 0019, an elaboration working one question.
 - The cloud's design input: `context/12-surfaces-full-spec.md`
   statements S12 to S19, S30, S31, S43 and S208;
   `context/06-keys-swipes-and-one-palette.md`; the design system's
@@ -237,7 +326,10 @@ Nothing yet.
   `openspec/specs/drive-page`, `item-history`, `launch-asks` and
   `planning-launches`; `packages/ui/src/components/board.tsx`.
 - Boom's store for the drive: the lineage; the drive's inbox on its
-  page and in the console; `what-a-member-makes-is-approved-by-their-act`;
+  page and in the console; `millpond-calls-the-work-curation-proposes-an-intent`;
+  `boom-is-a-claims-engine-that-coordinates-no-work`;
+  `only-an-accepted-version-binds-work`;
+  `what-a-member-makes-is-approved-by-their-act`;
   `the-palette-is-the-one-place-to-type`;
   `one-command-palette-in-the-chats-grammar`;
   `a-channel-carries-the-card-and-text-outside-the-grammar-is-a-capture`;
@@ -253,13 +345,15 @@ Nothing yet.
   `nothing-starts-on-a-kind-no-host-holds`;
   `inceptions-head-counts-the-inboxs-unmoved-signals`;
   `planning-objects-are-fixed-in-code`;
+  `a-launch-reads-only-its-brief`;
   `a-plan-takes-one-intent-and-a-bolt-batches-units-of-several-plans`;
   `an-elaboration-is-a-flume-kind-that-proposes-claims-to-boom`;
   `an-elaboration-ends-with-its-findings-in-boom`;
   `a-note-on-a-narrative-reopens-the-elaboration-that-made-it`;
   `drift-between-a-model-and-its-code-is-a-signal-to-millpond`;
   `a-version-timbers-gate-refuses-is-a-signal-to-millpond`;
-  `millponds-rules-launch-through-flume-and-the-board-shows-the-update-ladder`.
+  `millponds-rules-launch-through-flume-and-the-board-shows-the-update-ladder`;
+  `every-change-comes-from-an-approved-plan`.
 - millpond main at `31bd37b`: its store's events and
   `crates/millpond/src/notes.rs`. flume main at `f6ca901e2`: no kind
   declares its input yet. blueprints: `design/flume/requirements.md`
