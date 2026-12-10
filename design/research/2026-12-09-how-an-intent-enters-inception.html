@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Inception, four ways</title>
+<title>Inception and an intent's drawer</title>
 <style>
-/* Tokens from boomdrive-cloud packages/design-system at 1fb623771, and the forms of src/components.css this page draws (bd-top, bd-lanes, bd-lane, bd-intent, bd-marker, bd-chip, bd-btn, bd-seg, bd-bolt, bd-eyebrow). */
+/* Tokens from boomdrive-cloud packages/design-system at 1fb623771, and the forms of src/components.css this page draws (bd-top, bd-lanes, bd-lane, bd-marker, bd-chip, bd-btn, bd-seg, bd-bolt, bd-eyebrow, the drawer). */
 :root, [data-theme="light"] {
   --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
   --ap-fg:#0e1116; --ap-fg-1:#1b1f27; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
   --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b; --ap-accent:#7d6110;
   --page:var(--ap-bg); --ground:var(--ap-bg-2); --card:var(--ap-bg); --raised:var(--ap-bg); --well:var(--ap-bg-3);
-  --control:#80868f; --on-accent:var(--ap-bg); --accent-soft:#f0e7cc; --ok-soft:#e3f1e8; --warn-soft:#f6ead2; --bad-soft:#f7e1de;
+  --control:#80868f; --on-accent:var(--ap-bg); --accent-soft:#f0e7cc; --ok-soft:#e3f1e8; --warn-soft:#f6ead2;
+  --scrim:rgba(14,17,22,0.18); --shadow-float:0 10px 30px rgba(14,17,22,0.16);
   color-scheme:light;
 }
 [data-theme="dark"] {
@@ -19,7 +20,8 @@
   --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
   --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
   --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
-  --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#14261b; --warn-soft:#2b2312; --bad-soft:#2e1a17;
+  --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#14261b; --warn-soft:#2b2312;
+  --scrim:rgba(0,0,0,0.35); --shadow-float:0 10px 30px rgba(0,0,0,0.5);
   color-scheme:dark;
 }
 @media (prefers-color-scheme: dark) {
@@ -28,7 +30,8 @@
     --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
     --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
     --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
-    --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#14261b; --warn-soft:#2b2312; --bad-soft:#2e1a17;
+    --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#14261b; --warn-soft:#2b2312;
+    --scrim:rgba(0,0,0,0.35); --shadow-float:0 10px 30px rgba(0,0,0,0.5);
     color-scheme:dark;
   }
 }
@@ -37,6 +40,7 @@
   --font-sans:'IBM Plex Sans', system-ui, sans-serif;
   --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-display:'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+  --drawer-width:452px;
 }
 *, *::before, *::after { box-sizing:border-box; }
 [hidden] { display:none !important; }
@@ -46,19 +50,18 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; curs
 :focus-visible { outline:2px solid var(--ap-accent); outline-offset:2px; }
 
 /* ---------- the mockup's own frame ---------- */
-.intro { max-width:1280px; margin:0 auto; padding:20px 16px 0; }
+.intro { max-width:1320px; margin:0 auto; padding:20px 16px 0; }
 .intro h1 { margin:0 0 4px; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
-.intro p { margin:0 0 6px; max-width:80ch; overflow-wrap:anywhere; }
-.ctl { max-width:1280px; margin:12px auto 0; padding:0 16px; }
+.intro p { margin:0 0 6px; max-width:84ch; overflow-wrap:anywhere; }
+.ctl { max-width:1320px; margin:12px auto 0; padding:0 16px; }
 .ctl .box { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:10px 12px; border:1px dashed var(--ap-fg-4); border-radius:var(--radius-md); background:var(--ap-bg-3); }
-.ctl .why { flex-basis:100%; margin:2px 0 0; font-size:12.5px; color:var(--ap-fg-2); }
 .bd-eyebrow { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
 .bd-seg { display:inline-flex; flex-wrap:wrap; border:1px solid var(--control); border-radius:var(--radius-sm); overflow:hidden; }
 .bd-seg button { font:600 11.5px/1 var(--font-sans); padding:6px 10px; color:var(--ap-fg-2); }
 .bd-seg button + button { border-left:1px solid var(--ap-line); }
 .bd-seg button[aria-pressed="true"] { background:var(--ap-accent); color:var(--on-accent); }
-.frame { max-width:1280px; margin:12px auto 40px; padding:0 16px; }
-.app { border:1px solid var(--ap-line); border-radius:var(--radius-md); overflow:hidden; background:var(--page); }
+.frame { max-width:1320px; margin:12px auto 40px; padding:0 16px; }
+.app { position:relative; border:1px solid var(--ap-line); border-radius:var(--radius-md); overflow:hidden; background:var(--page); }
 
 /* ---------- the board ---------- */
 .bd-top { display:flex; align-items:center; gap:14px; height:44px; padding:0 14px; background:var(--page); border-bottom:1px solid var(--ap-line); }
@@ -69,13 +72,15 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; curs
 .bd-top .grow { flex:1; }
 .bd-top .pal { display:inline-flex; align-items:center; gap:8px; height:28px; padding:0 10px; min-width:220px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); color:var(--ap-fg-3); font-size:12.5px; }
 .bd-top .pal kbd { margin-left:auto; font:400 11px/1 var(--font-mono); color:var(--ap-fg-3); }
-.body { display:grid; grid-template-columns:250px 1fr; min-height:620px; }
+.body { position:relative; display:grid; grid-template-columns:250px minmax(0,1fr); min-height:760px; }
 .bd-rail { background:var(--page); padding:12px; border-right:1px solid var(--ap-line); }
 .bd-rail h2 { margin:0 0 10px; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
 .dec { padding:9px 10px; margin-bottom:8px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
+.dec.lit { border-color:var(--ap-accent); box-shadow:0 0 0 1px var(--ap-accent); }
 .dec .q { margin:4px 0 8px; font-size:12.5px; line-height:18px; color:var(--ap-fg-1); }
 .dec .a { display:flex; flex-wrap:wrap; gap:4px; }
-.bd-lanes { display:grid; grid-template-columns:minmax(380px,1.7fr) minmax(150px,.6fr) minmax(170px,.75fr) minmax(150px,.6fr); background:var(--ground); }
+.dec.batch { border-style:dashed; }
+.bd-lanes { display:grid; grid-template-columns:minmax(330px,1.5fr) minmax(150px,.6fr) minmax(170px,.75fr) minmax(150px,.6fr); background:var(--ground); }
 .bd-lane { padding:12px 10px 40px; border-right:1px solid var(--ap-line); min-width:0; }
 .bd-lane:last-child { border-right:0; }
 .bd-lane.gate { background:var(--ap-bg-3); box-shadow:inset 0 0 0 1px var(--ap-line); }
@@ -84,83 +89,46 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; curs
 .bd-lane-h h2 { margin:0; font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
 .bd-lane-h .n { margin-left:auto; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
 .bd-btn { display:inline-flex; align-items:center; gap:6px; height:24px; padding:0 7px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12px/1 var(--font-sans); white-space:nowrap; }
+.bd-btn.lg { height:30px; padding:0 11px; font-size:13px; }
 .bd-btn.yes { color:var(--ap-accent); border-color:var(--ap-accent); }
+.bd-btn.primary { background:var(--ap-accent); border-color:var(--ap-accent); color:var(--on-accent); }
 .bd-btn.drop { color:var(--ap-bad); }
 .bd-btn.quiet { border-color:transparent; background:transparent; }
+.bd-btn .key { font:400 10px/1 var(--font-mono); opacity:.7; }
 .bd-marker { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 5px; font:500 11px/1 var(--font-mono); color:var(--ap-fg); background:var(--card); border:1px solid var(--ap-fg-3); border-radius:var(--radius-xs); white-space:nowrap; }
 .bd-marker::before { content:"#"; color:var(--ap-fg-3); }
 .bd-marker.approve { border-color:var(--ap-accent); color:var(--ap-accent); }
 .bd-marker.you { border-color:var(--ap-warn); color:var(--ap-warn); }
 .bd-marker.approve::before, .bd-marker.you::before { color:inherit; }
-.bd-chip { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 7px; font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-pill); white-space:nowrap; }
-.st { display:inline-flex; align-items:center; height:18px; padding:0 7px; border-radius:var(--radius-pill); font:500 10.5px/1 var(--font-sans); white-space:nowrap; border:1px solid transparent; }
-.st.prog { color:var(--ap-accent); background:var(--accent-soft); }
-.st.prop { color:var(--ap-fg-2); border-color:var(--ap-fg-3); border-style:dashed; }
-.st.paused { color:var(--ap-fg-3); background:var(--well); border-color:var(--ap-line); }
-.st.done { color:var(--ap-ok); background:var(--ok-soft); }
-.st.slip { color:var(--ap-bad); background:var(--bad-soft); }
+.bd-marker.batch::before { content:"◇"; }
+.repo { display:inline-flex; align-items:center; height:17px; padding:0 6px; font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-pill); white-space:nowrap; }
+.repo.not { border-style:dashed; color:var(--ap-fg-3); }
+.repo .d { width:6px; height:6px; margin-right:5px; border-radius:50%; background:var(--ap-ok); }
+.repo.not .d { background:none; border:1px solid var(--ap-fg-3); }
 
-/* the head of Inception: signals waiting for curation */
+/* the head of Inception */
 .head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:7px 9px; margin:0 0 10px; border:1px dashed var(--ap-fg-4); border-radius:var(--radius-sm); font-size:12.5px; color:var(--ap-fg-2); }
 .head b { font:500 14px/1 var(--font-mono); color:var(--ap-fg); }
 .head .grow { flex:1; }
-.sec { display:block; margin:14px 2px 6px; }
 
-/* A: threads */
-.thread { position:relative; padding:2px 0 10px 18px; margin:0 0 6px; }
-.thread::before { content:""; position:absolute; left:5px; top:8px; bottom:6px; width:2px; background:var(--ap-fg-4); border-radius:2px; }
-.thread.prog::before { background:var(--ap-accent); }
+/* an intent: a line with its elaborations along it */
+.thread { position:relative; display:block; width:100%; text-align:left; padding:6px 8px 8px 24px; margin:0 0 6px; border-radius:var(--radius-sm); }
+.thread::before { content:""; position:absolute; left:11px; top:14px; bottom:12px; width:2px; background:var(--ap-accent); border-radius:2px; }
 .thread.prop::before { background:none; border-left:2px dashed var(--ap-fg-3); width:0; }
+.thread:hover { background:var(--ap-bg-3); }
+.thread.lit { background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--ap-accent); }
 .thread .t { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .thread .nm { font:500 13.5px/19px var(--font-sans); color:var(--ap-fg); }
-.thread .meta { margin:2px 0 4px; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
-.bead { position:relative; display:flex; align-items:center; gap:6px; margin:3px 0; font-size:12px; color:var(--ap-fg-2); }
-.bead::before { content:""; position:absolute; left:-17px; width:10px; height:10px; border-radius:50%; background:var(--page); border:2px solid var(--ap-fg-3); }
+.thread .reach { display:flex; gap:4px; flex-wrap:wrap; margin:3px 0 4px; }
+.bead { position:relative; display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; margin:4px 0; font-size:12px; line-height:16px; color:var(--ap-fg-2); }
+.bead::before { content:""; position:absolute; left:-17px; top:3px; width:10px; height:10px; border-radius:50%; background:var(--page); border:2px solid var(--ap-fg-3); }
 .bead.done::before { background:var(--ap-fg-3); }
 .bead.work::before { border-color:var(--ap-accent); background:var(--accent-soft); }
-.bead.wait::before { border-color:var(--ap-warn); }
-.bead .k { font:500 11px/1 var(--font-mono); color:var(--ap-fg-1); }
+.bead.wait::before { border-color:var(--ap-warn); background:var(--warn-soft); }
+.bead.next::before { border-style:dashed; }
+.bead .k { font:500 11px/16px var(--font-mono); color:var(--ap-fg-1); }
 .bead .s { color:var(--ap-fg-3); }
-
-/* B: goals */
-.gcard { padding:9px 10px; margin-bottom:8px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
-.gcard.prop { border-style:dashed; }
-.gcard .t { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
-.gcard .nm { font:500 13.5px/19px var(--font-sans); color:var(--ap-fg); }
-.goal { display:grid; grid-template-columns:16px minmax(0,1fr) auto; gap:6px; align-items:baseline; margin:4px 0; font-size:12.5px; line-height:17px; }
-.goal .i { font:500 12px/1 var(--font-mono); text-align:center; }
-.goal.met .i { color:var(--ap-ok); }
-.goal.not .i { color:var(--ap-fg-3); }
-.goal.unk .i { color:var(--ap-warn); }
-.goal.slip .i { color:var(--ap-bad); }
-.goal .src { font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-3); }
-.gcard .foot { display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center; margin-top:7px; padding-top:6px; border-top:1px solid var(--ap-line-soft); font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
-
-/* C: list by status */
-.row { display:grid; grid-template-columns:minmax(0,1fr) 84px auto; gap:8px; align-items:center; padding:7px 8px; border-bottom:1px solid var(--ap-line-soft); background:var(--card); }
-.rows { border:1px solid var(--ap-line); border-radius:var(--radius-sm); overflow:hidden; margin-bottom:4px; }
-.row:last-child { border-bottom:0; }
-.row .nm { min-width:0; font:500 13px/18px var(--font-sans); color:var(--ap-fg); }
-.row .sub { display:block; font:400 11px/15px var(--font-mono); color:var(--ap-fg-3); }
-.bar { height:6px; border-radius:3px; background:var(--well); border:1px solid var(--ap-line); overflow:hidden; }
-.bar i { display:block; height:100%; background:var(--ap-ok); }
-.bar.slip i { background:var(--ap-bad); }
-.row .n { font:400 11px/1 var(--font-mono); color:var(--ap-fg-3); text-align:right; }
-
-/* D: reach */
-.reach { padding:9px 10px; margin-bottom:8px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
-.reach .t { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px; }
-.reach .nm { font:500 13.5px/19px var(--font-sans); color:var(--ap-fg); }
-.reach .grid { display:grid; grid-template-columns:1fr auto 1fr; gap:4px 8px; align-items:start; }
-.reach .col { display:flex; flex-direction:column; gap:4px; }
-.reach .arrow { align-self:center; color:var(--ap-fg-3); font:400 14px/1 var(--font-mono); }
-.dr { font:400 11.5px/16px var(--font-sans); padding:3px 6px; border:1px solid var(--ap-line); border-radius:var(--radius-xs); background:var(--well); color:var(--ap-fg-1); }
-.dr .kd { font:500 10px/1 var(--font-mono); color:var(--ap-fg-3); margin-right:4px; text-transform:uppercase; }
-.rp { display:flex; justify-content:space-between; gap:6px; font:400 11.5px/16px var(--font-mono); padding:3px 6px; border:1px solid var(--ap-line); border-radius:var(--radius-xs); color:var(--ap-fg-1); }
-.rp .h { color:var(--ap-fg-3); }
-.reach .foot { margin-top:6px; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
-
-/* the folded line for intents out of view */
+.bead .m { color:var(--ap-fg-2); }
 .fold { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px; padding:6px 8px; border-top:1px solid var(--ap-line); font-size:12.5px; color:var(--ap-fg-3); }
 .fold .grow { flex:1; }
 
@@ -170,58 +138,92 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; curs
 .slip { margin:5px 0 0 6px; padding:3px 6px; border-left:2px solid var(--ap-line); font:400 11px/15px var(--font-mono); color:var(--ap-fg-2); }
 .bd-bolt { margin-bottom:10px; background:var(--well); border:1px solid var(--ap-fg-3); font-size:12px; }
 .bd-bolt .bh { padding:6px 9px; background:var(--card); border-bottom:1px solid var(--ap-fg-3); font:500 12px/16px var(--font-mono); color:var(--ap-fg); }
-.bd-bolt .bh .repo { display:block; font-weight:400; color:var(--ap-fg-3); }
 .bd-bolt .chain { display:flex; gap:4px; padding:8px; }
 .bd-bolt .chain i { width:16px; height:10px; border:1px solid var(--ap-fg-3); }
 .bd-bolt .chain i.m { background:var(--ap-ok); border-color:var(--ap-ok); }
 .bd-bolt .chain i.b { background:var(--accent-soft); border-color:var(--ap-accent); }
 .rec { padding:7px 9px; margin-bottom:8px; font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-2); border-top:2px solid var(--ap-ok); background:var(--card); }
 
-.legend { max-width:1280px; margin:0 auto 40px; padding:0 16px; }
-.legend table { border-collapse:collapse; font-size:12.5px; width:100%; max-width:880px; }
-.legend th, .legend td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--ap-line); vertical-align:top; }
-.legend th { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+/* ---------- the drawer ---------- */
+.scrim { position:absolute; inset:0 0 0 250px; background:var(--scrim); }
+.drawer { position:absolute; top:0; right:0; bottom:0; width:var(--drawer-width); max-width:100%; display:flex; flex-direction:column; background:var(--raised); border-left:1px solid var(--ap-line); box-shadow:var(--shadow-float); }
+.dw-h { padding:12px 14px 10px; border-bottom:1px solid var(--ap-line); }
+.dw-h .row1 { display:flex; align-items:center; gap:8px; }
+.dw-h .row1 .grow { flex:1; }
+.dw-h h2 { margin:4px 0 2px; font:700 17px/23px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.dw-h .from { font-size:12px; color:var(--ap-fg-3); }
+.st { display:inline-flex; align-items:center; height:18px; padding:0 7px; border-radius:var(--radius-pill); font:500 10.5px/1 var(--font-sans); white-space:nowrap; color:var(--ap-accent); background:var(--accent-soft); }
+.dw-b { flex:1; overflow:auto; padding:4px 14px 16px; }
+.dw-sec { margin:14px 0 6px; display:flex; align-items:baseline; gap:8px; }
+.dw-sec .n { margin-left:auto; font:400 11px/1 var(--font-mono); color:var(--ap-fg-3); }
+.quote { margin:0 0 6px; padding:4px 0 4px 10px; border-left:2px solid var(--ap-line); font-size:12.5px; line-height:18px; color:var(--ap-fg-1); }
+.quote .by { display:block; font:400 10.5px/15px var(--font-mono); color:var(--ap-fg-3); }
+.el { position:relative; margin:0 0 8px; padding:0 0 0 20px; }
+.el::before { content:""; position:absolute; left:6px; top:14px; bottom:-10px; width:2px; background:var(--ap-line); }
+.el:last-child::before { display:none; }
+.el .dot { position:absolute; left:0; top:5px; width:14px; height:14px; border-radius:50%; border:2px solid var(--ap-fg-3); background:var(--raised); }
+.el.done .dot { background:var(--ap-fg-3); }
+.el.wait .dot { border-color:var(--ap-warn); background:var(--warn-soft); }
+.el.work .dot { border-color:var(--ap-accent); background:var(--accent-soft); }
+.el.next .dot { border-style:dashed; }
+.el .eh { display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; }
+.el .eh .k { font:500 12px/18px var(--font-mono); color:var(--ap-fg); }
+.el .eh .s { font-size:12px; color:var(--ap-fg-3); }
+.el .eh .grow { flex:1; }
+.mat { margin:6px 0 0; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--card); }
+.mat.waiting { border-color:var(--ap-warn); }
+.mat .mh { display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:6px 8px; border-bottom:1px solid var(--ap-line-soft); font-size:12px; color:var(--ap-fg-2); }
+.mat .mh .grow { flex:1; }
+.cl { display:grid; grid-template-columns:62px minmax(0,1fr); gap:2px 8px; padding:6px 8px; border-bottom:1px solid var(--ap-line-soft); }
+.cl:last-child { border-bottom:0; }
+.cl .kd { font:500 10px/16px var(--font-mono); text-transform:uppercase; letter-spacing:.04em; color:var(--ap-fg-3); }
+.cl .w { font-size:12.5px; line-height:17px; color:var(--ap-fg-1); }
+.cl .w .tag { margin-left:4px; font:400 10.5px/1 var(--font-mono); color:var(--ap-warn); }
+.cl .w .tag.ok { color:var(--ap-ok); }
+.cl .w .tag.no { color:var(--ap-fg-3); }
+.cl .rp { grid-column:2; display:flex; gap:4px; flex-wrap:wrap; }
+.cl.narr .w { font-weight:500; }
+.mat .acts { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px; border-top:1px solid var(--ap-line-soft); background:var(--ap-bg-3); }
+.mat .acts .note { flex-basis:100%; font-size:11.5px; color:var(--ap-fg-3); }
+.mat .more { padding:6px 8px; font-size:12px; color:var(--ap-accent); }
+.dw-f { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:10px 14px; border-top:1px solid var(--ap-line); background:var(--page); }
+.dw-f .grow { flex:1; }
+.dw-f .say { font-size:12px; color:var(--ap-fg-3); }
+
+.legend { max-width:1320px; margin:0 auto 40px; padding:0 16px; }
+.legend ul { margin:0; padding-left:18px; max-width:90ch; font-size:12.5px; }
 
 @media (max-width: 980px) {
-  .body { grid-template-columns:1fr; }
+  .body { grid-template-columns:minmax(0,1fr); }
   .bd-rail { border-right:0; border-bottom:1px solid var(--ap-line); }
-  .bd-lanes { grid-template-columns:1fr; }
+  .bd-lanes { grid-template-columns:minmax(0,1fr); }
   .bd-lane:not(#inception) { display:none; }
-  .bd-top .pal { min-width:0; }
-  .bd-top .waiting span { display:none; }
-  .body, .bd-lanes { grid-template-columns:minmax(0,1fr); }
   .bd-top .pal { flex:1; min-width:0; overflow:hidden; white-space:nowrap; }
-  .goal { grid-template-columns:16px minmax(0,1fr); }
-  .goal .src { grid-column:2; }
-  .reach .grid { grid-template-columns:minmax(0,1fr); }
-  .reach .arrow { display:none; }
+  .bd-top .waiting span { display:none; }
+  .scrim { inset:0; }
+  .drawer { position:fixed; inset:0; width:auto; z-index:5; }
 }
 </style>
 </head>
 <body>
 
 <header class="intro">
-  <h1>Inception, four ways</h1>
-  <p>Four ways to draw the same intents in the board's first column, from <code>2026-12-09-how-an-intent-enters-inception-and-which-path-it-takes.md</code>. The drive and its intents are made up. An intent's status is one of Proposed, In progress, Paused, Done or Canceled. How far it is met is read from its goals, never set by hand.</p>
+  <h1>Inception and an intent's drawer</h1>
+  <p>Each intent is a line with its elaborations along it, and each elaboration says what it put in Boom. Open an intent to read its drawer: where it came from, each elaboration with its decisions and rules, and the proposal waiting on you, which you answer there. From <code>2026-12-09-how-an-intent-enters-inception-and-which-path-it-takes.md</code>. The drive and its intents are made up.</p>
 </header>
 
 <div class="ctl"><div class="box">
-  <span class="bd-eyebrow">Draw Inception as</span>
-  <div class="bd-seg" role="group" aria-label="Variant">
-    <button type="button" data-v="threads" aria-pressed="true">A · Threads</button>
-    <button type="button" data-v="goals" aria-pressed="false">B · Goals</button>
-    <button type="button" data-v="list" aria-pressed="false">C · List by status</button>
-    <button type="button" data-v="reach" aria-pressed="false">D · Reach</button>
+  <span class="bd-eyebrow">Drawer</span>
+  <div class="bd-seg" role="group" aria-label="Drawer">
+    <button type="button" data-d="checkout" aria-pressed="true">Checkout under a minute</button>
+    <button type="button" data-d="api" aria-pressed="false">A self-service API</button>
+    <button type="button" data-d="none" aria-pressed="false">Closed</button>
   </div>
   <span class="bd-eyebrow">Theme</span>
   <div class="bd-seg" role="group" aria-label="Theme">
     <button type="button" data-t="light" aria-pressed="false">Light</button>
     <button type="button" data-t="dark" aria-pressed="false">Dark</button>
   </div>
-  <p class="why" data-why="threads">Each intent is a line with its elaborations along it, oldest first: the form the cloud's rules already fix. It answers "what is being worked on, and what waits on me".</p>
-  <p class="why" data-why="goals" hidden>Each intent shows its goals, each met, not met or not yet known, and where it was judged. It answers "how far along is it".</p>
-  <p class="why" data-why="list" hidden>One row for each intent, grouped by status, with a bar for its goals. It answers "what is there", for a drive with many intents.</p>
-  <p class="why" data-why="reach" hidden>Each intent with the decisions and rules it led to, and the repositories they bind. It answers "where does this intent reach", which is how its work is planned.</p>
 </div></div>
 
 <div class="frame"><div class="app">
@@ -240,14 +242,14 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; curs
         <p class="q">Intent proposed: the store page loads in under a second. 4 signals from 2 meetings and a note. First: research, chosen by curation.</p>
         <div class="a"><button class="bd-btn yes">Yes</button><button class="bd-btn">Another kind</button><button class="bd-btn">Split</button><button class="bd-btn drop">Drop</button></div>
       </div>
-      <div class="dec">
-        <span class="bd-marker you">421</span>
-        <p class="q">The conversation on checkout under a minute waits on you.</p>
-        <div class="a"><button class="bd-btn yes">Open it</button></div>
+      <div class="dec batch" data-lit="checkout">
+        <span class="bd-marker you batch">Boom</span>
+        <p class="q">Checkout under a minute: the conversation proposes a narrative, 2 decisions and a rule.</p>
+        <div class="a"><button class="bd-btn yes">Read it</button></div>
       </div>
       <div class="dec">
         <span class="bd-marker you">423</span>
-        <p class="q">All pages load fast is done, and a goal no longer holds: /orders takes 2.4 s. Reopen it?</p>
+        <p class="q">All pages load fast is done, and a rule it led to no longer holds in shop-web: each page loads in under 1 s. Reopen it?</p>
         <div class="a"><button class="bd-btn yes">Reopen</button><button class="bd-btn">Leave it done</button></div>
       </div>
     </aside>
@@ -257,178 +259,178 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; curs
         <div class="bd-lane-h"><h2>Inception</h2><span class="n">2 in progress · 1 proposed</span></div>
         <div class="head"><b>12</b> signals waiting for curation <span class="grow"></span><button class="bd-btn quiet">Run curation now</button></div>
 
-        <!-- A: threads -->
-        <div data-show="threads">
-          <span class="bd-eyebrow sec">Proposed</span>
-          <div class="thread prop">
-            <div class="t"><span class="nm">The store page loads in under a second</span><span class="st prop">Proposed</span><span class="bd-marker approve">418</span></div>
-            <div class="meta">4 signals · 2 meetings, 1 note · over 6 days</div>
-            <div class="bead"><span class="k">research</span><span class="s">proposed, chosen by curation</span></div>
-          </div>
-          <span class="bd-eyebrow sec">In progress</span>
-          <div class="thread prog">
-            <div class="t"><span class="nm">Users complete checkout in under a minute</span><span class="st prog">In progress</span><span class="bd-marker you">421</span></div>
-            <div class="meta">1 of 2 goals met · shop-web, payments-api</div>
-            <div class="bead done"><span class="k">research</span><span class="s">done · 4 decisions accepted</span></div>
-            <div class="bead wait"><span class="k">conversation</span><span class="s">waiting on you</span></div>
-          </div>
-          <div class="thread prog">
-            <div class="t"><span class="nm">A self-service API with its developer portal</span><span class="st prog">In progress</span></div>
-            <div class="meta">5 of 7 goals met · api-gateway, portal, docs</div>
-            <div class="bead done"><span class="k">research</span><span class="s">done · 9 decisions accepted</span></div>
-            <div class="bead done"><span class="k">fundamentals</span><span class="s">done · 6 rules accepted</span></div>
-            <div class="bead work"><span class="k">prototype</span><span class="s">running since 09:40 · deneb</span></div>
-          </div>
-          <div class="fold"><span>1 paused · 4 done, 1 of them slipped</span><span class="bd-marker you">423</span><span class="grow"></span><button class="bd-btn quiet">Show</button></div>
-        </div>
+        <button class="thread prop" type="button">
+          <div class="t"><span class="nm">The store page loads in under a second</span><span class="bd-marker approve">418</span></div>
+          <div class="bead next"><span class="k">research</span><span class="s">proposed, chosen by curation</span></div>
+        </button>
 
-        <!-- B: goals -->
-        <div data-show="goals" hidden>
-          <div class="gcard prop">
-            <div class="t"><span class="nm">The store page loads in under a second</span><span class="st prop">Proposed</span><span class="bd-marker approve">418</span></div>
-            <div class="goal unk"><span class="i">?</span><span>The store page's first paint is under 1 s on a phone</span><span class="src">from 4 signals</span></div>
-          </div>
-          <div class="gcard">
-            <div class="t"><span class="nm">Users complete checkout in under a minute</span><span class="st prog">In progress</span><span class="bd-marker you">421</span></div>
-            <div class="goal not"><span class="i">○</span><span>95% of checkouts finish in under 60 s</span><span class="src">production · 74 s</span></div>
-            <div class="goal met"><span class="i">✓</span><span>A failed card can be retried without losing the basket</span><span class="src">at merge</span></div>
-            <div class="foot"><span>research done</span><span>conversation waits on you</span><span>2 repositories</span></div>
-          </div>
-          <div class="gcard">
-            <div class="t"><span class="nm">A self-service API with its developer portal</span><span class="st prog">In progress</span></div>
-            <div class="goal met"><span class="i">✓</span><span>A developer signs up and gets a key without us</span><span class="src">at merge</span></div>
-            <div class="goal met"><span class="i">✓</span><span>Every endpoint is documented from its schema</span><span class="src">at merge</span></div>
-            <div class="goal met"><span class="i">✓</span><span>Keys can be rotated and revoked</span><span class="src">at merge</span></div>
-            <div class="goal met"><span class="i">✓</span><span>Rate limits are set per key</span><span class="src">at merge</span></div>
-            <div class="goal met"><span class="i">✓</span><span>The portal shows each key's usage</span><span class="src">at merge</span></div>
-            <div class="goal not"><span class="i">○</span><span>Webhooks can be tested from the portal</span><span class="src">at merge</span></div>
-            <div class="goal unk"><span class="i">?</span><span>A new developer makes a first call within 10 minutes</span><span class="src">production · not yet measured</span></div>
-            <div class="foot"><span>research, fundamentals done</span><span>prototype running</span><span>3 repositories</span></div>
-          </div>
-          <div class="fold"><span>1 paused · 4 done, 1 of them slipped</span><span class="bd-marker you">423</span><span class="grow"></span><button class="bd-btn quiet">Show</button></div>
-        </div>
+        <button class="thread" type="button" data-open="checkout">
+          <div class="t"><span class="nm">Users complete checkout in under a minute</span><span class="bd-marker you batch">Boom</span></div>
+          <div class="reach"><span class="repo"><i class="d"></i>payments-api</span><span class="repo not"><i class="d"></i>shop-web</span></div>
+          <div class="bead done"><span class="k">research</span><span class="m">4 decisions accepted</span></div>
+          <div class="bead wait"><span class="k">conversation</span><span class="m">3 proposed, waiting on you</span></div>
+          <div class="bead work"><span class="k">prototype</span><span class="s">running; proposes after your answer</span></div>
+        </button>
 
-        <!-- C: list by status -->
-        <div data-show="list" hidden>
-          <span class="bd-eyebrow sec">Proposed · 1</span>
-          <div class="rows">
-            <div class="row"><span class="nm">The store page loads in under a second<span class="sub">4 signals · research, chosen by curation</span></span><span class="st prop">Proposed</span><span class="bd-marker approve">418</span></div>
-          </div>
-          <span class="bd-eyebrow sec">In progress · 2</span>
-          <div class="rows">
-            <div class="row"><span class="nm">Users complete checkout in under a minute<span class="sub">conversation waits on you</span></span><span class="bar"><i style="width:50%"></i></span><span class="n">1/2</span></div>
-            <div class="row"><span class="nm">A self-service API with its developer portal<span class="sub">prototype running</span></span><span class="bar"><i style="width:71%"></i></span><span class="n">5/7</span></div>
-          </div>
-          <span class="bd-eyebrow sec">Paused · 1</span>
-          <div class="rows">
-            <div class="row"><span class="nm">Orders can be placed offline in the app<span class="sub">paused 2026-11-20</span></span><span class="bar"><i style="width:20%"></i></span><span class="n">1/5</span></div>
-          </div>
-          <span class="bd-eyebrow sec">Done · 4</span>
-          <div class="rows">
-            <div class="row"><span class="nm">All pages load fast<span class="sub">a goal slipped: /orders takes 2.4 s</span></span><span class="bar slip"><i style="width:75%"></i></span><span class="bd-marker you">423</span></div>
-            <div class="row"><span class="nm">Sign in with a passkey<span class="sub">done 2026-11-28</span></span><span class="bar"><i style="width:100%"></i></span><span class="n">3/3</span></div>
-            <div class="row"><span class="nm">Invoices in the customer's currency<span class="sub">done 2026-11-12 · good enough</span></span><span class="bar"><i style="width:80%"></i></span><span class="n">4/5</span></div>
-            <div class="row"><span class="nm">Search finds products by their code<span class="sub">done 2026-10-30</span></span><span class="bar"><i style="width:100%"></i></span><span class="n">2/2</span></div>
-          </div>
-        </div>
+        <button class="thread" type="button" data-open="api">
+          <div class="t"><span class="nm">A self-service API with its developer portal</span></div>
+          <div class="reach"><span class="repo"><i class="d"></i>api-gateway</span><span class="repo not"><i class="d"></i>portal</span><span class="repo"><i class="d"></i>docs</span></div>
+          <div class="bead done"><span class="k">research</span><span class="m">9 decisions accepted</span></div>
+          <div class="bead done"><span class="k">fundamentals</span><span class="m">6 rules accepted</span></div>
+          <div class="bead work"><span class="k">prototype</span><span class="s">running since 09:40 on deneb</span></div>
+        </button>
 
-        <!-- D: reach -->
-        <div data-show="reach" hidden>
-          <div class="reach">
-            <div class="t"><span class="nm">Users complete checkout in under a minute</span><span class="st prog">In progress</span><span class="bd-marker you">421</span></div>
-            <div class="grid">
-              <div class="col">
-                <span class="dr"><span class="kd">decision</span>One page for address and payment</span>
-                <span class="dr"><span class="kd">rule</span>A failed card keeps the basket</span>
-                <span class="dr"><span class="kd">rule</span>Checkout makes at most 3 calls</span>
-                <span class="dr"><span class="kd">decision</span>Saved cards are offered first</span>
-              </div>
-              <span class="arrow">→</span>
-              <div class="col">
-                <span class="rp"><span>shop-web</span><span class="h">2 of 4 hold</span></span>
-                <span class="rp"><span>payments-api</span><span class="h">2 of 2 hold</span></span>
-              </div>
-            </div>
-            <div class="foot">2 decisions not yet holding in shop-web: its next bolt plan takes them</div>
-          </div>
-          <div class="reach">
-            <div class="t"><span class="nm">A self-service API with its developer portal</span><span class="st prog">In progress</span></div>
-            <div class="grid">
-              <div class="col">
-                <span class="dr"><span class="kd">rules</span>6 from fundamentals</span>
-                <span class="dr"><span class="kd">decisions</span>9 from research</span>
-              </div>
-              <span class="arrow">→</span>
-              <div class="col">
-                <span class="rp"><span>api-gateway</span><span class="h">8 of 8 hold</span></span>
-                <span class="rp"><span>portal</span><span class="h">5 of 7 hold</span></span>
-                <span class="rp"><span>docs</span><span class="h">3 of 3 hold</span></span>
-              </div>
-            </div>
-            <div class="foot">2 not yet holding in portal: 1 bolt planned</div>
-          </div>
-          <div class="reach">
-            <div class="t"><span class="nm">The store page loads in under a second</span><span class="st prop">Proposed</span><span class="bd-marker approve">418</span></div>
-            <div class="foot">No decisions yet: its research proposes them</div>
-          </div>
-          <div class="fold"><span>1 paused · 4 done, 1 of them slipped</span><span class="bd-marker you">423</span><span class="grow"></span><button class="bd-btn quiet">Show</button></div>
-        </div>
+        <div class="fold"><span>4 done · 1 of them slipped</span><span class="bd-marker you">423</span><span class="grow"></span><button class="bd-btn quiet">Show</button></div>
       </section>
 
       <section class="bd-lane gate dim" aria-label="Bolt plan">
         <div class="bd-lane-h"><h2>Bolt plan</h2></div>
-        <div class="sheet"><div class="h">shop-web · proposed</div><div class="slip">one checkout page</div><div class="slip">keep the basket on a failed card</div></div>
+        <div class="sheet"><div class="h">portal · proposed</div><div class="slip">webhooks tested from the portal</div></div>
       </section>
       <section class="bd-lane dim" aria-label="Construction">
         <div class="bd-lane-h"><h2>Construction</h2></div>
-        <div class="bd-bolt"><div class="bh">portal-webhooks<span class="repo">portal</span></div><div class="chain"><i class="m"></i><i class="b"></i><i></i></div></div>
+        <div class="bd-bolt"><div class="bh">one-checkout-page · shop-web</div><div class="chain"><i class="m"></i><i class="b"></i><i></i></div></div>
       </section>
       <section class="bd-lane dim" aria-label="Operation">
         <div class="bd-lane-h"><h2>Operation</h2></div>
         <div class="rec">passkey-sign-in · production</div>
       </section>
     </div>
+
+    <div class="scrim" data-scrim></div>
+
+    <!-- drawer: checkout -->
+    <aside class="drawer" data-drawer="checkout" aria-label="Intent">
+      <div class="dw-h">
+        <div class="row1"><span class="bd-eyebrow">Intent</span><span class="st">In progress</span><span class="grow"></span><button class="bd-btn quiet" aria-label="Close">Esc</button></div>
+        <h2>Users complete checkout in under a minute</h2>
+        <div class="from">From 4 signals: 2 meetings and a note, 30 Nov to 5 Dec</div>
+      </div>
+      <div class="dw-b">
+        <div class="dw-sec"><span class="bd-eyebrow">Where it came from</span></div>
+        <p class="quote">"Half the people who drop off do it on the address page."<span class="by">meeting · product weekly · 30 Nov · Dana</span></p>
+        <p class="quote">"A failed card empties the basket. People don't come back."<span class="by">meeting · support review · 2 Dec · Lee</span></p>
+        <div class="dw-sec"><span class="bd-eyebrow">Elaborations</span><span class="n">3</span></div>
+
+        <div class="el done"><span class="dot"></span>
+          <div class="eh"><span class="k">research</span><span class="s">done 2 Dec</span><span class="grow"></span><button class="bd-btn quiet">Open</button></div>
+          <div class="mat">
+            <div class="mh"><span>In Boom: a narrative, 3 decisions, a rule</span><span class="grow"></span><span>accepted 3 Dec</span></div>
+            <div class="cl narr"><span class="kd">narrative</span><span class="w">Where a checkout's minute goes</span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">One page takes the address and the payment</span><span class="rp"><span class="repo not"><i class="d"></i>shop-web</span></span></div>
+            <div class="cl"><span class="kd">rule</span><span class="w">A failed card keeps the basket</span><span class="rp"><span class="repo"><i class="d"></i>shop-web</span><span class="repo"><i class="d"></i>payments-api</span></span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">Checkout makes at most three calls to payments-api</span><span class="rp"><span class="repo"><i class="d"></i>payments-api</span></span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">An address is checked as it is typed</span><span class="rp"><span class="repo not"><i class="d"></i>shop-web</span></span></div>
+          </div>
+        </div>
+
+        <div class="el wait"><span class="dot"></span>
+          <div class="eh"><span class="k">conversation</span><span class="s">with you · waiting on you</span><span class="grow"></span><button class="bd-btn quiet">Open</button></div>
+          <div class="mat waiting">
+            <div class="mh"><span>Proposed to Boom: a narrative, 2 decisions, a rule</span><span class="grow"></span><span class="bd-marker you batch">Boom</span></div>
+            <div class="cl narr"><span class="kd">narrative</span><span class="w">Saved cards first <span class="tag">proposed</span></span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">A saved card is offered before the card form <span class="tag">proposed · 1 note</span></span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">A guest can save a card without an account <span class="tag">proposed</span></span></div>
+            <div class="cl"><span class="kd">rule</span><span class="w">A card is saved only with the buyer's consent <span class="tag">proposed</span></span></div>
+            <div class="acts">
+              <button class="bd-btn lg primary">Accept <span class="key">a</span></button>
+              <button class="bd-btn lg">Send back <span class="key">s</span></button>
+              <button class="bd-btn lg drop">Drop <span class="key">x</span></button>
+              <span class="note">Each is signed with your key. Send back takes your notes to the conversation for its next round.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="el work"><span class="dot"></span>
+          <div class="eh"><span class="k">prototype</span><span class="s">running since 11:05 · proposes after your answer above</span><span class="grow"></span><button class="bd-btn quiet">Open</button></div>
+        </div>
+      </div>
+      <div class="dw-f">
+        <button class="bd-btn">Elaborate…</button>
+        <span class="grow"></span>
+        <button class="bd-btn">Mark done</button>
+        <button class="bd-btn drop">Cancel</button>
+      </div>
+    </aside>
+
+    <!-- drawer: api -->
+    <aside class="drawer" data-drawer="api" aria-label="Intent" hidden>
+      <div class="dw-h">
+        <div class="row1"><span class="bd-eyebrow">Intent</span><span class="st">In progress</span><span class="grow"></span><button class="bd-btn quiet" aria-label="Close">Esc</button></div>
+        <h2>A self-service API with its developer portal</h2>
+        <div class="from">Opened by you, 14 Nov: "a self-service API and developer portal"</div>
+      </div>
+      <div class="dw-b">
+        <div class="dw-sec"><span class="bd-eyebrow">Elaborations</span><span class="n">3</span></div>
+        <div class="el done"><span class="dot"></span>
+          <div class="eh"><span class="k">research</span><span class="s">done 18 Nov</span><span class="grow"></span><button class="bd-btn quiet">Open</button></div>
+          <div class="mat">
+            <div class="mh"><span>In Boom: a narrative, 9 decisions</span><span class="grow"></span><span>accepted 19 Nov</span></div>
+            <div class="cl narr"><span class="kd">narrative</span><span class="w">An API a developer starts on alone</span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">A developer gets a key by signing up, with no one from us</span><span class="rp"><span class="repo"><i class="d"></i>api-gateway</span><span class="repo"><i class="d"></i>portal</span></span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">Webhooks can be tested from the portal</span><span class="rp"><span class="repo not"><i class="d"></i>portal</span></span></div>
+            <div class="more">7 more decisions</div>
+          </div>
+        </div>
+        <div class="el done"><span class="dot"></span>
+          <div class="eh"><span class="k">fundamentals</span><span class="s">done 21 Nov</span><span class="grow"></span><button class="bd-btn quiet">Open</button></div>
+          <div class="mat">
+            <div class="mh"><span>In Boom: 6 rules</span><span class="grow"></span><span>accepted 22 Nov</span></div>
+            <div class="cl"><span class="kd">rule</span><span class="w">Every endpoint is documented from its schema</span><span class="rp"><span class="repo"><i class="d"></i>api-gateway</span><span class="repo"><i class="d"></i>docs</span></span></div>
+            <div class="cl"><span class="kd">rule</span><span class="w">A revoked key is refused within a minute</span><span class="rp"><span class="repo"><i class="d"></i>api-gateway</span></span></div>
+            <div class="more">4 more rules</div>
+          </div>
+        </div>
+        <div class="el work"><span class="dot"></span>
+          <div class="eh"><span class="k">prototype</span><span class="s">running since 09:40 on deneb</span><span class="grow"></span><button class="bd-btn quiet">Open</button></div>
+          <div class="mat"><div class="mh"><span>Nothing proposed yet</span></div></div>
+        </div>
+      </div>
+      <div class="dw-f">
+        <button class="bd-btn">Elaborate…</button>
+        <span class="grow"></span>
+        <button class="bd-btn">Mark done</button>
+        <button class="bd-btn drop">Cancel</button>
+      </div>
+    </aside>
   </div>
 </div></div>
 
-<section class="legend" aria-label="The words">
-  <table>
-    <thead><tr><th>Status</th><th>What it means</th><th>Your act that moves it</th></tr></thead>
-    <tbody>
-      <tr><td><span class="st prop">Proposed</span></td><td>Curation proposed it; it waits on your yes</td><td>Yes, Split, Drop</td></tr>
-      <tr><td><span class="st prog">In progress</span></td><td>Work is proposed and planned for it</td><td>Pause, Mark done, Cancel</td></tr>
-      <tr><td><span class="st paused">Paused</span></td><td>Set aside before it is good enough; no new work, its goals still judged</td><td>Resume, Cancel</td></tr>
-      <tr><td><span class="st done">Done</span></td><td>Good enough, whether or not every goal is met; its goals still judged</td><td>Reopen</td></tr>
-      <tr><td><span class="st slip">Slipped</span></td><td>Done, and a goal it met no longer holds: a card asks whether to reopen it</td><td>Reopen, or leave it done</td></tr>
-      <tr><td><span class="st paused">Canceled</span></td><td>No longer wanted; it leaves every view</td><td>none</td></tr>
-    </tbody>
-  </table>
+<section class="legend" aria-label="How to read it">
+  <ul>
+    <li>A repository pill with a filled dot: every decision and rule the intent led to holds there. A dashed pill: some do not hold yet, and that repository's next bolt plan takes them.</li>
+    <li>The ◇ Boom marker is a proposal waiting on you, a card with no number on the rail. Its round ends in Accept, Send back or Drop, each signed.</li>
+    <li>The prototype on checkout runs beside the conversation, and proposes only once you answer the conversation's proposal.</li>
+  </ul>
 </section>
 
 <script>
 (function () {
   var root = document.documentElement;
   function pick(group, attr, val) {
-    document.querySelectorAll('[' + attr + ']').forEach(function (b) {
-      if (b.closest('[role="group"]') === group) b.setAttribute('aria-pressed', String(b.getAttribute(attr) === val));
-    });
+    group.querySelectorAll('[' + attr + ']').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute(attr) === val)); });
   }
-  function variant(v) {
-    document.querySelectorAll('[data-show]').forEach(function (el) { el.hidden = el.getAttribute('data-show') !== v; });
-    document.querySelectorAll('[data-why]').forEach(function (el) { el.hidden = el.getAttribute('data-why') !== v; });
-    pick(document.querySelector('[aria-label="Variant"]'), 'data-v', v);
-    try { localStorage.setItem('inception-variant', v); } catch (e) {}
+  function drawer(d) {
+    document.querySelectorAll('[data-drawer]').forEach(function (el) { el.hidden = el.getAttribute('data-drawer') !== d; });
+    document.querySelector('[data-scrim]').hidden = d === 'none';
+    document.querySelectorAll('[data-open]').forEach(function (el) { el.classList.toggle('lit', el.getAttribute('data-open') === d); });
+    document.querySelectorAll('[data-lit]').forEach(function (el) { el.classList.toggle('lit', el.getAttribute('data-lit') === d); });
+    pick(document.querySelector('[aria-label="Drawer"]'), 'data-d', d);
   }
   function theme(t) {
     root.setAttribute('data-theme', t);
     pick(document.querySelector('[aria-label="Theme"]'), 'data-t', t);
     try { localStorage.setItem('inception-theme', t); } catch (e) {}
   }
-  document.querySelectorAll('[data-v]').forEach(function (b) { b.addEventListener('click', function () { variant(b.getAttribute('data-v')); }); });
+  document.querySelectorAll('[data-d]').forEach(function (b) { b.addEventListener('click', function () { drawer(b.getAttribute('data-d')); }); });
+  document.querySelectorAll('[data-open]').forEach(function (b) { b.addEventListener('click', function () { drawer(b.getAttribute('data-open')); }); });
   document.querySelectorAll('[data-t]').forEach(function (b) { b.addEventListener('click', function () { theme(b.getAttribute('data-t')); }); });
-  var q = new URLSearchParams(location.search), v = q.get('v'), t = q.get('theme');
-  try { v = v || localStorage.getItem('inception-variant'); t = t || localStorage.getItem('inception-theme'); } catch (e) {}
-  variant(v || 'threads');
+  document.querySelector('[data-scrim]').addEventListener('click', function () { drawer('none'); });
+  document.querySelectorAll('.drawer [aria-label="Close"]').forEach(function (b) { b.addEventListener('click', function () { drawer('none'); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') drawer('none'); });
+  var q = new URLSearchParams(location.search), t = q.get('theme');
+  try { t = t || localStorage.getItem('inception-theme'); } catch (e) {}
+  drawer(q.get('drawer') || 'checkout');
   if (t) theme(t); else pick(document.querySelector('[aria-label="Theme"]'), 'data-t', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 })();
 </script>
