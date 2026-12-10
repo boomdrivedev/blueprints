@@ -338,6 +338,121 @@ Each unit still reaches its intents, through the decisions it names.
 The cost is replacing that decision, and the lineage's step where
 planning takes the intent.
 
+## Context in layers, and work in flight
+
+Boom is where every session's context comes from, so the order Boom
+and flume give it in decides what a model provider's prompt cache can
+share. A cache shares only the start of a prompt that is alike byte
+for byte, and only within one account. So the most stable layers come
+first, and sessions of different kinds share every layer they have in
+common.
+
+```mermaid
+flowchart TB
+  d["the drive: rules and terms of the whole system"] --> r["the repository: its rules, its part of the map"]
+  r --> i["the intent: its words, its signals, its accepted decisions"]
+  i --> k["the kind: research, conversation, construction, planning"]
+  k --> w["this piece of work: the unit, the packet, the question"]
+```
+
+| Layer | Shared by | Changes when | Status |
+|---|---|---|---|
+| The drive | every session of the drive | a rule of the whole system is accepted | My proposal; Boom's session start gives a repository's rules today |
+| The repository | every session in the repository | one of its rules is accepted | Built: Boom's session start gives the repository's rules in full, and the others by name |
+| The intent | every session that serves the intent, of any kind | the intent gets a new version, or a decision under it is accepted | Built in flume: the intent's words come before the kind's instructions, and an intent's agents keep to one account |
+| The kind | every session of the kind, under that intent | the kind gets a new version | Built in flume |
+| The piece of work | nothing | every session | Built in flume: what differs comes last |
+
+What changes during a session is added at its end, never written into
+a layer above, so the session keeps its cached start.
+
+### Cheaper models first
+
+Boom's design research of 2026-11-15 puts code first and models in a
+ladder, cheapest first:
+
+```mermaid
+flowchart LR
+  c["code walks the graph:<br/>what a change touches"] --> s["a cheap model, one small packet<br/>for each thing touched:<br/>keep, amend, split or cancel"]
+  s -->|"answers that clash, or cross<br/>a context's boundary"| b["a larger model,<br/>more thinking"]
+  s -->|"keep or amend"| done["applied as a record"]
+  b --> you["you, where a plan changes"]
+```
+
+- **The graph.** Boom's records hold their links as data: what each
+  decision replaces, depends on, constrains, and what implements it,
+  each link naming the version it meant. The graph is built from those
+  links, and a link behind its target's newest version is out of date.
+- **The walk.** A changed decision is walked, by code alone, to every
+  bolt and unit whose link names it, proposed or running.
+- **The packet.** For each thing touched, a cheap model gets the stable
+  layers, the change with its difference from the version the work
+  started from, the work it touches with its one-hop neighbours as
+  one-line entries, and one question: keep, amend, split or cancel.
+  Long designs come as pointers it fetches only when it must.
+- **The escalation.** Only answers that clash, or a change across
+  contexts, go to a larger model.
+
+Boom's check runs the same ladder today, in its design: scope first,
+then rules a program reads, then prose that a model reviews, each with
+its model named and pinned (decided in Boom's interview, not built).
+
+### Amendments to work in flight
+
+When you accept an elaboration's proposal, construction already
+running can rest on the version it replaced. The walk finds each unit
+whose link names that version, and the ladder decides what becomes of
+it:
+
+```mermaid
+sequenceDiagram
+  participant You
+  participant Boom
+  participant Walk as code and a cheap model
+  participant Unit as a running unit's agent
+  You->>Boom: accept the elaboration's proposal, signed
+  Boom->>Walk: this decision has a newer version
+  Walk->>Walk: find each unit that names the older one, and ask keep, amend, split or cancel
+  Walk->>Unit: amend: the newer version, its difference, what to change
+  Unit->>Unit: carries on, with the amendment at the end of its session
+  Walk->>You: split or cancel: a card, since the plan changes
+```
+
+The amendment is a record kept with the unit, and reaches its agent as
+a message at the end of its session, so its cached start stays. A unit
+not yet started takes the newer version when it starts, with no
+message. A merged unit's change shows on its bolt.
+
+| Piece | Status |
+|---|---|
+| Links that name the version they meant | Decided in Boom's accepted rules |
+| The graph, the walk and out-of-date links | Proposed in Boom's research; Boom shows a link out of date today |
+| Packets for a cheap model, and the escalation | Proposed in Boom's research |
+| A running bolt takes an amendment record, never an edit in flight | Leaning in Boom's research |
+| A changed decision reaching work by how far the work got | Decided in the original Flywheel |
+| The amendment as a message at the end of the session | My proposal |
+
+### For Boom
+
+None of the graph, the reconciliation or the ladder is yet in Boom's
+store as decisions and rules. Their sources are in Boom's repository:
+`interview.md`, the check and the reconciliation across repositories;
+`design/research/2026-11-15-planning-and-boom-storage/`, the planning
+pipeline, the decision graph and the agent context packets; and its
+site's pages on verdicts and the backlog. To propose into Boom:
+
+1. The graph: links as data, each naming its target's version; the
+   graph built from them; out of date as a link behind its target.
+2. The reconciliation: one judgment for each decision in each
+   repository it binds, at the repository's head after each merge; a
+   judgment that holds until the decision moves, its evidence leaves,
+   or it is challenged; the list of what does not hold, which planning
+   reads.
+3. The ladder: code finds, a cheap model answers one packet, a larger
+   model takes what clashes, you take what changes a plan.
+4. The context layers, in the order above, shared across kinds.
+5. Amendments to work in flight, by the walk and the ladder.
+
 ## What an intent must do
 
 Boom's decisions and rules drive work: you accept each one with your
@@ -458,6 +573,8 @@ millpond's record of an item.
 | Inception draws each intent as a line with its elaborations along it, close to the original mockups, with each elaboration's Boom material on it and no larger. The goal and status-list forms are dropped. | The person, 2026-12-09: "What if we combine A and D a little bit? I think we can eliminate B and C", and "I do think the threaded design is a good close fit to our original mockups. If we could combine that with where we've gone with the other material in Boom, I don't want it all blown out the way you have it big on option D." |
 | Intents are not tracked by measured goals or a status that runs in a line. | The person, 2026-12-09: "we're not really tracking status with intents like that in a linear way. I don't really want to make it more complex by trying to measure goals like that." |
 | An intent's drawer shows its elaborations and the Boom material each made, reviewed within the intent. | The person, 2026-12-09: "Part of mocking this up is mocking up what the drawer looks like and being able to see an intent. An intent is going to be made up of one or more elaborations", and "We should be able to review that Boom material within the scope of the intent, I think." |
+| Running construction agents take amendments from elaborations that change work in flight. | The person, 2026-12-09: "we're going to have running agents for construction that have to get amendments based on fast-changing elaborations that adjust work in flight. That's for sure" |
+| Boom's design of the graph, of reconciling decisions against repositories, and of cheaper models first with a fall back to larger ones, is carried into Boom, so planning can use it. | The person, 2026-12-09: "I really wish we would find that Boom context for: building the graph; doing the claim reconciliation against repos; the stacking and layering of cheaper LLMs to do the evaluation, with a fallback to more expensive LLMs. That way we could really optimize how the planning process worked. I'd love to get all of that captured into Boom" |
 | Leaning, not settled: Boom keeps an intent's direction. | The person, 2026-12-09: "I am leaning towards Boom being the direction for intents". |
 | An intent can drive units in several repositories, and work reaches an intent only through what it led to. | The person, 2026-12-09: "Theoretically Intents could drive multiple units in different repos, I think. The relationship between work and Intents isn't direct as far as I'm thinking about it." |
 | millpond routes what comes in, and not all of it is an intent. Neither millpond nor flume keeps intents; whether Boom or the cloud's planning does is open. | The person, 2026-12-09: "We don't know what tool intents go in yet", "They're definitely not [flume]", and "I see millpond as being a router with lots and lots of stuff coming through it. Not everything that comes through it necessarily is an intent. I wonder if that has me leaning towards Boom or cloud planning." |
@@ -482,7 +599,9 @@ millpond's record of an item.
   across repositories; `design/research/2026-11-15-planning-and-boom-storage/`,
   the planning pipeline, the decision graph and its open questions;
   the site's `how-its-used.mdx` on verdicts and the backlog; and its
-  command line, which has no judge, reconcile or backlog command yet.
+  command line, which has no judge, reconcile or backlog command yet,
+  and its hook's session start. The agent context packets of the same
+  research. flume's narrative on its prompts.
   The strategy repository's notes on Boom's claims and reconciliation
   and its domain model.
 - The cloud's design input: `source/rail-and-board.html`, and
