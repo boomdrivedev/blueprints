@@ -6,8 +6,8 @@ minute; a self-service API with its developer portal. It is the
 drive's direction: every agent that works for an intent starts from
 it, and an agent unsure what its work is for reads the intent again to
 decide. An intent is worked on, judged against its goals as the work
-merges and runs, rested when it is good enough, and woken when it
-slips or you come back to it.
+merges and runs, marked done when it is good enough, and reopened
+when it slips or you come back to it.
 
 Work reaches a drive from many places: you, agents at work, Boom, the
 drive's tools and people outside the drive. millpond routes all of it,
@@ -16,10 +16,10 @@ intent: your own act, which opens one at once; curation, which
 proposes one on a card for your yes; and new material about an intent,
 which proposes that intent's next elaboration. Each elaboration runs
 one kind, and the kind is the path. Every path ends with its findings
-proposed in Boom, and planning takes the intent once you accept them.
+proposed in Boom, and planning turns the decisions and rules you
+accept into bolts, one repository at a time.
 
-Which tool keeps intents is not settled; the section on where intents
-live weighs the homes. Each step below says whether it is
+Boom keeps intents, which you lean towards and have not settled. Each step below says whether it is
 **built**, **decided** (an accepted rule or record, or the cloud's
 roadmap, with nothing built), or **my proposal**. The last section
 says where each was read.
@@ -90,7 +90,7 @@ command.
 
    plain words           a capture, for curation
    words + the toggle    a capture, and an intent active at once
-   /elaborate <kind>     an elaboration over the active intents you pick
+   /elaborate <kind>     an elaboration over the intents in progress you pick
    /chore, /unit         work for a repository, skipping Inception
    412 yes               an answer to the card numbered 412
 ```
@@ -117,7 +117,7 @@ it.
 One card carries the intent and its first elaboration with its kind.
 Your yes opens both. Split sends the signals you mark to a second
 intent. A drop gives each signal a reason, so curation never proposes
-them again unless new signals join them. An active intent holds at most
+them again unless new signals join them. An intent in progress holds at most
 one elaboration waiting for your yes, and material that arrives
 meanwhile joins that one.
 
@@ -133,15 +133,15 @@ flowchart LR
   c --> b
   p --> b
   f --> b
-  b -->|"you accept, signed"| plan["planning takes the intent<br/>Bolt plan"]
+  b -->|"you accept, signed"| plan["planning, for each<br/>repository it binds<br/>Bolt plan"]
 ```
 
 Each kind is one of flume's kinds that takes an intent as its input.
 The four come from the original Flywheel's elaboration types, and a
 drive can add its own. Each kind's stages are its own, defined by its
 state machine. Each ends with its findings proposed in Boom, and its
-work is done when you accept them. Planning then proposes the intent's
-bolts, one plan for each intent. One elaboration can cover several
+work is done when you accept them. Planning then turns those
+decisions into bolts for each repository they bind. One elaboration can cover several
 intents, with one card and one session.
 
 The kind on an elaboration comes from, first to last: your own pick,
@@ -174,14 +174,17 @@ once you accept it, every later change is held to it.
 ```mermaid
 stateDiagram-v2
   direction LR
-  [*] --> proposed: curation
-  [*] --> active: your own act
-  proposed --> active: yes
-  proposed --> [*]: drop, or split in two
-  active --> resting: rest, good enough for now
-  resting --> active: wake, by you or by a slip
-  active --> retired: retire
-  resting --> retired: retire
+  [*] --> Proposed: curation
+  [*] --> InProgress: your own act
+  Proposed --> InProgress: yes
+  Proposed --> [*]: drop, or split in two
+  InProgress --> Paused: pause
+  Paused --> InProgress: resume
+  InProgress --> Done: mark done
+  Done --> InProgress: reopen
+  InProgress --> Canceled: cancel
+  Paused --> Canceled: cancel
+  InProgress: In progress
 ```
 
 Two things describe an intent at any time:
@@ -189,28 +192,78 @@ Two things describe an intent at any time:
 - **How far it is met** is judged, never declared: each goal met, not
   met, or not yet known, from what has merged and what runs in
   production. An intent can be four goals of five along, in
-  production, and good enough.
-- **Your attention on it** is yours to set. An **active** intent
-  gets work: curation attaches what arrives for it, and its next
-  elaboration is proposed. A **resting** intent gets none: its goals
-  are still judged, its decisions still bind, and what arrives for it
-  waits on it. A **retired** intent is no longer wanted, and leaves
-  every view.
+  production, and done because it is good enough.
+- **Its status** is yours to set. An intent **in progress** gets work:
+  curation attaches what arrives for it, its next elaboration is
+  proposed, and planning plans the decisions and rules it led to. A
+  **paused** intent is set aside before it is good enough, and a
+  **done** one is good enough; neither gets new work, and the goals of
+  both are still judged. A **canceled** intent is no longer wanted,
+  and leaves every view.
 
-A resting intent wakes when you wake it, or when a goal it met no
-longer holds: a page grows slow, and a card asks whether to wake
-"all pages load fast".
+A done intent whose goal no longer holds has **slipped**: a page
+grows slow, and a card asks whether to reopen "all pages load fast".
 
-```text
-Inception
-  Users complete checkout in under a minute   active · 1 of 2 goals met
-      research · done   conversation · waiting on you   1 bolt planned
-  A self-service API with its developer portal   active · 5 of 7 goals met
-  3 resting · 1 has slipped
+The mockups in
+[2026-12-09-how-an-intent-enters-inception.html](2026-12-09-how-an-intent-enters-inception.html)
+draw Inception four ways, in the cloud's design system, with the same
+made-up intents: as lines with their elaborations along them, as
+cards of goals, as a list grouped by status, and as the reach of each
+intent into the repositories its decisions bind.
+
+## How planning turns intents into work
+
+An intent never names a unit. Its elaborations lead to decisions and
+rules that you accept in Boom; Boom judges each of them in every
+repository it binds; and planning plans each repository from what does
+not hold there yet. So one intent reaches units in several
+repositories, and one unit can serve several intents.
+
+```mermaid
+flowchart LR
+  i1["intent: checkout<br/>under a minute"] --> d1["its decisions<br/>and rules"]
+  i2["intent: a self-service API"] --> d2["its decisions<br/>and rules"]
+  d1 --> j["Boom judges each one<br/>in each repository it binds"]
+  d2 --> j
+  j --> b1["shop-web:<br/>what does not hold yet"]
+  j --> b2["portal:<br/>what does not hold yet"]
+  b1 --> p1["planning:<br/>shop-web's bolt plan"]
+  b2 --> p2["planning:<br/>portal's bolt plan"]
+  p1 -->|"you approve, signed"| c["bolts in Construction"]
+  p2 -->|"you approve, signed"| c
+  c -->|"merged, judged again"| j
 ```
 
-Inception shows the active intents and their work. Resting ones fold
-into one line, with a count of those that have slipped.
+| Step | Who does it | Status |
+|---|---|---|
+| Finds the decisions and rules an intent needs | its elaborations; you accept each one in Boom | Decided; Boom's accept built |
+| Says which repositories a decision binds | Boom, from where its subject lives | Decided in Boom's design, not built |
+| Judges whether each one holds in each repository, after each merge | Boom's judge, on a host | Decided in Boom's design, not built |
+| Lists, for each repository, what does not hold yet | Boom, from its judgments | Decided in Boom's design, not built |
+| Names the units and groups them into bolts | planning, an agent's run for one repository, when that list changes | Decided in the cloud's rules, not built |
+| Approves a bolt plan | you, signed; Boom records each decision the plan covers | Built in Boom |
+| Builds each unit, which names the decisions it makes hold | construction, in flume | Built |
+
+An intent's status steers planning. Planning plans the decisions of
+intents in progress. A decision whose intents are all paused, done or
+canceled stays on its repository's list, unplanned. A decision that
+held and no longer does is planned whatever its intent's status, and
+for a done intent it also raises the reopen card. A decision that came
+from no intent, such as an imported record, is planned when it does
+not hold. That last paragraph is my proposal.
+
+One accepted decision disagrees: a plan takes one intent, and a bolt
+batches units of several plans (your choice of 2026-11-23). The cloud's
+rules already plan one repository at a time from what does not hold
+there, and Boom's design has planning read only that list.
+
+**My proposal: planning plans each repository, never each intent.**
+Two intents' decisions in one repository are planned together, in one
+bolt plan, where their units can share or order work. A decision that
+slipped, or one that came from no intent, is planned the same way.
+Each unit still reaches its intents, through the decisions it names.
+The cost is replacing that decision, and the lineage's step where
+planning takes the intent.
 
 ## What an intent must do
 
@@ -229,51 +282,42 @@ intent drives work the same way.
 3. **It has versions.** Its words and goals can be sharpened. Work in
    flight keeps the version it started with, and new work takes the
    newest.
-4. **Everything done for it names it by version:** each elaboration,
-   each finding, its plan, each unit, each merge and each deploy. Any
-   of them walks back to the intent it served.
-5. **A new version makes its plan due again,** as a changed decision
-   does.
+4. **Everything done for it names it by version:** each elaboration and
+   each decision it led to, and through them each unit, merge and
+   deploy. Any of them walks back to the intent it served.
+5. **A new version makes its elaborations due again,** as a changed
+   decision makes planning due.
 6. **It bounds what an agent offers.** A finding inside the intent's
    subject feeds the intent; one outside it goes to the inbox.
 7. **Its goals are judged as work merges and runs,** and only your act
-   rests, wakes or retires it.
+   pauses, resumes, finishes, reopens or cancels it.
 
 ## Where intents live
 
-An intent has two halves. Its direction is what it says, its goals,
-its versions, your acts on it and how far it is met. Its work is the
-elaborations proposed and running for it, its plans, and what
-Inception draws. millpond routes what comes in and keeps neither half.
-flume runs each elaboration and carries the intent into it whole, and
-keeps neither half either.
+Boom keeps an intent: what it says, its goals, its versions, your acts
+on it, and how far it is met. Boom already accepts with your key,
+serves agents at their start and when they ask, and keeps versions,
+and its design judges each decision in each repository after a merge;
+those are what an intent needs. millpond routes what comes in, and
+flume runs each elaboration with the intent carried in whole; neither
+keeps intents.
 
-| | Boom keeps both | the cloud's planning keeps both | Boom the direction, planning the work |
-|---|---|---|---|
-| Your yes and your acts, signed | built: Boom's accept | the page's own act | built: Boom's accept |
-| Served to agents at start and on ask | built: Boom's hook and query | only inside each launch; no host keeps a copy | built: Boom's hook and query |
-| Versions, work keeping its own | built | to build | built |
-| Goals judged as work merges | built for decisions and rules | to build | built for decisions and rules |
-| Proposes and tracks the work for it | Boom coordinates no work, by its own record | built for launches | built for launches |
-| Runs on a drive with no cloud | yes | no | the direction, yes |
-| Among hundreds of decisions and rules | a record of its own, with its own view | apart | a record of its own, with its own view |
+Proposing an intent's next elaboration and holding it for your yes is
+work, which Boom by its own record never coordinates. **My proposal:**
+that is the cloud's planning, which already records each launch a
+drive asks for; an elaboration waiting on your yes is a launch waiting
+on it. Inception draws each intent from Boom and its elaborations from
+planning, as a unit's history draws from several tools today.
 
-**My proposal: Boom keeps an intent's direction, and the cloud's
-planning keeps its work.** Boom already accepts with your key, serves
-agents, keeps versions and judges after each merge, and those are what
-direction needs. Planning already records each launch a drive asks
-for, and proposing elaborations and plans for an active intent is
-work, which Boom by its own record never coordinates. An intent stays
-one thing to you: Inception draws it from both, as a unit's history
-draws from several tools today.
+The cost:
 
-The cost, if you choose it:
-
-- Boom: the intent as a record of its own, with goals; the acts rest,
-  wake and retire; judging a goal from production as well as from
-  merged code; and the intent a session serves, in its hook's layers.
-- Planning: an elaboration waiting on your yes is a launch waiting on
-  it, and planning proposes an active intent's next elaboration.
+- Boom: the intent as a record of its own, with goals and its own view
+  apart from the hundreds of decisions and rules; the acts pause,
+  resume, mark done, reopen and cancel; judging a goal from production
+  as well as from merged code; and the intent a session serves, in its
+  hook's layers.
+- Planning: the next elaboration of an intent in progress, proposed and held as
+  a launch.
 - The accepted decision that renamed millpond's item an intent is
   replaced; the lineage's intent steps move from millpond to Boom.
 
@@ -298,7 +342,7 @@ design still holds these:
 | Three ways out: a conclusion, an offer of something found beyond the question, a question only you answer | findings proposed to Boom; a capture in the inbox; a card |
 | Go on: another round in the same place, your notes joining its question | your notes in Boom reopen the elaboration that made the design (decided) |
 | A conclusion never becomes a signal; an accepted one settles later signals on its subject | curation answers a later signal by naming the accepted decision |
-| A standing sounding starts a round when a signal on its subject lands | an active intent proposes its next elaboration when new material reaches it |
+| A standing sounding starts a round when a signal on its subject lands | an intent in progress proposes its next elaboration when new material reaches it |
 | Prototype code never merges from its branch | a prototype's findings reach main only through a plan you approve |
 
 What goes: sounding's own command line, its record kept beside each
@@ -322,6 +366,9 @@ millpond's record of an item.
 | Curation may choose the first elaboration's kind on its card, after your pick and a finding's, before the drive's default. | The person, 2026-12-09: "I agree with curation being able to pick a kind." |
 | Research is an elaboration kind, and its prompting sends its agent to read widely on the web and in the drive's context. | The person, 2026-12-09: "It's research and I think it's meant to be a type of elaboration", and "the idea was that we might actually have additional prompting that has the agent go do a lot of web and context research". |
 | Intents drive work as Boom's decisions and rules do, and an agent unsure of its direction aligns by its intent. | The person, 2026-12-09: "We want them driving the functionality the same way claims from Boom drive functionality. We want agents to be able to help align themselves when they're confused by using the intent as the direction." |
+| The statuses are plain software words: Proposed, In progress, Paused, Done and Canceled, with Reopen. | The person, 2026-12-09: "Rest, wake, and retire are jargony and not software development terms." |
+| Leaning, not settled: Boom keeps an intent's direction. | The person, 2026-12-09: "I am leaning towards Boom being the direction for intents". |
+| An intent can drive units in several repositories, and work reaches an intent only through what it led to. | The person, 2026-12-09: "Theoretically Intents could drive multiple units in different repos, I think. The relationship between work and Intents isn't direct as far as I'm thinking about it." |
 | millpond routes what comes in, and not all of it is an intent. Neither millpond nor flume keeps intents; whether Boom or the cloud's planning does is open. | The person, 2026-12-09: "We don't know what tool intents go in yet", "They're definitely not [flume]", and "I see millpond as being a router with lots and lots of stuff coming through it. Not everything that comes through it necessarily is an intent. I wonder if that has me leaning towards Boom or cloud planning." |
 | An intent outlives its work: it can be good enough in production and set aside, come back to later, or wholly done. | The person, 2026-12-09: "Intents don't go away but they will also get worked on. It could be 80% done, deployed to production, and good enough. We don't necessarily want to see it or we might want to come back to it later. Others might be completely done." |
 | Each kind's stages are its own, set by its state machine, and are tuned later. This talk designs how intents connect the tools. | The person, 2026-12-09: "The whole point is that we can define different kinds of stages with the state machine", and "I'm more focused on the outer parts of the system that connect to the different tools". |
@@ -340,6 +387,13 @@ millpond's record of an item.
   and the open questions. The capture design, `design/capture/design.md`:
   what each tool owns, the flow, items, and sounding's section. crew's
   rejected record 0019, an elaboration working one question.
+- Boom at `c2e8baa3`: `interview.md`, its check and its reconciliation
+  across repositories; `design/research/2026-11-15-planning-and-boom-storage/`,
+  the planning pipeline, the decision graph and its open questions;
+  the site's `how-its-used.mdx` on verdicts and the backlog; and its
+  command line, which has no judge, reconcile or backlog command yet.
+  The strategy repository's notes on Boom's claims and reconciliation
+  and its domain model.
 - The cloud's design input: `context/12-surfaces-full-spec.md`
   statements S12 to S19, S30, S31, S43 and S208;
   `context/06-keys-swipes-and-one-palette.md`; the design system's
@@ -377,7 +431,9 @@ millpond's record of an item.
   `drift-between-a-model-and-its-code-is-a-signal-to-millpond`;
   `a-version-timbers-gate-refuses-is-a-signal-to-millpond`;
   `millponds-rules-launch-through-flume-and-the-board-shows-the-update-ladder`;
-  `every-change-comes-from-an-approved-plan`.
+  `every-change-comes-from-an-approved-plan`;
+  `a-planning-launch-reads-the-drive-only-through-its-brief`;
+  `the-planned-fingerprint-moves-only-with-a-planning-result`.
 - millpond main at `31bd37b`: its store's events and
   `crates/millpond/src/notes.rs`. flume main at `f6ca901e2`: no kind
   declares its input yet. blueprints: `design/flume/requirements.md`
