@@ -169,42 +169,209 @@ back with no agent. One version back is always safe (Boom:
 `a-release-never-drops-what-the-one-before-reads`). The capture says the
 channel moved back, so a rule can test it.
 
-## 6. What timber.dev can do that a package registry can't
+## 6. What moves stable: a promotion policy
 
-A registry answers which versions exist. timber's store answers who
-said yes, where each version runs, what changed and what was taken
-back, and a link carries that to every drive that follows. Each is
-proposed:
+The merge queue keeps main moving on light checks. Stable asks for much
+more: every targeted suite passes on staging's test drives, the version
+runs there for a while with nothing back, and the people the policy
+names say yes. Each requirement is a signed claim on the version, so
+every following drive reads the same proof.
+
+```mermaid
+flowchart LR
+  M["main<br/>light checks"] --> B(("beta"))
+  B --> ST["staging's test drives<br/>empty · busy · broken"]
+  ST --> T["suites passed"]
+  ST --> R["ran 48 h, nothing back"]
+  Y["2 of 3 said yes"]
+  T --> S(("stable"))
+  R --> S
+  Y --> S
+  S --> P["production"]
+  S -.-> F["following drives read it"]
+```
+
+| Requirement | What it is on the version | State |
+|---|---|---|
+| A person's yes | a promotion signed by their passkey | decided: timber's statement, an approval is a promotion; the passkey line is not built |
+| Several people's yes, such as two of three | an approval from each, attached to the version before the move | proposed: today one yes moves the channel, and nothing countersigns it |
+| A suite passed on an environment | an in-toto Test claim naming the suite, the environment and the version's digest, signed by the job that ran it | decided: a channel's line adds a claim its versions must carry, and in-toto's Test is timber's test claim |
+| Ran on an environment for a time, with nothing back | the environment's reports, and no failed deploy or move back since | proposed: a channel already moves once named environments report running a version; the time is new |
+| The merge queue's checks | sluice's signed verdicts, attached when the version is published | decided: timber's statement |
+| Later: following drives took it on beta | each following drive's result | proposed, later |
+
+The policy, in the publishing repository's timber file. Once every
+requirement holds, the policy moves stable and names each claim as the
+cause; where the last requirement is a person's yes, their passkey
+signs the move.
+
+```toml
+# crew/.config/timber.toml
+[signers.qa]                     # the job that runs the regression suites on staging
+kms   = "arn:aws:kms:us-east-1:<account>:key/<id>"
+kinds = ["test"]
+
+[environments.staging]
+channel = "beta"                 # deploys each new version to staging's test drives
+
+[channels.stable]
+require = [                      # new
+  { test = "regression", on = "staging", by = "qa" },     # every targeted suite passed
+  { ran = "staging", for = "48h" },                       # two days with nothing back
+  { approvals = 2, of = ["chuck", "amy", "sam"] },        # two of three said yes
+]
+```
+
+The card on the publishing drive's rail lists each requirement, met or
+waiting: "regression passed on staging, ran 48 h, chuck said yes; one
+more yes: amy or sam".
+
+| How a requirement is modelled | What it costs |
+|---|---|
+| **A. A closed list of kinds: approvals, a test, ran for, a claim** | Each kind maps to a claim timber already checks, and the card shows each one met or missing. A new kind is a change to timber. |
+| B. weir's rules, the language millpond's rules use | One language on both sides of a link. timber takes weir's crate, and timber.dev's users learn a rule language. |
+| C. A general engine, CEL or Rego over the claims | Anything can be written. A second language to review, and the card can only say the policy failed, not which part. |
+
+**Recommendation: A.** The card says exactly what stable waits on,
+every requirement is a claim a following drive can check, and the kinds
+cover what was asked: one or several people, a suite on a QA
+environment, and time with nothing back.
+
+## 7. A manager's reports: a morning snapshot and a weekly newsletter
+
+A manager's drive follows its team drives. Two rules turn what arrives
+into reports: a snapshot each working morning and a newsletter each
+Monday. An agent writes each as a page in the drive's handbook, and a
+card on each manager's rail opens it.
+
+```mermaid
+flowchart LR
+  L["links bring each version<br/>notes, channel, where it runs"] --> W["a window closes<br/>08:00"]
+  W --> D["flume runs digest<br/>snapshot or newsletter"]
+  D --> H["the page lands<br/>in acme/handbook"]
+  H --> C["a card for each manager"]
+```
+
+```toml
+# acme-exec's millpond settings
+[adapters.team-releases]
+host     = "deneb"
+schedule = "0 * * * *"
+follows  = [{ drive = "acme-web" }, { drive = "acme-mobile" }, { drive = "acme-platform" }]   # new
+
+[[project]]
+name         = "Initech migration"
+managers     = ["Raj Patel"]
+repositories = ["acme/infra"]
+
+[[rules]]
+name       = "morning-snapshot"
+when       = { fact = "source", is = "publish" }
+kind       = "digest"
+params     = { shape = "snapshot" }          # new: what runs where, and what moved since yesterday
+empty      = "send"                          # new: a quiet morning still says nothing moved
+repository = "acme/handbook"
+to         = "project.managers"
+window     = "0 8 * * 1-5"
+
+[[rules]]
+name       = "weekly-newsletter"
+when       = { all = [{ fact = "source", is = "publish" }, { fact = "level", in = ["minor", "major"] }] }
+kind       = "digest"
+params     = { shape = "newsletter" }        # new: one written page across the week
+repository = "acme/handbook"
+to         = "project.managers"
+window     = "0 8 * * 1"
+```
+
+| Piece | State |
+|---|---|
+| A project with its managers; a rule aimed at `project.managers`; the `digest` kind; the digest as a card for each person it is for | decided, accepted: Boom, the narratives `a-project-in-the-drives-settings` and `a-release-goes-down-to-each-pin-and-up-to-each-manager` |
+| Each version arrives with where the publisher runs it | decided: the person, in this talk |
+| Two shapes of one `digest` kind, picked by `params` | proposed |
+| A rule whose window sends even when nothing matched, for the snapshot | proposed: today a window with nothing in it sends nothing |
+
+The console's Rules page lists both reports with when each runs, whom
+it goes to, its last issue and how many issues it has; every past issue
+is a page in `acme/handbook`. On the rail:
+
+- **The morning snapshot**, "Tuesday 9 December: 2 moved since
+  yesterday, 1 waits on a yes, production runs acme/infra 3.0.0 since
+  Friday", opens to a table of each followed repository: its stable
+  version, what production runs and for how long, and what moved since
+  yesterday.
+- **The weekly newsletter**, "Initech migration, week of 7 December",
+  opens to a written page: what shipped, with each version's notes put
+  for a manager; what is coming, on beta and waiting for a yes; and what
+  was taken back.
+
+## 8. What timber.dev can do that a package registry can't
+
+All six belong to timber.dev, as the person said:
 
 | timber.dev | A package registry |
 |---|---|
-| A following drive takes what a person said yes to on stable, signed by their passkey | the newest version, or a tag anyone with publish rights moves |
-| The following side checks every signed move of the channel before its pin moves | provenance of the build at most, nothing of the promotion |
+| A following drive takes what stable's policy accepted: the suites, the time and the people's yes | the newest version, or a tag anyone with publish rights moves |
+| The following side checks every signed move before its pin moves | provenance of the build at most, nothing of the promotion |
 | Moving stable back moves every following drive's pin back | a deprecation warning |
-| Each version's notes reach the following drive's managers, one page a week | a link to a changelog, if the publisher wrote one |
-| "boomdrive's production has run 0.70.0 for 3 days" is a fact a rule can test | nothing of whether the publisher runs it |
+| A following drive's managers get a snapshot each morning and a newsletter each week | a link to a changelog, if there is one |
+| "production has run 3.0.0 for 4 days" reaches each follower, and a rule can test it | nothing of whether the publisher runs it |
 | A website, a service or a deploy has channels a drive can follow | packages only |
 
-One more is for later, inside an account only: each following drive's
-result comes back to the publisher, so a version can wait on stable
-until the drives that use it have taken it on beta. Which accounts get
-each of these is the cloud's own matter, kept in its private
-repository.
+### The lineage, to program against
 
-## 7. Every drive on one cloud
+```mermaid
+flowchart LR
+  a["merged"] --> b["checks<br/>sluice's verdicts"] --> c["built<br/>SLSA provenance"] --> d["suites<br/>in-toto Test"] --> e["yes ×2<br/>passkeys"] --> f(("stable")) --> g["runs<br/>reports"] --> h["followers<br/>results"]
+```
 
-Every drive lives on production, the boomdrive drive among them, so a
-link never crosses between staging and production.
+timber already keeps every step as a signed in-toto claim on the
+version's digest: SLSA's provenance for the build, in-toto's Test for a
+suite, a promotion for each move (decided: timber's statement, its
+claims). timber.dev exposes the whole chain two ways, both proposed:
+
+- **Read:** by a digest, a version or a channel, the whole chain, each
+  claim with its signer, which anyone can check offline with
+  `timber verify`.
+- **Subscribe:** each event as it happens, a version published, a claim
+  attached, a channel moved or moved back, an environment reporting what
+  it runs, sent to a web address or read as a stream.
+
+Who may read or subscribe is the same as part 4. The link in this
+design is one subscriber: headwater, under a grant. A customer's own
+deploy job, a security scanner or a dashboard is another. Because the
+claims are in-toto's and SLSA's, tools that already read those, such as
+GUAC, Sigstore's policy controller and Kyverno, read timber's lineage
+with no adapter.
+
+```text
+GET https://timber.dev/api/v1/boomdrivedev/crew/channels/stable/lineage
+
+POST https://timber.dev/api/v1/subscriptions
+{ "repository": "boomdrivedev/crew", "channel": "stable",
+  "events": ["channel.moved", "channel.moved_back"],
+  "deliver": "https://deploy.example.com/hooks/timber" }
+
+timber verify crew@0.70.0 --require test=regression,on=staging --require approvals=2
+```
+
+Which accounts get each of these is the cloud's own matter, kept in its
+private repository.
+
+## 9. Every drive on production; staging holds test drives
 
 - The boomdrive drive moves to production with willdan, afterthought
   and madswan, each once its work on staging has drained.
+- Staging holds one or more test drives, each set up with its own data,
+  such as an empty drive, a busy one and one with a failed deploy, for
+  targeted regression suites. Which drives and which data are open.
+- Each new version of the cloud deploys to staging, the suites run
+  against the test drives, and their results are the claims stable
+  requires (part 6). This is proposed.
 - The card that moves the cloud's production sits on the boomdrive
   drive's page, now on production. When production is down, you move it
   from your Mac with `timber promote` and `gh workflow run`, as the talk
   of 2026-12-07 decided.
-- What staging holds is open. The nearest choice from 2026-12-07 is a
-  small test drive that a few places run through each version before
-  your yes.
 
 ## What it takes
 
@@ -213,32 +380,39 @@ Each is proposed, for the design agent to turn into records and units:
 - **the family's tools:** each publishes through timber from CI on main,
   with a policy naming who says yes to stable. Until then a release is a
   git tag, and no drive has a stable to follow.
-- **timber:** timber's store for each drive, already on the road; how
-  long each version has run on each environment, as a fact a follower
-  can read.
+- **timber:** timber's store for each drive, already on the road;
+  `require` on a channel with several people's yes and time on an
+  environment; the lineage to read and to subscribe to; where each
+  version runs, as a fact a follower reads.
 - **boomdrive-cloud:** the link, kept beside the grants; *Follow
   releases* on Sources and its card; *Who can follow* on a private
-  repository's Releases page; answering a host of the following drive
-  with a linked repository's channels, signed moves and notes.
+  repository's Releases page; the card that shows what stable waits on;
+  the Reports list; the test drives on staging and the job that runs the
+  suites against them.
 - **headwater:** its timber lookup asks the cloud for a linked
-  repository, with the host's own attachment, and still asks timber on
-  the host for the host's own checkouts; which packages are linked, read
-  from the link. This closes the question in its statement's section 10.
+  repository, and still asks timber on the host for the host's own
+  checkouts; which packages are linked, read from the link. This closes
+  the question in its statement's section 10.
 - **millpond:** a source added on a card's yes; `follows` in its
-  settings.
-- **weir:** rules that test the publisher's facts: who moved the channel,
-  a move back, how long the publisher has run it.
+  settings; a window that sends when empty.
+- **weir:** rules that test the publisher's facts: who moved the
+  channel, a move back, where and how long the publisher has run it.
+- **Boomdrive's kinds:** the `digest` kind's two shapes, snapshot and
+  newsletter.
 - **ops:** the boomdrive drive drained on staging and added on
-  production, with the other drives; what staging holds, once decided.
+  production, with the other drives; staging's test drives, once their
+  data is chosen.
 
 ## Open
 
 1. Option A as drawn in part 4: public repositories open to any drive,
    private ones through a grant to a named drive of one account.
-2. Whether a link shows where the publisher runs each version, or only
-   how long it has run.
-3. What staging holds, now that no real drive lives there.
-4. Which of part 6's capabilities belong to timber.dev's first version.
+2. How a requirement is modelled (part 6): a closed list of kinds,
+   weir's rules, or a general engine.
+3. Which test drives staging holds first, and the data each is set up
+   with.
+4. For a public repository, which environments a follower sees: all of
+   them, or the ones the publisher marks.
 
 ## What was decided
 
@@ -261,3 +435,23 @@ The design agent records each afterwards where it belongs.
    the drives. We want that connection to be automated."
 3. **Who may follow: option A, the person leaning, to confirm on the
    design page.** The person: "I think A probably makes sense."
+4. **Stable's promotion takes a policy that can grow: one or several
+   people's yes, and suites that pass on a QA environment.** The merge
+   queue stays light, and the heavy testing comes before stable. How a
+   requirement is modelled is proposed in part 6. The person: "It could
+   be one person's approval or multiple people's approval. It could be a
+   passing test suite, like a check. The idea would be that we have more
+   lenient checks in the merge queue to get to main but before we promote
+   to stable, we do some very extensive testing in a QA environment."
+5. **Staging holds one or more test drives, each set up with its own
+   data, for targeted regression tests.** The person: "We should create
+   one or more drives that set up different data conditions so that we
+   can easily run specific targeted regression tests."
+6. **A link shows where the publisher runs each version, which a
+   manager's reports need.** The person: "I think this is important for
+   the executive rollup case."
+7. **All six capabilities belong to timber.dev, and timber exposes the
+   version's signed lineage to read and to subscribe to.** The person:
+   "All of them … I was thinking about exposing through Timber, via
+   either API or subscription, a richer software attestation lineage
+   that could be used and programmed against."
