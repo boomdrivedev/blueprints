@@ -345,9 +345,20 @@ it, so a repository that holds an Action others use is never renamed.
 
 ## What the talk settled
 
+Each was decided by the person on 2026-12-09:
+
+- A repository that moves on GitHub keeps its drive. The cloud follows
+  it by GitHub's id and tells each host, and each host points its copy
+  at the new address: option B.
 - The design is for Boomdrive's own page. What waits on a member is a
   decision on the drive's rail, and nothing of it goes to Pending You.
-  Decided by the person, 2026-12-09.
+- A host's Nix configuration sets up the host and the drives it serves,
+  and the cloud gives it each drive's repositories. A list of
+  repositories in the file stays allowed, and the cloud follows each
+  one by id: option N1.
+- A repository's earlier names are a plain table in the drive's object,
+  not a LiveStore store.
+- The claims below go to Boom in one batch, for the person to accept.
 
 ## Claims for Boom
 
