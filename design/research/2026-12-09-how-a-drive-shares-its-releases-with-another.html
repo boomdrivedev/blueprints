@@ -85,8 +85,8 @@ figcaption { margin-top:6px; font-size:12.5px; color:var(--ap-fg-3); max-width:8
 .d-ta { fill:var(--ap-accent); font:700 13px var(--font-mono); }
 .d-ti { fill:var(--info); font:700 13px var(--font-mono); }
 .d-line { stroke:var(--ap-fg-4); stroke-width:1.6; fill:none; }
-.d-link { stroke:var(--ap-accent); stroke-width:3; fill:none; }
-.d-link-i { stroke:var(--info); stroke-width:2.4; fill:none; }
+.d-follow { stroke:var(--ap-accent); stroke-width:3; fill:none; }
+.d-follow-i { stroke:var(--info); stroke-width:2.4; fill:none; }
 .d-dash { stroke:var(--ap-fg-4); stroke-width:1.6; fill:none; stroke-dasharray:5 4; }
 .d-head { fill:var(--ap-fg-4); }
 .d-head-a { fill:var(--ap-accent); }
@@ -136,7 +136,7 @@ figcaption { margin-top:6px; font-size:12.5px; color:var(--ap-fg-3); max-width:8
 .bd-csec .sh .sa { margin-left:auto; }
 .bd-chip { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 7px; font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--well); border:1px solid var(--ap-line); border-radius:999px; white-space:nowrap; }
 .bd-chip.run { color:var(--ap-ok); border-color:var(--ap-ok); background:var(--ok-soft); }
-.bd-chip.link { color:var(--ap-accent); border-color:var(--ap-accent); background:var(--accent-soft); }
+.bd-chip.follow { color:var(--ap-accent); border-color:var(--ap-accent); background:var(--accent-soft); }
 .bd-table { width:100%; border-collapse:collapse; font-size:12.5px; }
 .bd-table th { text-align:left; padding:6px 12px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); border-bottom:1px solid var(--ap-line); background:var(--well); }
 .bd-table td { padding:8px 12px; vertical-align:top; border-bottom:1px solid var(--ap-line-soft); }
@@ -182,10 +182,10 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
 
 <header class="intro">
   <h1>Following another drive's releases</h1>
-  <p>One drive publishes releases through timber. Another drive's repositories pin them, or its managers want their notes. This page designs the link between the two: timber's store of the publishing drive is the output, headwater in the following drive is the input, and making the link sets up everything between them.</p>
+  <p>One drive publishes releases through timber. Another drive's repositories pin them, or its managers want their notes. This page designs how one drive follows another: timber's store of the publishing drive is the output, headwater in the following drive is the input, and following sets up everything between them.</p>
   <p class="cite">A research talk, 2026-12-09, held with the person by the design agent's researcher · beside: <a href="2026-12-09-how-a-drive-shares-its-releases-with-another.md">the talk's page</a> · rests on each-tool-keeps-its-own-store-for-each-drive · timber-dev-is-a-way-into-the-same-cloud · a-member-reaches-a-drive-only-through-a-grant · the-console-answers-no-decision · a-release-goes-down-to-each-pin-and-up-to-each-manager · the mockups <a href="2026-12-07-millpond-in-the-console.html">millpond in the console</a> and <a href="2026-12-07-timber-on-its-own.html">timber on its own</a></p>
   <nav class="toc" aria-label="Parts">
-    <a href="#decided">decided</a><a href="#stores">1 drive and stores</a><a href="#flow">2 the flow</a><a href="#making">3 making a link</a><a href="#who">4 who may follow</a><a href="#back">5 a take-back</a><a href="#stable">6 what moves stable</a><a href="#reports">7 manager's reports</a><a href="#timber-dev">8 timber.dev</a><a href="#clouds">9 staging and production</a><a href="#takes">10 what it takes</a><a href="#open">11 open</a>
+    <a href="#decided">decided</a><a href="#stores">1 drive and stores</a><a href="#flow">2 the flow</a><a href="#making">3 following a drive</a><a href="#who">4 who may follow</a><a href="#back">5 a take-back</a><a href="#stable">6 what moves stable</a><a href="#reports">7 manager's reports</a><a href="#timber-dev">8 timber.dev</a><a href="#clouds">9 staging and production</a><a href="#takes">10 what it takes</a><a href="#open">11 open</a>
   </nav>
 </header>
 
@@ -194,7 +194,7 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
   <ol>
     <li><b>Every drive lives on production, the boomdrive drive among them, and staging holds something else.</b> This takes back the 2026-12-07 decision that the boomdrive drive stays on staging.<br>
       <q>I think we can move everything, keep everything on production, and set something else up on staging. I don't know that we have to build boomdrive on staging. We can back out of that decision.</q> <span class="who">the person, 2026-12-09</span></li>
-    <li><b>The link runs from timber's store of the publishing drive to headwater in the following drive, and making it sets everything up.</b> timber on a host stays the command line for that host's own checkouts.<br>
+    <li><b>The follow runs from timber's store of the publishing drive to headwater in the following drive, and making it sets everything up.</b> timber on a host stays the command line for that host's own checkouts.<br>
       <q>If you connect drives, you're not necessarily connecting a package manager to a dependency file automatically but you are connecting Timber on the output to Headwater on the input on the drives. We want that connection to be automated.</q> <span class="who">the person, 2026-12-09</span></li>
     <li><b>Who may follow: option A, leaning, to confirm on this design.</b> A public repository's releases are open to any drive; a private repository's are followed only through a grant to a named drive inside one account.<br>
       <q>I think A probably makes sense.</q> <span class="who">the person, 2026-12-09</span></li>
@@ -202,7 +202,7 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
       <q>It could be one person's approval or multiple people's approval. It could be a passing test suite, like a check. The idea would be that we have more lenient checks in the merge queue to get to main but before we promote to stable, we do some very extensive testing in a QA environment.</q> <span class="who">the person, 2026-12-09</span></li>
     <li><b>Staging holds one or more test drives, each set up with its own data, for targeted regression tests.</b><br>
       <q>We should create one or more drives that set up different data conditions so that we can easily run specific targeted regression tests.</q> <span class="who">the person, 2026-12-09</span></li>
-    <li><b>A link shows where the publisher runs each version, which a manager's reports need.</b> Part 7 draws the reports: a snapshot each morning and a newsletter each week.<br>
+    <li><b>A follow shows where the publisher runs each version, which a manager's reports need.</b> Part 7 draws the reports: a snapshot each morning and a newsletter each week.<br>
       <q>I think this is important for the executive rollup case.</q> <span class="who">the person, 2026-12-09</span></li>
     <li><b>All six capabilities belong to timber.dev, and timber exposes the version's signed lineage to read and to subscribe to.</b><br>
       <q>All of them … I was thinking about exposing through Timber, via either API or subscription, a richer software attestation lineage that could be used and programmed against.</q> <span class="who">the person, 2026-12-09</span></li>
@@ -211,9 +211,9 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
 
 <section class="part" id="stores">
   <h2><span class="n">1</span>A drive, and the stores of its tools</h2>
-  <p class="lede">A drive is what a person gets a grant on. Each tool keeps a store of its own for the drive. A link opens one store, timber's, to one tool of another drive.</p>
+  <p class="lede">A drive is what a person gets a grant on. Each tool keeps a store of its own for the drive. A follow opens one store, timber's, to one tool of another drive.</p>
   <figure>
-    <svg viewBox="0 0 780 330" role="img" aria-label="Two drives in one account, each with six tool stores; a link runs from the first drive's timber store to the second drive's headwater">
+    <svg viewBox="0 0 780 330" role="img" aria-label="Two drives in one account, each with six tool stores; a follow runs from the first drive's timber store to the second drive's headwater">
       <defs>
         <marker id="ha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head-a"/></marker>
         <marker id="hg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
@@ -245,9 +245,9 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
       <rect x="548" y="166" width="88" height="40" rx="7" class="d-store"/><text x="592" y="191" text-anchor="middle" class="d-t3">millpond</text>
       <rect x="646" y="166" width="88" height="40" rx="7" class="d-store"/><text x="690" y="191" text-anchor="middle" class="d-t3">timber</text>
 
-      <!-- the link -->
-      <path d="M332,186 L446,186" class="d-link" marker-end="url(#ha)"/>
-      <text x="389" y="176" text-anchor="middle" class="d-ta">link</text>
+      <!-- the follow -->
+      <path d="M332,186 L446,186" class="d-follow" marker-end="url(#ha)"/>
+      <text x="389" y="176" text-anchor="middle" class="d-ta">follow</text>
       <text x="389" y="210" text-anchor="middle" class="d-t2">read only</text>
 
       <!-- headwater into millpond -->
@@ -260,22 +260,22 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
 
   <div class="scroll">
   <table class="tbl">
-    <thead><tr><th></th><th>A grant</th><th>A link</th></tr></thead>
+    <thead><tr><th></th><th>A grant</th><th>A follow</th></tr></thead>
     <tbody>
       <tr><td><b>Given to</b></td><td>a person, or a role in the account</td><td>another drive, and only its headwater</td></tr>
       <tr><td><b>Opens</b></td><td>the whole drive, every store, as the role allows</td><td>timber's store, read only</td></tr>
-      <tr><td><b>Reads</b></td><td>everything the drive's page and console show</td><td>for each linked repository: its versions, its channels and every signed move of them, and each version's notes</td></tr>
+      <tr><td><b>Reads</b></td><td>everything the drive's page and console show</td><td>for each followed repository: its versions, its channels and every signed move of them, and each version's notes</td></tr>
       <tr><td><b>Never reads</b></td><td></td><td>the inbox, the plan, the board, the machines, the other tools' stores</td></tr>
       <tr><td><b>State</b></td><td><span class="st decided">decided, accepted</span> <small><code>a-member-reaches-a-drive-only-through-a-grant</code></small></td><td><span class="st proposed">proposed</span></td></tr>
     </tbody>
   </table>
   </div>
-  <p>So the drive stays whole and private, and one tool's output reaches one tool's input. That is why the link is to timber and not to the drive: a drive that follows gets releases, and nothing else of the drive it follows.</p>
+  <p>So the drive stays whole and private, and one tool's output reaches one tool's input. That is why a drive follows timber's store and not the drive: a drive that follows gets releases, and nothing else of the drive it follows.</p>
 </section>
 
 <section class="part" id="flow">
   <h2><span class="n">2</span>The flow, from a merge to an update</h2>
-  <p class="lede">The publishing drive does what it does today. The following drive's headwater reads the link, and millpond's rules decide what each release means there.</p>
+  <p class="lede">The publishing drive does what it does today. The following drive's headwater reads the follow, and millpond's rules decide what each release means there.</p>
   <figure>
     <svg viewBox="0 0 780 300" role="img" aria-label="A merge becomes a version on beta; your yes moves stable; timber's store holds it; headwater in the following drive reads it, millpond takes a capture, a rule updates each pinning repository or sends notes to managers">
       <defs>
@@ -298,11 +298,11 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
       <path d="M640,104 a62,12 0 0,0 124,0 v42 a62,12 0 0,1 -124,0 z" class="d-out"/>
       <ellipse cx="702" cy="104" rx="62" ry="12" class="d-out"/>
       <text x="702" y="138" text-anchor="middle" class="d-tb">timber's store</text>
-      <path d="M610,64 C650,70 690,78 700,90" class="d-link" marker-end="url(#a2)"/>
+      <path d="M610,64 C650,70 690,78 700,90" class="d-follow" marker-end="url(#a2)"/>
 
-      <!-- link down -->
-      <path d="M702,160 L702,206" class="d-link" marker-end="url(#a2)"/>
-      <text x="712" y="188" class="d-ta">link</text>
+      <!-- follow down -->
+      <path d="M702,160 L702,206" class="d-follow" marker-end="url(#a2)"/>
+      <text x="712" y="188" class="d-ta">follow</text>
 
       <text x="430" y="200" class="d-t2">afterthought · follows</text>
       <rect x="596" y="212" width="168" height="44" rx="8" class="d-in"/><text x="680" y="239" text-anchor="middle" class="d-tb">headwater asks</text>
@@ -310,7 +310,7 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
       <rect x="290" y="212" width="100" height="44" rx="8" class="d-store"/><text x="340" y="239" text-anchor="middle" class="d-t3">a rule</text>
       <rect x="16" y="196" width="230" height="40" rx="8" class="d-ok"/><text x="131" y="221" text-anchor="middle" class="d-tb">update each pinning repo</text>
       <rect x="16" y="246" width="230" height="40" rx="8" class="d-store"/><text x="131" y="271" text-anchor="middle" class="d-t3">notes to a project's managers</text>
-      <path d="M596,234 L558,234" class="d-link-i" marker-end="url(#i2)"/>
+      <path d="M596,234 L558,234" class="d-follow-i" marker-end="url(#i2)"/>
       <path d="M430,234 L394,234" class="d-line" marker-end="url(#g2)"/>
       <path d="M290,228 L250,218" class="d-line" marker-end="url(#g2)"/>
       <path d="M290,242 L250,262" class="d-line" marker-end="url(#g2)"/>
@@ -323,7 +323,7 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
       <tr><td>timber publishes a merge as a version, moves beta to it, and your yes moves stable</td><td><span class="st built">built</span></td><td>timber <code>README.md</code>; no repository of the family has a timber policy yet</td></tr>
       <tr><td>Each version, each signed move and each version's notes are timber's store for the drive, in the cloud</td><td><span class="st decided">decided, accepted</span><small>not built</small></td><td>Boom <code>timber-dev-is-a-way-into-the-same-cloud</code>; timber's statement, a version carries its notes</td></tr>
       <tr><td>headwater's timber lookup asks timber on its own host, for repositories checked out there</td><td><span class="st built">built</span></td><td>headwater <code>crates/headwater-lookups/src/timber.rs</code>; timber's statement, its web page</td></tr>
-      <tr class="rec"><td><b>headwater asks the cloud for a linked repository's channel: its version, the signed moves and the notes</b></td><td><span class="st proposed">proposed</span></td><td>this page</td></tr>
+      <tr class="rec"><td><b>headwater asks the cloud for a followed repository's channel: its version, the signed moves and the notes</b></td><td><span class="st proposed">proposed</span></td><td>this page</td></tr>
       <tr><td>Each version newer than a pin is one capture in the following drive, naming each repository that pins it, with the publisher's facts</td><td><span class="st decided">decided, accepted</span></td><td>Boom <code>a-releases-capture-names-each-repository-of-the-drive-that-pins-it</code>; headwater's statement, its scenario of another drive's publish</td></tr>
       <tr><td>A rule updates each repository that pins it, or sends the week's notes to a project's managers</td><td><span class="st decided">decided, accepted</span></td><td>Boom <code>a-release-goes-down-to-each-pin-and-up-to-each-manager</code></td></tr>
       <tr><td>A rule's update moves the pins and merges with no agent</td><td><span class="st decided">decided</span></td><td>the millpond talk, 2026-12-09: a rule's release update carries no intent</td></tr>
@@ -333,12 +333,12 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
 </section>
 
 <section class="part" id="making">
-  <h2><span class="n">3</span>Making a link: one choice, one yes</h2>
-  <p class="lede">The person who keeps the following drive picks what to follow. One card asks for the yes. Everything else is set up from the link.</p>
+  <h2><span class="n">3</span>Following a drive: one choice, one yes</h2>
+  <p class="lede">The person who keeps the following drive picks what to follow. One card asks for the yes. Everything else is set up from the follow.</p>
   <div class="steps">
     <div class="step"><span class="k">1</span><b>Pick what to follow</b><span>On the console's Sources page of the following drive: <i>Follow releases</i>, then a drive of the account, or a public repository on timber.dev, and a channel, stable unless you pick beta.</span></div>
     <div class="step"><span class="k">2</span><b>One card on the rail</b><span>The console answers no decision, and adding a source is work a host does. So the pick raises one card on the following drive's rail.</span></div>
-    <div class="step"><span class="k">3</span><b>Your yes sets it all up</b><span>The cloud keeps the link. The host that runs the drive's sources records the settings with the new source, which sync to every host. headwater reads the link for which packages are whose.</span></div>
+    <div class="step"><span class="k">3</span><b>Your yes sets it all up</b><span>The cloud keeps the follow. The host that runs the drive's sources records the settings with the new source, which sync to every host. headwater reads the follow for which packages are whose.</span></div>
   </div>
 
   <div class="mocks">
@@ -359,7 +359,7 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
           <thead><tr><th>Source</th><th>Host</th><th>Last run</th></tr></thead>
           <tbody>
             <tr><td><span class="nm">releases</span><small>headwater · what the drive's repositories pin from registries</small></td><td>deneb</td><td><span class="bd-chip run">14:00 · ok</span></td></tr>
-            <tr class="new"><td><span class="nm">boomdrive's releases</span><small>headwater · 7 repositories · stable · <span class="bd-chip link">linked</span></small></td><td>deneb</td><td><span class="bd-chip run">14:00 · ok</span></td></tr>
+            <tr class="new"><td><span class="nm">boomdrive's releases</span><small>headwater · 7 repositories · stable · <span class="bd-chip follow">followed</span></small></td><td>deneb</td><td><span class="bd-chip run">14:00 · ok</span></td></tr>
             <tr><td><span class="nm">meetings, Zoom</span><small>eddy · your Zoom recordings</small></td><td>vega</td><td><span class="bd-chip run">13:00 · ok</span></td></tr>
           </tbody>
         </table>
@@ -372,9 +372,9 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
   <table class="tbl">
     <thead><tr><th>Set up</th><th>Where</th><th>Today</th></tr></thead>
     <tbody>
-      <tr><td><b>The link</b>: afterthought follows boomdrive's repositories on stable</td><td>the cloud, beside the account's grants</td><td><span class="st proposed">proposed</span></td></tr>
+      <tr><td><b>The follow</b>: afterthought follows boomdrive's repositories on stable</td><td>the cloud, beside the account's grants</td><td><span class="st proposed">proposed</span></td></tr>
       <tr><td><b>A source</b>, with its host and schedule</td><td>afterthought's millpond settings, synced to its hosts</td><td><span class="st built">built</span>: settings recorded on a host <small>adding one on a card's yes: <span class="st proposed">proposed</span></small></td></tr>
-      <tr><td><b>Which packages headwater asks the cloud for</b></td><td>read from the link by headwater</td><td><span class="st built">built</span>: each repository's <code>.config/headwater.toml</code> names them <small>read from the link: <span class="st proposed">proposed</span>; no repository file changes</small></td></tr>
+      <tr><td><b>Which packages headwater asks the cloud for</b></td><td>read from the follow by headwater</td><td><span class="st built">built</span>: each repository's <code>.config/headwater.toml</code> names them <small>read from the follow: <span class="st proposed">proposed</span>; no repository file changes</small></td></tr>
       <tr><td><b>Rules</b></td><td>none new: the drive's rules already match a release's facts, such as which repositories pin it, its level and its project</td><td><span class="st decided">decided, accepted</span></td></tr>
     </tbody>
   </table>
@@ -384,7 +384,7 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
 [adapters.boomdrive-releases]          <span class="c"># added by your yes on card 531</span>
 host     = "deneb"
 schedule = "*/30 * * * *"
-<span class="new">follows  = { drive = "boomdrive", channel = "stable" }   # every repository the link names</span>
+<span class="new">follows  = { drive = "boomdrive", channel = "stable" }   # every repository the follow names</span>
 
 [[rules]]                              <span class="c"># already there: the family's releases update at once</span>
 name   = "family"
@@ -406,9 +406,9 @@ window = "*/10 * * * *"</pre>
       <text x="34" y="50" class="d-t1">public repository</text>
       <text x="34" y="70" class="d-t2">crew, flume, sluice, timber</text>
       <rect x="34" y="100" width="110" height="40" rx="8" class="d-out"/><text x="89" y="125" text-anchor="middle" class="d-tb">releases</text>
-      <path d="M144,112 L214,92"  class="d-link" marker-end="url(#a4)"/>
-      <path d="M144,120 L214,124" class="d-link" marker-end="url(#a4)"/>
-      <path d="M144,128 L214,158" class="d-link" marker-end="url(#a4)"/>
+      <path d="M144,112 L214,92"  class="d-follow" marker-end="url(#a4)"/>
+      <path d="M144,120 L214,124" class="d-follow" marker-end="url(#a4)"/>
+      <path d="M144,128 L214,158" class="d-follow" marker-end="url(#a4)"/>
       <text x="222" y="96"  class="d-t3">afterthought</text>
       <text x="222" y="129" class="d-t3">willdan</text>
       <text x="222" y="162" class="d-t3">anyone's drive</text>
@@ -419,7 +419,7 @@ window = "*/10 * * * *"</pre>
       <text x="422" y="50" class="d-t1">private repository</text>
       <text x="424" y="76" class="d-t2">acme's account</text>
       <rect x="424" y="100" width="110" height="40" rx="8" class="d-out"/><text x="479" y="125" text-anchor="middle" class="d-tb">releases</text>
-      <path d="M534,120 L604,120" class="d-link" marker-end="url(#a4)"/>
+      <path d="M534,120 L604,120" class="d-follow" marker-end="url(#a4)"/>
       <text x="612" y="116" class="d-t3">acme-exec</text>
       <text x="612" y="134" class="d-t2">granted by name</text>
       <text x="424" y="190" class="d-t2">a grant · this account only</text>
@@ -467,7 +467,7 @@ window = "*/10 * * * *"</pre>
       <rect x="330" y="24" width="110" height="36" rx="18" class="d-out"/><text x="385" y="47" text-anchor="middle" class="d-tb">0.70.0</text>
       <rect x="560" y="24" width="110" height="36" rx="18" class="d-store"/><text x="615" y="47" text-anchor="middle" class="d-t3">0.69.2</text>
       <path d="M250,42 L326,42" class="d-line" marker-end="url(#g5)"/><text x="288" y="34" text-anchor="middle" class="d-t2">your yes</text>
-      <path d="M440,42 L556,42" class="d-link" marker-end="url(#a5)"/><text x="498" y="34" text-anchor="middle" class="d-ta">moved back</text>
+      <path d="M440,42 L556,42" class="d-follow" marker-end="url(#a5)"/><text x="498" y="34" text-anchor="middle" class="d-ta">moved back</text>
 
       <text x="16" y="126" class="d-t2">afterthought pin</text>
       <rect x="140" y="104" width="110" height="36" rx="8" class="d-store"/><text x="195" y="127" text-anchor="middle" class="d-t3">0.69.2</text>
@@ -512,7 +512,7 @@ window = "*/10 * * * *"</pre>
       <path d="M512,86 L556,112" class="d-line" marker-end="url(#g6)"/>
 
       <circle cx="560" cy="204" r="30" class="d-out"/><text x="560" y="209" text-anchor="middle" class="d-tb">stable</text>
-      <path d="M660,130 C660,190 620,204 594,204" class="d-link" marker-end="url(#a6)"/>
+      <path d="M660,130 C660,190 620,204 594,204" class="d-follow" marker-end="url(#a6)"/>
       <text x="676" y="172" class="d-ta">all hold</text>
       <rect x="340" y="186" width="140" height="38" rx="8" class="d-store"/><text x="410" y="210" text-anchor="middle" class="d-t3">production</text>
       <path d="M530,204 L484,204" class="d-line" marker-end="url(#g6)"/>
@@ -573,7 +573,7 @@ channel = "beta"                 <span class="c"># deploys each new version to s
         <thead><tr><th>Option</th><th>What it costs</th></tr></thead>
         <tbody>
           <tr class="new"><td><span class="nm">A. A closed list of kinds</span><small>approvals, a test, ran for, a claim</small></td><td>Each kind maps to a claim timber already checks, and the card can show each one met or missing. A new kind is a change to timber.</td></tr>
-          <tr><td><span class="nm">B. weir's rules</span><small>the language millpond's rules use</small></td><td>One language on both sides of a link. timber takes weir's crate, and timber.dev's users learn a rule language.</td></tr>
+          <tr><td><span class="nm">B. weir's rules</span><small>the language millpond's rules use</small></td><td>One language on both sides of a follow. timber takes weir's crate, and timber.dev's users learn a rule language.</td></tr>
           <tr><td><span class="nm">C. A general engine</span><small>CEL or Rego over the claims</small></td><td>Anything can be written. A second language to review, and the card can only say the policy failed, not which part.</td></tr>
         </tbody>
       </table>
@@ -584,23 +584,23 @@ channel = "beta"                 <span class="c"># deploys each new version to s
 
 <section class="part" id="reports">
   <h2><span class="n">7</span>A manager's reports: a morning snapshot and a weekly newsletter</h2>
-  <p class="lede">A manager's drive follows its team drives. Two rules turn what arrives into reports: a snapshot each working morning and a newsletter each Monday. An agent writes each as a page in the drive's handbook, and a card on each manager's rail opens it.</p>
+  <p class="lede">A manager's drive follows its team drives. Two rules turn what arrives into reports: a snapshot each working morning and a newsletter each Monday. An agent writes each as one page, and a card on each manager's rail opens it.</p>
 
   <div class="steps five">
-    <div class="step"><span class="k">1</span><b>Links bring each version</b><span>with its notes, its channel and where the publisher runs it</span></div>
+    <div class="step"><span class="k">1</span><b>Follows bring each version</b><span>with its notes, its channel and where the publisher runs it</span></div>
     <div class="step"><span class="k">2</span><b>A window closes</b><span>08:00; the rule gathers what matched since the last one</span></div>
     <div class="step"><span class="k">3</span><b>flume runs <code>digest</code></b><span>on a host, with the window's captures and the snapshot or newsletter shape</span></div>
-    <div class="step"><span class="k">4</span><b>The page lands</b><span>in <code>acme/handbook</code>, through sluice, kept as every past issue is</span></div>
+    <div class="step"><span class="k">4</span><b>The page is written</b><span>it lands nothing; each issue stays readable from Reports</span></div>
     <div class="step"><span class="k">5</span><b>A card for each manager</b><span>"for you", opening the page in the drawer</span></div>
   </div>
 
   <h3>The configuration</h3>
-  <p>The manager's drive's millpond settings. A link to each team drive, a project with its managers, and one rule for each report.</p>
+  <p>The manager's drive's millpond settings. A follow of each team drive, a project with its managers, and one rule for each report.</p>
 <pre class="cfg"><span class="c"># acme-exec's millpond settings</span>
 [adapters.team-releases]
 host     = "deneb"
 schedule = "0 * * * *"
-<span class="new">follows  = [{ drive = "acme-web" }, { drive = "acme-mobile" }, { drive = "acme-platform" }]   # stable, by each link</span>
+<span class="new">follows  = [{ drive = "acme-web" }, { drive = "acme-mobile" }, { drive = "acme-platform" }]   # stable, by each follow</span>
 
 [[project]]
 name         = "Initech migration"
@@ -631,7 +631,7 @@ window     = "0 8 * * 1"                      # Monday at eight</pre>
     <thead><tr><th>Piece</th><th>State</th></tr></thead>
     <tbody>
       <tr><td>A project with its managers; a rule aimed at <code>project.managers</code>; the <code>digest</code> kind; the digest as a card for each person it is for</td><td><span class="st decided">decided, accepted</span><small>Boom: the narratives <code>a-project-in-the-drives-settings</code> and <code>a-release-goes-down-to-each-pin-and-up-to-each-manager</code></small></td></tr>
-      <tr><td>Each version arrives with where the publisher runs it</td><td><span class="st decided">decided</span><small>the person, in this talk; read from the link</small></td></tr>
+      <tr><td>Each version arrives with where the publisher runs it</td><td><span class="st decided">decided</span><small>the person, in this talk; read from the follow</small></td></tr>
       <tr><td>Two shapes of one <code>digest</code> kind, picked by <code>params</code></td><td><span class="st proposed">proposed</span></td></tr>
       <tr><td>A rule whose window sends even when nothing matched, for the snapshot</td><td><span class="st proposed">proposed</span><small>today a window with nothing in it sends nothing</small></td></tr>
     </tbody>
@@ -642,7 +642,7 @@ window     = "0 8 * * 1"                      # Monday at eight</pre>
   <div class="mock">
     <div class="lbl">acme · console · Inbox · Rules, acme-exec</div>
     <div class="bd-csec">
-      <div class="sh"><h4>Reports</h4><p class="sub">Each rule that writes a page. Who it goes to and when are the rule's; change them in the drive's settings. Every past issue is a page in acme/handbook.</p></div>
+      <div class="sh"><h4>Reports</h4><p class="sub">Each rule that writes a page. Who it goes to and when are the rule's; change them in the drive's settings. Every past issue stays readable here; a digest lands nothing.</p></div>
       <table class="bd-table">
         <thead><tr><th>Rule</th><th>When</th><th>To</th><th>Last</th><th>Issues</th></tr></thead>
         <tbody>
@@ -752,7 +752,7 @@ window     = "0 8 * * 1"                      # Monday at eight</pre>
     </tbody>
   </table>
   </div>
-  <p>The link in this design is one subscriber: headwater, under a grant. A customer's own deploy job, a security scanner or a dashboard is another. Because the claims are in-toto's and SLSA's, tools that already read those, such as GUAC, Sigstore's policy controller and Kyverno, read timber's lineage with no adapter.</p>
+  <p>The follow in this design is one subscriber: headwater, under a grant. A customer's own deploy job, a security scanner or a dashboard is another. Because the claims are in-toto's and SLSA's, tools that already read those, such as GUAC, Sigstore's policy controller and Kyverno, read timber's lineage with no adapter.</p>
   <div class="mocks one">
 <pre class="cfg"><span class="c"># read: the lineage of what stable names</span>
 GET https://timber.dev/api/v1/boomdrivedev/crew/channels/stable/lineage
@@ -805,8 +805,8 @@ timber verify crew@0.70.0 \
     <tbody>
       <tr><td><b>the family's tools</b></td><td>each publishes through timber from CI on main, with a policy naming who says yes to stable; until then a release is a git tag and there is no stable to follow</td></tr>
       <tr><td><b>timber</b></td><td>timber's store for each drive, already on the road; <code>require</code> on a channel with several people's yes and time on an environment; the lineage to read and to subscribe to; where each version runs, as a fact a follower reads</td></tr>
-      <tr><td><b>boomdrive-cloud</b></td><td>the link, kept beside the grants; <i>Follow releases</i> on Sources and its card; <i>Who can follow</i> on a private repository's Releases page; the card that shows what stable waits on; the Reports list; the test drives on staging and the job that runs the suites against them</td></tr>
-      <tr><td><b>headwater</b></td><td>its timber lookup asks the cloud for a linked repository, and still asks timber on the host for the host's own checkouts; which packages are linked, read from the link</td></tr>
+      <tr><td><b>boomdrive-cloud</b></td><td>the follow, kept beside the grants; <i>Follow releases</i> on Sources and its card; <i>Who can follow</i> on a private repository's Releases page; the card that shows what stable waits on; the Reports list; the test drives on staging and the job that runs the suites against them</td></tr>
+      <tr><td><b>headwater</b></td><td>its timber lookup asks the cloud for a followed repository, and still asks timber on the host for the host's own checkouts; which packages are followed, read from the follow</td></tr>
       <tr><td><b>millpond</b></td><td>a source added on a card's yes; <code>follows</code> in its settings; a window that sends when empty</td></tr>
       <tr><td><b>weir</b></td><td>rules that test the publisher's facts: who moved the channel, a move back, where and how long the publisher has run it</td></tr>
       <tr><td><b>Boomdrive's kinds</b></td><td>the <code>digest</code> kind's two shapes, snapshot and newsletter</td></tr>

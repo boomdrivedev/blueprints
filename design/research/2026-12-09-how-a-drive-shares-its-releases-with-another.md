@@ -1,5 +1,8 @@
 # How a drive follows another drive's releases
 
+In Boom, a *link* is one hop of the lineage, so this page calls one
+drive's connection to another's releases a *follow*.
+
 A research talk, 2026-12-09, held with the person by the design agent's
 researcher. The design, with its diagrams and console mockups, is on
 [following another drive's releases](2026-12-09-how-a-drive-shares-its-releases-with-another.html):
@@ -8,9 +11,9 @@ open it in a browser.
 ## What this designs
 
 One drive publishes releases through timber. Another drive's
-repositories pin them, or its managers want their notes. The link runs
+repositories pin them, or its managers want their notes. The follow runs
 from timber's store of the publishing drive, the output, to headwater
-in the following drive, the input. Making the link sets up everything
+in the following drive, the input. Following sets up everything
 between them: the following drive's source, the packages headwater asks
 for, and nothing its rules don't already do.
 
@@ -49,7 +52,7 @@ Boom, on 2026-12-09.
 A drive is what a person gets a grant on: its repositories, its people
 and its hosts. Each tool keeps a store of its own for the drive, and
 the cloud syncs each store to the drive's hosts. A grant opens the
-whole drive to a person. A link opens one store, timber's, read only,
+whole drive to a person. A follow opens one store, timber's, read only,
 to one tool of another drive, headwater.
 
 ```mermaid
@@ -62,19 +65,19 @@ flowchart LR
       ah["headwater"]; am["millpond"]; af["flume"]; as["sluice"]; ab["boom"]; at["timber"]
     end
   end
-  bt -- "link, read only" --> ah
+  bt -- "follow, read only" --> ah
   ah --> am
 ```
 
-| | A grant | A link |
+| | A grant | A follow |
 |---|---|---|
 | Given to | a person, or a role in the account | another drive, and only its headwater |
 | Opens | the whole drive, every store, as the role allows | timber's store, read only |
-| Reads | everything the drive's page and console show | for each linked repository: its versions, its channels with every signed move of them, and each version's notes |
+| Reads | everything the drive's page and console show | for each followed repository: its versions, its channels with every signed move of them, and each version's notes |
 | Never reads | | the inbox, the plan, the board, the machines, the other tools' stores |
 
 So the drive stays whole and private, and one tool's output reaches one
-tool's input. The link is to timber and not to the drive: a drive that
+tool's input. A drive follows timber's store and not the drive: a drive that
 follows gets releases, and nothing else of the drive it follows.
 
 ## 2. The flow, from a merge to an update
@@ -85,7 +88,7 @@ flowchart LR
   Y["your yes"] --> S(("stable"))
   B -.-> S
   S --> T[("timber's store")]
-  T -- link --> H["headwater asks"]
+  T -- follow --> H["headwater asks"]
   H --> C["a capture"] --> R["a rule"]
   R --> U["update each pinning repository"]
   R --> N["notes to a project's managers"]
@@ -95,15 +98,15 @@ flowchart LR
 |---|---|
 | timber publishes a merge as a version, beta moves to it, your yes moves stable | built |
 | Each version, each signed move and each version's notes are timber's store for the drive | decided, accepted; not built |
-| headwater asks the cloud for a linked repository's channel: its version, the signed moves and the notes | proposed |
+| headwater asks the cloud for a followed repository's channel: its version, the signed moves and the notes | proposed |
 | Each version newer than a pin is one capture in the following drive, with the publisher's facts | decided, accepted |
 | A rule updates each pinning repository, or sends the notes to a project's managers | decided, accepted |
 
 timber on a host stays the command line for that host's own checkouts.
-The link reads the cloud's copy, which holds what timber on a host
+The follow reads the cloud's copy, which holds what timber on a host
 never sees: another drive's channels, signed moves and notes.
 
-## 3. Making a link: one choice, one yes
+## 3. Following a drive: one choice, one yes
 
 1. On the console's Sources page of the following drive, the person
    who keeps it picks *Follow releases*, then a drive of the account or
@@ -112,16 +115,16 @@ never sees: another drive's channels, signed moves and notes.
 2. The console answers no decision, and adding a source is work a host
    does. So the pick raises one card on the following drive's rail:
    "Follow boomdrive's stable releases?"
-3. The yes sets everything up. The cloud keeps the link. The host that
+3. The yes sets everything up. The cloud keeps the follow. The host that
    runs the drive's sources records the settings with the new source,
-   and they sync to every host of the drive. headwater reads the link
+   and they sync to every host of the drive. headwater reads the follow
    for which packages come from where.
 
 | Set up by the yes | Where | State |
 |---|---|---|
-| The link: afterthought follows boomdrive's repositories on stable | the cloud, beside the account's grants | proposed |
+| The follow: afterthought follows boomdrive's repositories on stable | the cloud, beside the account's grants | proposed |
 | A source, with its host and schedule | the following drive's millpond settings | proposed: added on a card's yes; settings recorded on a host are built |
-| Which packages headwater asks the cloud for | read from the link | proposed: no repository file changes; today each repository's `.config/headwater.toml` names them |
+| Which packages headwater asks the cloud for | read from the follow | proposed: no repository file changes; today each repository's `.config/headwater.toml` names them |
 | Rules | none new: the drive's rules already match a release's facts | decided, accepted |
 
 The settings after the yes; the `follows` line is new:
@@ -131,7 +134,7 @@ The settings after the yes; the `follows` line is new:
 [adapters.boomdrive-releases]          # added by your yes on the card
 host     = "deneb"
 schedule = "*/30 * * * *"
-follows  = { drive = "boomdrive", channel = "stable" }   # every repository the link names
+follows  = { drive = "boomdrive", channel = "stable" }   # every repository the follow names
 
 [[rules]]                              # already there: the family's releases update at once
 name   = "family"
@@ -229,7 +232,7 @@ more yes: amy or sam".
 | How a requirement is modelled | What it costs |
 |---|---|
 | **A. A closed list of kinds: approvals, a test, ran for, a claim** | Each kind maps to a claim timber already checks, and the card shows each one met or missing. A new kind is a change to timber. |
-| B. weir's rules, the language millpond's rules use | One language on both sides of a link. timber takes weir's crate, and timber.dev's users learn a rule language. |
+| B. weir's rules, the language millpond's rules use | One language on both sides of a follow. timber takes weir's crate, and timber.dev's users learn a rule language. |
 | C. A general engine, CEL or Rego over the claims | Anything can be written. A second language to review, and the card can only say the policy failed, not which part. |
 
 **Recommendation: A.** The card says exactly what stable waits on,
@@ -241,14 +244,14 @@ environment, and time with nothing back.
 
 A manager's drive follows its team drives. Two rules turn what arrives
 into reports: a snapshot each working morning and a newsletter each
-Monday. An agent writes each as a page in the drive's handbook, and a
+Monday. An agent writes each as one page, and a
 card on each manager's rail opens it.
 
 ```mermaid
 flowchart LR
-  L["links bring each version<br/>notes, channel, where it runs"] --> W["a window closes<br/>08:00"]
+  L["follows bring each version<br/>notes, channel, where it runs"] --> W["a window closes<br/>08:00"]
   W --> D["flume runs digest<br/>snapshot or newsletter"]
-  D --> H["the page lands<br/>in acme/handbook"]
+  D --> H["one page<br/>lands nothing"]
   H --> C["a card for each manager"]
 ```
 
@@ -293,7 +296,7 @@ window     = "0 8 * * 1"
 
 The console's Rules page lists both reports with when each runs, whom
 it goes to, its last issue and how many issues it has; every past issue
-is a page in `acme/handbook`. On the rail:
+stays readable there; a digest lands nothing. On the rail:
 
 - **The morning snapshot**, "Tuesday 9 December: 2 moved since
   yesterday, 1 waits on a yes, production runs acme/infra 3.0.0 since
@@ -337,7 +340,7 @@ claims). timber.dev exposes the whole chain two ways, both proposed:
   attached, a channel moved or moved back, an environment reporting what
   it runs, sent to a web address or read as a stream.
 
-Who may read or subscribe is the same as part 4. The link in this
+Who may read or subscribe is the same as part 4. The follow in this
 design is one subscriber: headwater, under a grant. A customer's own
 deploy job, a security scanner or a dashboard is another. Because the
 claims are in-toto's and SLSA's, tools that already read those, such as
@@ -384,14 +387,14 @@ Each is proposed, for the design agent to turn into records and units:
   `require` on a channel with several people's yes and time on an
   environment; the lineage to read and to subscribe to; where each
   version runs, as a fact a follower reads.
-- **boomdrive-cloud:** the link, kept beside the grants; *Follow
+- **boomdrive-cloud:** the follow, kept beside the grants; *Follow
   releases* on Sources and its card; *Who can follow* on a private
   repository's Releases page; the card that shows what stable waits on;
   the Reports list; the test drives on staging and the job that runs the
   suites against them.
-- **headwater:** its timber lookup asks the cloud for a linked
+- **headwater:** its timber lookup asks the cloud for a followed
   repository, and still asks timber on the host for the host's own
-  checkouts; which packages are linked, read from the link. This closes
+  checkouts; which packages are followed, read from the follow. This closes
   the question in its statement's section 10.
 - **millpond:** a source added on a card's yes; `follows` in its
   settings; a window that sends when empty.
@@ -426,7 +429,7 @@ The design agent records each afterwards where it belongs.
    production, and set something else up on staging. I don't know that
    we have to build boomdrive on staging. We can back out of that
    decision."
-2. **The link runs from timber's store of the publishing drive to
+2. **The follow runs from timber's store of the publishing drive to
    headwater in the following drive, and making it sets everything up.**
    timber on a host stays the command line for that host's own
    checkouts. The person: "If you connect drives, you're not necessarily
@@ -447,7 +450,7 @@ The design agent records each afterwards where it belongs.
    data, for targeted regression tests.** The person: "We should create
    one or more drives that set up different data conditions so that we
    can easily run specific targeted regression tests."
-6. **A link shows where the publisher runs each version, which a
+6. **A follow shows where the publisher runs each version, which a
    manager's reports need.** The person: "I think this is important for
    the executive rollup case."
 7. **All six capabilities belong to timber.dev, and timber exposes the
