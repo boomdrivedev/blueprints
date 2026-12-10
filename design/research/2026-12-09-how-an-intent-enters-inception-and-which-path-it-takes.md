@@ -242,33 +242,66 @@ terminal. The mockup draws all three.
   artifacts a proposal names are kept in Boom as files named by their
   fingerprint, as a narrative's images already are, so they outlive
   the elaboration's place and reach every copy of the drive. A running
-  prototype opens by its preview address while its place runs, and
-  only what it settled is kept.
+  prototype is recorded by the branch and revision that bring it up,
+  as flume's rule on what a stage makes already says (decided): while
+  its place runs, it is the place's own server; after, it is a preview
+  the merge queue brings up at that revision.
 
-### Notes on an artifact
+### Three ways to look at an artifact
+
+| Way | For | How it works | Status |
+|---|---|---|---|
+| Read | a research page or a narrative | Boom draws it, and your note marks the words you select | Built in Boom, for a narrative |
+| Preview | a mockup or a page in HTML, an image | the page is drawn as it is, in a frame of its own, and your note pins to a spot on it | Built in crit and plannotator, on the host |
+| Live | a prototype that runs | a proxy in front of the running app adds a small script to each page, so you click through the app and pin a note on the page you are on | Built in crit and plannotator, for an app on the same computer |
+
+How crit's live view works, read in its source: the app loads in a
+frame through crit's proxy. On each page the proxy removes the headers
+that forbid a frame, and adds its script before the page's end. The
+script tells crit's page it is ready, and only then can you pin. A pin
+is kept by the element's path in the page, with its role, its name and
+the part of the page it sits in, to find the element again when the
+path no longer matches. plannotator does the same, and keeps with each
+pin the element's path, its visible text and the page's route. Both
+are open source under the MIT license.
+
+### Where the notes go
 
 Boom already takes your notes on a paragraph of any decision or
-narrative, with the words you selected, and your round carries them
-back to the elaboration that wrote it. An artifact needs the same
-notes on a page that is no paragraph: a spot on a mockup, a line of a
-page.
+narrative, and your round carries them back to the elaboration that
+wrote it. An artifact's notes need the same round, from a preview and
+from a live app.
 
-| | Crit, on the host | Our own, in the cloud's page, notes in Boom | A third-party annotation service |
+| | Crit or plannotator on the host, relayed | Our own viewer in the cloud's page, from their open-source parts, notes in Boom | A third-party service |
 |---|---|---|---|
-| Where notes are kept | crit's files on the host | Boom, beside the notes on decisions | the vendor's store |
-| Your round carries them back | through a bridge | already: they are Boom's notes | through a bridge |
-| From a phone, or the cloud | through a relay of crit's server | yes | yes |
-| What exists | crit, and the cloud's decision to run a review on the work's host when you ask | Boom's notes on a paragraph, with the selected words | nothing of ours |
-| Cost | a bridge, and a server for each review | a layer that anchors a note to a spot in a page or an image | the drive's work leaves for a vendor, and an account for each member |
+| Preview and live | both | both, from their parts | preview; live only for an app open to the internet |
+| Where notes are kept | their files on the host | Boom, beside the notes on decisions | the vendor's |
+| Your round carries them back | through a bridge into Boom | already: they are Boom's notes | through a bridge |
+| From a phone, or the cloud | through a relay of their server; crit has no sign-in of its own | yes, behind the cloud's sign-in | yes |
+| Cost | a bridge, a server for each review, and two stores of notes | the viewer; the host's relay carries a running app's pages as it carries a terminal | the drive's work leaves for a vendor, and an account for each member |
 
-**My proposal: our own, with notes in Boom.** One store of notes means
-one round: Send back carries a mockup's notes and a decision's notes
-together. A note is anchored by the words it marks with the words
-around them, else by its position, as the W3C's annotation model does,
-so it finds its spot again in a new version of the page. The anchoring
-takes an open-source library where one does the work, by your ruling
-of 2026-12-07. Crit stays a tool on the host for reviewing a change's
-code.
+**My proposal: our own viewer, from their open-source parts, with
+notes in Boom.**
+
+- **One viewer, three ways.** The intent's drawer reads, previews and
+  runs live, as the mockup shows. Its frame, its script and its
+  anchoring come from crit's or plannotator's code, by your ruling of
+  2026-12-07 that an open-source library does the work where one does.
+- **Live through the host.** The host's relay carries a running
+  prototype's pages to the viewer, encrypted as it carries a terminal,
+  and adds the script on the way. The prototype's page comes from an
+  address of its own, never the cloud's, so its scripts cannot read
+  your session, and no cookie of yours reaches it.
+- **One round.** A note is Boom's, whichever way you looked, so Send
+  back carries a mockup's notes, a live page's notes and a decision's
+  notes together.
+- **A note finds its spot again.** It keeps what it marks: the words
+  with the words around them, as the W3C's annotation model does, or
+  the element's path, role and text. It keeps the version it was made
+  on: the artifact's fingerprint, or the prototype's revision and the
+  page's route.
+- **Crit and plannotator stay tools on the host,** for a person who
+  reviews alone, and Crit for a change's code.
 
 ## Elaborations at once, and what each sees
 
@@ -623,6 +656,7 @@ millpond's record of an item.
 | Running construction agents take amendments from elaborations that change work in flight. | The person, 2026-12-09: "we're going to have running agents for construction that have to get amendments based on fast-changing elaborations that adjust work in flight. That's for sure" |
 | Boom's design of the graph, of reconciling decisions against repositories, and of cheaper models first with a fall back to larger ones, is carried into Boom, so planning can use it. | The person, 2026-12-09: "I really wish we would find that Boom context for: building the graph; doing the claim reconciliation against repos; the stacking and layering of cheaper LLMs to do the evaluation, with a fallback to more expensive LLMs. That way we could really optimize how the planning process worked. I'd love to get all of that captured into Boom" |
 | Leaning, not settled: notes on an elaboration's artifacts are a feature of our own rather than an existing tool's or a third party's. | The person, 2026-12-09: "I'm leaning towards building my own" |
+| Notes on artifacts are weighed with how an artifact is seen: a preview of a page as it is, and a live view of a running app. | The person, 2026-12-09: "what Crit and [plannotator] do goes beyond just notes. Crit has preview mode for HTML artifacts. It also has a live mode for running dev servers and capturing feedback against your pages" |
 | An elaboration's terminal opens from the mockup's elaboration view. | The person, 2026-12-09: "it would be nice to see in the mockup what it looks like when we can open the terminals of the elaboration sessions." |
 | Leaning, not settled: Boom keeps an intent's direction. | The person, 2026-12-09: "I am leaning towards Boom being the direction for intents". |
 | An intent can drive units in several repositories, and work reaches an intent only through what it led to. | The person, 2026-12-09: "Theoretically Intents could drive multiple units in different repos, I think. The relationship between work and Intents isn't direct as far as I'm thinking about it." |
@@ -653,6 +687,11 @@ millpond's record of an item.
   research. flume's narrative on its prompts.
   The strategy repository's notes on Boom's claims and reconciliation
   and its domain model.
+- crit 0.23.3's source: `docs/live-mode.md` and
+  `web/agent-anchor-utils.js`. plannotator 0.28.67's source: its
+  README on HTML artifacts and live sites, and
+  `docs/agent-guides/environment.md` on what a pin keeps. flume's
+  requirements, clause 129, on what a stage makes.
 - The cloud's design input: `source/rail-and-board.html`, and
   `source/board-with-the-tools/` with its `NOTES.md`;
   `context/12-surfaces-full-spec.md`

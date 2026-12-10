@@ -210,6 +210,12 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; curs
 .viewer .card { margin:8px 0 6px; padding:6px 8px; border:1px solid #7d6110; border-radius:4px; background:#f6ead2; font-size:11.5px; }
 .viewer .pay { display:inline-block; margin-top:6px; padding:6px 12px; border-radius:4px; background:#1b1f27; color:#f7f6f2; font:600 12px/1 var(--font-sans); }
 .viewer mark { background:#f0e7cc; outline:1px solid #7d6110; border-radius:2px; color:inherit; }
+.addr { display:flex; align-items:center; gap:8px; margin:10px 0 -4px; padding:5px 8px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); min-width:0; }
+.addr .u { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.addr .mode { padding:1px 6px; border-radius:var(--radius-xs); background:var(--ap-line-soft); color:var(--ap-fg-1); font:600 10.5px/16px var(--font-sans); }
+.addr .mode.live { background:var(--ap-ok, #2f8f5b); color:#fff; }
+[data-mode="preview"] .only-live, [data-mode="live"] .only-preview { display:none !important; }
+.viewer .fld.hot { outline:2px solid var(--ap-warn); outline-offset:1px; }
 .pin { position:absolute; width:18px; height:18px; border-radius:50%; background:var(--ap-warn); color:#fff; font:600 10.5px/18px var(--font-mono); text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.25); }
 .nt { display:grid; grid-template-columns:20px minmax(0,1fr); gap:6px; padding:6px 0; border-bottom:1px solid var(--ap-line-soft); font-size:12.5px; line-height:17px; }
 .nt .no { width:18px; height:18px; border-radius:50%; background:var(--ap-warn); color:#fff; font:600 10.5px/18px var(--font-mono); text-align:center; }
@@ -454,26 +460,36 @@ button { font:inherit; color:inherit; background:none; border:0; padding:0; curs
           </div>
         </div>
 
-        <div data-panel="artifacts">
+        <div data-panel="artifacts" data-mode="preview">
           <div class="mat" style="margin-top:12px">
-            <div class="art"><span class="ic">md</span><span class="nm2">Where saved cards help, and where they don't<small>research page · kept in Boom with the proposal</small></span></div>
-            <div class="art sel"><span class="ic">html</span><span class="nm2">checkout-one-page.html<small>mockup · kept in Boom with the proposal · 2 notes</small></span></div>
-            <div class="art"><span class="ic">▶</span><span class="nm2">The prototype, running<small>preview on deneb while its place runs</small></span><button class="bd-btn sm">Open</button></div>
+            <div class="art"><span class="ic">md</span><span class="nm2">Where saved cards help, and where they don't<small>research page · kept in Boom with the proposal</small></span><button type="button" class="bd-btn sm">Read</button></div>
+            <div class="art" data-art-row="preview"><span class="ic">html</span><span class="nm2">checkout-one-page.html<small>mockup · kept in Boom with the proposal · 2 notes</small></span><button type="button" class="bd-btn sm" data-art="preview">Preview</button></div>
+            <div class="art" data-art-row="live"><span class="ic">▶</span><span class="nm2">The prototype, running<small>on deneb while its place runs, then at its revision · 1 note</small></span><button type="button" class="bd-btn sm" data-art="live">Live</button></div>
           </div>
+          <div class="addr only-preview"><span class="mode">Preview</span><span class="u">checkout-one-page.html · the version proposed · drawn as it is</span></div>
+          <div class="addr only-live"><span class="mode live">Live</span><span class="u">prototype on deneb · /checkout/address · at a41c9e2</span><button type="button" class="bd-btn sm">Pin</button></div>
           <div class="viewer">
             <div class="bar">Checkout</div>
             <div class="two"><div class="fld">Name</div><div class="fld">Email</div></div>
-            <div class="fld">Address: start typing, checked as you type</div>
-            <div class="card"><mark>Visa ending 4242</mark> · saved · use this card</div>
+            <div class="fld only-preview">Address: start typing, checked as you type</div>
+            <div class="fld hot only-live">12 Harbour Rd… checking address</div>
+            <div class="card"><mark class="only-preview">Visa ending 4242</mark><span class="only-live">Visa ending 4242</span> · saved · use this card</div>
             <div class="fld">Or a new card</div>
             <span class="pay">Pay now</span>
-            <span class="pin" style="right:20px; top:118px">1</span>
-            <span class="pin" style="left:92px; top:200px">2</span>
+            <span class="pin only-preview" style="right:20px; top:118px">1</span>
+            <span class="pin only-preview" style="left:92px; top:200px">2</span>
+            <span class="pin only-live" style="right:20px; top:84px">3</span>
           </div>
-          <div class="nt"><span class="no">1</span><div><q>Visa ending 4242</q>A guest's saved card shows here too? Then they need a way to forget it.<div class="by">you · 12:04 · on this version</div></div></div>
-          <div class="nt"><span class="no">2</span><div><q>Pay now</q>Show the total on the button.<div class="by">you · 12:06 · on this version</div></div></div>
-          <div class="compose"><span>Select something on the page to write a note…</span></div>
-          <p class="say" style="font-size:12px;color:var(--ap-fg-3);margin:8px 0 0">Notes are Boom's, on this proposal. Send back carries them to the conversation for its next round.</p>
+          <div class="only-preview">
+            <div class="nt"><span class="no">1</span><div><q>Visa ending 4242</q>A guest's saved card shows here too? Then they need a way to forget it.<div class="by">you · 12:04 · on this version</div></div></div>
+            <div class="nt"><span class="no">2</span><div><q>Pay now</q>Show the total on the button.<div class="by">you · 12:06 · on this version</div></div></div>
+            <div class="compose"><span>Select something on the page to write a note…</span></div>
+          </div>
+          <div class="only-live">
+            <div class="nt"><span class="no">3</span><div><q>the address field, on /checkout/address</q>The check takes two seconds here. Check as the buyer leaves the field, not on every key.<div class="by">you · 12:10 · at revision a41c9e2</div></div></div>
+            <div class="compose"><span>Click through the prototype, then Pin to note the page you are on…</span></div>
+          </div>
+          <p class="say" style="font-size:12px;color:var(--ap-fg-3);margin:8px 0 0">Notes are Boom's, on this proposal, whichever way you looked. Send back carries them all to the conversation for its next round.</p>
         </div>
 
         <div data-panel="terminal" hidden>
@@ -498,7 +514,7 @@ decision, and note the forget link in the mockup.
       </div>
       <div class="dw-f">
         <button class="bd-btn lg primary">Accept</button>
-        <button class="bd-btn lg">Send back · 2 notes</button>
+        <button class="bd-btn lg">Send back · 4 notes</button>
         <button class="bd-btn lg drop">Drop</button>
         <span class="grow"></span>
         <button class="bd-btn">End</button>
@@ -513,6 +529,7 @@ decision, and note the forget link in the mockup.
     <li>The ◇ Boom marker is a proposal waiting on you, a card with no number on the rail. Its round ends in Accept, Send back or Drop, each signed.</li>
     <li>The prototype on checkout runs beside the conversation, and proposes only once you answer the conversation's proposal.</li>
     <li>An elaboration opens from its intent with three tabs: its proposal, its artifacts with your notes on them, and its terminal, relayed from the host it runs on.</li>
+    <li>An artifact is read, previewed or live. A page or mockup is previewed as it was proposed. A running prototype is live: you click through it in the drawer and pin a note on the page you are on, kept with its route and revision. All notes are Boom's, in one round.</li>
   </ul>
 </section>
 
@@ -544,6 +561,12 @@ decision, and note the forget link in the mockup.
   }
   document.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-tab')); }); });
   if (new URLSearchParams(location.search).get('tab')) tab(new URLSearchParams(location.search).get('tab'));
+  function art(m) {
+    document.querySelector('[data-panel="artifacts"]').setAttribute('data-mode', m);
+    document.querySelectorAll('[data-art-row]').forEach(function (r) { r.classList.toggle('sel', r.getAttribute('data-art-row') === m); });
+  }
+  document.querySelectorAll('[data-art]').forEach(function (b) { b.addEventListener('click', function () { art(b.getAttribute('data-art')); }); });
+  art(new URLSearchParams(location.search).get('art') === 'live' ? 'live' : 'preview');
   document.querySelector('[data-scrim]').addEventListener('click', function () { drawer('none'); });
   document.querySelectorAll('.drawer [aria-label="Close"]').forEach(function (b) { b.addEventListener('click', function () { drawer('none'); }); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') drawer('none'); });
