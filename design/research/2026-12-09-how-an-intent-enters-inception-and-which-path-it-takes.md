@@ -669,8 +669,8 @@ millpond's record of an item.
 ## What is proposed in Boom
 
 Proposed on 2026-12-10, in the drive's store, each with this page as
-its origin. One accept of the six narratives takes them all, with each
-claim they include.
+its origin. The person accepted all six narratives the same day, in one
+signature, with each claim they include.
 
 | Narrative | Level | The claims it includes, new or in a new version |
 |---|---|---|
