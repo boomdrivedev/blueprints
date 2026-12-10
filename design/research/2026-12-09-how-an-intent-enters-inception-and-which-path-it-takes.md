@@ -393,6 +393,22 @@ The cost:
 - The accepted decision that renamed millpond's item an intent is
   replaced; the lineage's intent steps move from millpond to Boom.
 
+## Ideas from the earlier mockups
+
+The cloud's design input (`source/rail-and-board.html` and the eleven
+pages of `source/board-with-the-tools/`, 2026-11-01) holds these about
+intents and elaborations that this page had not drawn:
+
+| Idea | Where | Status |
+|---|---|---|
+| An elaboration's proposal reads as a change: what it adds, what it gives a new version, what it withdraws, each opened in full | the intent's artifact view, rail-and-board | Not carried; it fits the drawer's Boom material |
+| What waits in Inception feeds construction: the gauge counts intents and elaborations waiting on you as feed, in days of work they add | the instrument, rail-and-board | Decided in the cloud's rules, not built |
+| A running agent is told when a decision it works under moves | Boom's ideas, `6-boom.html` | An idea; this page's proposal for proposals across intents is the same mechanism |
+| A construction agent's proposals to Boom fold by unit or by bolt, since a construction launch is no elaboration | open question 11, `NOTES.md` | Open |
+| A done intent and a finished elaboration stay in Inception, greyed, until they leave after a set window | rail-and-board | Decided in the cloud's rules, not built |
+| Each intent that one elaboration covers carries that elaboration's marker, and proposes none of its own meanwhile | rail-and-board | Decided in the cloud's rules, not built |
+| A proposal is reviewed as a document, with notes in place; Accept, Send back with the notes, or Drop | `11-review.html` | Decided as Boom's round |
+
 ## What skips Inception
 
 - **A rule's work** starts at once and shows in Operation.
@@ -469,7 +485,9 @@ millpond's record of an item.
   command line, which has no judge, reconcile or backlog command yet.
   The strategy repository's notes on Boom's claims and reconciliation
   and its domain model.
-- The cloud's design input: `context/12-surfaces-full-spec.md`
+- The cloud's design input: `source/rail-and-board.html`, and
+  `source/board-with-the-tools/` with its `NOTES.md`;
+  `context/12-surfaces-full-spec.md`
   statements S12 to S19, S30, S31, S43 and S208;
   `context/06-keys-swipes-and-one-palette.md`; the design system's
   intent card.
