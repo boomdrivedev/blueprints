@@ -458,3 +458,22 @@ The design agent records each afterwards where it belongs.
    "All of them … I was thinking about exposing through Timber, via
    either API or subscription, a richer software attestation lineage
    that could be used and programmed against."
+8. **A claim says what a setting does, and the person settles its keys
+   and values on the setting's draft documentation.** The settings on
+   this page and its design page are sketches; their names wait for that
+   review. The person: "it's hard to really get precise at this
+   claim/design stage. i think as long as we have a good review step
+   where i can see a draft documentation for what the intended configs
+   are that is good."
+9. **A manager's report covers each project they manage on one page.**
+   One window gathers the releases of every followed repository; the
+   digest writes a section for each project once, and each manager's
+   page holds the sections of their projects. The person asked: "how
+   are multiple repos/projects included in a weekly snapshot for
+   manager?"; the answer is the researcher's, in Boom.
+
+## In Boom
+
+Two narratives hold the claims, each one batch for one accept:
+`how-a-drive-follows-another-drives-releases`, for the whole system, and
+`what-moves-stable-and-what-timber-gives-of-each-version`, for timber.
