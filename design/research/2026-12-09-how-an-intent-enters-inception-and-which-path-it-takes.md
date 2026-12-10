@@ -664,6 +664,22 @@ millpond's record of an item.
 | An intent outlives its work: it can be good enough in production and set aside, come back to later, or wholly done. | The person, 2026-12-09: "Intents don't go away but they will also get worked on. It could be 80% done, deployed to production, and good enough. We don't necessarily want to see it or we might want to come back to it later. Others might be completely done." |
 | Each kind's stages are its own, set by its state machine, and are tuned later. This talk designs how intents connect the tools. | The person, 2026-12-09: "The whole point is that we can define different kinds of stages with the state machine", and "I'm more focused on the outer parts of the system that connect to the different tools". |
 | A drive never offers flume's own plan kind on an intent, since it writes code from no plan you approved. | Boom's accepted rule `every-change-comes-from-an-approved-plan`. |
+| Everything on this page goes into Boom, each open point as a decision with the recommendation above, to accept with one signature. The planning part goes in as this page has it. | The person, 2026-12-10, through boomdrive-design: "I think for the most part everything in there is good." Of the planning part: "close enough for now". |
+
+## What is proposed in Boom
+
+Proposed on 2026-12-10, in the drive's store, each with this page as
+its origin. One accept of the six narratives takes them all, with each
+claim they include.
+
+| Narrative | Level | The claims it includes, new or in a new version |
+|---|---|---|
+| `how-an-intent-enters-inception-and-which-path-it-takes` | the whole system | `an-intent-is-a-state-of-the-world-that-directs-the-drives-work`, `boom-keeps-each-intent`, `an-agent-that-works-for-an-intent-starts-from-it-and-asks-for-it-again`, `an-intent-has-versions-and-work-keeps-the-version-it-started-with`, `everything-done-for-an-intent-names-it-by-version`, `an-intent-is-proposed-in-progress-done-or-canceled`, `a-done-intent-slips-when-a-claim-it-led-to-no-longer-holds`, `an-intents-progress-is-its-boom-material`, `one-proposal-of-an-intent-waits-on-a-person-at-a-time`, `an-elaboration-reads-accepted-and-rejected-versions-and-its-own-proposal`, `a-proposal-that-rests-on-a-replaced-version-is-proposed-again`, `planning-plans-each-repository-from-what-does-not-hold-there` (it replaces `a-plan-takes-one-intent-and-a-bolt-batches-units-of-several-plans`), `an-intents-state-steers-what-planning-plans`, `a-sessions-context-comes-in-layers-from-the-drive-to-the-piece-of-work`, `code-finds-a-cheap-model-answers-and-a-larger-model-takes-what-clashes`, `a-changed-claim-reaches-work-in-flight-as-an-amendment` |
+| `the-lineage`, a new version | the whole system | Boom records an intent's answer, the cloud's planning its elaboration's launch, and planning plans one repository |
+| `how-boom-keeps-intents-judges-each-repository-and-keeps-artifacts` | boom | `an-intent-is-a-record-of-booms-own`, `a-claims-links-form-a-graph-and-a-link-behind-its-targets-newest-version-is-out-of-date`, `boom-judges-each-claim-in-each-repository-it-binds-after-each-merge`, `a-claim-links-to-its-origin` (a new version), `a-note-can-mark-a-spot-on-an-artifact-that-a-claims-version-came-from` |
+| `inception-and-an-intents-drawer` | boomdrive-cloud | `the-clouds-planning-holds-an-intents-next-elaboration-as-a-launch`, `an-intents-thread-shows-its-boom-material-and-its-repositories`, `an-intents-drawer-holds-its-elaborations-and-the-round-on-what-waits`, `the-drawer-reads-previews-and-runs-an-artifact-live-with-notes-in-boom`, `a-drive-starts-with-four-elaboration-kinds-and-research-is-its-default`, and new versions of `nothing-starts-on-a-kind-no-host-holds`, `a-launch-reads-only-its-brief` and `planning-objects-are-fixed-in-code` |
+| `what-millpond-routes-and-which-of-it-is-an-intent` | millpond | new versions of `millpond-calls-the-work-curation-proposes-an-intent` and of the terms `intent` and `attach` |
+| `how-an-amendment-reaches-a-running-agent` | flume | `an-amendment-reaches-a-running-agent-as-a-message-at-the-end-of-its-session` |
 
 ## Where I read it, 2026-12-09
 
