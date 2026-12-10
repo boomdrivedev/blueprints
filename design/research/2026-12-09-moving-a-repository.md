@@ -362,23 +362,26 @@ Each was decided by the person on 2026-12-09:
 
 ## Claims for Boom
 
-Proposed in the talk's batch once the talk settles them:
+Proposed on 2026-12-09 as one batch: the narrative
+`moving-a-repository@e176e1ea7ba3`, which includes each claim below.
+The person accepts the narrative, and with it each claim.
 
-- `a-repository-keeps-its-drive-through-a-move-on-github`: a repository
-  renamed or transferred on GitHub stays the drive's repository, with its
-  history and its work, and no member removes it or adds it again.
-- `the-cloud-follows-a-repository-by-githubs-id`: the cloud hears a move
-  from the App's events, and checks by id where a name does not match.
-- `a-repository-keeps-each-earlier-name`: the cloud keeps each earlier
-  name of a repository, and takes each under it as the same repository.
-- `the-host-link-carries-each-repositorys-id-and-earlier-names`.
-- `the-runner-points-its-copy-at-a-moved-repositorys-new-address`.
-- `a-repository-out-of-the-apps-sight-asks-one-question`: as one
-  decision on the drive's rail.
-- A new version of
-  `a-connected-host-registers-the-repositories-its-configuration-gives-each-drive`:
-  a name that the drive holds as an earlier name is the same
-  repository, and a name that GitHub now gives another repository is
-  not registered.
-- A new version of `the-runner-reports-each-repository-it-leaves-and-why`,
-  without its "no tool follows a move".
+| Claim | Kind | Binds |
+|---|---|---|
+| `github-keeps-a-repositorys-id-and-old-address-through-a-move@f24bc23e6a72` | assumption | the whole system |
+| `github-follows-no-rename-for-an-action-a-workflow-uses@5d90bfad4abd` | assumption | the whole system |
+| `a-repository-that-holds-an-action-others-use-keeps-its-name@52da89f4b70d` | invariant | the whole system |
+| `a-repository-keeps-its-drive-through-a-move-on-github@dd9c3df4949d` | invariant | the whole system |
+| `the-cloud-follows-a-moved-repository-by-githubs-id-and-tells-each-host@5bffaf9f622e` | decision | the whole system |
+| `the-cloud-learns-each-move-from-the-apps-events-and-a-check-by-id@f0b9182300bd` | invariant | boomdrive-cloud |
+| `a-repository-keeps-each-earlier-name@5416ebd40b33` | invariant | boomdrive-cloud |
+| `a-repositorys-names-are-a-plain-table-in-the-drives-object@3533dc9fa0a3` | decision | boomdrive-cloud |
+| `a-repository-out-of-the-apps-sight-is-one-decision-on-the-rail@bb285aaa8239` | invariant | boomdrive-cloud |
+| `what-a-move-needs-of-a-member-is-on-the-drives-rail@dbdc973b3184` | invariant | boomdrive-cloud |
+| `the-host-link-carries-each-repositorys-id-and-earlier-names@0bff3b11f342` | invariant | boomdrive-cloud, flume |
+| `the-runner-points-its-copy-at-a-moved-repositorys-new-address@973f40e1d969` | invariant | boomdrive |
+| `the-runner-takes-an-earlier-name-in-its-configuration-as-the-same-repository@9dda469f486a` | invariant | boomdrive |
+| `a-hosts-nix-configuration-sets-up-the-host-and-the-cloud-gives-its-repositories@70a00ca013f9` | decision | boomdrive |
+| `the-inbox-takes-a-target-under-an-earlier-name-as-the-same-repository@87c91a52b363` | invariant | millpond |
+| `a-connected-host-registers-the-repositories-its-configuration-gives-each-drive@314bfa633e40`, a new version | invariant | boomdrive, boomdrive-cloud, flume |
+| `the-runner-reports-each-repository-it-leaves-and-why@206cf55bd2dd`, a new version | decision | boomdrive, crew |
