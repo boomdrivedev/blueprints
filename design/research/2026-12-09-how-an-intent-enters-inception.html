@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inception and an intent's drawer</title>
+<style>
+/* Tokens from boomdrive-cloud packages/design-system at 1fb623771, and the forms of src/components.css this page draws (bd-top, bd-lanes, bd-lane, bd-marker, bd-chip, bd-btn, bd-seg, bd-bolt, bd-eyebrow, the drawer). */
+:root, [data-theme="light"] {
+  --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
+  --ap-fg:#0e1116; --ap-fg-1:#1b1f27; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
+  --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b; --ap-accent:#7d6110;
+  --page:var(--ap-bg); --ground:var(--ap-bg-2); --card:var(--ap-bg); --raised:var(--ap-bg); --well:var(--ap-bg-3);
+  --control:#80868f; --on-accent:var(--ap-bg); --accent-soft:#f0e7cc; --ok-soft:#e3f1e8; --warn-soft:#f6ead2;
+  --scrim:rgba(14,17,22,0.18); --shadow-float:0 10px 30px rgba(14,17,22,0.16);
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+  --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+  --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#14261b; --warn-soft:#2b2312;
+  --scrim:rgba(0,0,0,0.35); --shadow-float:0 10px 30px rgba(0,0,0,0.5);
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+    --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+    --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+    --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+    --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#14261b; --warn-soft:#2b2312;
+    --scrim:rgba(0,0,0,0.35); --shadow-float:0 10px 30px rgba(0,0,0,0.5);
+    color-scheme:dark;
+  }
+}
+:root {
+  --radius-xs:3px; --radius-sm:6px; --radius-md:8px; --radius-pill:999px;
+  --font-sans:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display:'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+  --drawer-width:452px;
+}
+*, *::before, *::after { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html, body { background:var(--ap-bg-2); }
+body { margin:0; color:var(--ap-fg-2); font:400 13.5px/20px var(--font-sans); -webkit-font-smoothing:antialiased; }
+button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+:focus-visible { outline:2px solid var(--ap-accent); outline-offset:2px; }
+
+/* ---------- the mockup's own frame ---------- */
+.intro { max-width:1320px; margin:0 auto; padding:20px 16px 0; }
+.intro h1 { margin:0 0 4px; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.intro p { margin:0 0 6px; max-width:84ch; overflow-wrap:anywhere; }
+.ctl { max-width:1320px; margin:12px auto 0; padding:0 16px; }
+.ctl .box { display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; padding:10px 12px; border:1px dashed var(--ap-fg-4); border-radius:var(--radius-md); background:var(--ap-bg-3); }
+.bd-eyebrow { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-seg { display:inline-flex; flex-wrap:wrap; border:1px solid var(--control); border-radius:var(--radius-sm); overflow:hidden; }
+.bd-seg button { font:600 11.5px/1 var(--font-sans); padding:6px 10px; color:var(--ap-fg-2); }
+.bd-seg button + button { border-left:1px solid var(--ap-line); }
+.bd-seg button[aria-pressed="true"] { background:var(--ap-accent); color:var(--on-accent); }
+.frame { max-width:1320px; margin:12px auto 40px; padding:0 16px; }
+.app { position:relative; border:1px solid var(--ap-line); border-radius:var(--radius-md); overflow:hidden; background:var(--page); }
+
+/* ---------- the board ---------- */
+.bd-top { display:flex; align-items:center; gap:14px; height:44px; padding:0 14px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+.bd-top .drive { font:500 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-top .sep { width:1px; height:20px; background:var(--ap-line); }
+.bd-top .waiting { display:inline-flex; align-items:baseline; gap:6px; font-size:12.5px; color:var(--ap-fg-3); }
+.bd-top .waiting b { font:500 20px/24px var(--font-mono); color:var(--ap-fg); }
+.bd-top .grow { flex:1; }
+.bd-top .pal { display:inline-flex; align-items:center; gap:8px; height:28px; padding:0 10px; min-width:220px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); color:var(--ap-fg-3); font-size:12.5px; }
+.bd-top .pal kbd { margin-left:auto; font:400 11px/1 var(--font-mono); color:var(--ap-fg-3); }
+.body { position:relative; display:grid; grid-template-columns:250px minmax(0,1fr); min-height:760px; }
+.bd-rail { background:var(--page); padding:12px; border-right:1px solid var(--ap-line); }
+.bd-rail h2 { margin:0 0 10px; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+.dec { padding:9px 10px; margin-bottom:8px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
+.dec.lit { border-color:var(--ap-accent); box-shadow:0 0 0 1px var(--ap-accent); }
+.dec .q { margin:4px 0 8px; font-size:12.5px; line-height:18px; color:var(--ap-fg-1); }
+.dec .a { display:flex; flex-wrap:wrap; gap:4px; }
+.dec.batch { border-style:dashed; }
+.bd-lanes { display:grid; grid-template-columns:minmax(330px,1.5fr) minmax(150px,.6fr) minmax(170px,.75fr) minmax(150px,.6fr); background:var(--ground); }
+.bd-lane { padding:12px 10px 40px; border-right:1px solid var(--ap-line); min-width:0; }
+.bd-lane:last-child { border-right:0; }
+.bd-lane.gate { background:var(--ap-bg-3); box-shadow:inset 0 0 0 1px var(--ap-line); }
+.bd-lane.dim > *:not(.bd-lane-h) { opacity:.55; }
+.bd-lane-h { display:flex; align-items:baseline; gap:8px; margin:0 2px 10px; }
+.bd-lane-h h2 { margin:0; font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-lane-h .n { margin-left:auto; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-btn { display:inline-flex; align-items:center; gap:6px; height:24px; padding:0 7px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12px/1 var(--font-sans); white-space:nowrap; }
+.bd-btn.lg { height:30px; padding:0 11px; font-size:13px; }
+.bd-btn.yes { color:var(--ap-accent); border-color:var(--ap-accent); }
+.bd-btn.primary { background:var(--ap-accent); border-color:var(--ap-accent); color:var(--on-accent); }
+.bd-btn.drop { color:var(--ap-bad); }
+.bd-btn.quiet { border-color:transparent; background:transparent; }
+.bd-btn .key { font:400 10px/1 var(--font-mono); opacity:.7; }
+.bd-marker { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 5px; font:500 11px/1 var(--font-mono); color:var(--ap-fg); background:var(--card); border:1px solid var(--ap-fg-3); border-radius:var(--radius-xs); white-space:nowrap; }
+.bd-marker::before { content:"#"; color:var(--ap-fg-3); }
+.bd-marker.approve { border-color:var(--ap-accent); color:var(--ap-accent); }
+.bd-marker.you { border-color:var(--ap-warn); color:var(--ap-warn); }
+.bd-marker.approve::before, .bd-marker.you::before { color:inherit; }
+.bd-marker.batch::before { content:"◇"; }
+.repo { display:inline-flex; align-items:center; height:17px; padding:0 6px; font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-pill); white-space:nowrap; }
+.repo.not { border-style:dashed; color:var(--ap-fg-3); }
+.repo .d { width:6px; height:6px; margin-right:5px; border-radius:50%; background:var(--ap-ok); }
+.repo.not .d { background:none; border:1px solid var(--ap-fg-3); }
+
+/* the head of Inception */
+.head { display:flex; align-items:center; gap:8px; flex-wrap:wrap; padding:7px 9px; margin:0 0 10px; border:1px dashed var(--ap-fg-4); border-radius:var(--radius-sm); font-size:12.5px; color:var(--ap-fg-2); }
+.head b { font:500 14px/1 var(--font-mono); color:var(--ap-fg); }
+.head .grow { flex:1; }
+
+/* an intent: a line with its elaborations along it */
+.thread { position:relative; display:block; width:100%; text-align:left; padding:6px 8px 8px 24px; margin:0 0 6px; border-radius:var(--radius-sm); }
+.thread::before { content:""; position:absolute; left:11px; top:14px; bottom:12px; width:2px; background:var(--ap-accent); border-radius:2px; }
+.thread.prop::before { background:none; border-left:2px dashed var(--ap-fg-3); width:0; }
+.thread:hover { background:var(--ap-bg-3); }
+.thread.lit { background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--ap-accent); }
+.thread .t { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.thread .nm { font:500 13.5px/19px var(--font-sans); color:var(--ap-fg); }
+.thread .reach { display:flex; gap:4px; flex-wrap:wrap; margin:3px 0 4px; }
+.bead { position:relative; display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; margin:4px 0; font-size:12px; line-height:16px; color:var(--ap-fg-2); }
+.bead::before { content:""; position:absolute; left:-17px; top:3px; width:10px; height:10px; border-radius:50%; background:var(--page); border:2px solid var(--ap-fg-3); }
+.bead.done::before { background:var(--ap-fg-3); }
+.bead.work::before { border-color:var(--ap-accent); background:var(--accent-soft); }
+.bead.wait::before { border-color:var(--ap-warn); background:var(--warn-soft); }
+.bead.next::before { border-style:dashed; }
+.bead .k { font:500 11px/16px var(--font-mono); color:var(--ap-fg-1); }
+.bead .s { color:var(--ap-fg-3); }
+.bead .m { color:var(--ap-fg-2); }
+.fold { display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:10px; padding:6px 8px; border-top:1px solid var(--ap-line); font-size:12.5px; color:var(--ap-fg-3); }
+.fold .grow { flex:1; }
+
+/* the other columns, for context */
+.sheet { padding:8px 9px; margin-bottom:8px; background:var(--card); border:1px solid var(--ap-fg-3); font-size:12px; }
+.sheet .h { font:500 12px/16px var(--font-mono); color:var(--ap-fg); }
+.slip { margin:5px 0 0 6px; padding:3px 6px; border-left:2px solid var(--ap-line); font:400 11px/15px var(--font-mono); color:var(--ap-fg-2); }
+.bd-bolt { margin-bottom:10px; background:var(--well); border:1px solid var(--ap-fg-3); font-size:12px; }
+.bd-bolt .bh { padding:6px 9px; background:var(--card); border-bottom:1px solid var(--ap-fg-3); font:500 12px/16px var(--font-mono); color:var(--ap-fg); }
+.bd-bolt .chain { display:flex; gap:4px; padding:8px; }
+.bd-bolt .chain i { width:16px; height:10px; border:1px solid var(--ap-fg-3); }
+.bd-bolt .chain i.m { background:var(--ap-ok); border-color:var(--ap-ok); }
+.bd-bolt .chain i.b { background:var(--accent-soft); border-color:var(--ap-accent); }
+.rec { padding:7px 9px; margin-bottom:8px; font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-2); border-top:2px solid var(--ap-ok); background:var(--card); }
+
+/* ---------- the drawer ---------- */
+.scrim { position:absolute; inset:0 0 0 250px; background:var(--scrim); }
+.drawer { position:absolute; top:0; right:0; bottom:0; width:var(--drawer-width); max-width:100%; display:flex; flex-direction:column; background:var(--raised); border-left:1px solid var(--ap-line); box-shadow:var(--shadow-float); }
+.dw-h { padding:12px 14px 10px; border-bottom:1px solid var(--ap-line); }
+.dw-h .row1 { display:flex; align-items:center; gap:8px; }
+.dw-h .row1 .grow { flex:1; }
+.dw-h h2 { margin:4px 0 2px; font:700 17px/23px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.dw-h .from { font-size:12px; color:var(--ap-fg-3); }
+.st { display:inline-flex; align-items:center; height:18px; padding:0 7px; border-radius:var(--radius-pill); font:500 10.5px/1 var(--font-sans); white-space:nowrap; color:var(--ap-accent); background:var(--accent-soft); }
+.dw-b { flex:1; overflow:auto; padding:4px 14px 16px; }
+.dw-sec { margin:14px 0 6px; display:flex; align-items:baseline; gap:8px; }
+.dw-sec .n { margin-left:auto; font:400 11px/1 var(--font-mono); color:var(--ap-fg-3); }
+.quote { margin:0 0 6px; padding:4px 0 4px 10px; border-left:2px solid var(--ap-line); font-size:12.5px; line-height:18px; color:var(--ap-fg-1); }
+.quote .by { display:block; font:400 10.5px/15px var(--font-mono); color:var(--ap-fg-3); }
+.el { position:relative; margin:0 0 8px; padding:0 0 0 20px; }
+.el::before { content:""; position:absolute; left:6px; top:14px; bottom:-10px; width:2px; background:var(--ap-line); }
+.el:last-child::before { display:none; }
+.el .dot { position:absolute; left:0; top:5px; width:14px; height:14px; border-radius:50%; border:2px solid var(--ap-fg-3); background:var(--raised); }
+.el.done .dot { background:var(--ap-fg-3); }
+.el.wait .dot { border-color:var(--ap-warn); background:var(--warn-soft); }
+.el.work .dot { border-color:var(--ap-accent); background:var(--accent-soft); }
+.el.next .dot { border-style:dashed; }
+.el .eh { display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; }
+.el .eh .k { font:500 12px/18px var(--font-mono); color:var(--ap-fg); }
+.el .eh .s { font-size:12px; color:var(--ap-fg-3); }
+.el .eh .grow { flex:1; }
+.mat { margin:6px 0 0; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--card); }
+.mat.waiting { border-color:var(--ap-warn); }
+.mat .mh { display:flex; align-items:center; gap:6px; flex-wrap:wrap; padding:6px 8px; border-bottom:1px solid var(--ap-line-soft); font-size:12px; color:var(--ap-fg-2); }
+.mat .mh .grow { flex:1; }
+.cl { display:grid; grid-template-columns:62px minmax(0,1fr); gap:2px 8px; padding:6px 8px; border-bottom:1px solid var(--ap-line-soft); }
+.cl:last-child { border-bottom:0; }
+.cl .kd { font:500 10px/16px var(--font-mono); text-transform:uppercase; letter-spacing:.04em; color:var(--ap-fg-3); }
+.cl .w { font-size:12.5px; line-height:17px; color:var(--ap-fg-1); }
+.cl .w .tag { margin-left:4px; font:400 10.5px/1 var(--font-mono); color:var(--ap-warn); }
+.cl .w .tag.ok { color:var(--ap-ok); }
+.cl .w .tag.no { color:var(--ap-fg-3); }
+.cl .rp { grid-column:2; display:flex; gap:4px; flex-wrap:wrap; }
+.cl.narr .w { font-weight:500; }
+.mat .acts { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:8px; border-top:1px solid var(--ap-line-soft); background:var(--ap-bg-3); }
+.mat .acts .note { flex-basis:100%; font-size:11.5px; color:var(--ap-fg-3); }
+.mat .more { padding:6px 8px; font-size:12px; color:var(--ap-accent); }
+.dw-f { display:flex; flex-wrap:wrap; gap:6px; align-items:center; padding:10px 14px; border-top:1px solid var(--ap-line); background:var(--page); }
+.dw-f .grow { flex:1; }
+.dw-f .say { font-size:12px; color:var(--ap-fg-3); }
+
+
+/* the elaboration's view: tabs, artifacts with notes, the terminal */
+.crumb { font-size:12px; color:var(--ap-fg-3); }
+.crumb button { color:var(--ap-accent); }
+.tabs { display:flex; gap:2px; margin:10px 0 0; border-bottom:1px solid var(--ap-line); }
+.tabs button { padding:6px 10px; font:600 12.5px/1 var(--font-sans); color:var(--ap-fg-3); border-bottom:2px solid transparent; margin-bottom:-1px; }
+.tabs button[aria-selected="true"] { color:var(--ap-fg); border-bottom-color:var(--ap-accent); }
+.art { display:flex; align-items:center; gap:8px; padding:7px 8px; border-bottom:1px solid var(--ap-line-soft); font-size:12.5px; }
+.art .ic { width:22px; height:22px; display:inline-grid; place-items:center; border:1px solid var(--ap-line); border-radius:var(--radius-xs); font:500 10px/1 var(--font-mono); color:var(--ap-fg-3); }
+.art .nm2 { flex:1; min-width:0; color:var(--ap-fg-1); }
+.art .nm2 small { display:block; font:400 10.5px/15px var(--font-mono); color:var(--ap-fg-3); }
+.art.sel { background:var(--accent-soft); }
+.viewer { position:relative; margin:10px 0 8px; padding:12px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:#fff; color:#1b1f27; }
+[data-theme="dark"] .viewer { background:#f2f1ec; }
+.viewer .bar { font:600 13px/18px var(--font-sans); margin-bottom:8px; }
+.viewer .fld { height:26px; margin:5px 0; border:1px solid #c9c7bf; border-radius:4px; padding:4px 8px; font-size:11.5px; color:#5d6370; }
+.viewer .two { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.viewer .card { margin:8px 0 6px; padding:6px 8px; border:1px solid #7d6110; border-radius:4px; background:#f6ead2; font-size:11.5px; }
+.viewer .pay { display:inline-block; margin-top:6px; padding:6px 12px; border-radius:4px; background:#1b1f27; color:#f7f6f2; font:600 12px/1 var(--font-sans); }
+.viewer mark { background:#f0e7cc; outline:1px solid #7d6110; border-radius:2px; color:inherit; }
+.addr { display:flex; align-items:center; gap:8px; margin:10px 0 -4px; padding:5px 8px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); min-width:0; }
+.addr .u { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.addr .mode { padding:1px 6px; border-radius:var(--radius-xs); background:var(--ap-line-soft); color:var(--ap-fg-1); font:600 10.5px/16px var(--font-sans); }
+.addr .mode.live { background:var(--ap-ok, #2f8f5b); color:#fff; }
+[data-mode="preview"] .only-live, [data-mode="live"] .only-preview { display:none !important; }
+.viewer .fld.hot { outline:2px solid var(--ap-warn); outline-offset:1px; }
+.pin { position:absolute; width:18px; height:18px; border-radius:50%; background:var(--ap-warn); color:#fff; font:600 10.5px/18px var(--font-mono); text-align:center; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+.nt { display:grid; grid-template-columns:20px minmax(0,1fr); gap:6px; padding:6px 0; border-bottom:1px solid var(--ap-line-soft); font-size:12.5px; line-height:17px; }
+.nt .no { width:18px; height:18px; border-radius:50%; background:var(--ap-warn); color:#fff; font:600 10.5px/18px var(--font-mono); text-align:center; }
+.nt q { display:block; font-style:normal; color:var(--ap-fg-3); font-size:11.5px; }
+.nt q::before, .nt q::after { content:""; }
+.nt .by { font:400 10.5px/15px var(--font-mono); color:var(--ap-fg-3); }
+.compose { display:flex; gap:6px; margin-top:8px; }
+.compose span { flex:1; height:28px; padding:6px 8px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); font-size:12px; color:var(--ap-fg-4); }
+.term { margin:10px 0 6px; padding:10px 12px; min-height:300px; border-radius:var(--radius-sm); background:#0e1116; color:#c9cbd2; font:400 11.5px/17px var(--font-mono); white-space:pre-wrap; overflow-wrap:anywhere; }
+.term .p { color:#c9a227; }
+.term .d { color:#8c92a0; }
+.term .g { color:#45c27a; }
+.term .cur { display:inline-block; width:7px; height:13px; background:#c9cbd2; vertical-align:-2px; }
+.tline { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; font-size:12px; color:var(--ap-fg-3); }
+.tline .grow { flex:1; }
+
+.legend { max-width:1320px; margin:0 auto 40px; padding:0 16px; }
+.legend ul { margin:0; padding-left:18px; max-width:90ch; font-size:12.5px; }
+
+@media (max-width: 980px) {
+  .body { grid-template-columns:minmax(0,1fr); }
+  .bd-rail { border-right:0; border-bottom:1px solid var(--ap-line); }
+  .bd-lanes { grid-template-columns:minmax(0,1fr); }
+  .bd-lane:not(#inception) { display:none; }
+  .bd-top .pal { flex:1; min-width:0; overflow:hidden; white-space:nowrap; }
+  .bd-top .waiting span { display:none; }
+  .scrim { inset:0; }
+  .drawer { position:fixed; inset:0; width:auto; z-index:5; }
+}
+</style>
+</head>
+<body>
+
+<header class="intro">
+  <h1>Inception and an intent's drawer</h1>
+  <p>Each intent is a line with its elaborations along it, and each elaboration says what it put in Boom. Open an intent to read its drawer: where it came from, each elaboration with its decisions and rules, and the proposal waiting on you, which you answer there. Open an elaboration to read its proposal, its artifacts with your notes on them, and its terminal. From <code>2026-12-09-how-an-intent-enters-inception-and-which-path-it-takes.md</code>. The drive and its intents are made up.</p>
+</header>
+
+<div class="ctl"><div class="box">
+  <span class="bd-eyebrow">Drawer</span>
+  <div class="bd-seg" role="group" aria-label="Drawer">
+    <button type="button" data-d="checkout" aria-pressed="true">Checkout under a minute</button>
+    <button type="button" data-d="api" aria-pressed="false">A self-service API</button>
+    <button type="button" data-d="elab" aria-pressed="false">An elaboration opened</button>
+    <button type="button" data-d="none" aria-pressed="false">Closed</button>
+  </div>
+  <span class="bd-eyebrow">Theme</span>
+  <div class="bd-seg" role="group" aria-label="Theme">
+    <button type="button" data-t="light" aria-pressed="false">Light</button>
+    <button type="button" data-t="dark" aria-pressed="false">Dark</button>
+  </div>
+</div></div>
+
+<div class="frame"><div class="app">
+  <div class="bd-top">
+    <span class="drive">acme-shop</span>
+    <span class="sep"></span>
+    <span class="waiting"><b>3</b> <span>waiting on you</span></span>
+    <span class="grow"></span>
+    <span class="pal">Capture, or / for a command <kbd>⌘K</kbd></span>
+  </div>
+  <div class="body">
+    <aside class="bd-rail" aria-label="Decisions">
+      <h2>Decisions</h2>
+      <div class="dec">
+        <span class="bd-marker approve">418</span>
+        <p class="q">Intent proposed: the store page loads in under a second. 4 signals from 2 meetings and a note. First: research, chosen by curation.</p>
+        <div class="a"><button class="bd-btn yes">Yes</button><button class="bd-btn">Another kind</button><button class="bd-btn">Split</button><button class="bd-btn drop">Drop</button></div>
+      </div>
+      <div class="dec batch" data-lit="checkout">
+        <span class="bd-marker you batch">Boom</span>
+        <p class="q">Checkout under a minute: the conversation proposes a narrative, 2 decisions and a rule.</p>
+        <div class="a"><button class="bd-btn yes">Read it</button></div>
+      </div>
+      <div class="dec">
+        <span class="bd-marker you">423</span>
+        <p class="q">All pages load fast is done, and a rule it led to no longer holds in shop-web: each page loads in under 1 s. Reopen it?</p>
+        <div class="a"><button class="bd-btn yes">Reopen</button><button class="bd-btn">Leave it done</button></div>
+      </div>
+    </aside>
+
+    <div class="bd-lanes">
+      <section class="bd-lane" id="inception" aria-label="Inception">
+        <div class="bd-lane-h"><h2>Inception</h2><span class="n">2 in progress · 1 proposed</span></div>
+        <div class="head"><b>12</b> signals waiting for curation <span class="grow"></span><button class="bd-btn quiet">Run curation now</button></div>
+
+        <button class="thread prop" type="button">
+          <div class="t"><span class="nm">The store page loads in under a second</span><span class="bd-marker approve">418</span></div>
+          <div class="bead next"><span class="k">research</span><span class="s">proposed, chosen by curation</span></div>
+        </button>
+
+        <button class="thread" type="button" data-open="checkout">
+          <div class="t"><span class="nm">Users complete checkout in under a minute</span><span class="bd-marker you batch">Boom</span></div>
+          <div class="reach"><span class="repo"><i class="d"></i>payments-api</span><span class="repo not"><i class="d"></i>shop-web</span></div>
+          <div class="bead done"><span class="k">research</span><span class="m">4 decisions accepted</span></div>
+          <div class="bead wait"><span class="k">conversation</span><span class="m">3 proposed, waiting on you</span></div>
+          <div class="bead work"><span class="k">prototype</span><span class="s">running; proposes after your answer</span></div>
+        </button>
+
+        <button class="thread" type="button" data-open="api">
+          <div class="t"><span class="nm">A self-service API with its developer portal</span></div>
+          <div class="reach"><span class="repo"><i class="d"></i>api-gateway</span><span class="repo not"><i class="d"></i>portal</span><span class="repo"><i class="d"></i>docs</span></div>
+          <div class="bead done"><span class="k">research</span><span class="m">9 decisions accepted</span></div>
+          <div class="bead done"><span class="k">fundamentals</span><span class="m">6 rules accepted</span></div>
+          <div class="bead work"><span class="k">prototype</span><span class="s">running since 09:40 on deneb</span></div>
+        </button>
+
+        <div class="fold"><span>4 done · 1 of them slipped</span><span class="bd-marker you">423</span><span class="grow"></span><button class="bd-btn quiet">Show</button></div>
+      </section>
+
+      <section class="bd-lane gate dim" aria-label="Bolt plan">
+        <div class="bd-lane-h"><h2>Bolt plan</h2></div>
+        <div class="sheet"><div class="h">portal · proposed</div><div class="slip">webhooks tested from the portal</div></div>
+      </section>
+      <section class="bd-lane dim" aria-label="Construction">
+        <div class="bd-lane-h"><h2>Construction</h2></div>
+        <div class="bd-bolt"><div class="bh">one-checkout-page · shop-web</div><div class="chain"><i class="m"></i><i class="b"></i><i></i></div></div>
+      </section>
+      <section class="bd-lane dim" aria-label="Operation">
+        <div class="bd-lane-h"><h2>Operation</h2></div>
+        <div class="rec">passkey-sign-in · production</div>
+      </section>
+    </div>
+
+    <div class="scrim" data-scrim></div>
+
+    <!-- drawer: checkout -->
+    <aside class="drawer" data-drawer="checkout" aria-label="Intent">
+      <div class="dw-h">
+        <div class="row1"><span class="bd-eyebrow">Intent</span><span class="st">In progress</span><span class="grow"></span><button class="bd-btn quiet" aria-label="Close">Esc</button></div>
+        <h2>Users complete checkout in under a minute</h2>
+        <div class="from">From 4 signals: 2 meetings and a note, 30 Nov to 5 Dec</div>
+      </div>
+      <div class="dw-b">
+        <div class="dw-sec"><span class="bd-eyebrow">Where it came from</span></div>
+        <p class="quote">"Half the people who drop off do it on the address page."<span class="by">meeting · product weekly · 30 Nov · Dana</span></p>
+        <p class="quote">"A failed card empties the basket. People don't come back."<span class="by">meeting · support review · 2 Dec · Lee</span></p>
+        <div class="dw-sec"><span class="bd-eyebrow">Elaborations</span><span class="n">3</span></div>
+
+        <div class="el done"><span class="dot"></span>
+          <div class="eh"><span class="k">research</span><span class="s">done 2 Dec</span><span class="grow"></span><button class="bd-btn quiet">Open</button></div>
+          <div class="mat">
+            <div class="mh"><span>In Boom: a narrative, 3 decisions, a rule</span><span class="grow"></span><span>accepted 3 Dec</span></div>
+            <div class="cl narr"><span class="kd">narrative</span><span class="w">Where a checkout's minute goes</span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">One page takes the address and the payment</span><span class="rp"><span class="repo not"><i class="d"></i>shop-web</span></span></div>
+            <div class="cl"><span class="kd">rule</span><span class="w">A failed card keeps the basket</span><span class="rp"><span class="repo"><i class="d"></i>shop-web</span><span class="repo"><i class="d"></i>payments-api</span></span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">Checkout makes at most three calls to payments-api</span><span class="rp"><span class="repo"><i class="d"></i>payments-api</span></span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">An address is checked as it is typed</span><span class="rp"><span class="repo not"><i class="d"></i>shop-web</span></span></div>
+          </div>
+        </div>
+
+        <div class="el wait"><span class="dot"></span>
+          <div class="eh"><span class="k">conversation</span><span class="s">with you · waiting on you</span><span class="grow"></span><button class="bd-btn quiet" data-goto="elab">Open</button></div>
+          <div class="mat waiting">
+            <div class="mh"><span>Proposed to Boom: a narrative, 2 decisions, a rule</span><span class="grow"></span><span class="bd-marker you batch">Boom</span></div>
+            <div class="cl narr"><span class="kd">narrative</span><span class="w">Saved cards first <span class="tag">proposed</span></span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">A saved card is offered before the card form <span class="tag">proposed · 1 note</span></span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">A guest can save a card without an account <span class="tag">proposed</span></span></div>
+            <div class="cl"><span class="kd">rule</span><span class="w">A card is saved only with the buyer's consent <span class="tag">proposed</span></span></div>
+            <div class="acts">
+              <button class="bd-btn lg primary">Accept <span class="key">a</span></button>
+              <button class="bd-btn lg">Send back <span class="key">s</span></button>
+              <button class="bd-btn lg drop">Drop <span class="key">x</span></button>
+              <span class="note">Each is signed with your key. Send back takes your notes to the conversation for its next round.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="el work"><span class="dot"></span>
+          <div class="eh"><span class="k">prototype</span><span class="s">running since 11:05 · proposes after your answer above</span><span class="grow"></span><button class="bd-btn quiet">Open</button></div>
+        </div>
+      </div>
+      <div class="dw-f">
+        <button class="bd-btn">Elaborate…</button>
+        <span class="grow"></span>
+        <button class="bd-btn">Mark done</button>
+        <button class="bd-btn drop">Cancel</button>
+      </div>
+    </aside>
+
+    <!-- drawer: api -->
+    <aside class="drawer" data-drawer="api" aria-label="Intent" hidden>
+      <div class="dw-h">
+        <div class="row1"><span class="bd-eyebrow">Intent</span><span class="st">In progress</span><span class="grow"></span><button class="bd-btn quiet" aria-label="Close">Esc</button></div>
+        <h2>A self-service API with its developer portal</h2>
+        <div class="from">Opened by you, 14 Nov: "a self-service API and developer portal"</div>
+      </div>
+      <div class="dw-b">
+        <div class="dw-sec"><span class="bd-eyebrow">Elaborations</span><span class="n">3</span></div>
+        <div class="el done"><span class="dot"></span>
+          <div class="eh"><span class="k">research</span><span class="s">done 18 Nov</span><span class="grow"></span><button class="bd-btn quiet">Open</button></div>
+          <div class="mat">
+            <div class="mh"><span>In Boom: a narrative, 9 decisions</span><span class="grow"></span><span>accepted 19 Nov</span></div>
+            <div class="cl narr"><span class="kd">narrative</span><span class="w">An API a developer starts on alone</span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">A developer gets a key by signing up, with no one from us</span><span class="rp"><span class="repo"><i class="d"></i>api-gateway</span><span class="repo"><i class="d"></i>portal</span></span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">Webhooks can be tested from the portal</span><span class="rp"><span class="repo not"><i class="d"></i>portal</span></span></div>
+            <div class="more">7 more decisions</div>
+          </div>
+        </div>
+        <div class="el done"><span class="dot"></span>
+          <div class="eh"><span class="k">fundamentals</span><span class="s">done 21 Nov</span><span class="grow"></span><button class="bd-btn quiet">Open</button></div>
+          <div class="mat">
+            <div class="mh"><span>In Boom: 6 rules</span><span class="grow"></span><span>accepted 22 Nov</span></div>
+            <div class="cl"><span class="kd">rule</span><span class="w">Every endpoint is documented from its schema</span><span class="rp"><span class="repo"><i class="d"></i>api-gateway</span><span class="repo"><i class="d"></i>docs</span></span></div>
+            <div class="cl"><span class="kd">rule</span><span class="w">A revoked key is refused within a minute</span><span class="rp"><span class="repo"><i class="d"></i>api-gateway</span></span></div>
+            <div class="more">4 more rules</div>
+          </div>
+        </div>
+        <div class="el work"><span class="dot"></span>
+          <div class="eh"><span class="k">prototype</span><span class="s">running since 09:40 on deneb</span><span class="grow"></span><button class="bd-btn quiet">Open</button></div>
+          <div class="mat"><div class="mh"><span>Nothing proposed yet</span></div></div>
+        </div>
+      </div>
+      <div class="dw-f">
+        <button class="bd-btn">Elaborate…</button>
+        <span class="grow"></span>
+        <button class="bd-btn">Mark done</button>
+        <button class="bd-btn drop">Cancel</button>
+      </div>
+    </aside>
+
+    <!-- drawer: one elaboration, opened from its intent -->
+    <aside class="drawer" data-drawer="elab" aria-label="Elaboration" hidden>
+      <div class="dw-h">
+        <div class="row1"><span class="crumb"><button type="button" data-goto="checkout">Users complete checkout in under a minute</button> ›</span><span class="grow"></span><button class="bd-btn quiet" aria-label="Close">Esc</button></div>
+        <h2>conversation · Saved cards first</h2>
+        <div class="from">With you · on deneb · since 10:12 · its proposal waits on you</div>
+        <div class="tabs" role="tablist">
+          <button type="button" role="tab" data-tab="proposal" aria-selected="false">Proposal</button>
+          <button type="button" role="tab" data-tab="artifacts" aria-selected="true">Artifacts · 3</button>
+          <button type="button" role="tab" data-tab="terminal" aria-selected="false">Terminal</button>
+        </div>
+      </div>
+      <div class="dw-b">
+        <div data-panel="proposal" hidden>
+          <div class="mat waiting" style="margin-top:12px">
+            <div class="mh"><span>Proposed to Boom: a narrative, 2 decisions, a rule</span><span class="grow"></span><span class="bd-marker you batch">Boom</span></div>
+            <div class="cl narr"><span class="kd">narrative</span><span class="w">Saved cards first <span class="tag">proposed</span></span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">A saved card is offered before the card form <span class="tag">proposed · 1 note</span></span></div>
+            <div class="cl"><span class="kd">decision</span><span class="w">A guest can save a card without an account <span class="tag">proposed</span></span></div>
+            <div class="cl"><span class="kd">rule</span><span class="w">A card is saved only with the buyer's consent <span class="tag">proposed</span></span></div>
+          </div>
+        </div>
+
+        <div data-panel="artifacts" data-mode="preview">
+          <div class="mat" style="margin-top:12px">
+            <div class="art"><span class="ic">md</span><span class="nm2">Where saved cards help, and where they don't<small>research page · kept in Boom with the proposal</small></span><button type="button" class="bd-btn sm">Read</button></div>
+            <div class="art" data-art-row="preview"><span class="ic">html</span><span class="nm2">checkout-one-page.html<small>mockup · kept in Boom with the proposal · 2 notes</small></span><button type="button" class="bd-btn sm" data-art="preview">Preview</button></div>
+            <div class="art" data-art-row="live"><span class="ic">▶</span><span class="nm2">The prototype, running<small>on deneb while its place runs, then at its revision · 1 note</small></span><button type="button" class="bd-btn sm" data-art="live">Live</button></div>
+          </div>
+          <div class="addr only-preview"><span class="mode">Preview</span><span class="u">checkout-one-page.html · the version proposed · drawn as it is</span></div>
+          <div class="addr only-live"><span class="mode live">Live</span><span class="u">prototype on deneb · /checkout/address · at a41c9e2</span><button type="button" class="bd-btn sm">Pin</button></div>
+          <div class="viewer">
+            <div class="bar">Checkout</div>
+            <div class="two"><div class="fld">Name</div><div class="fld">Email</div></div>
+            <div class="fld only-preview">Address: start typing, checked as you type</div>
+            <div class="fld hot only-live">12 Harbour Rd… checking address</div>
+            <div class="card"><mark class="only-preview">Visa ending 4242</mark><span class="only-live">Visa ending 4242</span> · saved · use this card</div>
+            <div class="fld">Or a new card</div>
+            <span class="pay">Pay now</span>
+            <span class="pin only-preview" style="right:20px; top:118px">1</span>
+            <span class="pin only-preview" style="left:92px; top:200px">2</span>
+            <span class="pin only-live" style="right:20px; top:84px">3</span>
+          </div>
+          <div class="only-preview">
+            <div class="nt"><span class="no">1</span><div><q>Visa ending 4242</q>A guest's saved card shows here too? Then they need a way to forget it.<div class="by">you · 12:04 · on this version</div></div></div>
+            <div class="nt"><span class="no">2</span><div><q>Pay now</q>Show the total on the button.<div class="by">you · 12:06 · on this version</div></div></div>
+            <div class="compose"><span>Select something on the page to write a note…</span></div>
+          </div>
+          <div class="only-live">
+            <div class="nt"><span class="no">3</span><div><q>the address field, on /checkout/address</q>The check takes two seconds here. Check as the buyer leaves the field, not on every key.<div class="by">you · 12:10 · at revision a41c9e2</div></div></div>
+            <div class="compose"><span>Click through the prototype, then Pin to note the page you are on…</span></div>
+          </div>
+          <p class="say" style="font-size:12px;color:var(--ap-fg-3);margin:8px 0 0">Notes are Boom's, on this proposal, whichever way you looked. Send back carries them all to the conversation for its next round.</p>
+        </div>
+
+        <div data-panel="terminal" hidden>
+          <div class="tline"><span class="st">working</span><span>claude · conversation · deneb</span><span class="grow"></span><span>encrypted from the host</span></div>
+<div class="term"><span class="d">─ conversation · saved cards first ─────────────</span>
+<span class="p">&gt;</span> should a guest's card be kept at all?
+
+● Reading Boom: a-failed-card-keeps-the-basket@3f1a…
+● Reading payments-api: src/cards/vault.rs
+
+A guest can keep a card only by consent, and only on
+this device: the vault keys it to the browser, never
+to an account. I'll propose that as a rule beside the
+decision, and note the forget link in the mockup.
+
+<span class="g">✓</span> Proposed to Boom: narrative, 2 decisions, 1 rule
+  waiting on your round
+
+<span class="p">&gt;</span> <span class="cur"></span></div>
+          <div class="tline"><span>Watching. Typing needs the terminal's own permission.</span><span class="grow"></span><button class="bd-btn">Type</button></div>
+        </div>
+      </div>
+      <div class="dw-f">
+        <button class="bd-btn lg primary">Accept</button>
+        <button class="bd-btn lg">Send back · 4 notes</button>
+        <button class="bd-btn lg drop">Drop</button>
+        <span class="grow"></span>
+        <button class="bd-btn">End</button>
+      </div>
+    </aside>
+  </div>
+</div></div>
+
+<section class="legend" aria-label="How to read it">
+  <ul>
+    <li>A repository pill with a filled dot: every decision and rule the intent led to holds there. A dashed pill: some do not hold yet, and that repository's next bolt plan takes them.</li>
+    <li>The ◇ Boom marker is a proposal waiting on you, a card with no number on the rail. Its round ends in Accept, Send back or Drop, each signed.</li>
+    <li>The prototype on checkout runs beside the conversation, and proposes only once you answer the conversation's proposal.</li>
+    <li>An elaboration opens from its intent with three tabs: its proposal, its artifacts with your notes on them, and its terminal, relayed from the host it runs on.</li>
+    <li>An artifact is read, previewed or live. A page or mockup is previewed as it was proposed. A running prototype is live: you click through it in the drawer and pin a note on the page you are on, kept with its route and revision. All notes are Boom's, in one round.</li>
+  </ul>
+</section>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  function pick(group, attr, val) {
+    group.querySelectorAll('[' + attr + ']').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute(attr) === val)); });
+  }
+  function drawer(d) {
+    document.querySelectorAll('[data-drawer]').forEach(function (el) { el.hidden = el.getAttribute('data-drawer') !== d; });
+    document.querySelector('[data-scrim]').hidden = d === 'none';
+    document.querySelectorAll('[data-open]').forEach(function (el) { el.classList.toggle('lit', el.getAttribute('data-open') === (d === 'elab' ? 'checkout' : d)); });
+    document.querySelectorAll('[data-lit]').forEach(function (el) { el.classList.toggle('lit', el.getAttribute('data-lit') === (d === 'elab' ? 'checkout' : d)); });
+    pick(document.querySelector('[aria-label="Drawer"]'), 'data-d', d);
+  }
+  function theme(t) {
+    root.setAttribute('data-theme', t);
+    pick(document.querySelector('[aria-label="Theme"]'), 'data-t', t);
+    try { localStorage.setItem('inception-theme', t); } catch (e) {}
+  }
+  document.querySelectorAll('[data-d]').forEach(function (b) { b.addEventListener('click', function () { drawer(b.getAttribute('data-d')); }); });
+  document.querySelectorAll('[data-open]').forEach(function (b) { b.addEventListener('click', function () { drawer(b.getAttribute('data-open')); }); });
+  document.querySelectorAll('[data-t]').forEach(function (b) { b.addEventListener('click', function () { theme(b.getAttribute('data-t')); }); });
+  document.querySelectorAll('[data-goto]').forEach(function (b) { b.addEventListener('click', function () { drawer(b.getAttribute('data-goto')); }); });
+  function tab(n) {
+    document.querySelectorAll('[data-tab]').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === n)); });
+    document.querySelectorAll('[data-panel]').forEach(function (p) { p.hidden = p.getAttribute('data-panel') !== n; });
+  }
+  document.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { tab(b.getAttribute('data-tab')); }); });
+  if (new URLSearchParams(location.search).get('tab')) tab(new URLSearchParams(location.search).get('tab'));
+  function art(m) {
+    document.querySelector('[data-panel="artifacts"]').setAttribute('data-mode', m);
+    document.querySelectorAll('[data-art-row]').forEach(function (r) { r.classList.toggle('sel', r.getAttribute('data-art-row') === m); });
+  }
+  document.querySelectorAll('[data-art]').forEach(function (b) { b.addEventListener('click', function () { art(b.getAttribute('data-art')); }); });
+  art(new URLSearchParams(location.search).get('art') === 'live' ? 'live' : 'preview');
+  document.querySelector('[data-scrim]').addEventListener('click', function () { drawer('none'); });
+  document.querySelectorAll('.drawer [aria-label="Close"]').forEach(function (b) { b.addEventListener('click', function () { drawer('none'); }); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') drawer('none'); });
+  var q = new URLSearchParams(location.search), t = q.get('theme');
+  try { t = t || localStorage.getItem('inception-theme'); } catch (e) {}
+  drawer(q.get('drawer') || 'checkout');
+  if (t) theme(t); else pick(document.querySelector('[aria-label="Theme"]'), 'data-t', matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+})();
+</script>
+</body>
+</html>
