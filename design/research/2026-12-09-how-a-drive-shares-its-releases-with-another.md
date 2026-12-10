@@ -28,7 +28,7 @@ flowchart LR
   end
   subgraph PR["production cloud"]
     subgraph AT["afterthought drive"]
-      W["release watcher"] --> I["afterthought's inbox"]
+      W["release watcher"] --> I["afterthought's queue"]
       I --> U["update run moves swancloud's pin"]
     end
   end
@@ -105,7 +105,7 @@ sequenceDiagram
   participant You as you
   participant R as crew's registry
   participant W as afterthought's watcher
-  participant In as afterthought's inbox
+  participant In as afterthought's queue
   CI->>R: 0.70.0, beta moved (signed by CI)
   You->>R: stable moved to 0.70.0 (signed by your passkey)
   W->>R: which version does stable name?
@@ -207,6 +207,45 @@ first, on the work that made it, as it does for the cloud on staging.
 Every other drive takes only what you said yes to. That matches where
 each drive lives: the boomdrive drive on staging, the others on
 production.
+
+## A drive that watches the drives of its own account
+
+The update ladder draws a second case: a manager's drive that holds no
+code and watches each team's drive in the same account, gets each
+team's new versions, and has an agent write one page a week from their
+notes (proposed: `2026-11-11-update-ladder.html`, "Drives, linked").
+The millpond talk kept its digest within one drive and sent this case
+here (`2026-12-07-millponds-console-and-its-place-in-the-drive.md`).
+
+Way A carries it with nothing added:
+
+- A version carries its notes, written once when it is published and
+  kept with it in the registry (decided: timber's statement, 134). So
+  the manager's drive reads each team's notes where it reads the
+  version, and needs no copy of the team's records.
+- The teams' repositories are private, so the host that runs the
+  manager's drive's watcher needs a read key for each team's registry.
+  That is the one cost the family's own tools do not have.
+
+```mermaid
+flowchart LR
+  subgraph ACC["one account"]
+    TA["team A publishes 2.3.0"] --> RA[("team A's registry")]
+    TB["team B publishes 4.1.0"] --> RB[("team B's registry")]
+    W["the manager's watcher<br/>a read key for each"]
+    RA --> W
+    RB --> W
+    W --> D["one page each Monday<br/>from each version's notes"]
+  end
+```
+
+The ladder also draws the other direction: the manager's drive sends a
+quarterly plan or a client's request down to the teams. That is not a
+release. It is a message from one drive to another in the same account,
+which the accepted rule already allows (Boom:
+`grant-access-per-drive-within-a-sealed-customer-account`).
+**Recommendation: releases go up by way A; plans and requests go down
+as a message between drives, which is a talk of its own.**
 
 ## When you take a release back
 
