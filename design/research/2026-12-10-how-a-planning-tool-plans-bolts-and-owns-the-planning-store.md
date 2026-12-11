@@ -137,7 +137,7 @@ or nothing) and that draw what a proposal changes are one library,
 built for the command line and for the browser and the cloud, as Boom's
 rules are today. A unit you move on the page and a unit an agent moves
 on a host are checked by the same code. Boom's rules in the browser are
-built; the same for Rollway is my proposal.
+built; the same for Rollway is decided.
 
 | Where | What runs there | Status |
 |---|---|---|
@@ -256,7 +256,7 @@ each unit opens to: its claims in the design book · why it is due
 
 What the proposal changes, the added units, the moves and the new
 bolts, is drawn by code from the proposal against the bolts as they
-stand (decided). Each unit opens to four things (my proposal, which
+stand (decided). Each unit opens to four things (decided, which
 answers the planner's signal and your ask to reach Boom and the
 elaboration from the card):
 
@@ -282,7 +282,7 @@ elaboration from the card):
 
 A change the rules refuse is refused when you make it, with the reason
 and an offer to take the units that depend on it along, each its own
-change. The original Flywheel drew it this way; here it is my proposal.
+change. The original Flywheel drew it this way; here it is decided.
 
 **Open bolts.** A proposal may add units to an open bolt, change the
 words of a queued unit, or move it (decided: an open bolt takes new
@@ -309,8 +309,9 @@ order and then by when you approved them (decided).
 ## Rollway's store
 
 Rollway records events, and builds its tables from them; nothing writes
-a table. The tables below are my proposal for the first version, so the
-whole of what Rollway keeps is on one page.
+a table. The tables below are drawn in the narrative you accepted, and
+no claim binds their columns, so the whole of what Rollway keeps is on
+one page.
 
 ```mermaid
 erDiagram
@@ -449,8 +450,7 @@ newest version is out of date (decided).
 | answered | a yes | its proposal, and the claims it names | Rollway |
 
 **The models, cheapest first.** A planning run is one flume kind whose
-stages climb a ladder (decided as a ladder; the stages are my
-proposal):
+stages climb a ladder (decided):
 
 ```mermaid
 flowchart LR
@@ -475,9 +475,10 @@ flowchart LR
 Each stage names its model, and the drive tunes them, as each kind's
 stages are the drive's to set.
 
-## What you decide in this talk
+## What is still open
 
-1. **One planner for each drive,** crew or Rollway.
+1. **One planner for each drive,** crew or Rollway, never both. My
+   proposal, which no claim holds.
 
 ## What the talk settled
 
