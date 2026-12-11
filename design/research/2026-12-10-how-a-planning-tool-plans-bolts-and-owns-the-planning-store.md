@@ -40,9 +40,10 @@ and no unit yet, so Rollway starts its store fresh. crew keeps its plan
 as it is: by your accepted decision, a drive leaves crew when its work
 in flight has merged, and an agent adds its queued units to the new
 plan by hand. And the cloud's Planning object also starts each
-repository's deploy job today. That job belongs to timber's deploys,
-and the proposal waiting on you moves it to an Operation object of its
-own, so this page leaves it out.
+repository's deploy job today. That start belongs to timber: timber's
+store records each start of an apply, by timber's rule of when, and the
+cloud or timber's command line runs the rule (settled). So the Planning
+object reads nothing of timber's store.
 
 ## What Rollway owns
 
@@ -73,7 +74,7 @@ Everything else stays where it is.
 | Your yes on each proposal, signed with your key | Your accept of each decision and rule: Boom |
 | Bolts: name, goal, repository, order, held or not, closed or not | What each host holds and runs, with its stages: flume |
 | Units and chores: name, kind, words, size in points, which units each waits for, the decisions and rules it makes hold | A merge and its checks: sluice |
-| An intent's next elaboration, proposed and held for your yes | Deploys and releases: timber; when a deploy job starts: the Operation object |
+| An intent's next elaboration, proposed and held for your yes | Deploys, releases, and each start of an apply: timber |
 | The questions planning asks you, and your answers | Which host takes which piece of work, and for how long: the cloud |
 
 Three ways to draw the line were weighed:
@@ -399,9 +400,11 @@ flowchart LR
    drive's repositories, which you approve. crew changes nothing.
 2. **The cloud's planning store.** It holds no bolt or unit to move. Its
    hosts and holds stay in the cloud.
-3. **Which drive moves first.** My proposal: a drive with one host and
-   no crew work in flight, so Rollway is tried alone, with no cloud,
-   before a drive with several hosts.
+3. **One planner for each drive.** A drive takes its plan from crew or
+   from Rollway, never both, so two tools never make bolts for one
+   repository. A drive that keeps crew goes on with crew. Rollway is a
+   command line on each host, as flume is; no other tool holds it. My
+   proposal.
 
 ## Inception's planning part: its graph and its models
 
@@ -464,9 +467,16 @@ stages are the drive's to set.
 
 ## What you decide in this talk
 
-1. **A repository in at most one waiting proposal,** with what changes
-   there meanwhile going into the run after your answer.
-2. **Which drive moves first.**
+1. **Two proposals for one repository.** While a proposal that holds
+   flume's bolts waits on you, a new claim makes flume due again. My
+   proposal: no second proposal for flume; the new work goes into the
+   run after your answer, and a repository that the waiting proposal
+   leaves out can get a proposal at once.
+2. **The words.** My proposal: "the plan" is the bolts and units as
+   they stand, and "a proposal" is a suggested change to the plan, as
+   crew's `plan.rec` and `proposals.rec` already split them. "Bolt plan"
+   goes, since it names a proposal.
+3. **One planner for each drive,** crew or Rollway.
 
 ## What the talk settled
 
@@ -480,16 +490,18 @@ stages are the drive's to set.
 | flume never names a bolt; bolts and units are Rollway's. | The person, 2026-12-10: "we definately need to not have flume driving the bolt/unit concepts" |
 | A proposal covers one or more repositories, and each bolt belongs to one repository. | The person, 2026-12-10: "If one claim touches 11 repositories, that could be 11 bolts, each bolt a repository, but one proposal", and "I think we might as well keep a bolt per repo and then a plan can cover multiple repositories." |
 | Your yes on a proposal is recorded and signed in Rollway, and Rollway links to Boom. | The person, 2026-12-10, of the yes recorded in Rollway: "yes. but rollway links to boom" |
+| Each start of an apply is timber's: timber's store records it, whether the cloud or timber's command line starts it. | The person, 2026-12-10: "There's no reason the cloud event couldn't trigger an event that gets stored. Storing that event could just as easily be done ad hoc from a CLI as it could from a cloud implementation so that needs to move out of planning and into Timber's domain." |
 
 ## What is proposed in Boom
 
-One narrative, `rollway-the-familys-planning-tool@e6437dd06e09`, holds
-the design of this page and includes sixteen claims. They wait on your
-accept, and none binds work until you accept it.
+One narrative, `rollway-the-familys-planning-tool@8e06ec72bf58`, holds
+the design of this page and includes seventeen claims. They wait on
+your accept, and none binds work until you accept it.
 
 | Claim | What it says |
 |---|---|
 | `rollway-is-the-familys-planning-tool-and-keeps-the-plan-alone@211f50dab630` | Rollway is the planning tool, with its own store; it keeps the plan alone |
+| `timber-records-each-apply-start-in-its-own-store@3d50b703c8cc` | each start of an apply is an event of timber's store, by timber's rule |
 | `rollway-runs-on-hosts-and-in-the-cloud-and-never-in-ci@bb88ee88c4a0` | a command line on each host, its store's copy and the page's rules in the cloud, no CI |
 | `flume-never-names-a-bolt@a9ad73ec942e` | flume runs a unit from the branch Rollway names; the page draws bolts from Rollway |
 | `a-proposal-covers-one-or-more-repositories-and-each-bolt-belongs-to-one@f90a005137c9` | one proposal across repositories, a bolt in each |
