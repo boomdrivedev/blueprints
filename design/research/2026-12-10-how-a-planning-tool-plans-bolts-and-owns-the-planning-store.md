@@ -495,11 +495,12 @@ stages are the drive's to set.
 | New work for a repository that a waiting proposal holds joins that proposal, and the member's changes stay. | The person, 2026-12-10, asked whether new work joins the waiting proposal: "approve" |
 | Each start of an apply is timber's: timber's store records it, whether the cloud or timber's command line starts it. | The person, 2026-12-10: "There's no reason the cloud event couldn't trigger an event that gets stored. Storing that event could just as easily be done ad hoc from a CLI as it could from a cloud implementation so that needs to move out of planning and into Timber's domain." |
 
-## What is proposed in Boom
+## What is accepted in Boom
 
 One narrative, `rollway-the-familys-planning-tool@3a151fcc3bf6`, holds
-the design of this page and includes nineteen claims. They wait on
-your accept, and none binds work until you accept it.
+the design of this page and includes nineteen claims. The person
+accepted the narrative with its claims in one signed entry, 4199, on
+2026-12-10. Four of them supersede the claims they replace.
 
 | Claim | What it says |
 |---|---|
