@@ -150,13 +150,12 @@ job would add a third way in for credentials and a model's key.
 
 **How the store syncs.** It syncs as every tool's store does: one store
 for each drive, kept on each host and synced through the cloud while
-the host is attached. Its events are written in Rollway's own public
-repository, and the cloud speaks each new version before a release of
-Rollway offers it, as the accepted rules for every tool's store say. So
-the planning store's description moves out of the cloud's repository
-and into Rollway's. The design that has the cloud define a store's new
-events first, written apart from this talk, applies here first: the
-store is new, so its first version is the first written that way.
+the host is attached. Its schema is defined in boomdrive-cloud and
+published, and Rollway builds from the published copy, as the accepted
+rule for each schema the cloud reads from a tool says (decided). The
+store is new, so its first version is the first written that way. The
+cloud's own planning store keeps hosts, launches and leases, as built,
+and its schema stays in boomdrive-cloud, unpublished (decided).
 
 | Who writes Rollway's store | What |
 |---|---|
@@ -363,11 +362,12 @@ flowchart LR
 ```
 
 A claim binds the whole system, one or more repositories, or a context
-whose paths name its repositories (built). Whether each claim holds in
-each repository it reaches is designed in the open talk on where each
-claim stands in each repository, and nothing of it is decided: Boom
-reads it after each merge and keeps the answer, and a whole-system
-claim reaches every registered repository. Rollway reads each
+whose paths name its repositories (built). Boom judges each claim in
+each repository it binds after each merge, and lists for each
+repository what does not hold there (decided). What a reading rests on,
+its answers and the page that shows them are designed in the open talk
+on where each claim stands in each repository, with nothing of it
+decided. Rollway reads each
 repository's list of what does not hold, and keeps which unit makes
 each claim hold there. The page shows the two side by side.
 
@@ -480,6 +480,31 @@ stages are the drive's to set.
 | flume never names a bolt; bolts and units are Rollway's. | The person, 2026-12-10: "we definately need to not have flume driving the bolt/unit concepts" |
 | A proposal covers one or more repositories, and each bolt belongs to one repository. | The person, 2026-12-10: "If one claim touches 11 repositories, that could be 11 bolts, each bolt a repository, but one proposal", and "I think we might as well keep a bolt per repo and then a plan can cover multiple repositories." |
 | Your yes on a proposal is recorded and signed in Rollway, and Rollway links to Boom. | The person, 2026-12-10, of the yes recorded in Rollway: "yes. but rollway links to boom" |
+
+## What is proposed in Boom
+
+One narrative, `rollway-the-familys-planning-tool@e6437dd06e09`, holds
+the design of this page and includes sixteen claims. They wait on your
+accept, and none binds work until you accept it.
+
+| Claim | What it says |
+|---|---|
+| `rollway-is-the-familys-planning-tool-and-keeps-the-plan-alone@211f50dab630` | Rollway is the planning tool, with its own store; it keeps the plan alone |
+| `rollway-runs-on-hosts-and-in-the-cloud-and-never-in-ci@bb88ee88c4a0` | a command line on each host, its store's copy and the page's rules in the cloud, no CI |
+| `flume-never-names-a-bolt@a9ad73ec942e` | flume runs a unit from the branch Rollway names; the page draws bolts from Rollway |
+| `a-proposal-covers-one-or-more-repositories-and-each-bolt-belongs-to-one@f90a005137c9` | one proposal across repositories, a bolt in each |
+| `planning-plans-each-repository-from-what-does-not-hold-there@5925a027fe52` | new version: a planning run takes each repository that is due |
+| `a-repository-is-in-at-most-one-waiting-proposal@50b9192a57ab` | my recommendation, which waits on you |
+| `a-proposal-shows-each-repositorys-bolts-and-each-unit-opens-to-its-sources@8c94286cab1f` | the sheet, each change, and each unit's way back to Boom and the elaboration |
+| `a-proposals-yes-is-signed-in-rollway-and-rollway-links-to-boom@f90647c2bdc1` | your yes is Rollway's, signed; each link goes from Rollway to Boom |
+| `every-change-comes-from-an-approved-plan@ec66a7606065` | new version: a change comes from a unit you approved in Rollway |
+| `boom-never-stores-a-plan-a-unit-or-a-bolt@77c464862348` | new version: Boom stores and names no plan, proposal, unit, bolt or approval |
+| `a-change-record-names-no-unit-bolt-or-approval@6da2949206d1` | supersedes the rule that a change record names its unit and bolt |
+| `a-units-change-record-covers-only-the-claims-the-unit-names@4b09ddd87133` | supersedes the rule that a change record covers only what its approval covers |
+| `planning-objects-are-fixed-in-code@9289d5698b33` | new version: bolts, units, proposals and the next elaboration are Rollway's objects |
+| `rollway-holds-an-intents-next-elaboration-for-a-members-yes@317348813fab` | supersedes the cloud's planning holding it |
+| `a-planning-run-is-one-kind-whose-stages-climb-the-ladder@af07e2abcd40` | the accepted ladder as one kind's stages, each naming its model |
+| `a-crew-drive-moves-into-rollway-by-hand@6cbea67bf889` | supersedes the move into the cloud's planning; still by hand |
 
 ## Where I read it, 2026-12-10
 
