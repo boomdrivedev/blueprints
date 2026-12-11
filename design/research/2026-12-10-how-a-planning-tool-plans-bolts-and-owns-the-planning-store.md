@@ -12,8 +12,10 @@ Each step says whether it is **built**, **decided** (an accepted
 decision or rule in Boom, with nothing built), **settled** in this talk,
 or **my proposal**. The last section says where each was read.
 
-A **proposal** is the bolts and units a planning run puts to you, as
-crew's proposals are today. Boom's earlier claims call it a bolt plan.
+The **plan** is the bolts and units as they stand. A **proposal** is a
+suggested change to the plan, as crew's `plan.rec` and `proposals.rec`
+split them (settled). Boom's earlier claims say "bolt plan" for a
+proposal.
 
 ## Where planning is today
 
@@ -213,10 +215,17 @@ and ends with one proposal, which Rollway checks and keeps.
 
 A proposal covers one or more repositories, and each bolt belongs to
 one repository (settled). One claim that stops holding in eleven
-repositories gives one proposal with a bolt in each. A repository is in
-at most one waiting proposal: what changes there meanwhile goes into
-the run after your answer. My proposal, which mirrors the rule you
-accepted for an intent's elaborations.
+repositories gives one proposal with a bolt in each. What happens to
+new work for a repository that a waiting proposal already holds is
+open: see what you decide in this talk.
+
+**How crew does it today (built).** Several proposals can wait at
+once. A waiting proposal changes in two ways: you clear a new unit on
+its card to leave it out, or the planner writes it again on your note,
+and the new version replaces the old one on the same card. At your yes,
+crew applies every command you kept in one commit, or none when one of
+them no longer applies to the plan as it stands; the planner then
+writes the proposal again.
 
 **Shown.** One sheet, a section for each repository, its bolts by name
 with their units under each, as you described:
@@ -467,16 +476,15 @@ stages are the drive's to set.
 
 ## What you decide in this talk
 
-1. **Two proposals for one repository.** While a proposal that holds
-   flume's bolts waits on you, a new claim makes flume due again. My
-   proposal: no second proposal for flume; the new work goes into the
-   run after your answer, and a repository that the waiting proposal
-   leaves out can get a proposal at once.
-2. **The words.** My proposal: "the plan" is the bolts and units as
-   they stand, and "a proposal" is a suggested change to the plan, as
-   crew's `plan.rec` and `proposals.rec` already split them. "Bolt plan"
-   goes, since it names a proposal.
-3. **One planner for each drive,** crew or Rollway.
+1. **New work for a repository that a waiting proposal holds.** While a
+   proposal with flume's bolts waits on you, a new claim makes flume
+   due again. My proposal: the new work joins that waiting proposal,
+   marked as added, and your changes so far stay. No second proposal
+   holds flume, and a repository that no waiting proposal holds gets a
+   proposal of its own. This is how an intent's elaboration takes
+   material that arrives while it waits, by the rule you accepted, and
+   how crew's planner already replaces a waiting proposal.
+2. **One planner for each drive,** crew or Rollway.
 
 ## What the talk settled
 
@@ -490,16 +498,19 @@ stages are the drive's to set.
 | flume never names a bolt; bolts and units are Rollway's. | The person, 2026-12-10: "we definately need to not have flume driving the bolt/unit concepts" |
 | A proposal covers one or more repositories, and each bolt belongs to one repository. | The person, 2026-12-10: "If one claim touches 11 repositories, that could be 11 bolts, each bolt a repository, but one proposal", and "I think we might as well keep a bolt per repo and then a plan can cover multiple repositories." |
 | Your yes on a proposal is recorded and signed in Rollway, and Rollway links to Boom. | The person, 2026-12-10, of the yes recorded in Rollway: "yes. but rollway links to boom" |
+| "The plan" is the bolts and units as they stand; "a proposal" is a suggested change to the plan; "bolt plan" goes. | The person, 2026-12-10: "agree on plan/proposal" |
 | Each start of an apply is timber's: timber's store records it, whether the cloud or timber's command line starts it. | The person, 2026-12-10: "There's no reason the cloud event couldn't trigger an event that gets stored. Storing that event could just as easily be done ad hoc from a CLI as it could from a cloud implementation so that needs to move out of planning and into Timber's domain." |
 
 ## What is proposed in Boom
 
-One narrative, `rollway-the-familys-planning-tool@8e06ec72bf58`, holds
-the design of this page and includes seventeen claims. They wait on
+One narrative, `rollway-the-familys-planning-tool@29377dec3b3b`, holds
+the design of this page and includes nineteen claims. They wait on
 your accept, and none binds work until you accept it.
 
 | Claim | What it says |
 |---|---|
+| `plan@727acd0c298d` | the term: the bolts and units of a drive as they stand |
+| `proposal@fdb25abae74b` | the term: a suggested change to the plan; it replaces "bolt plan" |
 | `rollway-is-the-familys-planning-tool-and-keeps-the-plan-alone@211f50dab630` | Rollway is the planning tool, with its own store; it keeps the plan alone |
 | `timber-records-each-apply-start-in-its-own-store@3d50b703c8cc` | each start of an apply is an event of timber's store, by timber's rule |
 | `rollway-runs-on-hosts-and-in-the-cloud-and-never-in-ci@bb88ee88c4a0` | a command line on each host, its store's copy and the page's rules in the cloud, no CI |
