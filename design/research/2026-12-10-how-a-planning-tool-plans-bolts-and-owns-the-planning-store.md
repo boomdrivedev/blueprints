@@ -215,9 +215,10 @@ and ends with one proposal, which Rollway checks and keeps.
 
 A proposal covers one or more repositories, and each bolt belongs to
 one repository (settled). One claim that stops holding in eleven
-repositories gives one proposal with a bolt in each. What happens to
-new work for a repository that a waiting proposal already holds is
-open: see what you decide in this talk.
+repositories gives one proposal with a bolt in each. A repository is in
+at most one waiting proposal. New work for it joins that proposal,
+marked as added, and your changes so far stay; a repository that no
+waiting proposal holds gets a proposal of its own (settled).
 
 **How crew does it today (built).** Several proposals can wait at
 once. A waiting proposal changes in two ways: you clear a new unit on
@@ -476,15 +477,7 @@ stages are the drive's to set.
 
 ## What you decide in this talk
 
-1. **New work for a repository that a waiting proposal holds.** While a
-   proposal with flume's bolts waits on you, a new claim makes flume
-   due again. My proposal: the new work joins that waiting proposal,
-   marked as added, and your changes so far stay. No second proposal
-   holds flume, and a repository that no waiting proposal holds gets a
-   proposal of its own. This is how an intent's elaboration takes
-   material that arrives while it waits, by the rule you accepted, and
-   how crew's planner already replaces a waiting proposal.
-2. **One planner for each drive,** crew or Rollway.
+1. **One planner for each drive,** crew or Rollway.
 
 ## What the talk settled
 
@@ -499,11 +492,12 @@ stages are the drive's to set.
 | A proposal covers one or more repositories, and each bolt belongs to one repository. | The person, 2026-12-10: "If one claim touches 11 repositories, that could be 11 bolts, each bolt a repository, but one proposal", and "I think we might as well keep a bolt per repo and then a plan can cover multiple repositories." |
 | Your yes on a proposal is recorded and signed in Rollway, and Rollway links to Boom. | The person, 2026-12-10, of the yes recorded in Rollway: "yes. but rollway links to boom" |
 | "The plan" is the bolts and units as they stand; "a proposal" is a suggested change to the plan; "bolt plan" goes. | The person, 2026-12-10: "agree on plan/proposal" |
+| New work for a repository that a waiting proposal holds joins that proposal, and the member's changes stay. | The person, 2026-12-10, asked whether new work joins the waiting proposal: "approve" |
 | Each start of an apply is timber's: timber's store records it, whether the cloud or timber's command line starts it. | The person, 2026-12-10: "There's no reason the cloud event couldn't trigger an event that gets stored. Storing that event could just as easily be done ad hoc from a CLI as it could from a cloud implementation so that needs to move out of planning and into Timber's domain." |
 
 ## What is proposed in Boom
 
-One narrative, `rollway-the-familys-planning-tool@29377dec3b3b`, holds
+One narrative, `rollway-the-familys-planning-tool@3a151fcc3bf6`, holds
 the design of this page and includes nineteen claims. They wait on
 your accept, and none binds work until you accept it.
 
@@ -517,7 +511,7 @@ your accept, and none binds work until you accept it.
 | `flume-never-names-a-bolt@a9ad73ec942e` | flume runs a unit from the branch Rollway names; the page draws bolts from Rollway |
 | `a-proposal-covers-one-or-more-repositories-and-each-bolt-belongs-to-one@f90a005137c9` | one proposal across repositories, a bolt in each |
 | `planning-plans-each-repository-from-what-does-not-hold-there@5925a027fe52` | new version: a planning run takes each repository that is due |
-| `a-repository-is-in-at-most-one-waiting-proposal@50b9192a57ab` | my recommendation, which waits on you |
+| `a-repository-is-in-at-most-one-waiting-proposal@f536db58d647` | new work for a repository joins the proposal that waits for it |
 | `a-proposal-shows-each-repositorys-bolts-and-each-unit-opens-to-its-sources@8c94286cab1f` | the sheet, each change, and each unit's way back to Boom and the elaboration |
 | `a-proposals-yes-is-signed-in-rollway-and-rollway-links-to-boom@f90647c2bdc1` | your yes is Rollway's, signed; each link goes from Rollway to Boom |
 | `every-change-comes-from-an-approved-plan@ec66a7606065` | new version: a change comes from a unit you approved in Rollway |
