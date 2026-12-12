@@ -827,15 +827,10 @@ batch in Boom's entry 4593: 26 versions.
    the promotion chain, in four claims, and Boom's records are its
    store, in two.
 
-timber.dev's home page waits for your accept, as a narrative of timber's alone,
-with the mockup's screenshots kept in Boom:
+You accepted timber.dev's home page in Boom's entry 4604, as a
+narrative of timber's alone with the mockup's screenshots kept in Boom:
 `timber-dev-says-what-timber-solves-for-a-teams-lead@7f9334c2e46b`,
-which includes
-`timber-dev-speaks-to-the-lead-who-answers-for-every-release@9bd8eb6074fa`.
-
-```console
-$ boom accept timber-dev-says-what-timber-solves-for-a-teams-lead@7f9334c2e46b
-```
+with `timber-dev-speaks-to-the-lead-who-answers-for-every-release@9bd8eb6074fa`.
 
 Three proposals of other sessions predate the signing design that you
 accepted on 2026-12-12, and differ from it. They are Boom's own key events
