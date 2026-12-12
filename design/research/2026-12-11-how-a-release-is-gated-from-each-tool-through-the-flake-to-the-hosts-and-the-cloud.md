@@ -819,6 +819,16 @@ You agreed on 2026-12-12: "yes. i agree to this". Two batches wait.
 $ boom accept timber-is-the-root-of-signing@75a3b4cda6c1 --cause ledger@bd1e88a8e3d3
 ```
 
+timber.dev's home page waits too, as a narrative of timber's alone,
+with the mockup's screenshots kept in Boom:
+`timber-dev-says-what-timber-solves-for-a-teams-lead@7f9334c2e46b`,
+which includes
+`timber-dev-speaks-to-the-lead-who-answers-for-every-release@9bd8eb6074fa`.
+
+```console
+$ boom accept timber-dev-says-what-timber-solves-for-a-teams-lead@7f9334c2e46b
+```
+
 Three proposals of other sessions predate the signing design that you
 accepted on 2026-12-12, and differ from it. They are Boom's own key events
 (`a-keys-add-and-removal-are-events-of-version-2-of-booms-store`), a
