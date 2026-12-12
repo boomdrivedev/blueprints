@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 820" width="1240" height="820" role="img" aria-label="A ledger in each way timber runs">
-<title>A ledger in each way timber runs</title><style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 800" width="1240" height="800" role="img" aria-label="timber in each way it runs">
+<title>timber in each way it runs</title><style>
 .bg{fill:#ffffff}
 .ink{fill:#17202c}.mut{fill:#5a6677}.line{stroke:#d6dce5}.faint{stroke:#e8ecf2}
 .lane-g{stroke:#d6dce5;stroke-width:1}
@@ -46,129 +46,141 @@
 }
 </style>
 <defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#98a3b4"/></marker></defs>
-<rect class="bg" width="1240" height="820"/>
+<rect class="bg" width="1240" height="800"/>
 <text class="h-name" x="350.0" y="52" text-anchor="middle">No cloud</text>
 <text class="h-where" x="350.0" y="72" text-anchor="middle">one host, timber init</text>
 <text class="h-name" x="700.0" y="52" text-anchor="middle">timber alone</text>
-<text class="h-where" x="700.0" y="72" text-anchor="middle">app.timber.dev, a timber plan</text>
+<text class="h-where" x="700.0" y="72" text-anchor="middle">a timber account, tools on a host</text>
 <text class="h-name" x="1050.0" y="52" text-anchor="middle">Boomdrive</text>
-<text class="h-where" x="1050.0" y="72" text-anchor="middle">app.boomdrive.dev, a Boomdrive plan</text>
-<line class="lane-g" x1="525" y1="36" x2="525" y2="750"/>
-<line class="lane-g" x1="875" y1="36" x2="875" y2="750"/>
-<text class="lab" x="40" y="178">SIGNS</text>
-<line class="faint" x1="40" y1="128" x2="1210" y2="128"/>
-<text class="lab" x="40" y="318">LEDGER</text>
-<line class="faint" x1="40" y1="268" x2="1210" y2="268"/>
-<text class="lab" x="40" y="498">OTHER TOOLS</text>
-<line class="faint" x1="40" y1="448" x2="1210" y2="448"/>
-<text class="lab" x="40" y="688">CONSOLE</text>
-<line class="faint" x1="40" y1="638" x2="1210" y2="638"/>
-<g class="c-timber"><rect class="chip" x="230" y="150" width="240" height="52" rx="9"/>
-<text class="ev" x="350.0" y="173.0" text-anchor="middle">local trust domain</text>
-<text class="st stc" x="350.0" y="189.0" text-anchor="middle">security key</text>
+<text class="h-where" x="1050.0" y="72" text-anchor="middle">a Boomdrive account, its drives</text>
+<line class="lane-g" x1="525" y1="36" x2="525" y2="730"/>
+<line class="lane-g" x1="875" y1="36" x2="875" y2="730"/>
+<text class="lab" x="40" y="158">KEYS</text>
+<line class="faint" x1="40" y1="106" x2="1210" y2="106"/>
+<text class="lab" x="40" y="293">LEDGER</text>
+<line class="faint" x1="40" y1="241" x2="1210" y2="241"/>
+<text class="lab" x="40" y="483">STORES</text>
+<line class="faint" x1="40" y1="431" x2="1210" y2="431"/>
+<text class="lab" x="40" y="658">CONSOLE</text>
+<line class="faint" x1="40" y1="606" x2="1210" y2="606"/>
+<g class="c-person"><rect class="chip" x="230" y="130" width="240" height="52" rx="9"/>
+<text class="ev" x="350.0" y="153.0" text-anchor="middle">security key</text>
+<text class="st stc" x="350.0" y="169.0" text-anchor="middle">the owner, local domain</text>
 </g>
-<g class="c-cloud"><rect class="chip" x="580" y="150" width="240" height="52" rx="9"/>
-<text class="ev" x="700.0" y="173.0" text-anchor="middle">the account</text>
-<text class="st stc" x="700.0" y="189.0" text-anchor="middle">passkey or security key</text>
+<g class="c-person"><rect class="chip todo" x="560" y="130" width="280" height="52" rx="9"/>
+<text class="ev" x="700.0" y="153.0" text-anchor="middle">security key · passkey</text>
+<text class="st stc" x="700.0" y="169.0" text-anchor="middle">persons; machines: ssh, kms</text>
 </g>
-<g class="c-cloud"><rect class="chip" x="930" y="150" width="240" height="52" rx="9"/>
-<text class="ev" x="1050.0" y="173.0" text-anchor="middle">the account</text>
-<text class="st stc" x="1050.0" y="189.0" text-anchor="middle">passkey or security key</text>
+<g class="c-person"><rect class="chip todo" x="910" y="130" width="280" height="52" rx="9"/>
+<text class="ev" x="1050.0" y="153.0" text-anchor="middle">security key · passkey</text>
+<text class="st stc" x="1050.0" y="169.0" text-anchor="middle">persons; machines: ssh, kms</text>
 </g>
-<g class="c-timber"><rect class="chip" x="250" y="310" width="200" height="52" rx="9"/>
-<text class="ev" x="350.0" y="333.0" text-anchor="middle">ledger local</text>
-<text class="st stc" x="350.0" y="349.0" text-anchor="middle">on the host</text>
+<g class="c-timber"><rect class="chip todo" x="250" y="295" width="200" height="52" rx="9"/>
+<text class="ev" x="350.0" y="318.0" text-anchor="middle">ledger local</text>
+<text class="st stc" x="350.0" y="334.0" text-anchor="middle">keys + heads, on the host</text>
 </g>
-<rect class="card-none" x="550" y="282" width="300" height="128" rx="10"/>
-<g class="c-timber"><rect class="chip todo" x="600" y="290" width="200" height="44" rx="9"/>
-<text class="ev" x="700.0" y="309.0" text-anchor="middle">ledger L</text>
-<text class="st stc" x="700.0" y="325.0" text-anchor="middle">in the cloud</text>
+<rect class="card-none" x="550" y="255" width="300" height="138" rx="10"/>
+<g class="c-timber"><rect class="chip todo" x="590" y="265" width="220" height="46" rx="9"/>
+<text class="ev" x="700.0" y="285.0" text-anchor="middle">ledger of the account</text>
+<text class="st stc" x="700.0" y="301.0" text-anchor="middle">keys + heads, in the cloud</text>
 </g>
-<g class="c-timber"><rect class="chip todo" x="570" y="362" width="120" height="36" rx="18"/>
-<text class="ev" x="630.0" y="384.0" text-anchor="middle">copy, host 1</text>
+<g class="c-timber"><rect class="chip todo" x="630" y="341" width="140" height="36" rx="18"/>
+<text class="ev" x="700.0" y="363.0" text-anchor="middle">copy on the host</text>
 </g>
-<g class="c-timber"><rect class="chip todo" x="710" y="362" width="120" height="36" rx="18"/>
-<text class="ev" x="770.0" y="384.0" text-anchor="middle">copy, host 2</text>
+<path class="wire" d="M700,312 L700,339" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<rect class="card-none" x="900" y="255" width="300" height="138" rx="10"/>
+<g class="c-timber"><rect class="chip todo" x="940" y="265" width="220" height="46" rx="9"/>
+<text class="ev" x="1050.0" y="285.0" text-anchor="middle">ledger of the account</text>
+<text class="st stc" x="1050.0" y="301.0" text-anchor="middle">keys + heads, in the cloud</text>
 </g>
-<path class="wire" d="M660,334 L630,360" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)" marker-start="url(#ah)"/>
-<path class="wire" d="M740,334 L770,360" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)" marker-start="url(#ah)"/>
-<g class="c-host"><rect class="chip" x="910" y="310" width="120" height="52" rx="9"/>
-<text class="ev" x="970.0" y="333.0" text-anchor="middle">drive D</text>
-<text class="st stc" x="970.0" y="349.0" text-anchor="middle">Boomdrive</text>
+<g class="c-timber"><rect class="chip todo" x="920" y="341" width="120" height="36" rx="18"/>
+<text class="ev" x="980.0" y="363.0" text-anchor="middle">copy, host 1</text>
 </g>
-<g class="c-timber"><rect class="chip todo" x="1070" y="310" width="120" height="52" rx="9"/>
-<text class="ev" x="1130.0" y="333.0" text-anchor="middle">ledger L</text>
-<text class="st stc" x="1130.0" y="349.0" text-anchor="middle">timber</text>
+<g class="c-timber"><rect class="chip todo" x="1060" y="341" width="120" height="36" rx="18"/>
+<text class="ev" x="1120.0" y="363.0" text-anchor="middle">copy, host 2</text>
 </g>
-<path class="wire" d="M1030,336 L1068,336" stroke="#98a3b4" stroke-dasharray="5 4" opacity="0.9" marker-end="url(#ah)"/>
-<text class="tc" x="1050" y="302" text-anchor="middle">binds one</text>
-<path class="wire" d="M350.0,202 L350.0,308" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)"/>
-<text class="tc" x="360.0" y="259.0">key events, with proof</text>
-<path class="wire" d="M700.0,202 L700.0,280" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)"/>
-<path class="wire" d="M1050.0,202 L1130,308" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)"/>
-<g class="c-boom"><rect class="chip" x="200" y="470" width="145" height="38" rx="19"/>
-<text class="ev" x="272.5" y="493.0" text-anchor="middle">boom_local</text>
+<path class="wire" d="M1020,312 L985,339" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<path class="wire" d="M1080,312 L1115,339" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<path class="wire" d="M350.0,182 L350.0,293" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)"/>
+<text class="tc" x="358.0" y="241.5">key events</text>
+<path class="wire" d="M700.0,182 L700.0,263" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)"/>
+<path class="wire" d="M1050.0,182 L1050.0,263" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)"/>
+<g class="c-timber"><rect class="chip" x="192" y="455" width="104" height="36" rx="18"/>
+<text class="ev" x="244.0" y="477.0" text-anchor="middle">timber_local</text>
 </g>
-<g class="c-rollway"><rect class="chip" x="355" y="470" width="145" height="38" rx="19"/>
-<text class="ev" x="427.5" y="493.0" text-anchor="middle">rollway_local</text>
+<g class="c-boom"><rect class="chip" x="298" y="455" width="104" height="36" rx="18"/>
+<text class="ev" x="350.0" y="477.0" text-anchor="middle">boom_local</text>
 </g>
-<g class="c-flume"><rect class="chip" x="200" y="518" width="145" height="38" rx="19"/>
-<text class="ev" x="272.5" y="541.0" text-anchor="middle">flume_local</text>
+<g class="c-rollway"><rect class="chip" x="404" y="455" width="104" height="36" rx="18"/>
+<text class="ev" x="456.0" y="477.0" text-anchor="middle">rollway_local</text>
 </g>
-<g class="c-sluice"><rect class="chip" x="355" y="518" width="145" height="38" rx="19"/>
-<text class="ev" x="427.5" y="541.0" text-anchor="middle">sluice_local</text>
+<g class="c-flume"><rect class="chip" x="245" y="501" width="104" height="36" rx="18"/>
+<text class="ev" x="297.0" y="523.0" text-anchor="middle">flume_local</text>
 </g>
-<text class="tnone" x="350.0" y="582" text-anchor="middle">no sync</text>
-<path class="wire" d="M350.0,362 L350.0,466" stroke="#98a3b4" stroke-dasharray="5 4" opacity="0.9" marker-end="url(#ah)"/>
-<text class="tc" x="360.0" y="418.0">checks keys here</text>
-<g class="c-boom"><rect class="chip" x="550" y="470" width="145" height="38" rx="19"/>
-<text class="ev" x="622.5" y="493.0" text-anchor="middle">boom_local</text>
+<g class="c-sluice"><rect class="chip" x="351" y="501" width="104" height="36" rx="18"/>
+<text class="ev" x="403.0" y="523.0" text-anchor="middle">sluice_local</text>
 </g>
-<g class="c-rollway"><rect class="chip" x="705" y="470" width="145" height="38" rx="19"/>
-<text class="ev" x="777.5" y="493.0" text-anchor="middle">rollway_local</text>
+<text class="tnone" x="350.0" y="567" text-anchor="middle">no store syncs</text>
+<path class="wire" d="M328.0,451 L328.0,349" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)"/>
+<text class="tc" x="220" y="405.0">signed heads</text>
+<path class="wire" d="M372.0,349 L372.0,451" stroke="#98a3b4" stroke-dasharray="5 4" opacity="0.9" marker-end="url(#ah)"/>
+<text class="tc" x="380.0" y="404.0">checks keys</text>
+<g class="c-timber"><rect class="chip" x="542" y="455" width="104" height="36" rx="18"/>
+<text class="ev" x="594.0" y="477.0" text-anchor="middle">timber_D</text>
 </g>
-<g class="c-flume"><rect class="chip" x="550" y="518" width="145" height="38" rx="19"/>
-<text class="ev" x="622.5" y="541.0" text-anchor="middle">flume_local</text>
+<g class="c-boom"><rect class="chip" x="648" y="455" width="104" height="36" rx="18"/>
+<text class="ev" x="700.0" y="477.0" text-anchor="middle">boom_local</text>
 </g>
-<g class="c-sluice"><rect class="chip" x="705" y="518" width="145" height="38" rx="19"/>
-<text class="ev" x="777.5" y="541.0" text-anchor="middle">sluice_local</text>
+<g class="c-rollway"><rect class="chip" x="754" y="455" width="104" height="36" rx="18"/>
+<text class="ev" x="806.0" y="477.0" text-anchor="middle">rollway_local</text>
 </g>
-<text class="tnone" x="700.0" y="582" text-anchor="middle">no sync, on each host</text>
-<path class="wire" d="M700.0,398 L700.0,466" stroke="#98a3b4" stroke-dasharray="5 4" opacity="0.9" marker-end="url(#ah)"/>
-<g class="c-boom"><rect class="chip" x="900" y="470" width="145" height="38" rx="19"/>
-<text class="ev" x="972.5" y="493.0" text-anchor="middle">boom_D</text>
+<g class="c-flume"><rect class="chip" x="595" y="501" width="104" height="36" rx="18"/>
+<text class="ev" x="647.0" y="523.0" text-anchor="middle">flume_local</text>
 </g>
-<g class="c-rollway"><rect class="chip" x="1055" y="470" width="145" height="38" rx="19"/>
-<text class="ev" x="1127.5" y="493.0" text-anchor="middle">rollway_D</text>
+<g class="c-sluice"><rect class="chip" x="701" y="501" width="104" height="36" rx="18"/>
+<text class="ev" x="753.0" y="523.0" text-anchor="middle">sluice_local</text>
 </g>
-<g class="c-flume"><rect class="chip" x="900" y="518" width="145" height="38" rx="19"/>
-<text class="ev" x="972.5" y="541.0" text-anchor="middle">flume_D</text>
+<text class="tnone" x="700.0" y="567" text-anchor="middle">timber's store syncs; the rest stay</text>
+<path class="wire" d="M678.0,451 L678.0,379" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)"/>
+<path class="wire" d="M722.0,379 L722.0,451" stroke="#98a3b4" stroke-dasharray="5 4" opacity="0.9" marker-end="url(#ah)"/>
+<g class="c-timber"><rect class="chip" x="892" y="455" width="104" height="36" rx="18"/>
+<text class="ev" x="944.0" y="477.0" text-anchor="middle">timber_D</text>
 </g>
-<g class="c-sluice"><rect class="chip" x="1055" y="518" width="145" height="38" rx="19"/>
-<text class="ev" x="1127.5" y="541.0" text-anchor="middle">sluice_D</text>
+<g class="c-boom"><rect class="chip" x="998" y="455" width="104" height="36" rx="18"/>
+<text class="ev" x="1050.0" y="477.0" text-anchor="middle">boom_D</text>
 </g>
-<text class="tnone" x="1050.0" y="582" text-anchor="middle">each syncs with the drive</text>
-<path class="wire" d="M1130,362 L1050.0,466" stroke="#98a3b4" stroke-dasharray="5 4" opacity="0.9" marker-end="url(#ah)"/>
-<g class="c-person"><rect class="chip" x="230" y="660" width="240" height="52" rx="9"/>
-<text class="ev" x="350.0" y="683.0" text-anchor="middle">command line</text>
-<text class="st stc" x="350.0" y="699.0" text-anchor="middle">boom page on 127.0.0.1</text>
+<g class="c-rollway"><rect class="chip" x="1104" y="455" width="104" height="36" rx="18"/>
+<text class="ev" x="1156.0" y="477.0" text-anchor="middle">rollway_D</text>
 </g>
-<g class="c-timber"><rect class="chip todo" x="580" y="660" width="240" height="52" rx="9"/>
-<text class="ev" x="700.0" y="683.0" text-anchor="middle">app.timber.dev</text>
-<text class="st stc" x="700.0" y="699.0" text-anchor="middle">header: Add Boomdrive</text>
+<g class="c-flume"><rect class="chip" x="945" y="501" width="104" height="36" rx="18"/>
+<text class="ev" x="997.0" y="523.0" text-anchor="middle">flume_D</text>
 </g>
-<g class="c-host"><rect class="chip todo" x="900" y="660" width="150" height="52" rx="9"/>
-<text class="ev" x="975.0" y="683.0" text-anchor="middle">app.boomdrive.dev</text>
-<text class="st stc" x="975.0" y="699.0" text-anchor="middle">nav: timber ↗</text>
+<g class="c-sluice"><rect class="chip" x="1051" y="501" width="104" height="36" rx="18"/>
+<text class="ev" x="1103.0" y="523.0" text-anchor="middle">sluice_D</text>
 </g>
-<g class="c-timber"><rect class="chip todo" x="1065" y="660" width="140" height="52" rx="9"/>
-<text class="ev" x="1135.0" y="683.0" text-anchor="middle">app.timber.dev</text>
-<text class="st stc" x="1135.0" y="699.0" text-anchor="middle">Open Boomdrive ↗</text>
+<text class="tnone" x="1050.0" y="567" text-anchor="middle">each store syncs with its drive</text>
+<path class="wire" d="M1028.0,451 L1028.0,379" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)"/>
+<path class="wire" d="M1072.0,379 L1072.0,451" stroke="#98a3b4" stroke-dasharray="5 4" opacity="0.9" marker-end="url(#ah)"/>
+<g class="c-person"><rect class="chip" x="230" y="630" width="240" height="52" rx="9"/>
+<text class="ev" x="350.0" y="653.0" text-anchor="middle">command line</text>
+<text class="st stc" x="350.0" y="669.0" text-anchor="middle">boom page on 127.0.0.1</text>
 </g>
-<path class="wire" d="M1050,686 L1063,686" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)" marker-start="url(#ah)"/>
-<g class="c-timber"><rect class="chip" x="40" y="766" width="34" height="18" rx="5"/></g>
-<text class="tc" x="84" y="780">decided</text>
-<g class="c-timber"><rect class="chip todo" x="170" y="766" width="34" height="18" rx="5"/></g>
-<text class="tc" x="214" y="780">proposed</text>
-<text class="tc" x="310" y="780">- - -&gt;  checks or binds     ——&gt;  writes</text>
+<g class="c-timber"><rect class="chip todo" x="580" y="630" width="240" height="52" rx="9"/>
+<text class="ev" x="700.0" y="653.0" text-anchor="middle">app.timber.dev</text>
+<text class="st stc" x="700.0" y="669.0" text-anchor="middle">Keys · Releases · Add Boomdrive</text>
+</g>
+<g class="c-host"><rect class="chip" x="895" y="630" width="160" height="52" rx="9"/>
+<text class="ev" x="975.0" y="653.0" text-anchor="middle">app.boomdrive.dev</text>
+<text class="st stc" x="975.0" y="669.0" text-anchor="middle">Operation · rail · Inbox</text>
+</g>
+<g class="c-timber"><rect class="chip todo" x="1070" y="630" width="135" height="52" rx="9"/>
+<text class="ev" x="1137.5" y="653.0" text-anchor="middle">app.timber.dev</text>
+<text class="st stc" x="1137.5" y="669.0" text-anchor="middle">timber ↗</text>
+</g>
+<path class="wire" d="M1056,656 L1068,656" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<g class="c-timber"><rect class="chip" x="40" y="746" width="34" height="18" rx="5"/></g>
+<text class="tc" x="84" y="760">decided or built</text>
+<g class="c-timber"><rect class="chip todo" x="220" y="746" width="34" height="18" rx="5"/></g>
+<text class="tc" x="264" y="760">proposed</text>
+<text class="tc" x="370" y="760">——&gt; writes     - - -&gt; checks</text>
 </svg>
