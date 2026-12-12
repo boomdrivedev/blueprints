@@ -790,36 +790,34 @@ reaches a machine that you do not sit at. So the product is timber for
 keys, the witness and releases to every machine. The other tools run
 on each machine, and Boomdrive adds sync, places, agents and the inbox.
 
-### In Boom, waiting for your accept
+### Accepted in Boom, entry 4593
 
-You agreed on 2026-12-12: "yes. i agree to this". Two batches wait.
+You agreed on 2026-12-12: "yes. i agree to this", and accepted the
+batch in Boom's entry 4593: 26 versions.
 
-1. **The narrative** `timber-is-the-root-of-signing@75a3b4cda6c1`, with the figure above.
-   It includes 19 proposed versions and 11 accepted claims.
-   - **New, timber's:** the term `ledger@bd1e88a8e3d3`;
-     `each-account-has-one-ledger-of-its-keys-and-its-stores-heads@89231d1144ef`;
-     `each-store-writes-its-signed-head-into-the-ledger@c05191fb223a`;
-     `an-act-counts-for-good-once-its-head-is-in-the-ledger-before-any-revocation@efe950d61624`;
-     `timber-manages-every-key-of-every-principal@d525f9ee11b1`.
-   - **New, the cloud's:** `timbers-ledger-is-one-object-for-each-account@e1d3fca3981b`.
+1. **The narrative** `timber-is-the-root-of-signing@75a3b4cda6c1`, with
+   the figure above.
+   - **New, timber's:** the term `ledger`;
+     `each-account-has-one-ledger-of-its-keys-and-its-stores-heads`;
+     `each-store-writes-its-signed-head-into-the-ledger`;
+     `an-act-counts-for-good-once-its-head-is-in-the-ledger-before-any-revocation`;
+     `timber-manages-every-key-of-every-principal`.
+   - **New, the cloud's:** `timbers-ledger-is-one-object-for-each-account`.
    - **Superseded by them:** `each-drives-timber-store-holds-the-keys-that-sign-in-it`,
      `a-revocation-is-ordered-in-each-store-that-judges-a-signature` and
      `the-account-copies-each-key-event-into-each-drives-timber-store`.
-   - **Amended:** the consoles, in `timber-dev-is-a-way-into-the-same-cloud@189f6d8c5809`;
-     the profile, in `your-profile-is-a-page-of-its-own@899677c15216`; a passkey for
-     each address, in `a-members-signing-passkey-is-registered-in-each-accounts-key-log@2e16ecd4c463`;
-     the sync, in `a-store-syncs-with-its-object-while-host-toml-names-its-drive@8299919c06b5`;
+   - **Amended:** the consoles, with Proof, in
+     `timber-dev-is-a-way-into-the-same-cloud`; the profile, in
+     `your-profile-is-a-page-of-its-own`; a passkey for each address, in
+     `a-members-signing-passkey-is-registered-in-each-accounts-key-log`;
+     the sync, in `a-store-syncs-with-its-object-while-host-toml-names-its-drive`;
      and nine claims that checked keys in the drive's timber store, which
      now check them in the ledger.
-2. **The word**, by the cause `ledger@bd1e88a8e3d3`: timber's chain of promotions
-   is the promotion chain, in four claims, and Boom's records are its
+2. **The word**, by the cause `ledger`: timber's chain of promotions is
+   the promotion chain, in four claims, and Boom's records are its
    store, in two.
 
-```console
-$ boom accept timber-is-the-root-of-signing@75a3b4cda6c1 --cause ledger@bd1e88a8e3d3
-```
-
-timber.dev's home page waits too, as a narrative of timber's alone,
+timber.dev's home page waits for your accept, as a narrative of timber's alone,
 with the mockup's screenshots kept in Boom:
 `timber-dev-says-what-timber-solves-for-a-teams-lead@7f9334c2e46b`,
 which includes
