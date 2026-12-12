@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The book's keys</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0e1116}a:hover{color:#7d6110}
+kbd{font-family:'IBM Plex Mono',monospace;font-size:11.5px;line-height:18px;padding:0 6px;border:1px solid #c9c7bf;border-bottom-width:2px;border-radius:4px;background:#f7f6f2;color:#0e1116}
+</style>
+</helmet>
+<div style="min-height: 100vh; box-sizing: border-box; padding: 64px 24px; display: flex; justify-content: center; align-items: flex-start; background: #b9b7b0; color: #0e1116; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 22px">
+
+  <div role="dialog" aria-labelledby="keys-title" style="width: 100%; max-width: 920px; box-sizing: border-box; padding: 28px 32px 32px; border-radius: 12px; background: #f7f6f2; box-shadow: 0 20px 50px rgba(14,17,22,0.22); display: flex; flex-direction: column; gap: 24px">
+
+    <div style="display: flex; align-items: center; gap: 12px">
+      <h1 id="keys-title" style="margin: 0; flex: 1; font-family: 'Space Grotesk', sans-serif; font-size: 22px; line-height: 28px; font-weight: 700; letter-spacing: -0.015em">The book's keys</h1>
+      <span style="font-size: 12px; color: #5d6370; display: flex; gap: 6px; align-items: center"><kbd>?</kbd> or <kbd>Esc</kbd> closes</span>
+      <button type="button" aria-label="Close" style="width: 32px; height: 32px; border: 1px solid #c9c7bf; border-radius: 6px; background: #f7f6f2; display: grid; place-items: center"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3 L11 11 M11 3 L3 11" fill="none" stroke="#2f343d" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+    </div>
+
+    <section aria-labelledby="levels" style="display: flex; flex-direction: column; gap: 10px; padding: 16px 18px; border-radius: 8px; background: #f2f1ec">
+      <h2 id="levels" style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: #5d6370">ONE CURSOR, ONE TREE</h2>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px">
+        <sc-for list="{{ levels }}" as="l" hint-placeholder-count="7">
+          <span style="{{ l.style }}">{{ l.name }}</span><span aria-hidden="true" style="{{ l.arrow }}">›</span>
+        </sc-for>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 19px; color: #2f343d">The cursor sits on one thing at one level. <kbd>→</kbd> steps into it, <kbd>←</kbd> steps back out to its parent and lands on it, and <kbd>↑</kbd> <kbd>↓</kbd> move among its siblings. The breadcrumb above the page always shows where the cursor is.</p>
+    </section>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px 40px">
+      <sc-for list="{{ groups }}" as="g" hint-placeholder-count="4">
+        <section style="display: flex; flex-direction: column; gap: 2px">
+          <h2 style="margin: 0 0 6px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: #5d6370">{{ g.title }}</h2>
+          <sc-for list="{{ g.rows }}" as="r" hint-placeholder-count="4">
+            <div style="display: flex; align-items: center; gap: 12px; padding: 7px 0; border-top: 1px solid #dedbd2">
+              <span style="flex: 1; font-size: 13.5px; line-height: 20px">{{ r.does }}</span>
+              <span style="flex: none; display: flex; gap: 4px; align-items: center; font-size: 12px; color: #5d6370">
+                <kbd>{{ r.k1 }}</kbd>
+                <sc-if value="{{ r.hasK2 }}" hint-placeholder-val="{{ false }}"><kbd>{{ r.k2 }}</kbd></sc-if>
+                <sc-if value="{{ r.hasAlt }}" hint-placeholder-val="{{ false }}"><span>or</span><kbd>{{ r.alt }}</kbd></sc-if>
+              </span>
+            </div>
+          </sc-for>
+        </section>
+      </sc-for>
+    </div>
+
+    <p style="margin: 0; font-size: 12px; line-height: 17px; color: #5d6370">Keys act only when the cursor is not in a text field. In a note, <kbd>Esc</kbd> leaves the field and <kbd>⌘↵</kbd> saves it.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var chip = "padding: 4px 9px; border-radius: 6px; font-size: 12.5px; ";
+    function lv(name, here) {
+      return { name: name, style: chip + (here ? "border: 1px solid #7d6110; background: #f0e7cc; font-weight: 600" : "border: 1px solid #c9c7bf; background: #f7f6f2"), arrow: name === "Claim or note" ? "display: none" : "color: #5d6370" };
+    }
+    function r(does, k1, k2, alt) {
+      return { does: does, k1: k1, k2: k2 || "", hasK2: !!k2, alt: alt || "", hasAlt: !!alt };
+    }
+    return {
+      levels: [lv("Book", false), lv("Part", false), lv("Chapter", false), lv("Context", false), lv("Narrative", false), lv("Paragraph", true), lv("Claim or note", false)],
+      groups: [
+        { title: "MOVE", rows: [
+          r("Previous / next sibling", "↑", "↓", "k j"),
+          r("Step in", "→", "", "l"),
+          r("Step out to the parent", "←", "", "h"),
+          r("First / last at this level", "g g", "G", "")
+        ] },
+        { title: "THROUGH THE BOOK", rows: [
+          r("Previous / next narrative, in book order", "[", "]", ""),
+          r("Previous / next chapter", "{", "}", ""),
+          r("Cursor to the contents", "g t", "", ""),
+          r("Back to where you were", "⌃O", "", "")
+        ] },
+        { title: "FIND AND GO", rows: [
+          r("Search the book", "/", "", "s"),
+          r("Jump to any claim, chapter or narrative", "⌘K", "", ""),
+          r("Go to the Board", "g b", "", ""),
+          r("Go to Part I, the whole system", "g w", "", "")
+        ] },
+        { title: "READ AND NOTE", rows: [
+          r("Paragraphs / Notes / Versions", "1", "2", "3"),
+          r("Write a note on this paragraph", "n", "", ""),
+          r("Next note waiting on you", "N", "", ""),
+          r("Send your notes", "⌘↵", "", "")
+        ] }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

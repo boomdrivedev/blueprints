@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The design book: sluice's chapter</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0e1116}a:hover{color:#7d6110}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #f7f6f2; color: #0e1116; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 22px">
+
+<header style="min-height: 46px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 0 16px; border-bottom: 1px solid #dedbd2; background: #f7f6f2">
+  <svg width="22" height="22" viewBox="0 0 22 22" role="img" aria-label="Boomdrive"><rect x="1" y="1" width="20" height="20" rx="5" fill="#0e1116"></rect><path d="M6 15 L11 6 L16 15" fill="none" stroke="#f7f6f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+  <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 15px; letter-spacing: -0.015em">boomdrive</span>
+  <nav aria-label="Drive" style="display: flex; gap: 4px">
+    <a href="#" style="padding: 6px 10px; border-radius: 6px; color: #2f343d; text-decoration: none; font-size: 13.5px">Board</a>
+    <a href="Main.dc.html" aria-current="page" style="padding: 6px 10px; border-radius: 6px; background: #e9e7e0; color: #0e1116; text-decoration: none; font-size: 13.5px; font-weight: 600">Book</a>
+  </nav>
+  <span style="flex: 1"></span>
+  <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">Boom's log at entry 4414</span>
+  <button type="button" style="height: 30px; padding: 0 10px; border: 1px solid #c9c7bf; border-radius: 999px; background: #f7f6f2; font: inherit; font-size: 12px; color: #2f343d">MadSwan</button>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+
+  <nav aria-label="The book's contents" style="flex: 1 1 280px; box-sizing: border-box; padding: 20px 16px 32px; border-right: 1px solid #dedbd2; background: #f2f1ec; display: flex; flex-direction: column; gap: 6px">
+    <label for="book-search-2" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: #5d6370">SEARCH THE BOOK</label>
+    <input id="book-search-2" type="search" placeholder="Words of a claim, or its name" style="height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #c9c7bf; border-radius: 6px; background: #f7f6f2; font: inherit; font-size: 13.5px; color: #0e1116">
+    <div style="margin-top: 18px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: #5d6370">PART I</div>
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; text-decoration: none; color: #0e1116">
+      <span style="flex: 1; font-size: 13.5px">The whole system</span>
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">132</span>
+    </a>
+    <div style="margin-top: 18px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: #5d6370">PART II · REPOSITORIES</div>
+    <sc-for list="{{ before }}" as="ch" hint-placeholder-count="2">
+      <a href="#" style="display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; text-decoration: none; color: #0e1116">
+        <span style="flex: 1; font-size: 13.5px">{{ ch.name }}</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">{{ ch.count }}</span>
+      </a>
+    </sc-for>
+    <a href="#" aria-current="page" style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; background: #f0e7cc; text-decoration: none; color: #0e1116">
+      <span style="flex: 1; font-weight: 600; font-size: 13.5px">sluice</span>
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #2f343d">285</span>
+    </a>
+    <div style="display: flex; flex-direction: column; gap: 2px; margin: 2px 0 4px 14px; padding-left: 10px; border-left: 2px solid #c9c7bf">
+      <a href="#ctx-host" style="display: flex; gap: 8px; padding: 5px 8px; border-radius: 6px; text-decoration: none; color: #0e1116; font-size: 13px"><span style="flex: 1">sluice-host-process</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">17</span></a>
+      <a href="#ctx-forge" style="display: flex; gap: 8px; padding: 5px 8px; border-radius: 6px; text-decoration: none; color: #0e1116; font-size: 13px"><span style="flex: 1">sluice-forge</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">1</span></a>
+      <a href="#ctx-plugins" style="display: flex; gap: 8px; padding: 5px 8px; border-radius: 6px; text-decoration: none; color: #0e1116; font-size: 13px"><span style="flex: 1">sluice-plugins</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">1</span></a>
+    </div>
+    <sc-for list="{{ after }}" as="ch" hint-placeholder-count="8">
+      <a href="#" style="display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; text-decoration: none; color: #0e1116">
+        <span style="flex: 1; font-size: 13.5px">{{ ch.name }}</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">{{ ch.count }}</span>
+      </a>
+    </sc-for>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 120px">
+    <div style="max-width: 72rem; display: flex; flex-direction: column; gap: 28px">
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: #5d6370">PART II · REPOSITORY</div>
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; line-height: 32px; font-weight: 700; letter-spacing: -0.015em">sluice</h1>
+        <p style="margin: 0; max-width: 45rem; color: #2f343d">The claims that bind sluice, with a section for each of its contexts. A context owns a set of sluice's files, and its claims bind only those files.</p>
+      </div>
+
+      <div role="group" aria-label="Show" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <button type="button" aria-pressed="true" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #0e1116; background: #0e1116; color: #f7f6f2; font: inherit; font-size: 13px">All <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px">285</span></button>
+        <button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #c9c7bf; background: #f7f6f2; color: #2f343d; font: inherit; font-size: 13px">Narratives <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px">2</span></button>
+        <button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #c9c7bf; background: #f7f6f2; color: #2f343d; font: inherit; font-size: 13px">Contexts <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px">3</span></button>
+        <button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #c9c7bf; background: #f7f6f2; color: #2f343d; font: inherit; font-size: 13px">Rules <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px">188</span></button>
+        <button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #c9c7bf; background: #f7f6f2; color: #2f343d; font: inherit; font-size: 13px">Decisions <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px">48</span></button>
+        <button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border-radius: 999px; border: 1px solid #c9c7bf; background: #f7f6f2; color: #2f343d; font: inherit; font-size: 13px">Terms <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px">27</span></button>
+        <span style="width: 1px; height: 24px; background: #c9c7bf; margin: 0 4px"></span>
+        <button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 1px solid #c9c7bf; border-radius: 999px; background: #f6ead2; color: #8a5a00; font: inherit; font-size: 13px">In no narrative <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px">53</span></button>
+        <button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 1px solid #c9c7bf; border-radius: 999px; background: #f7f6f2; color: #2f343d; font: inherit; font-size: 13px">With notes <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px">0</span></button>
+        <button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 1px solid #c9c7bf; border-radius: 999px; background: #f7f6f2; color: #2f343d; font: inherit; font-size: 13px">Waiting on you <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px">0</span></button>
+      </div>
+
+      <section aria-labelledby="h-narr" style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: baseline; gap: 10px">
+          <h2 id="h-narr" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 24px; font-weight: 700">Narratives</h2>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">2</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px">
+          <a href="Reading.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid #dedbd2; border-radius: 8px; background: #f7f6f2; text-decoration: none; color: #0e1116">
+            <span style="font-weight: 600; font-size: 14px; line-height: 20px">sluice, the merge queue: what must hold of it, the contracts of its seams, and its profiles</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 16px; color: #5d6370">sluices-merge-queue</span>
+            <span style="font-size: 12px; line-height: 17px; color: #2f343d">Includes 186 claims</span>
+          </a>
+          <a href="Reading.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid #dedbd2; border-radius: 8px; background: #f7f6f2; text-decoration: none; color: #0e1116">
+            <span style="font-weight: 600; font-size: 14px; line-height: 20px">sluice's store: who writes it, who reads it, and each event of its schema</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 16px; color: #5d6370">sluices-store-and-its-events</span>
+            <span style="font-size: 12px; line-height: 17px; color: #2f343d">Includes 28 claims</span>
+          </a>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-ctx" style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: baseline; gap: 10px">
+          <h2 id="h-ctx" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 24px; font-weight: 700">Contexts</h2>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">3 · each owns some of sluice's files</span>
+        </div>
+
+        <div id="ctx-host" style="border: 1px solid #c9c7bf; border-radius: 8px; background: #f7f6f2; overflow: hidden">
+          <div style="display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; background: #f2f1ec; border-bottom: 1px solid #dedbd2">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; line-height: 14px; padding: 2px 8px; border-radius: 999px; border: 1px solid #c9c7bf; color: #2f343d">CONTEXT</span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 500">sluice-host-process</span>
+              <span style="flex: 1"></span>
+              <span style="font-size: 12px; color: #2f343d">4 rules · 13 decisions</span>
+            </div>
+            <p style="margin: 0; font-size: 14px; line-height: 21px"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 13px">sluice host</code>, the one process of sluice on a host: it moves the queues, holds the limit of the host on checks, and owns its workers.</p>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; padding: 2px 8px; border-radius: 4px; background: #e9e7e0; color: #2f343d">crates/sluice/src/host_process/**</span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; padding: 2px 8px; border-radius: 4px; background: #e9e7e0; color: #2f343d">crates/sluice/src/hand_over.rs</span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; padding: 2px 8px; border-radius: 4px; background: #e9e7e0; color: #2f343d">crates/sluice/src/host_count.rs</span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; padding: 2px 8px; border-radius: 4px; background: #e9e7e0; color: #2f343d">crates/sluice/src/host_settings.rs</span>
+            </div>
+          </div>
+          <sc-for list="{{ hostClaims }}" as="c" hint-placeholder-count="7">
+            <a href="Reading.dc.html" style="display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: flex-start; padding: 12px 18px; border-top: 1px solid #dedbd2; text-decoration: none; color: #0e1116">
+              <span style="flex: none; width: 76px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; line-height: 21px; color: #5d6370">{{ c.kind }}</span>
+              <span style="flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+                <span style="font-size: 14px; line-height: 21px">{{ c.statement }}</span>
+                <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 16px; color: #5d6370; overflow-wrap: anywhere">{{ c.name }}</span>
+              </span>
+              <span style="{{ c.tagStyle }}">{{ c.tag }}</span>
+            </a>
+          </sc-for>
+          <a href="#" style="display: block; font-size: 13.5px; padding: 10px 18px; border-top: 1px solid #dedbd2">Show all 17 claims of sluice-host-process</a>
+        </div>
+
+        <div id="ctx-forge" style="display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border: 1px solid #dedbd2; border-radius: 8px; background: #f7f6f2">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; line-height: 14px; padding: 2px 8px; border-radius: 999px; border: 1px solid #c9c7bf; color: #2f343d">CONTEXT</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 500">sluice-forge</span>
+            <span style="flex: 1"></span>
+            <a href="#" style="font-size: 13px">Show its 1 claim</a>
+          </div>
+          <p style="margin: 0; font-size: 14px; line-height: 21px">The forge: what sluice reads from GitHub and writes to it, as its own GitHub App.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; padding: 2px 8px; border-radius: 4px; background: #e9e7e0; color: #2f343d">crates/sluice-forge/**</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; padding: 2px 8px; border-radius: 4px; background: #e9e7e0; color: #2f343d">crates/sluice-forge-fake/**</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; padding: 2px 8px; border-radius: 4px; background: #e9e7e0; color: #2f343d">crates/sluice/src/identity.rs</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; padding: 2px 8px; border-radius: 4px; background: #e9e7e0; color: #2f343d">crates/sluice/src/profiles/github/**</span>
+          </div>
+        </div>
+
+        <div id="ctx-plugins" style="display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border: 1px solid #dedbd2; border-radius: 8px; background: #f7f6f2">
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; line-height: 14px; padding: 2px 8px; border-radius: 999px; border: 1px solid #c9c7bf; color: #2f343d">CONTEXT</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 13px; font-weight: 500">sluice-plugins</span>
+            <span style="flex: 1"></span>
+            <a href="#" style="font-size: 13px">Show its 1 claim</a>
+          </div>
+          <p style="margin: 0; font-size: 14px; line-height: 21px">The plugins of sluice for Claude Code and for herdr, each one a client of <code style="font-family: 'IBM Plex Mono', monospace; font-size: 13px">sluice host</code>.</p>
+          <div style="display: flex; flex-wrap: wrap; gap: 6px">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; padding: 2px 8px; border-radius: 4px; background: #e9e7e0; color: #2f343d">.claude-plugin/**</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; padding: 2px 8px; border-radius: 4px; background: #e9e7e0; color: #2f343d">openspec/specs/herdr-*/**</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; padding: 2px 8px; border-radius: 4px; background: #e9e7e0; color: #2f343d">openspec/changes/*/specs/herdr-*/**</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; padding: 2px 8px; border-radius: 4px; background: #e9e7e0; color: #2f343d">openspec/changes/*/specs/plugin-*/**</span>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-rules" style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px">
+          <h2 id="h-rules" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 24px; font-weight: 700">Rules</h2>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">188 that bind all of sluice</span>
+        </div>
+        <sc-for list="{{ rules }}" as="c" hint-placeholder-count="6">
+          <a href="Reading.dc.html" style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: flex-start; padding: 12px 14px; border-top: 1px solid #dedbd2; text-decoration: none; color: #0e1116">
+            <span style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 14px; line-height: 21px">{{ c.statement }}</span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 16px; color: #5d6370; overflow-wrap: anywhere">{{ c.name }}</span>
+            </span>
+            <span style="{{ c.tagStyle }}">{{ c.tag }}</span>
+          </a>
+        </sc-for>
+        <a href="#" style="font-size: 13.5px; padding: 10px 14px; border-top: 1px solid #dedbd2">Show all 188 rules</a>
+      </section>
+
+      <section aria-labelledby="h-dec" style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px">
+          <h2 id="h-dec" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 24px; font-weight: 700">Decisions</h2>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">48 that bind all of sluice</span>
+        </div>
+        <sc-for list="{{ decisions }}" as="c" hint-placeholder-count="6">
+          <a href="Reading.dc.html" style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: flex-start; padding: 12px 14px; border-top: 1px solid #dedbd2; text-decoration: none; color: #0e1116">
+            <span style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 14px; line-height: 21px">{{ c.statement }}</span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 16px; color: #5d6370; overflow-wrap: anywhere">{{ c.name }}</span>
+            </span>
+            <span style="{{ c.tagStyle }}">{{ c.tag }}</span>
+          </a>
+        </sc-for>
+        <a href="#" style="font-size: 13.5px; padding: 10px 14px; border-top: 1px solid #dedbd2">Show all 48 decisions</a>
+      </section>
+
+      <section aria-labelledby="h-terms" style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px">
+          <h2 id="h-terms" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 24px; font-weight: 700">Terms</h2>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">27 · sluice's words</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0 24px">
+          <div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-top: 1px solid #dedbd2"><span style="font-weight: 600; font-size: 13.5px">place</span><span style="font-size: 13.5px; line-height: 20px; color: #2f343d">A working copy that sluice prepares off one branch for one candidate, one session or one preview.</span></div>
+          <div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-top: 1px solid #dedbd2"><span style="font-weight: 600; font-size: 13.5px">pool</span><span style="font-size: 13.5px; line-height: 20px; color: #2f343d">A job service, such as GitHub Actions or a CodeBuild fleet, that starts a machine for each run.</span></div>
+          <div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-top: 1px solid #dedbd2"><span style="font-weight: 600; font-size: 13.5px">profile</span><span style="font-size: 13.5px; line-height: 20px; color: #2f343d">One way to satisfy a seam's contract, such as the moon runner or the pushed refs branch.</span></div>
+        </div>
+        <a href="#" style="font-size: 13.5px; padding: 10px 14px; border-top: 1px solid #dedbd2">Show all 27 terms</a>
+      </section>
+
+    </div>
+  </main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2780}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var tagOut = "flex: none; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; line-height: 14px; padding: 3px 8px; border-radius: 999px; background: #f6ead2; color: #8a5a00";
+    var tagIn = "flex: none; font-size: 12px; line-height: 17px; color: #5d6370; padding-top: 2px";
+    function row(kind, name, statement, inNarrative) {
+      return { kind: kind, name: name, statement: statement, tag: inNarrative ? "In a narrative" : "In no narrative", tagStyle: inNarrative ? tagIn : tagOut };
+    }
+    return {
+      before: [ { name: "boomdrive-cloud", count: 434 }, { name: "flume", count: 369 } ],
+      after: [ { name: "boomdrive", count: 169 }, { name: "timber", count: 165 }, { name: "weir", count: 129 }, { name: "boom", count: 110 }, { name: "millpond", count: 84 }, { name: "crew", count: 8 }, { name: "headwater", count: 6 }, { name: "rollway", count: 5 } ],
+      hostClaims: [
+        row("RULE", "one-forge-read-per-repository-per-interval", "A resident reads the forge one time at most in each interval for each repository.", true),
+        row("RULE", "workers-within-their-tools-limit", "Each tool runs no more workers at one time than the limit that the settings of the host give for that tool.", true),
+        row("RULE", "one-subscription-per-plugin", "Each plugin holds one subscription to a resident.", true),
+        row("DECISION", "a-wait-follows-one-things-rows-and-wakes-on-its-commits-and-each-minute", "A resident waits on a fact about one thing in its store through weir-resident. Only a commit that changes the thing's rows wakes the wait, or a minute.", false),
+        row("DECISION", "sluices-runs-end-with-its-host-process", "The runs of sluice end with its host process, and a hand-over passes them on.", true),
+        row("DECISION", "each-worker-starts-through-process-wrap", "Each resident starts each worker through weir-resident's child call, in a process group of its own. A guard kills the whole group when the resident drops the worker.", true),
+        row("DECISION", "residents-speak-json-lines-over-a-unix-socket", "Each resident speaks JSON lines on a Unix socket, a hello with its version first, and a subscription is a connection that stays open.", true)
+      ],
+      rules: [
+        row("RULE", "a-branch-moves-only-from-the-revision-it-expects", "A move of a branch is all or nothing, from the revision that it expects, and two moves from one expected revision never both succeed.", true),
+        row("RULE", "a-branch-moves-only-to-a-passed-candidate-in-chain-order", "A branch moves only to a candidate whose verdict lets it land, in chain order, and never past an entry with no verdict.", true),
+        row("RULE", "a-branch-in-each-hosts-own-files-takes-no-pull-requests", "A branch whose records each host keeps in its own files takes no pull requests. sluice refuses a pull request table for that branch alone.", true),
+        row("RULE", "a-pools-job-releases-its-checkout-before-it-ends", "A job of a pool releases its checkout before it ends, whatever its run came to.", false),
+        row("RULE", "a-keys-input-that-the-tree-holds-as-a-link-is-read-as-the-file-it-names", "sluice reads an input of a key that the tree holds as a link as the file that the link names in the same tree.", false),
+        row("RULE", "a-delivery-read-with-no-files-checked-out-reads-as-a-worktree-on-its-branch", "In a folder that holds no checked-out files, a delivery read takes as its own what a worktree on the branch of HEAD would take.", false)
+      ],
+      decisions: [
+        row("DECISION", "a-fail-stands-whatever-the-sandbox-refused", "A check that ran and failed is a fail, whatever the sandbox refused the run. sluice records the fail, blames its entry and writes the refusal beside it.", true),
+        row("DECISION", "each-event-of-sluices-store-is-one-kind-of-line-of-a-branchs-log", "Each event of sluice's store is one kind of line of a branch's log that says what sluice decided: a submission, a combination under test, a result, a blame or a landing.", true),
+        row("DECISION", "a-forecast-goes-to-the-reader-that-can-act-and-sluice-keeps-none", "A forecast goes to the reader that can act on it, and sluice keeps none in the records or the overview. No round forecasts worktrees or branches for the plugins to show.", false),
+        row("DECISION", "a-previews-drive-is-the-one-its-caller-names", "A preview's drive is the one that its caller names, as a submission's is, and sluice never guesses it. A preview with no drive goes to the drive local.", false)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>A waiting batch in the drawer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0e1116}a:hover{color:#7d6110}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #e9e7e0; color: #0e1116; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 22px">
+
+<header style="min-height: 46px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 0 16px; border-bottom: 1px solid #dedbd2; background: #f7f6f2">
+  <svg width="22" height="22" viewBox="0 0 22 22" role="img" aria-label="Boomdrive"><rect x="1" y="1" width="20" height="20" rx="5" fill="#0e1116"></rect><path d="M6 15 L11 6 L16 15" fill="none" stroke="#f7f6f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+  <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 15px">boomdrive</span>
+  <nav aria-label="Drive" style="display: flex; gap: 4px">
+    <a href="#" aria-current="page" style="padding: 6px 10px; border-radius: 6px; background: #e9e7e0; text-decoration: none; font-size: 13.5px; font-weight: 600">Board</a>
+    <a href="Main.dc.html" style="padding: 6px 10px; border-radius: 6px; color: #2f343d; text-decoration: none; font-size: 13.5px">Book</a>
+  </nav>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+
+  <nav aria-label="Rail" style="flex: 0 1 340px; box-sizing: border-box; padding: 16px 12px; background: #f2f1ec; border-right: 1px solid #dedbd2; display: flex; flex-direction: column; gap: 8px">
+    <div style="display: flex; align-items: baseline; gap: 8px; padding: 0 4px">
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: #5d6370">APPROVE</span>
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">8</span>
+    </div>
+    <p style="margin: 0 4px 4px; font-size: 12px; line-height: 17px; color: #5d6370">Boom's batches come after the numbered approve cards, one card for each batch.</p>
+    <sc-for list="{{ batches }}" as="b" hint-placeholder-count="8">
+      <a href="#" aria-current="{{ b.current }}" style="{{ b.style }}">
+        <span style="display: flex; align-items: center; gap: 8px">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #5d6370">BOOM · {{ b.repo }}</span>
+          <span style="flex: 1"></span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #2f343d">{{ b.count }}</span>
+        </span>
+        <span style="font-size: 13px; line-height: 18px; font-weight: 600">{{ b.title }}</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; line-height: 15px; color: #5d6370; overflow-wrap: anywhere">{{ b.origin }}</span>
+      </a>
+    </sc-for>
+  </nav>
+
+  <div aria-hidden="true" style="flex: 1 1 120px; background: #dcdad3"></div>
+
+  <aside aria-label="Boom batch from boom: three decisions" style="flex: 0 1 600px; max-width: 100%; box-sizing: border-box; display: flex; flex-direction: column; background: #f7f6f2; border-left: 1px solid #c9c7bf; box-shadow: 0 10px 30px rgba(14,17,22,0.16)">
+
+    <div style="display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 14px; border-bottom: 1px solid #dedbd2">
+      <div style="display: flex; align-items: center; gap: 8px">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; line-height: 14px; padding: 2px 8px; border-radius: 999px; background: #f6ead2; color: #8a5a00">WAITING ON YOU</span>
+        <span style="font-size: 12px; color: #5d6370">Boom batch · binds boom</span>
+        <span style="flex: 1"></span>
+        <button type="button" aria-label="Previous on the rail" style="width: 32px; height: 32px; border: 1px solid #c9c7bf; border-radius: 6px; background: #f7f6f2; display: grid; place-items: center"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2 L4 7 L9 12" fill="none" stroke="#2f343d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        <button type="button" aria-label="Next on the rail" style="width: 32px; height: 32px; border: 1px solid #c9c7bf; border-radius: 6px; background: #f7f6f2; display: grid; place-items: center"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M5 2 L10 7 L5 12" fill="none" stroke="#2f343d" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>
+        <button type="button" aria-label="Close" style="width: 32px; height: 32px; border: 1px solid #c9c7bf; border-radius: 6px; background: #f7f6f2; display: grid; place-items: center"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 3 L11 11 M11 3 L3 11" fill="none" stroke="#2f343d" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+      </div>
+      <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 24px; font-weight: 700; letter-spacing: -0.015em">How a person's round on a batch ends: three decisions</h1>
+      <p style="margin: 0; font-size: 13px; line-height: 19px; color: #2f343d">Proposed by boom's change <span style="font-family: 'IBM Plex Mono', monospace; font-size: 12px">a-persons-round-ends-in-three-acts-that-boom-wait-returns</span>. One accept takes all three.</p>
+    </div>
+
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 16px 20px">
+      <sc-for list="{{ decisions }}" as="d" hint-placeholder-count="3">
+        <div style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid #dedbd2; border-radius: 8px; background: #f7f6f2">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; color: #5d6370">DECISION · NEW</span>
+            <span style="flex: 1"></span>
+            <button type="button" aria-label="Write a note on the statement" style="width: 32px; height: 28px; border: 1px solid #dedbd2; border-radius: 6px; background: #f7f6f2; display: grid; place-items: center"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 3 H12 V10 H6 L3 12 V10 H2 Z" fill="none" stroke="#5d6370" stroke-width="1.3" stroke-linejoin="round"></path></svg></button>
+          </div>
+          <span style="font-size: 14px; line-height: 21px; font-weight: 600">{{ d.statement }}</span>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: #5d6370; overflow-wrap: anywhere">{{ d.name }}</span>
+          <a href="Reading.dc.html" style="font-size: 13px">Read the whole decision, with a note control at each paragraph</a>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="position: sticky; bottom: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px 20px 16px; border-top: 1px solid #c9c7bf; background: #f7f6f2">
+      <div style="display: flex; flex-wrap: wrap; gap: 8px">
+        <button type="button" style="height: 40px; padding: 0 18px; border: 0; border-radius: 6px; background: #0e1116; color: #f7f6f2; font: inherit; font-size: 13.5px; font-weight: 600">Accept all three</button>
+        <button type="button" disabled style="height: 40px; padding: 0 16px; border: 1px solid #c9c7bf; border-radius: 6px; background: #f2f1ec; color: #5d6370; font: inherit; font-size: 13.5px">Send back · no open notes</button>
+        <button type="button" style="height: 40px; padding: 0 16px; border: 1px solid #c0392b; border-radius: 6px; background: #f7f6f2; color: #c0392b; font: inherit; font-size: 13.5px">Drop</button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; line-height: 17px; color: #5d6370">
+        <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="flex: none"><rect x="3" y="6" width="8" height="6" rx="1.5" fill="none" stroke="#5d6370" stroke-width="1.3"></rect><path d="M5 6 V4.5 a2 2 0 0 1 4 0 V6" fill="none" stroke="#5d6370" stroke-width="1.3"></path></svg>
+        Each act is signed with your passkey here, on this page.
+      </div>
+    </div>
+  </aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var card = "display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; text-decoration: none; color: #0e1116; ";
+    var cur = card + "background: #f0e7cc; border: 1px solid #7d6110";
+    var other = card + "background: #f7f6f2; border: 1px solid #dedbd2";
+    function b(repo, count, title, origin, current) {
+      return { repo: repo, count: count, title: title, origin: origin, current: current ? "page" : "false", style: current ? cur : other };
+    }
+    return {
+      batches: [
+        b("boom", "3 decisions", "How a person's round on a batch ends", "change a-persons-round-ends-in-three-acts-that-boom-wait-returns", true),
+        b("boom", "1 decision", "A note's selected words are found in its paragraph's words", "change a-note-is-on-any-claims-paragraph-and-the-words-selected", false),
+        b("timber", "2 decisions", "An adapter definition's runs, and the Alchemy adapter's read", "change timber-meets-a-system-through-an-adapter-definition", false),
+        b("timber", "1 decision", "timber reads an environment's runs as one of three bindings", "change each-environments-policy-names-what-runs-its-apply", false),
+        b("flume", "1 rule", "A document flume cannot read is never taken as absent or written over", "fix a-host-document-flume-cannot-read-is-never-written-over", false),
+        b("boomdrive", "1 decision", "The set gives headwater's plugin to millpond and flume", "change the-set-carries-headwater-and-names-its-adapter-for-millpond", false),
+        b("boomdrive-cloud", "1 rule", "A finished item stays while anything of it is live", "change a-place-that-ended-without-landing-leaves-construction-after-its-window", false),
+        b("weir", "1 decision", "weir schema reads a published schema's marks", "change weir-builds-host-calls-from-the-published-schemas", false)
+      ],
+      decisions: [
+        { name: "a-round-of-an-origin-ends-when-none-of-its-versions-waits@1ebdaeaf123d", statement: "A round of an origin starts when one of its versions is proposed while none waits, and ends when none waits: sent back where one of its acts sends back, else accepted where one accepts, else dropped." },
+        { name: "a-send-back-names-each-note-that-its-reject-leaves-open@1b06477193f4", statement: "A send back names each note of each claim that it rejects that no version answers once the reject counts, and a send back that names no note gives its reason." },
+        { name: "boom-page-signs-the-acts-that-end-a-round-with-the-key-of-booms-settings@3723f6b9b41b", statement: "boom page signs Accept, Send back and Drop with the key of Boom's settings, as it signs a note, and gives their commands where the settings name no key that the store registers." }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

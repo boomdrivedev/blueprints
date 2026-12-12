@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The design book: the whole system</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0e1116}a:hover{color:#7d6110}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #f7f6f2; color: #0e1116; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 22px">
+
+<header style="min-height: 46px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 0 16px; border-bottom: 1px solid #dedbd2; background: #f7f6f2">
+  <svg width="22" height="22" viewBox="0 0 22 22" role="img" aria-label="Boomdrive"><rect x="1" y="1" width="20" height="20" rx="5" fill="#0e1116"></rect><path d="M6 15 L11 6 L16 15" fill="none" stroke="#f7f6f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+  <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 15px; letter-spacing: -0.015em">boomdrive</span>
+  <nav aria-label="Drive" style="display: flex; gap: 4px">
+    <a href="#" style="padding: 6px 10px; border-radius: 6px; color: #2f343d; text-decoration: none; font-size: 13.5px">Board</a>
+    <a href="#" aria-current="page" style="padding: 6px 10px; border-radius: 6px; background: #e9e7e0; color: #0e1116; text-decoration: none; font-size: 13.5px; font-weight: 600">Book</a>
+  </nav>
+  <span style="flex: 1"></span>
+  <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">Boom's log at entry 4414</span>
+  <button type="button" style="height: 30px; padding: 0 10px; border: 1px solid #c9c7bf; border-radius: 999px; background: #f7f6f2; font: inherit; font-size: 12px; color: #2f343d">MadSwan</button>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+
+  <nav aria-label="The book's contents" style="flex: 1 1 280px; box-sizing: border-box; padding: 20px 16px 32px; border-right: 1px solid #dedbd2; background: #f2f1ec; display: flex; flex-direction: column; gap: 6px">
+    <label for="book-search" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: #5d6370">SEARCH THE BOOK</label>
+    <input id="book-search" type="search" placeholder="Words of a claim, or its name" style="height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid #c9c7bf; border-radius: 6px; background: #f7f6f2; font: inherit; font-size: 13.5px; color: #0e1116">
+
+    <div style="margin-top: 18px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: #5d6370">PART I</div>
+    <a href="#" aria-current="page" style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 6px; background: #f0e7cc; text-decoration: none; color: #0e1116">
+      <span style="flex: 1; font-weight: 600; font-size: 13.5px">The whole system</span>
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #2f343d">132</span>
+    </a>
+
+    <div style="margin-top: 18px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: #5d6370">PART II · REPOSITORIES</div>
+    <sc-for list="{{ chapters }}" as="ch" hint-placeholder-count="11">
+      <a href="Chapter.dc.html" style="display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; text-decoration: none; color: #0e1116">
+        <span style="flex: 1; font-size: 13.5px">{{ ch.name }}</span>
+        <sc-if value="{{ ch.hasWaiting }}" hint-placeholder-val="{{ false }}">
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; padding: 1px 6px; border-radius: 999px; background: #f6ead2; color: #8a5a00">{{ ch.waiting }} waiting</span>
+        </sc-if>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370; min-width: 28px; text-align: right">{{ ch.count }}</span>
+      </a>
+    </sc-for>
+    <p style="margin: 16px 2px 0; font-size: 12px; line-height: 17px; color: #5d6370">A claim that binds several repositories shows in the chapter of each. A context shows as a section of its repository's chapter.</p>
+  </nav>
+
+  <main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 32px 40px 120px">
+    <div style="max-width: 72rem; display: flex; flex-direction: column; gap: 28px">
+
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: #5d6370">PART I</div>
+        <h1 style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 28px; line-height: 32px; font-weight: 700; letter-spacing: -0.015em">The whole system</h1>
+        <p style="margin: 0; max-width: 45rem; color: #2f343d">The claims that bind every repository of the drive: its narratives first, in the book's order, then each rule, decision, assumption and term, as the person accepted it.</p>
+      </div>
+
+      <div role="group" aria-label="Show" style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+        <sc-for list="{{ kinds }}" as="k" hint-placeholder-count="6">
+          <button type="button" aria-pressed="{{ k.pressed }}" style="{{ k.style }}">{{ k.label }} <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px">{{ k.count }}</span></button>
+        </sc-for>
+        <span style="width: 1px; height: 24px; background: #c9c7bf; margin: 0 4px"></span>
+        <button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 1px solid #c9c7bf; border-radius: 999px; background: #f6ead2; color: #8a5a00; font: inherit; font-size: 13px">In no narrative <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px">19</span></button>
+        <button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 1px solid #c9c7bf; border-radius: 999px; background: #f7f6f2; color: #2f343d; font: inherit; font-size: 13px">With notes <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px">0</span></button>
+        <button type="button" aria-pressed="false" style="height: 32px; padding: 0 12px; border: 1px solid #c9c7bf; border-radius: 999px; background: #f7f6f2; color: #2f343d; font: inherit; font-size: 13px">Waiting on you <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px">0</span></button>
+      </div>
+
+      <section aria-labelledby="h-narr" style="display: flex; flex-direction: column; gap: 12px">
+        <div style="display: flex; align-items: baseline; gap: 10px">
+          <h2 id="h-narr" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 24px; font-weight: 700">Narratives</h2>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">20, in the outline's order</span>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px">
+          <sc-for list="{{ narratives }}" as="n" hint-placeholder-count="6">
+            <a href="Reading.dc.html" style="display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border: 1px solid #dedbd2; border-radius: 8px; background: #f7f6f2; text-decoration: none; color: #0e1116">
+              <span style="font-weight: 600; font-size: 14px; line-height: 20px">{{ n.title }}</span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 16px; color: #5d6370">{{ n.name }}</span>
+              <span style="font-size: 12px; line-height: 17px; color: #2f343d">Includes {{ n.includes }} claims</span>
+            </a>
+          </sc-for>
+        </div>
+        <a href="#" style="font-size: 13.5px">Show all 20 narratives</a>
+      </section>
+
+      <section aria-labelledby="h-rules" style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px">
+          <h2 id="h-rules" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 24px; font-weight: 700">Rules</h2>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">52 · what holds of the work at every moment</span>
+        </div>
+        <sc-for list="{{ rules }}" as="c" hint-placeholder-count="6">
+          <a href="Reading.dc.html" style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: flex-start; padding: 12px 14px; border-top: 1px solid #dedbd2; text-decoration: none; color: #0e1116">
+            <span style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 14px; line-height: 21px">{{ c.statement }}</span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 16px; color: #5d6370; overflow-wrap: anywhere">{{ c.name }}</span>
+            </span>
+            <span style="{{ c.tagStyle }}">{{ c.tag }}</span>
+          </a>
+        </sc-for>
+        <a href="#" style="font-size: 13.5px; padding: 10px 14px; border-top: 1px solid #dedbd2">Show all 52 rules</a>
+      </section>
+
+      <section aria-labelledby="h-dec" style="display: flex; flex-direction: column; gap: 4px">
+        <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px">
+          <h2 id="h-dec" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 24px; font-weight: 700">Decisions</h2>
+          <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">53 · a choice made, and why</span>
+        </div>
+        <sc-for list="{{ decisions }}" as="c" hint-placeholder-count="5">
+          <a href="Reading.dc.html" style="display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: flex-start; padding: 12px 14px; border-top: 1px solid #dedbd2; text-decoration: none; color: #0e1116">
+            <span style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+              <span style="font-size: 14px; line-height: 21px">{{ c.statement }}</span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 16px; color: #5d6370; overflow-wrap: anywhere">{{ c.name }}</span>
+            </span>
+            <span style="{{ c.tagStyle }}">{{ c.tag }}</span>
+          </a>
+        </sc-for>
+        <a href="#" style="font-size: 13.5px; padding: 10px 14px; border-top: 1px solid #dedbd2">Show all 53 decisions</a>
+      </section>
+
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px">
+        <section aria-labelledby="h-ass" style="display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px">
+            <h2 id="h-ass" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 24px; font-weight: 700">Assumptions</h2>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">2 · taken as true, not checked</span>
+          </div>
+          <sc-for list="{{ assumptions }}" as="c" hint-placeholder-count="2">
+            <a href="Reading.dc.html" style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-top: 1px solid #dedbd2; text-decoration: none; color: #0e1116">
+              <span style="font-size: 14px; line-height: 21px">{{ c.statement }}</span>
+              <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; line-height: 16px; color: #5d6370; overflow-wrap: anywhere">{{ c.name }}</span>
+            </a>
+          </sc-for>
+        </section>
+        <section aria-labelledby="h-terms" style="display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px">
+            <h2 id="h-terms" style="margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 18px; line-height: 24px; font-weight: 700">Terms</h2>
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">4 · the system's words</span>
+          </div>
+          <sc-for list="{{ terms }}" as="t" hint-placeholder-count="4">
+            <div style="display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; border-top: 1px solid #dedbd2">
+              <span style="font-weight: 600; font-size: 13.5px">{{ t.word }}</span>
+              <span style="font-size: 13.5px; line-height: 20px; color: #2f343d">{{ t.meaning }}</span>
+            </div>
+          </sc-for>
+        </section>
+      </div>
+
+    </div>
+  </main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":2150}}'>
+class Component extends DCLogic {
+  renderVals() {
+    var chip = "height: 32px; padding: 0 12px; border-radius: 999px; font: inherit; font-size: 13px; ";
+    var on = chip + "border: 1px solid #0e1116; background: #0e1116; color: #f7f6f2";
+    var off = chip + "border: 1px solid #c9c7bf; background: #f7f6f2; color: #2f343d";
+    var tagOut = "flex: none; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; line-height: 14px; padding: 3px 8px; border-radius: 999px; background: #f6ead2; color: #8a5a00";
+    var tagIn = "flex: none; font-size: 12px; line-height: 17px; color: #5d6370; padding-top: 2px";
+    function row(name, statement, inNarrative) {
+      return { name: name, statement: statement, tag: inNarrative ? "In a narrative" : "In no narrative", tagStyle: inNarrative ? tagIn : tagOut };
+    }
+    return {
+      chapters: [
+        { name: "boomdrive-cloud", count: 434, waiting: 1, hasWaiting: true },
+        { name: "flume", count: 369, waiting: 1, hasWaiting: true },
+        { name: "sluice", count: 285, waiting: 0, hasWaiting: false },
+        { name: "boomdrive", count: 169, waiting: 1, hasWaiting: true },
+        { name: "timber", count: 165, waiting: 3, hasWaiting: true },
+        { name: "weir", count: 129, waiting: 1, hasWaiting: true },
+        { name: "boom", count: 110, waiting: 4, hasWaiting: true },
+        { name: "millpond", count: 84, waiting: 0, hasWaiting: false },
+        { name: "crew", count: 8, waiting: 0, hasWaiting: false },
+        { name: "headwater", count: 6, waiting: 0, hasWaiting: false },
+        { name: "rollway", count: 5, waiting: 0, hasWaiting: false }
+      ],
+      kinds: [
+        { label: "All", count: 132, pressed: "true", style: on },
+        { label: "Narratives", count: 20, pressed: "false", style: off },
+        { label: "Rules", count: 52, pressed: "false", style: off },
+        { label: "Decisions", count: 53, pressed: "false", style: off },
+        { label: "Assumptions", count: 2, pressed: "false", style: off },
+        { label: "Terms", count: 4, pressed: "false", style: off }
+      ],
+      narratives: [
+        { title: "What Boomdrive delivers, and the principles every tool is designed by", name: "what-boomdrive-delivers", includes: 4 },
+        { title: "The family's domains and their stores: what each tool owns, how a release is traced back, who sees what", name: "the-familys-domains-and-their-stores", includes: 100 },
+        { title: "The family's events at work: each flow of work by the events that carry it and the tables they change", name: "the-familys-events-at-work", includes: 57 },
+        { title: "The residents: one process for each tool on a host, its clients and workers, how they talk and end", name: "the-residents", includes: 31 },
+        { title: "How an intent enters Inception, which path its work takes, and how it reaches each repository's work", name: "how-an-intent-enters-inception-and-which-path-it-takes", includes: 24 },
+        { title: "Rollway, the family's planning tool: what it owns, where it runs, and how a proposal is made and answered", name: "rollway-the-familys-planning-tool", includes: 20 }
+      ],
+      rules: [
+        row("a-bolts-gate-runs-the-unit-and-seam-tiers-and-mains-gate-adds-the-binary-tier", "A bolt's gate runs the unit and seam tiers. Main's gate runs those and the binary tier for each candidate it lands. No gate runs the live tier.", true),
+        row("a-build-takes-its-version-from-its-tree", "A build takes its version from its tree alone.", false),
+        row("a-code-comment-says-its-point-or-names-a-claim", "A comment in code says its point in plain words, and names a rule only as a claim in Boom, by the claim's name.", false),
+        row("a-done-intent-slips-when-a-claim-it-led-to-no-longer-holds", "A done intent slips when a claim that it led to no longer holds in a repository that the claim binds, and the slip raises one card that asks a member whether to reopen it.", true),
+        row("a-fake-is-proved-by-its-seams-suite-alone", "A fake runs the same seam suite as the real profiles of its seam, and it has no tests of its own.", true),
+        row("a-link-is-the-hash-of-the-signed-part-it-names", "A link names an entry by the SHA-256 of its signed part, which holds neither its number nor the hash of the entry before it.", true)
+      ],
+      decisions: [
+        row("a-claim-or-narrative-describes-the-system-and-names-no-plan", "A claim or a narrative says what the system is and does. It names no plan: no step of the work in time, no work item, no order of work.", false),
+        row("a-host-has-no-runner", "A host has no runner: flume host attach attaches the host, each tool syncs its own store, and flume host holds the host's socket.", true),
+        row("a-host-that-is-not-attached-serves-one-drive-named-local", "A host that is not attached to the cloud serves one drive, its own, with the id local, and each tool's store for it is named <store>_local.", true),
+        row("a-changed-claim-reaches-work-in-flight-as-an-amendment", "When a person accepts a new version of a claim, code finds each unit on the version that it replaced, and the ladder answers keep, amend, split or drop.", true),
+        row("a-crew-drive-moves-into-rollway-by-hand", "crew keeps its plan in recutils files on git, and no code moves it. A drive moves into Rollway once its work in flight has merged.", true)
+      ],
+      assumptions: [
+        { name: "github-follows-no-rename-for-an-action-a-workflow-uses", statement: "GitHub does not follow a rename for a workflow that uses an Action kept in the renamed repository, and that workflow fails." },
+        { name: "github-keeps-a-repositorys-id-and-old-address-through-a-move", statement: "GitHub keeps a repository's id through a rename and a transfer, and its old address works for git and the API until a new repository takes the name." }
+      ],
+      terms: [
+        { word: "lineage", meaning: "The path of linked entries from a capture to a promotion, across every tool of the drive." },
+        { word: "link", meaning: "One hop of a lineage: the hash by which an entry names an entry before it that it took in." },
+        { word: "plan", meaning: "The bolts and units of a drive as they stand, with their order, their waits and their state." },
+        { word: "proposal", meaning: "A suggested change to the plan: bolts and units to add, change, move or drop, which a member approves, sends back or drops." }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
