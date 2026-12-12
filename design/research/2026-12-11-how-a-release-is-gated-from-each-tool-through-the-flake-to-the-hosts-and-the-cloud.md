@@ -742,37 +742,42 @@ reaches a machine that you do not sit at. So the product is timber for
 keys, the witness and releases to every machine. The other tools run
 on each machine, and Boomdrive adds sync, places, agents and the inbox.
 
-### What it changes in Boom
+### In Boom, waiting for your accept
 
-When you rule, these follow. Each cloud part is a claim of its own.
+You agreed on 2026-12-12: "yes. i agree to this". Two batches wait.
 
-- **New, timber's:**
-  - a ledger is a trust domain's signing tree;
-  - each store writes its signed head into the ledger;
-  - an act counts for good once its head is in the ledger before any
-    revocation;
-  - a key with no touch signs only for a machine, and a KMS key is such
-    a key.
-- **New, the cloud's:**
-  - the address picks the console;
-  - each address makes its own passkey;
-  - a sign-out at either address ends both;
-  - the ledger is one object for each account;
-  - `host.toml` names the stores each drive holds.
-- **Superseded:**
-  - `the-account-copies-each-key-event-into-each-drives-timber-store`
-  - `a-revocation-is-ordered-in-each-store-that-judges-a-signature`
-- **Amended:**
-  - `each-drives-timber-store-holds-the-keys-that-sign-in-it`, which
-    becomes the ledger
-  - `timber-dev-is-a-way-into-the-same-cloud`
-  - `your-profile-is-a-page-of-its-own`
-  - `booms-ledger-is-the-drives-boom-store`
-  - `the-ledger-is-a-signed-chain-held-behind-a-seam`
-  - `the-chain-head-is-anchored-in-a-public-log`
-  - `a-store-syncs-with-its-object-while-host-toml-names-its-drive`
-- **The narrative:** `timber-is-the-root-of-signing` gains the figure
-  and the case of timber alone.
+1. **The narrative** `timber-is-the-root-of-signing@ccf113d6a83e`, with the figure above.
+   It includes 19 proposed versions and 11 accepted claims.
+   - **New, timber's:** the term `ledger@bd1e88a8e3d3`;
+     `each-account-has-one-ledger-of-its-keys-and-its-stores-heads@89231d1144ef`;
+     `each-store-writes-its-signed-head-into-the-ledger@c05191fb223a`;
+     `an-act-counts-for-good-once-its-head-is-in-the-ledger-before-any-revocation@efe950d61624`;
+     `timber-manages-every-key-of-every-principal@d525f9ee11b1`.
+   - **New, the cloud's:** `timbers-ledger-is-one-object-for-each-account@e1d3fca3981b`.
+   - **Superseded by them:** `each-drives-timber-store-holds-the-keys-that-sign-in-it`,
+     `a-revocation-is-ordered-in-each-store-that-judges-a-signature` and
+     `the-account-copies-each-key-event-into-each-drives-timber-store`.
+   - **Amended:** the consoles, in `timber-dev-is-a-way-into-the-same-cloud@ec4160d02724`;
+     the profile, in `your-profile-is-a-page-of-its-own@899677c15216`; a passkey for
+     each address, in `a-members-signing-passkey-is-registered-in-each-accounts-key-log@2e16ecd4c463`;
+     the sync, in `a-store-syncs-with-its-object-while-host-toml-names-its-drive@8299919c06b5`;
+     and nine claims that checked keys in the drive's timber store, which
+     now check them in the ledger.
+2. **The word**, by the cause `ledger@bd1e88a8e3d3`: timber's chain of promotions
+   is the promotion chain, in four claims, and Boom's records are its
+   store, in two.
+
+```console
+$ boom accept timber-is-the-root-of-signing@ccf113d6a83e --cause ledger@bd1e88a8e3d3
+```
+
+Three proposals of other sessions predate the signing design that you
+accepted on 2026-12-12, and differ from it. They are Boom's own key events
+(`a-keys-add-and-removal-are-events-of-version-2-of-booms-store`), a
+member's signature as a Sigstore bundle
+(`a-members-signature-is-a-sigstore-bundle-with-its-passkey-assertion`),
+and a revoked passkey in the Account's key log
+(`a-revoked-passkey-is-never-registered-again-in-its-account`).
 
 ## Accepted on 2026-12-12
 
