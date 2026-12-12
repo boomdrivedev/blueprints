@@ -552,6 +552,21 @@ Accepted claims: `sign-decisions-as-standard-claims-in-a-chained-log`,
 proposed key claims. Built: timber's `passkey-signer` and `[roots]`,
 the cloud's `timber-store` (who writes it) and `account-key-log`.
 
+## Accepted on 2026-12-12
+
+You accepted, in Boom's entry 4550, the version batch, the signing
+design and five narratives: `timber-is-the-root-of-signing`,
+`every-promotion-passes-one-gate`,
+`a-release-reaches-the-machines-through-each-gate`,
+`schema-sets-move-from-the-cloud-to-the-tools` and
+`the-familys-events-at-work`, with 42 claims. Among them: no file of a
+tree carries a version, and git-cliff in timber names and tags each
+version; a release commit is git-cliff's option for its changelog;
+each drive's timber store holds the keys that sign in it, and a person
+signs each act with the key itself; no public design names a client or
+a private person, and Boom refuses a version that names one; the
+cloud's part of copying keys is a claim of its own.
+
 ## The flows, drawn
 
 Each figure is drawn in the style of `the-familys-events-at-work`, one
