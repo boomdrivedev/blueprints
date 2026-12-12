@@ -1,0 +1,1105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boomdrive and timber consoles</title>
+<style>
+/* Tokens and component styles from the Boomdrive Cloud design system (tokens.css and components/bundle.css: bd-top, bd-console, bd-csec, bd-table, bd-btn, bd-dc, bd-chip, bd-rail, bd-lane, bd-landed, bd-step), as the 2026-12-07 mockups beside this file copy them. Fonts fall back to the system's: the page makes no external request. */
+:root, [data-theme="light"] {
+  --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
+  --ap-fg:#0e1116; --ap-fg-1:#1b1f27; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
+  --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b; --ap-accent:#7d6110;
+  --page:var(--ap-bg); --ground:var(--ap-bg-2); --card:var(--ap-bg); --raised:var(--ap-bg); --well:var(--ap-bg-3);
+  --control:#80868f; --on-accent:var(--ap-bg); --accent-soft:#f0e7cc; --ok-soft:#e3f1e8; --warn-soft:#f6ead2; --bad-soft:#f7e1de;
+  --shadow-float:0 10px 30px rgba(14,17,22,.16); --chrome:#dcd9d0;
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+  --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+  --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412; --bad-soft:#2e1a18;
+  --shadow-float:0 10px 30px rgba(0,0,0,.5); --chrome:#07090c;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+    --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+    --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+    --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+    --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412; --bad-soft:#2e1a18;
+    --shadow-float:0 10px 30px rgba(0,0,0,.5); --chrome:#07090c;
+    color-scheme:dark;
+  }
+}
+:root {
+  --radius-xs:3px; --radius-sm:6px; --radius-md:8px; --radius-lg:12px; --radius-pill:999px;
+  --font-sans:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display:'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html { background:var(--ground); }
+body { margin:0; background:var(--ground); color:var(--ap-fg-2); font:400 13.5px/20px var(--font-sans); -webkit-font-smoothing:antialiased; }
+button, select { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+:focus-visible { outline:2px solid var(--ap-accent); outline-offset:2px; }
+a { color:var(--ap-accent); }
+code { font:400 12px/18px var(--font-mono); color:var(--ap-fg); }
+
+/* ---------- the browser strip: two tabs, and the mockup's own controls ---------- */
+.chrome { position:sticky; top:0; z-index:20; background:var(--chrome); }
+.tabs { display:flex; align-items:flex-end; gap:4px; padding:6px 10px 0; min-height:42px; }
+.tab { display:inline-flex; align-items:center; gap:8px; height:32px; width:230px; padding:0 14px; border-radius:9px 9px 0 0; font:500 12.5px/1 var(--font-sans); color:var(--ap-fg-3); text-decoration:none; white-space:nowrap; }
+.tab:hover { background:color-mix(in srgb, var(--page) 45%, transparent); }
+.tab[aria-selected="true"] { background:var(--page); color:var(--ap-fg); }
+.fav { width:12px; height:12px; flex:none; border-radius:50%; border:2.5px solid var(--ap-accent); }
+.fav.t { border-radius:2px; border-width:1.5px; background:repeating-linear-gradient(0deg, var(--ap-accent) 0 1.5px, transparent 1.5px 3.5px); }
+.tab .x { margin-left:auto; color:var(--ap-fg-4); }
+.mock { position:relative; margin:0 0 5px auto; align-self:center; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:3px 8px; border:1px dashed var(--ap-fg-4); border-radius:var(--radius-sm); }
+.mock .k { font:500 9.5px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.seg { display:inline-flex; flex-wrap:wrap; gap:3px; }
+.seg button, .pages summary { height:24px; padding:0 8px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 11.5px/22px var(--font-sans); }
+.seg button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--ap-accent); color:var(--ap-fg); }
+.pages summary { list-style:none; cursor:pointer; }
+.pages summary::-webkit-details-marker { display:none; }
+.pages .pl { position:absolute; right:0; top:32px; z-index:30; display:grid; grid-template-columns:1fr 1fr; gap:4px 18px; width:500px; padding:12px 14px; background:var(--raised); border:1px solid var(--ap-line); border-radius:var(--radius-md); box-shadow:var(--shadow-float); }
+.pages .pl b { display:block; margin:2px 0 4px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.pages .pl a { display:block; padding:2px 0; font-size:12.5px; line-height:18px; text-decoration:none; }
+.addr { display:flex; align-items:center; gap:10px; height:38px; padding:0 12px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+.addr .navb { display:inline-flex; gap:12px; font:400 14px/1 var(--font-sans); color:var(--ap-fg-4); }
+.url { flex:0 1 560px; min-width:0; display:flex; align-items:center; height:26px; padding:0 12px; border-radius:var(--radius-pill); background:var(--well); border:1px solid var(--ap-line-soft); font:400 12px/1 var(--font-mono); color:var(--ap-fg-3); white-space:nowrap; overflow:hidden; }
+.url b { color:var(--ap-fg); font-weight:500; }
+.addr .why { display:inline-flex; align-items:center; gap:2px; font-size:11.5px; color:var(--ap-fg-3); white-space:nowrap; }
+.addr .legend { margin-left:auto; display:inline-flex; align-items:center; gap:2px; font-size:11.5px; color:var(--ap-fg-3); white-space:nowrap; }
+
+/* the mark for what today's talk proposes */
+.pp { display:inline-flex; align-items:center; height:15px; padding:0 4px; margin-left:5px; font:500 9px/1 var(--font-mono); letter-spacing:.07em; text-transform:uppercase; color:var(--ap-warn); border:1px dashed var(--ap-warn); border-radius:3px; white-space:nowrap; vertical-align:2px; cursor:help; }
+.addr .pp, .addr .legend .pp { margin:0 5px 0 0; vertical-align:0; }
+
+/* ---------- the products' top bar ---------- */
+.bd-top { position:relative; display:flex; align-items:center; gap:10px; height:46px; padding:0 14px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+.bd-top .mk { width:18px; height:18px; flex:none; border-radius:50%; border:3px solid var(--ap-accent); }
+.bd-top .mk.t { border-radius:3px; border-width:2px; background:repeating-linear-gradient(0deg, var(--ap-accent) 0 2px, transparent 2px 5px); }
+.bd-top .name { font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); text-decoration:none; }
+.bd-top .acct { font:400 11px/1 var(--font-mono); padding:4px 7px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); color:var(--ap-fg-3); }
+.bd-top .sep { width:1px; height:20px; background:var(--ap-line); }
+.bd-top .waiting { display:inline-flex; align-items:baseline; gap:6px; font-size:12.5px; color:var(--ap-fg-3); }
+.bd-top .waiting b { font:500 20px/24px var(--font-mono); color:var(--ap-warn); }
+.bd-top .grow { flex:1; }
+.dd { position:relative; display:inline-flex; }
+.sw { display:inline-flex; align-items:center; gap:7px; height:28px; padding:0 9px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); font:600 12.5px/1 var(--font-sans); color:var(--ap-fg); background:var(--card); }
+.sw small { font:500 9.5px/1 var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.sw .car { font-size:10px; color:var(--ap-fg-3); }
+.me { display:inline-grid; place-items:center; width:28px; height:28px; border:1px solid var(--control); border-radius:50%; font:600 11px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--card); }
+.menu { position:absolute; top:34px; left:0; z-index:15; min-width:210px; padding:6px; background:var(--raised); border:1px solid var(--ap-line); border-radius:var(--radius-md); box-shadow:var(--shadow-float); }
+.menu.r { left:auto; right:0; }
+.menu .k { display:block; padding:4px 8px 6px; font:500 9.5px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.menu a, .menu span.i { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 8px; border-radius:var(--radius-sm); font-size:13px; color:var(--ap-fg-2); text-decoration:none; }
+.menu a:hover { background:var(--well); }
+.menu span.i { color:var(--ap-fg-4); }
+.menu hr { border:0; border-top:1px solid var(--ap-line-soft); margin:4px 0; }
+
+.bd-btn { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 9px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); white-space:nowrap; text-decoration:none; }
+.bd-btn:hover { border-color:var(--ap-fg-3); }
+.bd-btn.primary { background:var(--ap-accent); border-color:var(--ap-accent); color:var(--on-accent); }
+.bd-btn.yes { border-color:var(--ap-accent); color:var(--ap-accent); background:var(--accent-soft); }
+.bd-btn.danger { border-color:var(--ap-bad); color:var(--ap-bad); }
+.bd-btn.sm { height:24px; padding:0 7px; font-size:12px; }
+.bd-btn .ext { font:400 11px/1 var(--font-mono); opacity:.8; }
+.bd-key { display:inline-flex; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 3px; font:500 10px/1 var(--font-mono); color:var(--ap-fg-3); background:var(--well); border:1px solid var(--ap-line); border-bottom-width:2px; border-radius:3px; }
+.bd-chip { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 7px; font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-pill); white-space:nowrap; }
+.bd-chip.run { color:var(--ap-ok); border-color:var(--ap-ok); background:var(--ok-soft); }
+.bd-chip.wait { color:var(--ap-warn); border-color:var(--ap-warn); background:var(--warn-soft); }
+.bd-chip.bad { color:var(--ap-bad); border-color:var(--ap-bad); background:transparent; }
+.bd-chip.done { color:var(--ap-fg-3); }
+.bd-chip.ch { color:var(--ap-accent); border-color:var(--ap-accent); background:var(--accent-soft); }
+.bd-eyebrow { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-tag { display:inline-flex; align-items:center; height:16px; padding:0 5px; font:500 10px/1 var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ap-accent); border:1px solid var(--ap-accent); border-radius:var(--radius-xs); white-space:nowrap; }
+.bd-marker { display:inline-flex; align-items:center; height:18px; padding:0 5px; font:500 11px/1 var(--font-mono); color:var(--ap-warn); background:var(--card); border:1px solid var(--ap-warn); border-radius:var(--radius-xs); white-space:nowrap; }
+.bd-marker::before { content:"#"; }
+
+/* signing in the page: no window */
+.sig { display:inline-flex; align-items:center; gap:8px; min-height:28px; padding:4px 10px; border-radius:var(--radius-sm); font:600 12.5px/16px var(--font-sans); }
+.sig.touch { color:var(--ap-accent); background:var(--accent-soft); border:1px solid var(--ap-accent); }
+.sig.ok { color:var(--ap-ok); background:var(--ok-soft); border:1px solid var(--ap-ok); }
+.sigl { font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.kic { width:11px; height:11px; flex:none; border-radius:50%; background:var(--ap-accent); animation:pulse 1s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { box-shadow:0 0 0 0 color-mix(in srgb, var(--ap-accent) 55%, transparent); } 50% { box-shadow:0 0 0 7px transparent; } }
+@media (prefers-reduced-motion: reduce) { .kic { animation:none; } }
+
+/* ---------- the console ---------- */
+.bd-console { display:grid; grid-template-columns:224px minmax(0,1fr); background:var(--ground); min-height:calc(100vh - 126px); }
+.bd-console nav { padding:14px 8px 24px; background:var(--page); border-right:1px solid var(--ap-line); }
+.bd-console nav .acct { display:block; padding:4px 10px 12px; margin-bottom:8px; border-bottom:1px solid var(--ap-line-soft); }
+.bd-console nav .acct b { display:block; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+.bd-console nav .acct small { font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-console nav a { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:5px 10px; margin-bottom:1px; font-size:13px; color:var(--ap-fg-2); text-decoration:none; border-radius:var(--radius-sm); }
+.bd-console nav a:hover { background:var(--well); }
+.bd-console nav a .c { font:400 11px/1 var(--font-mono); color:var(--ap-fg-3); }
+.bd-console nav a .c.you { color:var(--ap-warn); }
+.bd-console nav a .c.bad { color:var(--ap-bad); }
+.bd-console nav a[aria-current] { color:var(--ap-fg); font-weight:600; background:var(--accent-soft); }
+.bd-console nav a.sub { padding-left:22px; font-size:12.5px; }
+.bd-console nav .grp { margin:14px 10px 4px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-console main { padding:18px 24px 40px; min-width:0; }
+.bd-console .picker { display:none; }
+.ph, .phx { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 16px; margin-bottom:14px; }
+.ph .t, .phx .t { flex:1 1 320px; min-width:0; }
+.ph h1, .phx h1 { margin:0; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.ph h1 .pp, .phx h1 .pp { vertical-align:4px; }
+.lede { margin:2px 0 0; font-size:13px; color:var(--ap-fg-3); }
+.crumb { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+.crumb a { text-decoration:none; }
+.drv { display:inline-flex; align-items:center; gap:8px; height:30px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); font:600 13px/1 var(--font-sans); color:var(--ap-fg); }
+.drv small { font:400 11px/1 var(--font-mono); color:var(--ap-fg-3); }
+
+.bd-csec { margin-bottom:16px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.bd-csec .sh { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; padding:10px 14px; border-bottom:1px solid var(--ap-line); }
+.bd-csec .sh h2 { margin:0; font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-csec .sh h2 .cnt { margin-left:6px; font:400 12px/1 var(--font-mono); color:var(--ap-fg-3); }
+.bd-csec .sh .sa { margin-left:auto; display:inline-flex; gap:6px; align-items:center; }
+.bd-csec .sh .sub { flex-basis:100%; margin:0; font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+.bd-csec .sb { padding:12px 14px; }
+.bd-csec .sb.flush { padding:0; overflow-x:auto; }
+.bd-csec .foot { padding:9px 14px; border-top:1px solid var(--ap-line-soft); font-size:12px; color:var(--ap-fg-3); }
+.bd-csec.you { border-color:var(--ap-warn); }
+.bd-csec.mono-h .sh h2 { font:600 14px/20px var(--font-mono); }
+
+.bd-table { width:100%; border-collapse:collapse; font-size:13px; }
+.bd-table th { text-align:left; padding:8px 14px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); border-bottom:1px solid var(--ap-line); background:var(--well); white-space:nowrap; }
+.bd-table td { padding:9px 14px; vertical-align:top; color:var(--ap-fg-2); border-bottom:1px solid var(--ap-line-soft); }
+.bd-table tr:last-child td { border-bottom:0; }
+.bd-table .nm { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.bd-table small { display:block; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.bd-table .act { text-align:right; white-space:nowrap; }
+.bd-table .drift td { background:var(--warn-soft); }
+.bd-table tr.failed td { background:color-mix(in srgb, var(--ap-bad) 9%, transparent); }
+.bd-table tr.gone td { opacity:.5; }
+.bd-table tr.gone td.act { opacity:1; }
+.bd-table tr.link { cursor:pointer; }
+.bd-table tr.link:hover td { background:var(--well); }
+.bd-table tr.new td { background:var(--ok-soft); }
+.bd-table .grp td { border-top:1px solid var(--ap-line); }
+.bd-table td.p { border-right:1px solid var(--ap-line-soft); }
+.num { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); text-align:right; white-space:nowrap; }
+.bd-table th.num { text-align:right; }
+.ok { color:var(--ap-ok); }
+.mono { font-family:var(--font-mono); font-size:12px; }
+
+.two { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:16px; align-items:start; }
+.facts { display:grid; grid-template-columns:120px 1fr; gap:6px 12px; margin:0; font-size:13px; }
+.facts dt { font:500 10px/20px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.facts dd { margin:0; color:var(--ap-fg-2); overflow-wrap:anywhere; }
+.printed { margin:0; padding:12px 14px; font:400 12px/18px var(--font-mono); color:var(--ap-fg-2); background:var(--well); white-space:pre-wrap; overflow-wrap:anywhere; border-radius:0 0 var(--radius-md) var(--radius-md); }
+.printed .cm { color:var(--ap-fg-3); }
+.printed .kw { color:var(--ap-accent); }
+.counts { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+.counts .n { padding:8px 10px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
+.counts .n b { display:block; font:700 20px/24px var(--font-display); color:var(--ap-fg); }
+.counts .n span { font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.counts .n.you { border-color:var(--ap-warn); } .counts .n.you b { color:var(--ap-warn); }
+.counts .n.bad b { color:var(--ap-bad); }
+.filters { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--ap-line); }
+.filters .k { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.filters .f { display:inline-flex; flex-wrap:wrap; gap:4px; }
+.filters .f span { height:22px; display:inline-flex; align-items:center; padding:0 8px; font-size:12px; border:1px solid var(--ap-line); border-radius:var(--radius-pill); color:var(--ap-fg-2); background:var(--card); }
+.filters .f span[aria-pressed="true"] { border-color:var(--ap-accent); background:var(--accent-soft); color:var(--ap-fg); font-weight:600; }
+.src { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); white-space:nowrap; }
+.became { display:flex; flex-direction:column; gap:3px; align-items:flex-start; }
+.fan { display:flex; flex-direction:column; gap:2px; margin:2px 0 0 2px; padding-left:8px; border-left:2px solid var(--ap-line); }
+.fan span { font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.fan b { font:500 11.5px/16px var(--font-mono); color:var(--ap-fg-1); }
+.whn { display:flex; flex-direction:column; gap:3px; }
+.whn span { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-1); }
+.reqs { display:inline-flex; flex-wrap:wrap; gap:4px; }
+
+/* the channels of one repository, read across */
+.rungs { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 16px; }
+.rungs a { display:inline-flex; align-items:baseline; gap:7px; padding:5px 10px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--card); text-decoration:none; }
+.rungs a b { font:700 13px/18px var(--font-display); color:var(--ap-fg); }
+.rungs a span { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.rungs a.on { border-color:var(--ap-accent); background:var(--accent-soft); box-shadow:0 0 0 1px var(--ap-accent); }
+.rungs .arrow { font:400 12px/1 var(--font-mono); color:var(--ap-fg-4); }
+.rungs .waitl { margin-left:8px; height:22px; padding:0 9px; font-size:11.5px; text-decoration:none; }
+.ph h1 .bd-chip { vertical-align:4px; margin-left:4px; }
+
+/* a git-cliff changelog */
+.cl .hd { margin:0 0 6px; font:500 12px/18px var(--font-mono); color:var(--ap-fg); }
+.cl h3 { margin:10px 0 4px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.cl ul { margin:0; padding:0; list-style:none; }
+.cl li { display:flex; gap:8px; align-items:baseline; padding:2px 0; font-size:13px; line-height:19px; }
+.cl li code { font:400 11.5px/19px var(--font-mono); color:var(--ap-fg-3); }
+.cl li b { font:500 12.5px/19px var(--font-mono); color:var(--ap-fg); }
+
+/* decision cards */
+.bd-dc { position:relative; padding:9px 10px 10px 11px; margin-bottom:8px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
+.bd-dc .h { display:flex; align-items:center; gap:7px; margin-bottom:2px; }
+.bd-dc .n { font:500 13px/18px var(--font-mono); color:var(--ap-fg); }
+.bd-dc .kind { font-size:12px; color:var(--ap-fg-3); }
+.bd-dc .h .end { margin-left:auto; display:inline-flex; gap:4px; }
+.bd-dc .title { font:600 13.5px/19px var(--font-sans); color:var(--ap-fg); }
+.bd-dc .tail { font-size:12px; line-height:17px; color:var(--ap-fg-2); margin-top:2px; }
+.bd-dc .acts { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:9px; }
+.bd-dc .same { margin-top:8px; padding-top:7px; border-top:1px dashed var(--ap-line); font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.bd-dc.next { padding:10px 12px 12px; border:2px solid var(--ap-accent); }
+.bd-dc.next .nx { display:flex; align-items:baseline; gap:8px; margin-bottom:6px; }
+.bd-dc.next .nx .bd-eyebrow:first-child { color:var(--ap-accent); }
+.bd-dc.next .title { font:700 16px/22px var(--font-display); letter-spacing:-.015em; }
+.bd-dc.next .tail { font-size:12.5px; line-height:18px; }
+.bd-dc.done { border-color:var(--ap-ok); }
+.wq { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(460px, 100%), 1fr)); gap:12px; }
+.wq .bd-dc { margin:0; }
+.kv { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:12px; color:var(--ap-fg-3); }
+.kv b { font:500 12px/17px var(--font-mono); color:var(--ap-fg); }
+
+/* adding a key */
+.opts { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+.opt { display:grid; grid-template-columns:16px 1fr; gap:8px; align-items:start; padding:9px 10px; text-align:left; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--card); font-size:12.5px; line-height:17px; color:var(--ap-fg-2); }
+.opt b { color:var(--ap-fg); font-weight:600; }
+.opt small { display:block; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.opt .dot { width:12px; height:12px; margin-top:3px; border-radius:50%; border:2px solid var(--control); }
+.opt[aria-pressed="true"] { border-color:var(--ap-accent); background:var(--accent-soft); }
+.opt[aria-pressed="true"] .dot { border-color:var(--ap-accent); background:var(--ap-accent); }
+.work { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; }
+.cmd { display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; font:400 12.5px/18px var(--font-mono); color:var(--ap-fg); background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-sm); overflow-x:auto; white-space:nowrap; }
+.cmd .p { color:var(--ap-fg-3); }
+.widget { display:grid; place-items:center; min-height:120px; margin:12px 14px; border:1px dashed var(--ap-line); border-radius:var(--radius-sm); font:400 12px/18px var(--font-mono); color:var(--ap-fg-3); background:var(--well); }
+
+/* the drive's own releases, with the work in each */
+.relv { padding:12px 14px 6px; border-bottom:1px solid var(--ap-line-soft); }
+.relv:last-child { border-bottom:0; }
+.relv .vh { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-bottom:8px; }
+.relv .vn { font:600 14px/18px var(--font-mono); color:var(--ap-fg); }
+.relv .va { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+.relv .vh .open { margin-left:auto; display:inline-flex; align-items:center; }
+.thread { position:relative; margin:0 0 10px; padding:2px 0 2px 16px; }
+.thread::before { content:""; position:absolute; left:4px; top:4px; bottom:4px; width:2px; border-radius:2px; background:var(--ap-accent); }
+.thread > b { display:block; font:600 12.5px/17px var(--font-sans); color:var(--ap-fg); }
+.thread > b .bk { font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); margin-right:6px; }
+.thread.loose::before { background:var(--ap-line); }
+.bead { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:5px; font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-2); }
+.bead::before { content:""; position:absolute; left:-16px; top:3px; width:10px; height:10px; border-radius:50%; background:var(--ap-accent); border:2px solid var(--ap-accent); }
+.thread.loose .bead::before { background:var(--card); border-color:var(--ap-fg-4); }
+.bead .bk { color:var(--ap-fg-3); width:34px; }
+
+/* ---------- the drive's page: rail and board ---------- */
+.dpage { display:grid; grid-template-columns:300px minmax(0,1fr); min-height:calc(100vh - 126px); }
+.bd-rail { background:var(--page); padding:12px 12px 40px; border-right:1px solid var(--ap-line); }
+.bd-rail-h { display:flex; align-items:baseline; gap:8px; margin:0 2px 12px; }
+.bd-rail-h h2 { margin:0; font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-rail-h .sub { font-size:12px; color:var(--ap-fg-3); }
+.bd-rail-then { margin:14px 2px 6px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.board { position:relative; background:var(--ground); min-width:0; }
+.bd-lanes { display:grid; grid-template-columns:minmax(150px,.6fr) minmax(150px,.6fr) minmax(190px,.8fr) minmax(360px,1.7fr); min-height:100%; }
+.bd-lane { padding:12px 10px 40px; border-right:1px solid var(--ap-line); min-width:0; }
+.bd-lane:last-child { border-right:0; }
+.bd-lane.gate { background:var(--ap-bg-3); box-shadow:inset 0 0 0 1px var(--ap-line); }
+.bd-lane-h { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; margin:0 2px 10px; }
+.bd-lane-h h2 { margin:0; font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-lane-h .n { margin-left:auto; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-lane-h .sub { flex-basis:100%; font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+.quiet-card { display:block; padding:8px 10px; margin-bottom:6px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); font:500 12px/17px var(--font-mono); color:var(--ap-fg-2); overflow-wrap:anywhere; }
+.quiet-card small { display:block; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.inboxlink { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px; padding:7px 9px; border:1px dashed var(--ap-accent); border-radius:var(--radius-sm); background:var(--accent-soft); font:600 12.5px/1 var(--font-sans); color:var(--ap-fg); text-decoration:none; }
+.repo-h { display:flex; align-items:baseline; gap:8px; margin:6px 2px 6px; }
+.repo-h .nm { font:600 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.repo-h .sub { margin-left:auto; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.ladder { position:relative; margin:0 0 14px; padding-left:16px; }
+.ladder::before { content:""; position:absolute; left:5px; top:12px; bottom:14px; width:2px; background:var(--ap-line); }
+.rung { position:relative; margin-bottom:6px; }
+.rung > .dot { position:absolute; left:-15px; top:9px; width:10px; height:10px; border-radius:50%; background:var(--ap-ok); box-shadow:0 0 0 3px var(--ground); }
+.rung.pending > .dot { background:var(--ground); border:2px solid var(--ap-fg-4); }
+.chn { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; width:100%; padding:7px 9px; text-align:left; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); text-decoration:none; }
+.chn:hover { border-color:var(--ap-fg-3); }
+.chn .cn { font:700 14px/18px var(--font-display); color:var(--ap-fg); min-width:44px; }
+.chn .ver { font:500 13px/18px var(--font-mono); color:var(--ap-fg); }
+.chn .env { margin-left:auto; display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px; }
+.chn .how { flex-basis:100%; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.ahead { display:flex; align-items:center; gap:6px; margin:2px 0 8px 2px; font-size:12px; color:var(--ap-fg-3); }
+.ahead b { color:var(--ap-fg-2); font-weight:600; }
+.under { margin:4px 0 2px 2px; padding-left:8px; border-left:1px dashed var(--ap-line); }
+.bd-landed { padding:6px 4px 7px; border-bottom:1px solid var(--ap-line-soft); }
+.bd-landed:last-child { border-bottom:0; }
+.bd-landed .h { display:flex; align-items:baseline; gap:8px; }
+.bd-landed .nm { font:500 12px/17px var(--font-mono); color:var(--ap-fg-2); overflow-wrap:anywhere; }
+.bd-landed .at { margin-left:auto; font:400 10.5px/16px var(--font-mono); color:var(--ap-fg-3); white-space:nowrap; }
+.bd-landed .kind { font:400 10.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-stamp { display:inline-block; margin:3px 0 0; padding:0 6px; font:500 10px/15px var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ap-fg-3); border:1.5px solid var(--ap-fg-3); border-radius:var(--radius-xs); }
+.bd-stamp.run { color:var(--ap-warn); border-color:var(--ap-warn); }
+.tool { display:block; margin:0 0 6px; padding:7px 9px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); font:400 11.5px/17px var(--font-mono); color:var(--ap-fg-3); text-decoration:none; }
+.tool b { color:var(--ap-fg); font-weight:500; }
+.tool .rn { float:right; }
+
+/* ---------- first run, and the pricing stand-in ---------- */
+.bd-first { max-width:640px; margin:0 auto; padding:32px 16px 48px; }
+.bd-first > h1 { margin:0 0 6px; font:700 28px/32px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-first > p { margin:0 0 24px; font:400 14px/22px var(--font-sans); color:var(--ap-fg-2); }
+.bd-step { display:grid; grid-template-columns:28px minmax(0,1fr); gap:0 14px; padding:16px 0; border-top:1px solid var(--ap-line); }
+.bd-step .no { width:26px; height:26px; display:grid; place-items:center; font:500 12.5px/1 var(--font-mono); color:var(--ap-fg-3); border:1px solid var(--ap-fg-3); border-radius:var(--radius-xs); }
+.bd-step.now .no { color:var(--on-accent); background:var(--ap-accent); border-color:var(--ap-accent); }
+.bd-step.done .no { color:var(--ap-ok); border-color:var(--ap-ok); }
+.bd-step h3 { margin:2px 0 2px; font:700 15px/22px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-step .say { font-size:13px; line-height:19px; color:var(--ap-fg-2); }
+.bd-step .done-line { font:400 12px/18px var(--font-mono); color:var(--ap-fg-2); }
+.bd-step .work { grid-column:2; }
+.plans { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.plan { padding:16px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.plan.on { border:2px solid var(--ap-accent); }
+.plan h2 { display:flex; align-items:center; gap:8px; margin:0 0 4px; font:700 18px/24px var(--font-display); color:var(--ap-fg); }
+.plan ul { margin:10px 0 14px; padding-left:18px; font-size:13px; }
+.notice { display:flex; align-items:center; gap:10px; margin-bottom:16px; padding:10px 12px; background:var(--warn-soft); border:1px solid var(--ap-warn); border-radius:var(--radius-sm); font-size:13px; color:var(--ap-fg); }
+.notice .bd-btn { margin-left:auto; }
+
+@media (max-width:900px) {
+  .dpage { grid-template-columns:minmax(0,1fr); }
+  .bd-rail { border-right:0; border-bottom:1px solid var(--ap-line); }
+  .bd-lanes { grid-template-columns:minmax(0,1fr); }
+  .bd-lane { border-right:0; border-bottom:1px solid var(--ap-line); padding-bottom:16px; }
+  .two, .plans { grid-template-columns:minmax(0,1fr); }
+  .opts { grid-template-columns:minmax(0,1fr); }
+  .addr .why, .addr .legend span.lt { display:none; }
+}
+@media (max-width:760px) {
+  .tab { width:auto; flex:1 1 0; min-width:0; padding:0 10px; overflow:hidden; }
+  .tab .x { display:none; }
+  .tabs { flex-wrap:wrap; }
+  .mock { order:-1; flex-basis:100%; margin:0 0 6px; }
+  .addr .navb { display:none; }
+  .bd-console { grid-template-columns:minmax(0,1fr); }
+  .bd-console nav { display:none; }
+  .bd-console .picker { display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+  .bd-console .picker b { font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+  .bd-console .picker select { margin-left:auto; height:32px; padding:0 8px; font:600 13.5px/1 var(--font-sans); color:var(--ap-fg); border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); }
+  .bd-console main { padding:14px 16px 24px; }
+  .bd-top { gap:6px; padding:0 10px; }
+  .bd-top .acct, .bd-top .waiting span, .bd-top .sw small, .hide-sm, .bd-table .hide-sm { display:none; }
+  .counts { grid-template-columns:repeat(3, minmax(0,1fr)); }
+  .facts { grid-template-columns:minmax(0,1fr); gap:0 12px; }
+  .facts dd { margin-bottom:8px; }
+  .pages .pl { width:min(500px, calc(100vw - 32px)); }
+}
+</style>
+</head>
+<body>
+
+<div class="chrome">
+  <div class="tabs" role="tablist" aria-label="Browser tabs">
+    <a class="tab" id="tab-boomdrive" role="tab" href="#boomdrive/drive"><span class="fav" aria-hidden="true"></span>app.boomdrive.dev<span class="x" aria-hidden="true">×</span></a>
+    <a class="tab" id="tab-timber" role="tab" href="#timber/releases"><span class="fav t" aria-hidden="true"></span>app.timber.dev<span class="x" aria-hidden="true">×</span></a>
+    <div class="mock" aria-label="Mockup controls">
+      <span class="k">mockup</span>
+      <span class="seg" role="group" aria-label="The account's plan">
+        <button type="button" data-plan="boomdrive">Boomdrive plan</button>
+        <button type="button" data-plan="timber">timber plan</button>
+      </span>
+      <span class="seg" role="group" aria-label="Theme">
+        <button type="button" data-theme-set="">auto</button>
+        <button type="button" data-theme-set="light">light</button>
+        <button type="button" data-theme-set="dark">dark</button>
+      </span>
+      <details class="pages">
+        <summary>pages ▾</summary>
+        <div class="pl">
+          <div>
+            <b>app.timber.dev</b>
+            <a href="#timber/releases">Releases</a>
+            <a href="#timber/releases/flume">a version: flume</a>
+            <a href="#timber/waiting">Waiting on you</a>
+            <a href="#timber/environments">Environments</a>
+            <a href="#timber/history">History</a>
+            <a href="#timber/signers">Signers and policy</a>
+            <a href="#timber/keys">Keys</a>
+            <a href="#timber/settings">Settings</a>
+          </div>
+          <div>
+            <b>app.boomdrive.dev</b>
+            <a href="#boomdrive/drive">the drive's page</a>
+            <a href="#boomdrive/drives">Drives, Machines, …</a>
+            <a href="#boomdrive/inbox/captures">Inbox: Captures</a>
+            <a href="#boomdrive/inbox/dependencies">Inbox: Dependencies</a>
+            <a href="#boomdrive/releases">Releases</a>
+            <a href="#boomdrive/me/keys">/me: Signing keys</a>
+            <a href="#boomdrive/first-run">first run: your signing key</a>
+            <a href="#boomdrive/pricing">pricing</a>
+          </div>
+        </div>
+      </details>
+    </div>
+  </div>
+  <div class="addr">
+    <span class="navb" aria-hidden="true"><span>←</span><span>→</span><span>↻</span></span>
+    <span class="url" id="url"></span>
+    <span class="why"><span class="pp" title="Proposed today: app.timber.dev draws timber's console for every account, app.boomdrive.dev draws Boomdrive's.">proposed</span>the address picks the console</span>
+    <span class="legend"><span class="pp" title="What the research talk of 2026-12-12 proposes. Not decided yet.">proposed</span><span class="lt">today's talk · the rest is decided or built</span></span>
+  </div>
+</div>
+
+<div id="app"></div>
+
+<script>
+/* ---------------- state ---------------- */
+const S = {
+  tab: 'boomdrive',
+  routes: { boomdrive: 'drive', timber: 'releases' },
+  plan: 'boomdrive',
+  sign: {},        // a move or a passkey made: { phase: 'touch' | 'done', site, at }
+  next: 2205,      // the ledger's next entry
+  revoked: {},     // key id -> ledger entry of its revocation
+  choice: 'security',
+  menu: null,
+};
+const DEFAULTS = { boomdrive: 'drive', timber: 'releases' };
+
+/* ---------------- made-up data ---------------- */
+function hex(seed, n) {
+  let h = 2166136261 >>> 0, out = '';
+  for (let i = 0; i < seed.length; i++) { h ^= seed.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+  for (let i = 1; out.length < n; i++) {
+    let x = (h + Math.imul(i, 0x9e3779b9)) >>> 0;
+    x ^= x >>> 16; x = Math.imul(x, 0x85ebca6b) >>> 0; x ^= x >>> 13; x = Math.imul(x, 0xc2b2ae35) >>> 0; x ^= x >>> 16;
+    out += (x >>> 0).toString(16).padStart(8, '0');
+  }
+  return out.slice(0, n);
+}
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const b64 = (seed, n) => hex(seed, n * 2).match(/../g).map((p) => B64[parseInt(p, 16) % 64]).join('');
+const dig = (seed) => { const d = hex(seed, 64); return `<span class="mono" title="sha256:${d}">sha256:${d.slice(0, 4)}…${d.slice(-4)}</span>`; };
+const sha = (seed) => hex(seed + '#c', 7);
+
+const R = {
+  'boom': { what: 'claims and narratives', beta: 'v0.21.0-pre.2', stable: 'v0.20.3', moved: '2h ago', bd: '12-12', sd: '12-08',
+    notes: [['feat','terms','a term lists its versions'],['feat','accept','an accept card names each claim'],['fix','sync','a draft syncs once'],['feat','store','the store writes its head to the ledger'],['fix','render','a narrative keeps its figures']] },
+  'flume': { what: 'places and their stages', beta: 'v0.52.0-pre.3', stable: 'v0.51.4', moved: '2d ago', bd: '12-10', sd: '12-05',
+    notes: [['feat','store','a place keeps its stage across a restart'],['feat','launch','--after waits on another place'],['fix','sync','a held stage syncs once'],['fix','hook','submit text no longer blocks Bash'],['feat','status','status lists each place’s host']] },
+  'sluice': { what: 'the merge queue', beta: 'v0.118.0-pre.1', stable: 'v0.117.2', moved: '5h ago', bd: '12-12', sd: '12-10',
+    notes: [['feat','pool','the Actions pool runs set:boot'],['feat','verdict','verdicts sign with the host’s key'],['fix','gate','a hung run ends at its interval'],['fix','release','scratch stays writable'],['fix','queue','a refused push is recorded once']] },
+  'timber': { what: 'releases and keys', beta: 'v0.17.0-pre.1', stable: 'v0.16.0', moved: '1d ago', bd: '12-11', sd: '12-09',
+    notes: [['feat','ledger','the ledger holds keys and store heads'],['feat','keys','keys add --kms'],['fix','apply','after waits for each named report'],['feat','policy','approvers for each channel'],['feat','target','a GitHub release follows a channel']] },
+  'rollway': { what: 'what planning decides', beta: 'v0.9.0-pre.4', stable: 'v0.8.2', moved: '3h ago', bd: '12-12', sd: '12-06',
+    notes: [['feat','plan','a bolt carries its after'],['feat','ledger','the store writes its head'],['fix','store','an order replays once'],['fix','plan','a drop keeps its answer'],['feat','units','a unit names what it builds']] },
+  'weir': { what: 'the family’s shared code', beta: 'v0.14.0-pre.2', stable: 'v0.13.1', moved: '1d ago', bd: '12-11', sd: '12-07',
+    notes: [['feat','schema','schema publish writes a branch'],['feat','schema','compare holds stable byte for byte'],['fix','codec','an unbounded integer is refused'],['feat','creds','systemd-creds on Linux'],['fix','spoken','a number says its limit']] },
+  'headwater': { what: 'upstream releases', beta: 'v0.6.1-pre.1', stable: 'v0.6.0', moved: '4d ago', bd: '12-08', sd: '12-02',
+    notes: [['feat','check','headwater:check reads every pin'],['feat','tiers','a tier sets its scan interval'],['fix','npm','a scoped name keeps its @'],['feat','advisory','an advisory names each affected pin'],['fix','scan','a missed tier reports late']] },
+  'millpond': { what: 'the inbox', beta: 'v0.4.0-pre.3', stable: 'v0.3.2', moved: '6h ago', bd: '12-12', sd: '12-04',
+    notes: [['feat','publish','a timber publish is a capture'],['feat','rules','a rule launches through flume'],['fix','read','a quote keeps its line'],['feat','sources','a failed run raises a rail line'],['fix','curation','curation runs at 8 unmoved']] },
+  'boomdrive-cloud': { what: 'the cloud', beta: 'v0.44.0-pre.2', stable: 'v0.43.1', moved: '12m ago', bd: '12-12', sd: '12-09',
+    notes: [['feat','releases','a drive’s release lists its work'],['feat','me','/me makes this site’s passkey'],['fix','console','the plan picks timber’s pages'],['fix','workos','the endpoint takes only supported events'],['feat','account','records become plain tables']] },
+  'boomdrive': { what: 'the flake: every tool, pinned', beta: 'v0.31.0-pre.4', stable: 'v0.30.2', moved: '40m ago', bd: '12-12', sd: '12-11',
+    notes: [['feat','pins','flume v0.51.4'],['feat','pins','sluice v0.117.2'],['feat','gate','build ×3 and boot are required'],['feat','pins','boom v0.20.3'],['fix','boot','the guest boots under QEMU']] },
+};
+const ORDER = ['boom', 'flume', 'sluice', 'timber', 'rollway', 'weir', 'headwater', 'millpond', 'boomdrive-cloud', 'boomdrive'];
+
+const MOVES = {
+  flume: { n: 531, repo: 'flume', from: 'v0.51.4', to: 'v0.52.0', ran: 'beta ran v0.52.0-pre.3 for 2 days', work: '2 bolts, 1 fix', env: '' },
+  cloud: { n: 532, repo: 'boomdrive-cloud', from: 'v0.43.1', to: 'v0.44.0', ran: 'staging ran v0.44.0-pre.2 for 2h', work: '2 bolts', env: 'production' },
+};
+const moveOf = (repo) => Object.keys(MOVES).find((k) => MOVES[k].repo === repo);
+const done = (id) => S.sign[id] && S.sign[id].phase === 'done';
+const stableOf = (repo) => { const m = moveOf(repo); return m && done(m) ? MOVES[m].to : R[repo].stable; };
+const waitingIds = () => Object.keys(MOVES).filter((k) => !done(k));
+
+const KEYS = [
+  { id: 'k1', p: 'p_7Q2c…', who: 'chuck', mine: true, type: 'sk-ssh-ed25519', held: 'security key', signs: 'chuck, with a touch', at: 1040 },
+  { id: 'k2', p: 'p_7Q2c…', who: 'chuck', mine: true, type: 'webauthn-sk-ecdsa-sha2-nistp256', held: 'passkey, app.boomdrive.dev', site: true, signs: 'chuck, in the page', at: 1192 },
+  { id: 'k3', p: 'p_7Q2c…', who: 'chuck', mine: true, type: 'webauthn-sk-ecdsa-sha2-nistp256', held: 'passkey, app.timber.dev', site: true, signs: 'chuck, in the page', at: 1193 },
+  { id: 'k4', p: 'p_9Kx1…', who: 'a member', type: 'sk-ssh-ed25519', held: 'security key', signs: 'the member, with a touch', at: 1650 },
+  { id: 'k5', p: 'm_h3d9…', who: 'machine deneb', type: 'ssh-ed25519', held: 'SSH key on disk', signs: 'the machine only', at: 812 },
+  { id: 'k6', p: 'm_bx2e…', who: 'machine box', type: 'ssh-ed25519', held: 'SSH key on disk', signs: 'the machine only', at: 1420 },
+  { id: 'k7', p: 'm_dp4f…', who: 'machine deploy', type: 'ecdsa-sha2-nistp256', held: 'AWS KMS', signs: 'the machine only', at: 1301 },
+];
+const madeKeys = () => ['mk-me', 'mk-first', 'mk-timber'].filter(done).map((id) => ({
+  id, p: 'p_7Q2c…', who: 'chuck', mine: true, type: 'webauthn-sk-ecdsa-sha2-nistp256', fresh: true,
+  held: `passkey, ${S.sign[id].site}`, site: true, signs: 'chuck, in the page', at: S.sign[id].at,
+}));
+const allKeys = () => { const k = KEYS.concat(madeKeys()); return ['p_7Q2c…', 'p_9Kx1…', 'm_h3d9…', 'm_bx2e…', 'm_dp4f…'].flatMap((p) => k.filter((x) => x.p === p)); };
+
+const HIST = [
+  [318, '12-12 09:14', 'boomdrive-cloud', 'v0.44.0-pre.1', 'v0.44.0-pre.2', 'beta', 'm_dp4f…', 'machine deploy', 'auto', 2203],
+  [317, '12-12 08:40', 'boomdrive', 'v0.31.0-pre.3', 'v0.31.0-pre.4', 'beta', 'm_h3d9…', 'machine deneb', 'auto', 2201],
+  [316, '12-11 16:44', 'flume', 'v0.52.0-pre.2', 'v0.52.0-pre.3', 'beta', 'm_h3d9…', 'machine deneb', 'auto', 2199],
+  [315, '12-11 11:05', 'boomdrive', 'v0.30.1', 'v0.30.2', 'stable', 'p_7Q2c…', 'chuck', 'manual', 2188],
+  [314, '12-10 17:20', 'sluice', 'v0.117.1', 'v0.117.2', 'stable', 'm_h3d9…', 'machine deneb', 'auto', 2170],
+  [313, '12-09 15:02', 'boomdrive-cloud', 'v0.43.0', 'v0.43.1', 'stable', 'p_7Q2c…', 'chuck', 'manual', 2151],
+  [312, '12-09 10:31', 'timber', 'v0.15.2', 'v0.16.0', 'stable', 'm_h3d9…', 'machine deneb', 'auto', 2149],
+  [311, '12-08 18:02', 'weir', 'v0.13.0', 'v0.13.1', 'stable', 'm_h3d9…', 'machine deneb', 'auto', 2131],
+];
+
+/* ---------------- small parts ---------------- */
+const PP = {
+  address: 'Proposed today: the address picks the console.',
+  keys: 'Proposed today: the Keys page, and one ledger for each account.',
+  passkey: 'Proposed today: a passkey for each address. A yes signs in the page, with no window.',
+  links: 'Proposed today: Open Boomdrive ↗ and timber ↗ open the other product’s tab, on the same account.',
+  releases: 'Proposed today: Boomdrive’s Releases shows the drive’s own releases with the work in each.',
+};
+const pp = (k) => `<span class="pp" title="${PP[k]}">proposed</span>`;
+const chip = (t, c = '') => `<span class="bd-chip ${c}">${t}</span>`;
+const sec = (title, body, o = {}) => `<section class="bd-csec ${o.cls || ''}"><div class="sh"><h2>${title}${o.cnt != null ? `<span class="cnt">${o.cnt}</span>` : ''}</h2>${o.sa ? `<span class="sa">${o.sa}</span>` : ''}${o.sub ? `<p class="sub">${o.sub}</p>` : ''}</div>${o.flush === false ? `<div class="sb">${body}</div>` : `<div class="sb flush">${body}</div>`}${o.foot ? `<div class="foot">${o.foot}</div>` : ''}</section>`;
+const table = (heads, rows) => `<table class="bd-table"><thead><tr>${heads.map((h) => { const [t, c] = Array.isArray(h) ? h : [h, '']; return `<th class="${c}">${t}</th>`; }).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+const head = (title, lede, extra = '', crumb = '') => `<div class="ph"><div class="t">${crumb ? `<div class="crumb">${crumb}</div>` : ''}<h1>${title}</h1>${lede ? `<p class="lede">${lede}</p>` : ''}</div>${extra}</div>`;
+const ext = (label, href, cls = '') => `<a class="bd-btn ${cls}" href="${href}">${label} <span class="ext">↗</span></a>`;
+
+function signBtn(id, site, label) {
+  const s = S.sign[id];
+  if (!s) return `<button type="button" class="bd-btn yes" data-sign="${id}" data-site="${site}">${label}</button>`;
+  if (s.phase === 'touch') return `<span class="sig touch" role="status"><span class="kic" aria-hidden="true"></span>Touch your key</span>`;
+  if (id.startsWith('mk-')) return `<span class="sig ok" role="status">✓ passkey made · registered in timber’s ledger, entry ${s.at}</span>`;
+  return `<span class="sig ok" role="status">✓ signed with ${s.site}’s passkey</span><span class="sigl">ledger entry ${s.at}</span>`;
+}
+
+/* ---------------- the browser strip ---------------- */
+function pathOf(site, route) {
+  const [p, a, b] = route.split('/');
+  if (site === 'timber') {
+    if (p === 'releases') return '/a/boomdrive/releases' + (a ? `/${a}/${b || R[a].beta}` : '');
+    if (['waiting', 'environments', 'history', 'signers'].includes(p)) return `/a/boomdrive/releases/${p}`;
+    return `/a/boomdrive/${p}`;
+  }
+  if (S.plan === 'timber' && p !== 'me') return '/pricing';
+  if (p === 'drive') return '/a/boomdrive/d/boomdrive';
+  if (p === 'drives') return '/a/boomdrive';
+  if (p === 'me') return '/me' + (a ? `/${a}` : '');
+  if (p === 'pricing') return '/pricing';
+  if (p === 'first-run') return '/a/boomdrive/start';
+  return `/a/boomdrive/${route}`;
+}
+
+/* ---------------- app.timber.dev ---------------- */
+const T_NAV = [
+  ['releases', 'Releases', () => ORDER.length],
+  ['waiting', 'Waiting on you', () => waitingIds().length || '', 'you'],
+  ['environments', 'Environments', () => 7],
+  ['history', 'History'],
+  ['signers', 'Signers and policy'],
+  ['keys', 'Keys', () => allKeys().length, '', 'keys'],
+  ['settings', 'Settings'],
+];
+
+function timberApp(route) {
+  const [p, a, b] = route.split('/');
+  const other = S.plan === 'boomdrive'
+    ? `${ext('Open Boomdrive', '#boomdrive/' + S.routes.boomdrive)}${pp('links')}`
+    : `<a class="bd-btn primary" href="#boomdrive/pricing">Add Boomdrive</a>${pp('links')}`;
+  const top = `<div class="bd-top"><span class="mk t" aria-hidden="true"></span><a class="name" href="#timber/releases">timber</a><span class="acct">boomdrive</span><span class="grow"></span>${other}<span class="me" title="chuck">C</span></div>`;
+  const nav = `<nav aria-label="timber"><span class="acct"><b>boomdrive</b><small>${S.plan === 'boomdrive' ? 'Boomdrive plan' : 'timber Free'}</small></span>${T_NAV.map(([id, label, cnt, cls, prop]) => `<a href="#timber/${id}"${p === id ? ' aria-current="page"' : ''}><span>${label}${prop ? pp(prop) : ''}</span><span class="c ${cls || ''}">${cnt ? cnt() : ''}</span></a>`).join('')}</nav>`;
+  const picker = `<div class="picker"><b>boomdrive</b><select data-nav-select aria-label="Section">${T_NAV.map(([id, label]) => `<option value="timber/${id}"${p === id ? ' selected' : ''}>${label}</option>`).join('')}</select></div>`;
+  let main;
+  if (p === 'releases' && a && R[a]) main = tVersion(a, b || R[a].beta);
+  else main = ({ releases: tReleases, waiting: tWaiting, environments: tEnvironments, history: tHistory, signers: tSigners, keys: tKeys, settings: tSettings }[p] || tReleases)();
+  return `${top}<div class="bd-console">${nav}${picker}<main>${main}</main></div>`;
+}
+
+function tReleases() {
+  const rows = ORDER.map((id) => {
+    const r = R[id], m = moveOf(id);
+    const wait = m && !done(m) ? `<a class="bd-chip wait" href="#timber/waiting" style="text-decoration:none">stable → ${MOVES[m].to} waits on you</a>` : '';
+    return `<tr class="link" data-href="#timber/releases/${id}"><td><a class="nm" href="#timber/releases/${id}" style="text-decoration:none">${id}</a><small>${r.what}</small></td><td><span class="nm">${r.beta}</span></td><td><span class="nm">${stableOf(id)}</span></td><td>${wait}</td><td class="hide-sm">${r.moved}</td></tr>`;
+  });
+  return head('Releases', 'Every repository that publishes through timber, and its channels.') +
+    sec('Repositories', table(['Repository', 'beta', 'stable', '', ['Last move', 'hide-sm']], rows), { cnt: ORDER.length, foot: 'A row opens its newest version.' });
+}
+
+function tVersion(id, ver) {
+  const r = R[id];
+  const st = stableOf(id);
+  const ch = ver === r.beta ? 'beta' : (ver === st ? 'stable' : '');
+  const isOldStable = ver === r.stable;
+  const lines = isOldStable ? r.notes.slice(3) : r.notes.slice(0, 3);
+  const date = isOldStable ? r.sd : r.bd;
+  const feats = lines.filter((l) => l[0] === 'feat'), fixes = lines.filter((l) => l[0] === 'fix');
+  const li = (l) => `<li><code>${sha(id + ver + l[2])}</code><span><b>${l[1]}:</b> ${l[2]}</span></li>`;
+  const notes = `<div class="cl"><p class="hd">## [${ver.slice(1)}] - 2026-${date}</p>${feats.length ? `<h3>Features</h3><ul>${feats.map(li).join('')}</ul>` : ''}${fixes.length ? `<h3>Bug fixes</h3><ul>${fixes.map(li).join('')}</ul>` : ''}</div>`;
+  const pr = 400 + (parseInt(hex(id + ver, 2), 16) % 90);
+  const commit = sha(id + ver + 'land');
+  const tag = `<dl class="facts"><dt>Tag</dt><dd><code>${ver}</code>, signed</dd><dt>Commit</dt><dd><code>${commit}</code> chore(land): #${pr}</dd><dt>Landed</dt><dd>2026-${date} 16:42, by sluice</dd><dt>Named by</dt><dd>git-cliff, in timber</dd><dt>Index</dt><dd>${dig(id + ver + 'index')}</dd></dl>`;
+  const files = id === 'boomdrive-cloud' ? ['worker-bundle.tar.zst', 'schemas.tar.zst', 'index.json']
+    : id === 'boomdrive' ? ['install.sh', 'flake.lock', 'index.json']
+    : [`${id}-x86_64-linux.tar.zst`, `${id}-aarch64-linux.tar.zst`, `${id}-aarch64-darwin.tar.zst`, 'index.json'];
+  const size = (f) => f.endsWith('.json') || f.endsWith('.lock') || f.endsWith('.sh') ? `${(parseInt(hex(f + ver, 2), 16) % 30) / 10 + 1.1} kB`.replace(/(\.\d)\d+/, '$1') : `${(4 + (parseInt(hex(f + ver, 3), 16) % 900) / 100).toFixed(1)} MB`;
+  const arts = table(['Artifact', 'Size', 'Digest'], files.map((f) => `<tr><td><span class="nm">${f}</span></td><td class="mono">${size(f)}</td><td>${dig(id + ver + f)}</td></tr>`));
+  const rek = 152800000 + (parseInt(hex(id + ver + 'rk', 4), 16) % 99999);
+  const at0 = 2100 + (parseInt(hex(id + ver + 'lg', 2), 16) % 90);
+  const verdicts = ['build x86_64-linux', 'build aarch64-linux', 'build aarch64-darwin', 'boot'];
+  const atts = table(['Attestation', 'Signed by', 'Where', ['Result', 'act']], [
+    `<tr><td><span class="nm">SLSA provenance v1</span><small>of index.json</small></td><td>the CI job <code>release.yml</code><small>keyless, Sigstore</small></td><td class="mono">Rekor ${rek}</td><td class="act"><span class="bd-chip run">✓ verified</span></td></tr>`,
+    ...verdicts.map((v, i) => `<tr><td><span class="nm">verdict: ${v}</span><small>of commit ${commit}</small></td><td>sluice<small>m_h3d9… machine deneb</small></td><td class="mono">ledger ${at0 + i}</td><td class="act"><span class="bd-chip run">✓ pass</span></td></tr>`),
+  ]);
+  const m = moveOf(id);
+  const wait = m && !done(m) ? `<a class="bd-chip wait waitl" href="#timber/waiting">stable → ${MOVES[m].to} waits on you</a>` : '';
+  const rungs = `<div class="rungs"><a href="#timber/releases/${id}/${st}" class="${ver === st ? 'on' : ''}"><b>stable</b><span>${st}</span></a><span class="arrow">←</span><a href="#timber/releases/${id}/${r.beta}" class="${ver === r.beta ? 'on' : ''}"><b>beta</b><span>${r.beta}</span></a>${wait}</div>`;
+  return head(`${id} ${ver} ${ch ? chip(ch, 'ch') : ''}`, `${r.what} · published 2026-${date} · from main`, '', `<a href="#timber/releases">Releases</a> / ${id}`) + rungs +
+    `<div class="two">${sec('Notes', notes, { flush: false, sub: 'git-cliff, from the commits since the last tag' })}${sec('Tag', tag, { flush: false, sub: 'on the landed commit' })}</div>` +
+    sec('Artifacts', arts, { cnt: files.length }) +
+    sec('Attestations', atts, { cnt: verdicts.length + 1, foot: `Check it offline: <code>timber verify ${id} ${ver}</code>` });
+}
+
+function tMoveCard(id, here) {
+  const m = MOVES[id];
+  const signed = done(id);
+  const s = S.sign[id];
+  return `<div class="bd-dc next ${signed ? 'done' : ''}">
+    <div class="h"><span class="n">#${m.n}</span><span class="kind">${m.env ? m.env + ' follows it' : 'a channel move'}</span><span class="end"><span class="bd-tag">manual</span></span></div>
+    <div class="title">${m.repo} stable ${m.from} → ${m.to}</div>
+    <div class="kv"><span>policy <b>manual</b></span><span>approvers <b>chuck</b></span><span>${m.ran}</span></div>
+    <div class="kv"><span>checks</span>${chip('build ×3 ✓', 'run')}${chip('boot ✓', 'run')}</div>
+    <div class="acts">${signBtn(id, here, 'Sign with this site’s passkey')}${!s ? `${pp('passkey')}<button type="button" class="bd-btn">Later</button><a class="bd-btn" href="#timber/releases/${m.repo}">What changed</a>` : ''}</div>
+  </div>`;
+}
+
+function tWaiting() {
+  const w = waitingIds();
+  return head('Waiting on you', 'Each channel move that waits on a yes. A yes signs in the page.') +
+    `<div class="wq">${Object.keys(MOVES).map((id) => tMoveCard(id, 'app.timber.dev')).join('')}</div>` +
+    `<p class="lede" style="margin-top:12px">${w.length ? `${w.length} waiting.` : 'Nothing waits on you.'} The same moves are on the boomdrive drive’s rail; one answer answers both.</p>`;
+}
+
+function tEnvironments() {
+  const cloudDone = done('cloud');
+  const rows = [
+    ['deneb', 'the person’s Mac', 'boomdrive', 'beta', '', R.boomdrive.beta, R.boomdrive.beta, '4m ago', ''],
+    ['box', 'the person’s NixOS box', 'boomdrive', 'beta', 'after deneb', R.boomdrive.beta, 'v0.31.0-pre.3', '2m ago', 'switching since 09:12'],
+    ['member-mac', 'a member’s Mac', 'boomdrive', 'stable', 'once a day, 04:00', R.boomdrive.stable, R.boomdrive.stable, '6h ago', ''],
+    ['staging', 'the cloud', 'boomdrive-cloud', 'beta', '', R['boomdrive-cloud'].beta, R['boomdrive-cloud'].beta, '12m ago', ''],
+    ['production', 'the cloud', 'boomdrive-cloud', 'stable', '', stableOf('boomdrive-cloud'), 'v0.43.1', cloudDone ? 'now' : '3d ago', cloudDone ? 'deploying' : ''],
+    ['schemas-beta', 'schemas, branch beta', 'boomdrive-cloud', 'beta', 'after staging', R['boomdrive-cloud'].beta, R['boomdrive-cloud'].beta, '11m ago', ''],
+    ['schemas-stable', 'schemas, branch stable', 'boomdrive-cloud', 'stable', 'after production', 'v0.43.1', 'v0.43.1', '3d ago', ''],
+  ].map(([n, what, repo, chn, when, should, runs, rep, drift]) => `<tr class="${drift ? 'drift' : ''}"><td><span class="nm">${n}</span><small>${what}</small></td><td>${repo} ${chip(chn, 'ch')}<small>${when}</small></td><td><span class="nm">${should}</span></td><td><span class="nm">${runs}</span></td><td class="hide-sm">${rep}</td><td>${drift ? chip('drift', 'wait') + `<small>${drift}</small>` : chip('✓ matches', 'run')}</td></tr>`);
+  return head('Environments', 'Each installation: what it should run, what it reports, and any drift.') +
+    sec('Installations', table(['Installation', 'Follows', 'Should run', 'Runs', ['Last report', 'hide-sm'], 'Drift'], rows), { cnt: 7 });
+}
+
+function tHistory() {
+  const fresh = Object.keys(MOVES).filter(done).map((id, i) => { const m = MOVES[id], s = S.sign[id]; return [319 + i, 'just now', m.repo, m.from, m.to, 'stable', 'p_7Q2c…', 'chuck', 'manual', s.at - 1, s.site]; }).reverse();
+  const rows = fresh.concat(HIST).map(([n, t, repo, f, to, chn, pid, who, pol, lh, site]) => `<tr class="${site ? 'new' : ''}"><td class="num" style="text-align:left">${n}</td><td class="mono">${t}</td><td><span class="nm">${repo}</span></td><td class="mono">${f} → <b style="color:var(--ap-fg)">${to}</b></td><td>${chip(chn, 'ch')}</td><td><span class="nm">${pid}</span><small>${who}${site ? `, passkey of ${site}` : ''}</small></td><td>${pol === 'manual' ? chip('manual', 'wait') : chip('auto')}</td><td class="num">${lh}</td></tr>`);
+  return head('History', 'The promotion chain. Every move, who signed it, and the ledger head it read.') +
+    sec('Promotions', table(['#', 'When', 'Repository', 'Move', 'Channel', 'Signed by', 'Policy', ['Ledger head', 'num']], rows), { foot: 'Nothing here is ever rewritten.' });
+}
+
+function tSigners() {
+  const req = (xs) => `<span class="reqs">${xs.map((x) => chip(x)).join('')}</span>`;
+  const rows = [
+    ['flume', 'beta', ['build ×3', 'boot'], 'auto', ''],
+    ['', 'stable', ['build ×3', 'boot', 'on beta'], 'manual', 'chuck'],
+    ['boomdrive', 'beta', ['build ×3', 'boot', 'headwater:check'], 'auto', ''],
+    ['', 'stable', ['build ×3', 'boot', 'on beta'], 'manual', 'chuck'],
+    ['boomdrive-cloud', 'beta', ['checks', 'schema compare'], 'auto', ''],
+    ['', 'stable', ['checks', 'schema compare', 'on staging'], 'manual', 'chuck'],
+    ['sluice', 'beta', ['build ×3', 'boot'], 'auto', ''],
+    ['', 'stable', ['build ×3', 'boot', 'slow suite'], 'auto', ''],
+  ].map(([repo, chn, rq, pol, ap]) => `<tr class="${repo ? 'grp' : ''}"><td>${repo ? `<span class="nm">${repo}</span>` : ''}</td><td>${chip(chn, 'ch')}</td><td>${req(rq)}</td><td>${pol === 'manual' ? chip('manual', 'wait') : chip('auto')}</td><td class="nm">${ap || '<small>none</small>'}</td></tr>`);
+  const signers = table(['Signer', 'Signs', 'Key'], [
+    '<tr><td><span class="nm">sluice</span></td><td>verdicts: build ×3, boot</td><td><span class="nm">m_h3d9…</span><small>machine deneb</small></td></tr>',
+    '<tr><td><span class="nm">release.yml</span></td><td>SLSA provenance</td><td><span class="nm">Sigstore</span><small>boomdrivedev/*, keyless</small></td></tr>',
+    '<tr><td><span class="nm">deploy</span></td><td>deploy reports</td><td><span class="nm">m_dp4f…</span><small>AWS KMS</small></td></tr>',
+    '<tr><td><span class="nm">approvers</span></td><td>manual moves</td><td><span class="nm">p_7Q2c…</span><small>chuck</small></td></tr>',
+  ]);
+  const toml = `<pre class="printed"><span class="kw">[roots.boomdrive]</span>
+domain = "sha256:4c1f…"
+
+<span class="kw">[channels.stable]</span>
+policy = "manual"
+approvers = ["chuck"]</pre>`;
+  return head('Signers and policy', 'What each channel needs before it moves, and who signs.') +
+    sec('Channels', table(['Repository', 'Channel', 'require', 'policy', 'approvers'], rows), { foot: '6 more repositories follow flume’s policy.' }) +
+    `<div class="two"><div>${sec('Trust domain', `<dl class="facts"><dt>Domain</dt><dd>the boomdrive account</dd><dt>Pinned</dt><dd><code>sha256:4c1f…9a07</code></dd><dt>Ledger</dt><dd>head ${S.next - 1} · <a href="#timber/keys">Keys</a></dd></dl>`, { flush: false })}${sec('Signers', signers)}</div>` +
+    `${sec('timber.toml', toml, { sub: 'as a repository holds it' })}</div>`;
+}
+
+function keyRows(keys, opts) {
+  const groups = {};
+  keys.forEach((k) => { (groups[k.p] = groups[k.p] || []).push(k); });
+  return Object.values(groups).flatMap((g) => g.map((k, i) => {
+    const rv = S.revoked[k.id];
+    const pcell = i === 0 && opts.principal ? `<td class="p" rowspan="${g.length}"><span class="nm">${k.p}</span><small>${k.who}</small></td>` : '';
+    const act = opts.revoke ? `<td class="act">${rv ? `<small>revoked, ledger ${rv}</small>` : `<button type="button" class="bd-btn sm" data-revoke="${k.id}">Revoke</button>`}</td>` : '';
+    return `<tr class="${i === 0 ? 'grp' : ''} ${rv ? 'gone' : ''} ${k.fresh ? 'new' : ''}">${pcell}<td><span class="nm">${k.type}</span><small class="mono">SHA256:${b64(k.id + 'fp', 4)}…${b64(k.id + 'fq', 4)}</small></td><td>${k.held}${k.site ? pp('passkey') : ''}</td><td class="hide-sm">${k.signs}</td><td class="num">${k.at}</td>${act}</tr>`;
+  }));
+}
+
+function tKeys() {
+  const keys = allKeys();
+  const principals = new Set(keys.map((k) => k.p)).size;
+  const keysTable = table(['Principal', 'Key', 'Held in', ['Signs for', 'hide-sm'], ['Ledger entry', 'num'], ''], keyRows(keys, { principal: true, revoke: true }));
+  const opts = [
+    ['security', 'Security key', 'sk-ssh-ed25519 · a touch'],
+    ['passkey', 'This site’s passkey', 'app.timber.dev · in the page'],
+    ['machine', 'Machine key', 'SSH or AWS KMS · a machine only'],
+  ].map(([id, b, s]) => `<button type="button" class="opt" data-choice="${id}" aria-pressed="${S.choice === id}"><span class="dot"></span><span><b>${b}</b>${id === 'passkey' ? pp('passkey') : ''}<small>${s}</small></span></button>`).join('');
+  const work = {
+    security: '<div class="cmd"><span class="p">$</span>timber keys add --security-key</div>',
+    passkey: `<div class="work">${signBtn('mk-timber', 'app.timber.dev', 'Make this site’s passkey')}</div>`,
+    machine: '<div class="cmd"><span class="p">$</span>timber keys add --machine deploy --kms arn:aws:kms:&lt;region&gt;:&lt;account&gt;:key/&lt;id&gt;</div><div class="cmd" style="margin-top:6px"><span class="p">$</span>timber keys add --machine box --ssh /etc/ssh/ssh_host_ed25519_key.pub</div>',
+  }[S.choice];
+  const synced = S.plan === 'boomdrive';
+  const stores = [['boom', 4550, 2190], ['sluice', 9113, 2203], ['flume', 3318, 2199], ['rollway', 742, 2197], ['timber', 1287, 2204]];
+  const storeRows = stores.map(([s, h, at]) => {
+    const local = !synced && s !== 'timber';
+    return `<tr><td><span class="nm">${s}</span></td><td class="nm">${local ? 'local' : (synced ? 'boomdrive' : '<small>the account’s</small>')}</td><td class="num">${h}</td><td class="num">${at}</td><td>${local ? 'deneb' : '<small>syncs</small>'}</td></tr>`;
+  }).concat(synced ? ['<tr><td><span class="nm">boom</span></td><td class="nm">local</td><td class="num">87</td><td class="num">2201</td><td>deneb<small>no sync</small></td></tr>'] : []);
+  return head(`Keys${pp('keys')}`, `<span class="mono" style="color:var(--ap-fg)">ledger of the boomdrive account: head ${S.next - 1}, anchored 2026-12-12 09:00</span><br>${principals} principals · ${keys.length} keys · checked on each host against its copy`) +
+    sec('Principals and their keys', keysTable, { cnt: keys.length, foot: 'A key with no touch signs for a machine only.' }) +
+    sec('Add a key', `<div class="opts">${opts}</div>${work}`, { flush: false }) +
+    sec('Stores’ heads', table(['Store', 'Drive', ['Head', 'num'], ['At ledger', 'num'], 'Host'], storeRows), { sub: 'Each store writes its signed head here after each signed act.', foot: synced ? '' : 'On a timber plan only timber’s store syncs. The rest stay on the host.' });
+}
+
+function tSettings() {
+  return head('Settings', '') + sec('Account', `<dl class="facts"><dt>Name</dt><dd>boomdrive</dd><dt>Plan</dt><dd>${S.plan === 'boomdrive' ? 'Boomdrive, timber included' : 'timber Free'}</dd><dt>Address</dt><dd>app.timber.dev</dd></dl>`, { flush: false });
+}
+
+/* ---------------- app.boomdrive.dev ---------------- */
+const B_NAV = [
+  ['drives', 'Drives'], ['machines', 'Machines'], ['repositories', 'Repositories', 11], ['inbox/captures', 'Inbox', '6 unmoved', 'you'],
+  ['releases', 'Releases', '', '', 'releases'], ['people', 'People'], ['plan', 'Plan'], ['settings', 'Settings'],
+];
+const INBOX = [['captures', 'Captures'], ['sources', 'Sources', '1 failed', 'bad'], ['rules', 'Rules'], ['projects', 'Projects'], ['people', 'People'], ['dependencies', 'Dependencies']];
+
+function menu(kind) {
+  if (S.menu !== kind) return '';
+  if (kind === 'account') return `<div class="menu"><span class="k">Accounts</span><a href="#boomdrive/drives">boomdrive <span>✓</span></a><hr><span class="i">New account</span></div>`;
+  if (kind === 'drive') return `<div class="menu"><span class="k">Drives of boomdrive</span><a href="#boomdrive/drive">boomdrive <span>✓</span></a><a href="#boomdrive/drive">sandbox</a><hr><a href="#boomdrive/drives">All drives</a></div>`;
+  return `<div class="menu r"><span class="k">chuck</span><a href="#boomdrive/me">Your profile</a><a href="#boomdrive/me/keys">Signing keys</a><hr><span class="i">Sign out</span></div>`;
+}
+
+function boomTop(kind) {
+  const switchers = (kind === 'console' || kind === 'drive')
+    ? `<span class="dd"><button type="button" class="sw" data-menu="account"><small>account</small>boomdrive<span class="car">▾</span></button>${menu('account')}</span><span class="dd"><button type="button" class="sw" data-menu="drive"><small>drive</small>boomdrive<span class="car">▾</span></button>${menu('drive')}</span>` : '';
+  const w = waitingIds().length;
+  const waiting = kind === 'drive' ? `<span class="sep"></span><span class="waiting"><b>${w}</b><span>${w === 1 ? 'decision waits' : 'decisions wait'} on you</span></span>` : '';
+  const tlink = S.plan === 'boomdrive' ? `${ext('timber', '#timber/' + S.routes.timber)}${pp('links')}` : '';
+  return `<div class="bd-top"><span class="mk" aria-hidden="true"></span><a class="name" href="#boomdrive/drives">Boomdrive</a>${switchers}${waiting}<span class="grow"></span>${tlink}<span class="dd"><button type="button" class="me" data-menu="me" title="chuck">C</button>${menu('me')}</span></div>`;
+}
+
+function boomApp(route) {
+  const [p] = route.split('/');
+  if (p === 'me') return boomTop('me') + mePage(route);
+  if (S.plan === 'timber' || p === 'pricing') return boomTop('bare') + pricing();
+  if (p === 'drive') return boomTop('drive') + drivePage();
+  if (p === 'first-run') return boomTop('bare') + firstRun();
+  return boomTop('console') + consolePage(route);
+}
+
+function consolePage(route) {
+  const [p, a] = route.split('/');
+  const cur = p === 'inbox' ? 'inbox/captures' : p;
+  const nav = `<nav aria-label="Account"><span class="acct"><b>boomdrive</b><small>Boomdrive plan</small></span>` +
+    B_NAV.map(([id, label, cnt, cls, prop]) => {
+      const link = `<a href="#boomdrive/${id}"${cur === id && p !== 'inbox' ? ' aria-current="page"' : ''}><span>${label}${prop ? pp(prop) : ''}</span><span class="c ${cls || ''}">${cnt || ''}</span></a>`;
+      if (id !== 'inbox/captures') return link;
+      return link + INBOX.map(([sid, sl, sc, scl]) => `<a class="sub" href="#boomdrive/inbox/${sid}"${p === 'inbox' && (a || 'captures') === sid ? ' aria-current="page"' : ''}><span>${sl}</span><span class="c ${scl || ''}">${sc || ''}</span></a>`).join('');
+    }).join('') +
+    `<div class="grp">drives</div><a href="#boomdrive/drive"><span>boomdrive</span><span class="c">10</span></a><a href="#boomdrive/drive"><span>sandbox</span><span class="c">1</span></a></nav>`;
+  const opts = B_NAV.map(([id, label]) => `<option value="boomdrive/${id}"${cur === id ? ' selected' : ''}>${label}</option>`).join('');
+  const picker = `<div class="picker"><b>boomdrive</b><select data-nav-select aria-label="Section">${opts}</select></div>`;
+  let main;
+  if (p === 'inbox') main = ({ captures: iCaptures, sources: iSources, rules: iRules, projects: iProjects, people: iPeople, dependencies: iDeps }[a || 'captures'] || iCaptures)();
+  else main = ({ drives: bDrives, machines: bMachines, repositories: bRepos, releases: bReleases, people: bPeople, plan: bPlan, settings: bSettings }[p] || bDrives)();
+  return `<div class="bd-console">${nav}${picker}<main>${main}</main></div>`;
+}
+
+function bDrives() {
+  return head('Drives', '', '<span class="bd-btn primary">New drive</span>') + sec('Drives', table(['Drive', 'Repositories', 'Machines', 'Places', 'Last landing', ''], [
+    `<tr><td><span class="nm">boomdrive</span></td><td class="num" style="text-align:left">10</td><td>deneb, box, member-mac</td><td>${chip('2 running', 'run')}</td><td>14:02 · flume PR #420</td><td class="act"><a class="bd-btn" href="#boomdrive/drive">Open</a></td></tr>`,
+    '<tr><td><span class="nm">sandbox</span></td><td class="num" style="text-align:left">1</td><td>deneb</td><td><small>none</small></td><td>yesterday</td><td class="act"><a class="bd-btn" href="#boomdrive/drive">Open</a></td></tr>',
+  ]), { cnt: 2 });
+}
+function bMachines() {
+  return head('Machines', '', '<span class="bd-btn primary">Add a machine</span>') + sec('Machines', table(['Machine', 'System', 'Drives', 'Runs', 'Seen'], [
+    `<tr><td><span class="nm">deneb</span><small>the person’s Mac</small></td><td class="mono">aarch64-darwin</td><td>boomdrive, sandbox</td><td class="nm">boomdrive ${R.boomdrive.beta}</td><td>${chip('● now', 'run')}</td></tr>`,
+    `<tr><td><span class="nm">box</span><small>the person’s NixOS box</small></td><td class="mono">x86_64-linux</td><td>boomdrive</td><td class="nm">boomdrive v0.31.0-pre.3</td><td>${chip('● 2m', 'run')}</td></tr>`,
+    `<tr><td><span class="nm">member-mac</span><small>a member’s Mac</small></td><td class="mono">aarch64-darwin</td><td>boomdrive</td><td class="nm">boomdrive ${R.boomdrive.stable}</td><td>6h ago</td></tr>`,
+  ]), { cnt: 3 });
+}
+function bRepos() {
+  const rows = ORDER.map((id, i) => `<tr><td><span class="nm">boomdrivedev/${id}</span></td><td>boomdrive</td><td>sluice</td><td class="hide-sm">${R[id].moved}</td></tr>`)
+    .concat(['<tr><td><span class="nm">boomdrivedev/playground</span></td><td>sandbox</td><td>sluice</td><td class="hide-sm">yesterday</td></tr>']);
+  return head('Repositories', '') + sec('Repositories', table(['Repository', 'Drive', 'Merge queue', ['Last landing', 'hide-sm']], rows), { cnt: 11 });
+}
+function bPeople() {
+  return head('People', '', '<span class="bd-btn primary">Invite</span>') + sec('Members', table(['Member', 'Role', 'Drives', 'Joined'], [
+    '<tr><td><span class="nm">chuck</span><small>you</small></td><td>owner</td><td>boomdrive, sandbox</td><td>2026-09</td></tr>',
+    '<tr><td><span class="nm">a member</span></td><td>member</td><td>boomdrive</td><td>2026-11</td></tr>',
+    `<tr><td><span class="nm">an invitation</span></td><td>member</td><td>boomdrive</td><td>${chip('pending', 'wait')}</td></tr>`,
+  ]), { cnt: 3 });
+}
+function bPlan() {
+  return head('Plan', '', '<a class="bd-btn" href="#boomdrive/pricing">Change plan</a>') + sec('Boomdrive', table(['', ['Used', 'num'], ['Of', 'num']], [
+    '<tr><td>Drives</td><td class="num">2</td><td class="num">5</td></tr>', '<tr><td>Machines</td><td class="num">3</td><td class="num">10</td></tr>',
+    '<tr><td>Members</td><td class="num">2</td><td class="num">5</td></tr>', '<tr><td>timber</td><td class="num">included</td><td class="num"></td></tr>',
+  ]));
+}
+function bSettings() {
+  return head('Settings', '') + sec('Account', '<dl class="facts"><dt>Name</dt><dd>boomdrive</dd><dt>Id</dt><dd><code>acct_8Hc2…</code></dd><dt>Addresses</dt><dd>app.boomdrive.dev · app.timber.dev</dd></dl>', { flush: false }) +
+    sec('Delete the account', '<span class="bd-btn danger">Delete boomdrive</span>', { flush: false });
+}
+
+const REL = [
+  ['flume', [
+    ['v0.52.0-pre.3', 'beta', '12-10', [['intent', 'a-place-keeps-its-stage', [['bolt', 'places-keep-their-stage-across-a-restart', ['#412', '#415']], ['bolt', 'launch-waits-on-after', ['#418']]]], ['', '', [['fix', 'a-held-stage-syncs-once', ['#420']]]]]],
+    ['v0.51.4', 'stable', '12-05', [['intent', 'agents-submit-without-a-block', [['bolt', 'submit-text-no-longer-blocks-bash', ['#401']]]], ['', '', [['chore', 'status-lists-each-places-host', ['#398']]]]]],
+  ]],
+  ['boomdrive-cloud', [
+    ['v0.44.0-pre.2', 'beta', '12-12', [['intent', 'the-drive-shows-its-releases', [['bolt', 'the-drive-releases-page', ['#231']]]], ['intent', 'a-yes-signs-in-the-page', [['bolt', 'me-makes-this-sites-passkey', ['#228']]]]]],
+    ['v0.43.1', 'stable', '12-09', [['', '', [['fix', 'the-workos-endpoint-takes-only-events-workos-supports', ['#209']]]]]],
+  ]],
+  ['timber', [
+    ['v0.17.0-pre.1', 'beta', '12-11', [['intent', 'one-ledger-for-each-account', [['bolt', 'the-ledger-holds-keys-and-heads', ['#88', '#91']]]]]],
+  ]],
+  ['boomdrive', [
+    ['v0.31.0-pre.4', 'beta', '12-12', [['', '', [['update', 'pin flume v0.51.4 · rule family', ['#77']], ['update', 'pin sluice v0.117.2 · rule family', ['#78']]]]]],
+  ]],
+];
+function bReleases() {
+  const groups = REL.map(([repo, vers]) => sec(repo, vers.map(([ver, chn, d, work]) => {
+    const v = ver;
+    const threads = work.map(([k, name, items]) => `<div class="thread ${k ? '' : 'loose'}">${k ? `<b><span class="bk">${k}</span>${name}</b>` : ''}${items.map(([ik, iname, prs]) => `<div class="bead"><span class="bk">${ik}</span>${iname}${prs.map((x) => chip('PR ' + x + ' · landed')).join('')}</div>`).join('')}</div>`).join('');
+    return `<div class="relv"><div class="vh"><span class="vn">${ver}</span>${chip(chn, 'ch')}<span class="va">2026-${d}</span><span class="open">${ext('Open in timber', `#timber/releases/${repo}/${v}`, 'sm')}</span></div>${threads}</div>`;
+  }).join(''), { cls: 'mono-h', sub: R[repo].what }));
+  return `<div class="phx"><div class="t"><h1>Releases${pp('releases')}</h1><p class="lede">The drive’s own releases, and the intents, bolts and landings in each. Channels, keys and approvals are timber’s.</p></div><span class="drv">boomdrive <small>drive ▾</small></span></div>` + groups.join('');
+}
+
+/* Inbox: the shapes of the millpond mockup */
+const drvPick = '<span class="drv">boomdrive <small>drive ▾</small></span>';
+const phx = (t, lede) => `<div class="phx"><div class="t"><h1>${t}</h1><p class="lede">${lede}</p></div>${drvPick}</div>`;
+function iCaptures() {
+  const counts = `<div class="counts"><div class="n"><b>6</b><span>signals unmoved</span></div><div class="n you"><b>2</b><span>in proposed intents</span></div><div class="n"><b>11</b><span>launched by a rule</span></div><div class="n"><b>4</b><span>attached to an intent</span></div><div class="n"><b>9</b><span>dropped</span></div><div class="n bad"><b>1</b><span>capture unread</span></div></div>`;
+  const filters = '<div class="filters"><span class="k">source</span><span class="f"><span aria-pressed="true">all</span><span>timber</span><span>releases</span><span>meetings</span><span>palette</span><span>folder</span><span>Boom</span></span><span class="k">move</span><span class="f"><span aria-pressed="true">any</span><span>unmoved</span><span>proposed</span><span>rule</span><span>attached</span><span>dropped</span></span></div>';
+  const rows = [
+    ['14:44', 'timber', 'flume v0.52.0-pre.3', 'publish · beta', chip('rule timber-betas · dropped', 'done'), 'the flake pins stable'],
+    ['10:12', 'timber', 'sluice v0.117.2', 'publish · stable', chip('rule family', 'run'), 'launched update@2 on boomdrive · landed, no agent'],
+    ['13:05', 'meetings', 'Weekly with a member', 'Wispr Flow · 45 min', chip('proposed', 'wait'), '3 signals · in intent 523, waiting on you'],
+    ['12:48', 'palette', '“the Keys page should show each store’s head”', 'typed by you', chip('proposed', 'wait'), '1 signal · in intent 525'],
+    ['11:30', 'timber', 'staging refused boomdrive-cloud v0.44.0-pre.1', 'the deploy job', chip('attached'), 'to intent 520, the staging deploy'],
+    ['10:02', 'releases', 'tokio 1.43.0', 'pinned by sluice and flume', chip('rule point-releases', 'run'), 'launched update@2 on sluice'],
+    ['09:15', 'folder', 'notes-from-the-call.pdf', 'on box', chip('unread', 'bad'), 'its raw file is on box, which no reader reaches'],
+    ['yday', 'Boom', 'flume’s model and code disagree', 'after flume v0.52.0-pre.2', chip('attached'), 'to intent 509'],
+  ].map(([t, s, c, cs, m, ms]) => `<tr class="${s === 'timber' ? '' : ''}"><td><span class="nm">${t}</span></td><td class="src hide-sm">${s}</td><td>${c}<small>${cs}</small></td><td><div class="became">${m}<small>${ms}</small></div></td><td class="act"><span class="bd-btn sm">Open</span></td></tr>`);
+  return phx('Captures', 'Each event that reached the drive’s inbox, with its signals and their moves. timber’s publishes come in as captures.') + counts +
+    `<section class="bd-csec">${filters}<div class="sb flush">${table(['Event', ['Source', 'hide-sm'], 'Capture', 'Signals and their moves', ''], rows)}</div></section>`;
+}
+function iSources() {
+  const rows = [
+    ['timber', 'publishes and refused deploys', 'deneb, the deploy job', 'as they come', chip('14:44 · ok', 'run'), '12 captures', ''],
+    ['releases', 'headwater · what each repository pins', 'deneb', 'every 30 min', chip('14:30 · ok', 'run'), '31 captures', ''],
+    ['meetings, Wispr Flow', 'eddy · your recorded meetings', 'deneb', 'every hour', chip('13:00 · ok', 'run'), '6 captures', ''],
+    ['meetings, Zoom', 'eddy · your Zoom recordings', 'box', 'every hour', chip('08:00 · failed', 'bad'), '0 captures', 'failed'],
+    ['folder', 'files dropped in ~/Inbox/boomdrive', 'box', 'every 5 min', chip('14:25 · ok', 'run'), '1 capture', ''],
+    ['palette', 'what you type that answers nothing', 'the cloud', 'as it comes', '<small>last at 12:48</small>', '4 captures', ''],
+    ['Boom', 'a model and its code disagree', 'deneb', 'after each landing', '<small>last yesterday</small>', '2 captures', ''],
+  ].map(([n, w, h, sc, last, wk, f]) => `<tr class="${f}"><td><span class="nm">${n}</span><small>${w}</small></td><td class="hide-sm">${h}</td><td class="hide-sm">${sc}</td><td>${last}</td><td class="num">${wk}</td></tr>`);
+  return phx('Sources', 'What the drive’s inbox listens to, where each runs, and its last run.') +
+    sec('Sources', table(['Source', ['Host', 'hide-sm'], ['Schedule', 'hide-sm'], 'Last run', ['This week', 'num']], rows), { cnt: 7, sub: 'A failed run raises a line on the drive’s rail.' });
+}
+function iRules() {
+  const rows = [
+    ['timber-betas', 'a beta publish of the family’s own', ['source is publish', 'channel is beta'], chip('drop', 'done'), 'the flake pins stable', 'none', '9 dropped'],
+    ['family', 'a stable publish of the family’s own', ['source is publish', 'pinned_by exists'], chip('launches update@2', 'run'), 'in each repository that pins it', '10 min', '4'],
+    ['advisory', 'a security advisory for a pin', ['advisory exists', 'pinned_by exists'], chip('launches update@2', 'run'), 'high, at once', 'none', '1'],
+    ['point-releases', 'a patch or minor upstream', ['level in patch, minor', 'pinned_by exists'], chip('launches update@2', 'run'), 'low', '30 min', '6'],
+    ['majors', 'a major upstream', ['level is major', 'pinned_by exists'], chip('a person’s turn', 'wait'), 'on the rail', 'none', '1 waits'],
+  ].map(([n, w, wh, mv, ms, win, wk]) => `<tr><td><span class="nm">${n}</span><small>${w}</small></td><td><span class="whn">${wh.map((x) => `<span>${x}</span>`).join('')}</span></td><td>${mv}<small>${ms}</small></td><td class="hide-sm">${win}</td><td class="num">${wk}</td></tr>`);
+  return phx('Rules', 'The drive’s policy, in order: the first rule that matches gives the move.') +
+    sec('Rules', table(['Rule', 'When', 'Move', ['Window', 'hide-sm'], ['This week', 'num']], rows), { cnt: 5, sa: '<span class="bd-btn sm">Settings text</span>', sub: 'From the drive’s settings, recorded by deneb on 2026-12-08.' });
+}
+function iProjects() {
+  return phx('Projects', 'The drive’s projects. A publish joins one by its repository, a meeting by its title.') +
+    sec('Projects', table(['Project', 'Managers', 'Repositories', 'From meetings', 'From releases'], [
+      '<tr><td><span class="nm">Release gating</span></td><td>chuck</td><td>timber, sluice, boomdrive</td><td>3 meetings</td><td>14 publishes</td></tr>',
+      '<tr><td><span class="nm">Boomdrive Cloud</span></td><td>chuck</td><td>boomdrive-cloud</td><td>2 meetings</td><td>6 publishes</td></tr>',
+      '<tr><td><span class="nm">Tools</span></td><td>chuck</td><td>flume, boom, rollway, weir, headwater, millpond</td><td>1 meeting</td><td>19 publishes</td></tr>',
+    ]), { cnt: 3 });
+}
+function iPeople() {
+  return phx('People', 'The meetings’ domain: who someone is, and their role.') +
+    sec('People', table(['Person', 'Role', 'Projects', ['Meetings', 'num']], [
+      '<tr><td><span class="nm">chuck</span></td><td>owner</td><td>all three</td><td class="num">6</td></tr>',
+      '<tr><td><span class="nm">a member</span></td><td>member</td><td>Tools</td><td class="num">2</td></tr>',
+    ]), { cnt: 2 }) +
+    sec('Orgs', table(['Org', 'Client', 'Projects'], ['<tr><td><span class="nm">boomdrivedev</span></td><td><small>no: our own</small></td><td>all three</td></tr>']), { cnt: 1 });
+}
+function iDeps() {
+  const counts = '<div class="counts"><div class="n"><b>214</b><span>dependencies</span></div><div class="n"><b>9</b><span>with a newer release</span></div><div class="n bad"><b>1</b><span>affected by an advisory</span></div><div class="n"><b>2</b><span>acknowledged</span></div><div class="n"><b>4</b><span>tiers, on time</span></div><div class="n"><b>0</b><span>unread</span></div></div>';
+  const rows = [
+    ['pkg:cargo/openssl', [['rollway', '0.10.66']], '0.10.68', chip('patch'), `${chip('affected', 'bad')}<small>advisory · update@2 launched</small>`],
+    ['pkg:cargo/tokio', [['sluice', '1.42.0'], ['flume', '1.43.0']], '1.43.0', chip('minor'), '<small>update@2 launched on sluice</small>'],
+    ['boomdrivedev/flume', [['boomdrive', 'v0.51.4']], 'v0.51.4', chip('stable', 'ch'), '<small>beta v0.52.0-pre.3 is not pinned</small>'],
+    ['boomdrivedev/timber', [['boomdrive', 'v0.12.0']], 'v0.16.0', chip('minor'), `${chip('a person’s turn', 'wait')}<small>on the rail</small>`],
+    ['pkg:npm/react', [['boomdrive-cloud', '19.0.0']], '19.0.1', chip('patch'), '<small>in the next point-releases window</small>'],
+    ['pkg:github/NixOS/nixpkgs', [['boomdrive', 'nixos-25.11 @3f1a2b9']], 'nixos-25.11 @c84d07e', chip('channel'), '<small>in the next point-releases window</small>'],
+  ].map(([d, pins, nw, lv, mv]) => `<tr><td><span class="nm">${d}</span></td><td><span class="fan">${pins.map(([r, v]) => `<span><b>${r}</b> ${v}</span>`).join('')}</span></td><td><span class="nm">${nw}</span> ${lv}</td><td>${mv}</td></tr>`);
+  return phx('Dependencies', 'The releases’ domain: upstream releases pulled into each pin. Read from headwater’s store.') + counts +
+    sec('Dependencies', table(['Dependency', 'Pins, by repository', 'Newest', 'Advisories and moves'], rows), { foot: 'The family’s own tools are upstream to the flake, so their stables show here too.' });
+}
+
+/* the drive's page */
+function drivePage() {
+  const s1 = S.sign.flume, s2 = S.sign.cloud;
+  const fDone = done('flume');
+  const w = waitingIds();
+  const flumeCard = `<div class="bd-dc next ${fDone ? 'done' : ''}">
+    <div class="nx"><span class="bd-eyebrow">next</span><span class="bd-eyebrow">1 of ${Object.keys(MOVES).length} · approve</span></div>
+    <div class="h"><span class="n">${MOVES.flume.n}</span><span class="kind">flume · stable</span><span class="end"><span class="bd-tag">operation</span></span></div>
+    <div class="title">Move flume stable to v0.52.0?</div>
+    <div class="tail">from v0.51.4 · ${MOVES.flume.work} · ${MOVES.flume.ran}</div>
+    <div class="acts">${s1 ? signBtn('flume', 'app.boomdrive.dev', '') : `<button type="button" class="bd-btn yes" data-sign="flume" data-site="app.boomdrive.dev">yes <span class="bd-key">y</span></button><button type="button" class="bd-btn">later <span class="bd-key">l</span></button>${pp('passkey')}`}</div>
+    <div class="same">the same decision as timber’s <a href="#timber/waiting">Waiting on you ↗</a></div>
+  </div>`;
+  const cloudCard = `<div class="bd-dc ${done('cloud') ? 'done' : ''}">
+    <div class="h"><span class="n">${MOVES.cloud.n}</span><span class="kind">boomdrive-cloud · production</span></div>
+    <div class="title">Move production to v0.44.0?</div>
+    <div class="tail">from v0.43.1 · ${MOVES.cloud.ran}</div>
+    <div class="acts">${s2 ? signBtn('cloud', 'app.boomdrive.dev', '') : '<button type="button" class="bd-btn yes" data-sign="cloud" data-site="app.boomdrive.dev">yes <span class="bd-key">y</span></button><button type="button" class="bd-btn">later <span class="bd-key">l</span></button>'}</div>
+  </div>`;
+  const rail = `<aside class="bd-rail" aria-labelledby="rail-h"><div class="bd-rail-h"><h2 id="rail-h">Decisions</h2><span class="sub">${w.length ? `${w.length} wait on you` : 'none wait'}</span></div>${flumeCard}<div class="bd-rail-then">then</div>${cloudCard}<div class="bd-dc"><div class="h"><span class="n">529</span><span class="kind">proposal</span></div><div class="title">timber-keys-page</div><div class="tail">1 bolt · 3 units</div></div></aside>`;
+
+  const fSt = stableOf('flume');
+  const flume = `<div class="repo-h"><span class="nm">flume</span><span class="sub">2 channels</span></div>
+    <div class="ladder">
+      <div class="rung"><span class="dot"></span><a class="chn" href="#timber/releases/flume/${fSt}"><span class="cn">stable</span><span class="ver">${fSt}</span><span class="env">${fDone ? chip('pin bump queued', 'wait') : chip('● deneb', 'run') + chip('● box', 'run')}</span><span class="how">${fDone ? `moved just now, on your yes · the flake pins it next` : 'in the flake’s beta · moves on your yes'}</span></a></div>
+      ${fDone ? '' : `<div class="ahead"><span class="bd-marker">${MOVES.flume.n}</span><span><b>v0.52.0</b> waits for your yes</span></div>`}
+      <div class="rung"><span class="dot"></span><a class="chn" href="#timber/releases/flume"><span class="cn">beta</span><span class="ver">v0.52.0-pre.3</span><span class="env">${chip('no installation')}</span><span class="how">moves on every landing</span></a>
+        <div class="under">
+          <div class="bd-landed"><div class="h"><span class="nm">places-keep-their-stage-across-a-restart</span><span class="at">12-10</span></div><span class="bd-stamp">PR #415 · merged</span></div>
+          <div class="bd-landed"><div class="h"><span class="nm">launch-waits-on-after</span><span class="at">12-10</span></div><span class="bd-stamp">PR #418 · merged</span></div>
+          <div class="bd-landed"><div class="h"><span class="nm">a-held-stage-syncs-once</span><span class="kind">fix</span><span class="at">12-10</span></div><span class="bd-stamp">PR #420 · merged</span></div>
+        </div>
+      </div>
+      <div class="rung pending"><span class="dot"></span><div class="bd-landed" style="padding-left:2px"><div class="h"><span class="nm">status-shows-the-ledger-head</span><span class="at">14:31</span></div><span class="bd-stamp run">PR #423 · publishing</span></div></div>
+    </div>`;
+  const cSt = stableOf('boomdrive-cloud');
+  const cloud = `<div class="repo-h"><span class="nm">boomdrive-cloud</span><span class="sub">2 channels · 4 installations</span></div>
+    <div class="ladder">
+      <div class="rung"><span class="dot"></span><a class="chn" href="#timber/releases/boomdrive-cloud/${cSt}"><span class="cn">stable</span><span class="ver">${cSt}</span><span class="env">${done('cloud') ? chip('production deploying', 'wait') : chip('● production', 'run')}${chip('● schemas-stable', 'run')}</span><span class="how">moves on your yes</span></a></div>
+      ${done('cloud') ? '' : `<div class="ahead"><span class="bd-marker">${MOVES.cloud.n}</span><span><b>v0.44.0</b> waits for your yes</span></div>`}
+      <div class="rung"><span class="dot"></span><a class="chn" href="#timber/releases/boomdrive-cloud"><span class="cn">beta</span><span class="ver">v0.44.0-pre.2</span><span class="env">${chip('● staging · 12m', 'run')}${chip('● schemas-beta', 'run')}</span><span class="how">moves on every landing</span></a>
+        <div class="under">
+          <div class="bd-landed"><div class="h"><span class="nm">the-drive-releases-page</span><span class="at">13:50</span></div><span class="bd-stamp">PR #231 · merged</span></div>
+          <div class="bd-landed"><div class="h"><span class="nm">me-makes-this-sites-passkey</span><span class="at">yday</span></div><span class="bd-stamp">PR #228 · merged</span></div>
+        </div>
+      </div>
+    </div>`;
+  const tools = ['boomdrive', 'timber', 'sluice', 'boom'].map((id) => `<a class="tool" href="#timber/releases/${id}"><span class="rn">${id === 'boomdrive' ? 'deneb, box · member-mac' : ''}</span><b>${id}</b> · stable ${stableOf(id)} · beta ${R[id].beta}</a>`).join('');
+  const board = `<div class="board"><div class="bd-lanes">
+    <section class="bd-lane"><div class="bd-lane-h"><h2>Inception</h2><span class="n">2</span></div><a class="inboxlink" href="#boomdrive/inbox/captures">Inbox · 6 unmoved <span>↗</span></a><div class="quiet-card">one-ledger-for-each-account<small>intent · 4 signals</small></div><div class="quiet-card">a-yes-signs-in-the-page<small>intent · 2 signals</small></div></section>
+    <section class="bd-lane gate"><div class="bd-lane-h"><h2>Bolt plan</h2><span class="n">1</span></div><div class="quiet-card">timber-keys-page<small>proposal · waits for a yes</small></div></section>
+    <section class="bd-lane"><div class="bd-lane-h"><h2>Construction</h2><span class="n">2</span></div><div class="quiet-card">the-ledger-holds-keys-and-heads<small>timber · 2 of 4 units merged</small></div><div class="quiet-card">first-run-makes-the-passkey<small>boomdrive-cloud · 1 of 3</small></div></section>
+    <section class="bd-lane" aria-labelledby="l-op"><div class="bd-lane-h"><h2 id="l-op">Operation</h2><span class="n">7 days</span><span class="sub">Each repository’s channels: the version, where it runs, the work in it. A channel opens in timber.</span></div>${flume}${cloud}${tools}</section>
+  </div></div>`;
+  return `<div class="dpage">${rail}${board}</div>`;
+}
+
+/* /me */
+const ME_NAV = [['', 'Profile'], ['security', 'Security'], ['sessions', 'Sessions'], ['keys', 'Signing keys', 'keys'], ['accounts', 'Accounts'], ['data', 'Your data']];
+function mePage(route) {
+  const a = route.split('/')[1] || '';
+  const nav = `<nav aria-label="Your profile"><span class="acct"><b>Your profile</b><small>chuck</small></span>${ME_NAV.map(([id, label, prop]) => `<a href="#boomdrive/me${id ? '/' + id : ''}"${a === id ? ' aria-current="page"' : ''}><span>${label}${prop ? pp(prop) : ''}</span><span></span></a>`).join('')}</nav>`;
+  const picker = `<div class="picker"><b>Your profile</b><select data-nav-select aria-label="Section">${ME_NAV.map(([id, label]) => `<option value="boomdrive/me${id ? '/' + id : ''}"${a === id ? ' selected' : ''}>${label}</option>`).join('')}</select></div>`;
+  const widget = (t, sub, w) => head(t, sub) + sec(t, `<div class="widget">WorkOS ${w} widget</div>`);
+  let main;
+  if (a === 'security') main = widget('Security', 'Your password and multi-factor authentication', 'User Security');
+  else if (a === 'sessions') main = widget('Sessions', 'Where you are signed in', 'User Sessions');
+  else if (a === 'keys') {
+    const mine = allKeys().filter((k) => k.mine);
+    main = head(`Signing keys${pp('keys')}`, 'Your keys, from the ledger of each account you belong to.', ext('Manage every key in timber', '#timber/keys')) +
+      sec('Your keys', table(['Key', 'Held in', ['Signs for', 'hide-sm'], ['Ledger entry', 'num']], keyRows(mine, { principal: false, revoke: false })), { cnt: mine.length, sub: 'principal p_7Q2c… · ledger of the boomdrive account' }) +
+      sec('This site’s passkey', `<div class="work" style="margin-top:0">${signBtn('mk-me', 'app.boomdrive.dev', 'Make this site’s passkey')}${S.sign['mk-me'] ? '' : pp('passkey')}</div>`, { flush: false, sub: 'Signs your yes on the rail, in the page. One for each device.' });
+  } else if (a === 'accounts') main = head('Accounts', '') + sec('Your accounts', table(['Account', 'Role', 'Plan', ''], ['<tr><td><span class="nm">boomdrive</span></td><td>owner</td><td>' + (S.plan === 'boomdrive' ? 'Boomdrive' : 'timber Free') + '</td><td class="act"><a class="bd-btn sm" href="#boomdrive/drives">Open</a></td></tr>']), { cnt: 1 });
+  else if (a === 'data') main = head('Your data', '') + sec('Your data', '<div class="widget">A download of your data, and its erasure</div>');
+  else main = widget('Profile', 'Your name, email and picture', 'User Profile');
+  return `<div class="bd-console">${nav}${picker}<main>${main}</main></div>`;
+}
+
+function firstRun() {
+  const s = S.sign['mk-first'];
+  return `<div class="bd-first"><h1>Set up boomdrive</h1><p>Four steps, then the drive’s page.</p>
+    <div class="bd-step done"><span class="no">✓</span><div><h3>Name a drive</h3><div class="done-line">boomdrive</div></div></div>
+    <div class="bd-step done"><span class="no">✓</span><div><h3>Add its repository</h3><div class="done-line">boomdrivedev/flume, through GitHub</div></div></div>
+    <div class="bd-step done"><span class="no">✓</span><div><h3>Connect a machine</h3><div class="done-line">deneb</div></div></div>
+    <div class="bd-step ${done('mk-first') ? 'done' : 'now'}"><span class="no">${done('mk-first') ? '✓' : '4'}</span><div><h3>Your signing key${pp('passkey')}</h3><div class="say">A passkey of app.boomdrive.dev signs your yes on the rail. It is registered in timber’s ledger.</div></div>
+      <div class="work">${signBtn('mk-first', 'app.boomdrive.dev', 'Make this site’s passkey')}${done('mk-first') ? '<a class="bd-btn primary" href="#boomdrive/drive">Open the drive</a>' : (s ? '' : '<span class="bd-btn">Later</span>')}</div></div>
+  </div>`;
+}
+
+function pricing() {
+  const onT = S.plan === 'timber';
+  return `<div class="bd-first" style="max-width:820px"><h1>Pricing</h1><p>A stand-in for app.boomdrive.dev/pricing.</p>
+    ${onT ? '<div class="notice">The boomdrive account is on timber’s plan.<a class="bd-btn" href="#timber/releases">Open timber ↗</a></div>' : ''}
+    <div class="plans">
+      <div class="plan ${onT ? 'on' : ''}"><h2><span class="fav t"></span>timber</h2><span class="lede">Free</span><ul><li>Releases and channels</li><li>Waiting on you, History</li><li>Keys and the ledger</li></ul>${onT ? chip('your plan', 'ch') : ''}</div>
+      <div class="plan ${onT ? '' : 'on'}"><h2><span class="fav"></span>Boomdrive</h2><span class="lede">timber included</span><ul><li>Drives, places and agents</li><li>The rail, the board, the inbox</li><li>Sync between machines</li></ul>${onT ? '<button type="button" class="bd-btn primary" data-plan="boomdrive" data-then="boomdrive/drives">Add Boomdrive</button>' : chip('your plan', 'ch')}</div>
+    </div></div>`;
+}
+
+/* ---------------- routing and events ---------------- */
+function parseHash() {
+  const h = decodeURIComponent(location.hash.slice(1));
+  const i = h.indexOf('/');
+  const site = i < 0 ? h : h.slice(0, i);
+  if (site !== 'timber' && site !== 'boomdrive') return false;
+  S.tab = site;
+  S.routes[site] = (i < 0 ? '' : h.slice(i + 1)) || DEFAULTS[site];
+  return true;
+}
+
+function render() {
+  const site = S.tab, route = S.routes[site];
+  document.querySelectorAll('.tab').forEach((t) => {
+    const s = t.id.slice(4);
+    t.setAttribute('aria-selected', String(s === site));
+    t.setAttribute('href', `#${s}/${S.routes[s]}`);
+  });
+  const host = site === 'timber' ? 'app.timber.dev' : 'app.boomdrive.dev';
+  document.getElementById('url').innerHTML = `<b>${host}</b>${pathOf(site, route)}`;
+  document.title = `${site === 'timber' ? 'timber' : 'Boomdrive'} · Boomdrive and timber consoles`;
+  document.querySelectorAll('[data-plan]').forEach((b) => { if (b.closest('.mock')) b.setAttribute('aria-pressed', String(b.dataset.plan === S.plan)); });
+  const theme = document.documentElement.dataset.theme || '';
+  document.querySelectorAll('[data-theme-set]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.themeSet === theme)));
+  document.getElementById('app').innerHTML = site === 'timber' ? timberApp(route) : boomApp(route);
+}
+
+function go(hash) {
+  if (location.hash === '#' + hash) { parseHash(); render(); } else location.hash = hash;
+}
+
+window.addEventListener('hashchange', () => { S.menu = null; parseHash(); render(); window.scrollTo(0, 0); });
+
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-sign],[data-plan],[data-theme-set],[data-menu],[data-revoke],[data-choice],tr[data-href]');
+  if (!t) {
+    if (S.menu && !e.target.closest('.menu')) { S.menu = null; render(); }
+    if (!e.target.closest('.pages')) document.querySelectorAll('.pages[open]').forEach((d) => d.removeAttribute('open'));
+    return;
+  }
+  if (t.matches('tr[data-href]')) { if (!e.target.closest('a')) go(t.dataset.href.slice(1)); return; }
+  if (t.dataset.sign) {
+    const id = t.dataset.sign;
+    if (S.sign[id]) return;
+    S.sign[id] = { phase: 'touch', site: t.dataset.site };
+    render();
+    setTimeout(() => { S.sign[id].phase = 'done'; S.sign[id].at = S.next++; render(); }, 1600);
+    return;
+  }
+  if (t.dataset.plan) { S.plan = t.dataset.plan; if (t.dataset.then) go(t.dataset.then); else render(); return; }
+  if (t.dataset.themeSet !== undefined) {
+    if (t.dataset.themeSet) document.documentElement.dataset.theme = t.dataset.themeSet; else delete document.documentElement.dataset.theme;
+    render(); return;
+  }
+  if (t.dataset.menu) { S.menu = S.menu === t.dataset.menu ? null : t.dataset.menu; render(); return; }
+  if (t.dataset.revoke) { S.revoked[t.dataset.revoke] = S.next++; render(); return; }
+  if (t.dataset.choice) { S.choice = t.dataset.choice; render(); return; }
+});
+document.addEventListener('change', (e) => { if (e.target.matches('[data-nav-select]')) go(e.target.value); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.menu) { S.menu = null; render(); } });
+
+const params = new URLSearchParams(location.search);
+if (['light', 'dark'].includes(params.get('theme'))) document.documentElement.dataset.theme = params.get('theme');
+if (params.get('plan') === 'timber') S.plan = 'timber';
+if (!parseHash()) history.replaceState(null, '', '#boomdrive/drive');
+render();
+</script>
+</body>
+</html>
