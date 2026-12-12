@@ -552,6 +552,184 @@ Accepted claims: `sign-decisions-as-standard-claims-in-a-chained-log`,
 proposed key claims. Built: timber's `passkey-signer` and `[roots]`,
 the cloud's `timber-store` (who writes it) and `account-key-log`.
 
+## timber on its own: two consoles, a ledger, and where a key is made
+
+On 2026-12-12 you asked for timber to stand on its own in the cloud,
+as it does on a host:
+
+- app.timber.dev draws a console of timber's alone.
+- Boomdrive opens timber in a tab of its own.
+- timber holds the signing keys, so Boomdrive's first run registers a
+  key in timber.
+- timber's store is a ledger, an object of timber's that a drive binds.
+
+An agent argued against each idea. This section gives the design that
+holds up.
+
+![A ledger in each way timber runs: with no cloud, timber alone in the cloud, and under Boomdrive](2026-12-11-release-gating-figures/a-ledger-in-each-way-timber-runs.svg)
+
+### Where it stands, 2026-12-12
+
+| What | State |
+|---|---|
+| One Worker answers at app.boomdrive.dev and app.timber.dev. A sign-up at app.timber.dev starts its account on timber's Free plan. Each product's pricing is at `/pricing` of its address. | built |
+| The page picks its sections by the account's plan, never by the address. So an account on Boomdrive's plan sees Boomdrive at app.timber.dev. | built |
+| timber's console holds Releases, Waiting on you, Environments, History, and Signers and policy, for an account on timber's plan. A Boomdrive account sees the same pages under Releases (`timber-dev-is-a-way-into-the-same-cloud`). | decided, not built |
+| A timber-only account holds drives with timber's store and no other store (the same claim). | decided |
+| A signing passkey's site is app.boomdrive.dev, never the other address. A key request at app.timber.dev is refused and sent to app.boomdrive.dev/me (`RELYING_PARTY` in `stages.ts`). | built |
+| Signing keys are a section of your profile, `/me` (`your-profile-is-a-page-of-its-own`). | decided |
+| A store syncs while `host.toml` names its drive, and the drive `local` never syncs (`a-store-syncs-with-its-object-while-host-toml-names-its-drive`). | decided |
+
+### Two consoles, one app (my proposal)
+
+1. **The address picks the console.** app.timber.dev draws timber's
+   console, in timber's brand, for every account. app.boomdrive.dev
+   draws Boomdrive's console. Both draw the same page components from
+   the one repository, so each page has one copy.
+2. **timber's header holds one link.** On a timber plan, it is **Add
+   Boomdrive**, to app.boomdrive.dev/pricing. On a Boomdrive plan, it
+   is **Open Boomdrive ↗**, to the same account at app.boomdrive.dev.
+3. **Boomdrive's top bar holds timber ↗.** It opens the same account
+   in timber's console. Each link opens its console in a tab of its own
+   name, so a second click goes back to the tab that is open.
+4. **Boomdrive keeps no Releases section.** The drive's Operation
+   column and its rail still draw timber's records. A yes to a
+   channel's move stays one decision: an answer on the rail or in
+   timber's Waiting on you answers both.
+5. **Each tab holds its own session.** The two addresses share no
+   cookie. The second tab signs in through WorkOS, which I expect to
+   ask nothing new while the person's WorkOS session stands. A
+   sign-out at either address ends both sessions.
+
+```text
+app.timber.dev     timber  · Releases  Waiting on you  Environments  History  Ledgers  Keys    Add Boomdrive ↗
+app.boomdrive.dev  Boomdrive · Drives  Machines  Repositories  People  Plan  Settings          timber ↗
+```
+
+This amends points 2 and 3 of `timber-dev-is-a-way-into-the-same-cloud`
+and the built rule that the plan picks the sections.
+
+### A ledger is timber's store, with an id of its own (my proposal)
+
+1. **What a ledger is.** A ledger is timber's store: the chain of its
+   signed events, which are key events, publishes, promotions and
+   installations' reports. timber already calls its chain of
+   promotions the ledger (`the-ledger-is-a-signed-chain-held-behind-a-seam`).
+   Boom calls the drive's boom store Boom's ledger
+   (`booms-ledger-is-the-drives-boom-store`). In timber's repository,
+   the word grows to the whole store, and keeps one meaning there.
+2. **Whose it is.** A ledger belongs to one account, or to one local
+   trust domain, for life. It needs no drive. A timber-only account
+   holds ledgers and no drives.
+3. **One drive, one ledger.** A drive binds exactly one ledger, for
+   life, and a ledger serves one drive at most. A new drive makes its
+   ledger, or binds a ledger of its account that serves no drive. So an
+   account that starts on timber keeps its ledger and its history when
+   it adds Boomdrive.
+4. **In the cloud.** A ledger is one object, as each store is. The
+   Account copies each key event, with its proof, into each ledger
+   that a member's role or a share reaches.
+5. **Not taken: one ledger for several drives.** A person shared into
+   one drive would be registered in the ledger, so they could sign in
+   the other drive and read its releases. One object would also hold
+   two drives (`each-store-of-a-drive-is-one-durable-object`). An
+   account with several drives has one ledger for each.
+
+timber takes its ledger from `--ledger`, else `TIMBER_LEDGER`, else the
+ledger that the host's drive binds, else `local`. It keeps the ledger's
+store in `stores/timber_<ledger>/`.
+
+```console
+$ timber ledger list
+NAME        ID          DRIVE
+boomdrive   lg_4k2p…    boomdrive
+tools       lg_9q7c…    (none)
+$ timber --ledger tools channels
+flume   beta v0.52.0-pre.3   stable v0.51.4
+```
+
+### timber alone on a host, the other tools on their own (my proposal)
+
+This is your case. timber keeps the keys, the attestations, the
+packages and the releases in the cloud. boom, Rollway, flume and
+sluice run on one host with no sync.
+
+1. **The host names a ledger and no drive.** timber's store syncs with
+   the ledger's object. boom, Rollway, flume and sluice keep their
+   stores under the host's drive `local`, and sync nothing. No plan
+   refuses a sync, because the host asks for none.
+2. **Each tool checks there.** Each tool checks a signature against
+   the host's copy of the ledger.
+3. **A revocation reaches each judging store.** On this host, timber
+   writes each revocation, with its proof, into boom's and Rollway's
+   `local` stores. A host may push a copied key event with its proof
+   (`a-key-event-counts-only-with-its-domains-proof`).
+4. **Two hosts, one ledger.** Each host keeps its own `local` stores,
+   and they never meet. When the account adds Boomdrive, the person
+   names the one host whose `local` stores move whole into the new
+   drive. Each other host keeps its `local` records.
+
+```toml
+# <flume's configuration>/accounts/<account>/host.toml
+account_id   = "acct_…"
+cloud_origin = "https://app.timber.dev"
+
+[[ledgers]]          # timber's store syncs with this ledger
+id   = "lg_9q7c…"
+name = "tools"
+                     # no [[drives]]: boom, Rollway, flume and sluice stay on `local`
+```
+
+This amends `a-store-syncs-with-its-object-while-host-toml-names-its-drive`
+and `the-account-copies-each-key-event-into-each-drives-timber-store`.
+
+### A signing key is made at timber's address (my proposal)
+
+1. **The key's site.** A signing passkey's site is app.timber.dev. A
+   person makes and removes keys in timber's console, at
+   `app.timber.dev/me/keys`. Boomdrive's `/me` lists the keys and
+   links there.
+2. **Boomdrive's first run.** Its step "Your signing key" opens
+   timber's key page. That page makes the passkey, registers it in
+   the account's key log, and goes back.
+3. **A signature asked on Boomdrive's page.** A yes on the rail is an
+   example. Boomdrive's page opens a timber window. The window shows
+   what the person signs, takes the touch, and gives back the
+   `sshsig`. This works in every browser. Chrome 128 and later and
+   Safari 18 and later also sign in Boomdrive's page itself, by
+   WebAuthn's related origins: app.timber.dev lists app.boomdrive.dev
+   at `/.well-known/webauthn`. Firefox has not shipped related origins.
+4. **The command line and `boom page`.** These sign with a security
+   key, as decided.
+5. **The cost.**
+   - Each signing passkey made at app.boomdrive.dev is made again at
+     app.timber.dev.
+   - Staging answers at one address. To test the timber window, it
+     needs a second name in a zone of its own account.
+
+### What it changes in Boom
+
+When you rule, these follow. Each cloud part is a claim of its own.
+
+- **New, timber's:**
+  - a ledger is timber's store, with an id of its own;
+  - timber takes its ledger.
+- **New, the cloud's:**
+  - a drive binds one ledger for life;
+  - the address picks the console;
+  - a signing passkey's site is app.timber.dev;
+  - a sign-out at either address ends both sessions.
+- **Amended:**
+  - `timber-dev-is-a-way-into-the-same-cloud`
+  - `each-drives-timber-store-holds-the-keys-that-sign-in-it`
+  - `the-account-copies-each-key-event-into-each-drives-timber-store`
+  - `timber-takes-its-drive-from-drive-timber-drive-or-local`
+  - `a-store-syncs-with-its-object-while-host-toml-names-its-drive`
+  - `your-profile-is-a-page-of-its-own`
+  - `the-ledger-is-a-signed-chain-held-behind-a-seam`
+- **The narrative:** `timber-is-the-root-of-signing` gains this figure
+  and the case of timber alone.
+
 ## Accepted on 2026-12-12
 
 You accepted, in Boom's entry 4550, the version batch, the signing
