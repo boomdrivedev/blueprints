@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1106 506" width="1106" height="506" role="img" aria-label="One gate">
+<title>One gate</title><style>
+.bg{fill:#ffffff}
+.ink{fill:#17202c}.mut{fill:#5a6677}.line{stroke:#d6dce5}.faint{stroke:#e8ecf2}
+.lane-g{stroke:#d6dce5;stroke-width:1}
+.h-name{font:600 15px 'Space Grotesk','Inter',-apple-system,'Segoe UI',sans-serif;fill:#17202c}
+.h-where{font:400 11.5px 'Inter',-apple-system,'Segoe UI',sans-serif;fill:#5a6677}
+.num{font:600 11.5px 'JetBrains Mono','SF Mono',Menlo,monospace;fill:#5a6677}
+.ev{font:600 12.5px 'JetBrains Mono','SF Mono',Menlo,monospace;fill:#17202c}
+.st{font:400 10.5px 'JetBrains Mono','SF Mono',Menlo,monospace}
+.calc{font:italic 500 12.5px 'Inter',-apple-system,'Segoe UI',sans-serif;fill:#17202c}
+.what{font:400 13px 'Inter',-apple-system,'Segoe UI',sans-serif;fill:#17202c}
+.tn{font:600 11.5px 'JetBrains Mono','SF Mono',Menlo,monospace}
+.tc{font:400 11.5px 'JetBrains Mono','SF Mono',Menlo,monospace;fill:#5a6677}
+.tc .em{fill:#17202c}
+.tnone{font:400 12px 'Inter',-apple-system,'Segoe UI',sans-serif;fill:#5a6677}
+.card{fill:#f4f6f9;stroke:#d6dce5}
+.card-none{fill:none;stroke:#d6dce5;stroke-dasharray:4 3}
+.lab{font:600 11px 'JetBrains Mono','SF Mono',Menlo,monospace;fill:#5a6677;letter-spacing:.06em}
+.phase{fill:#f4f6f9;stroke:#c9d0da;stroke-dasharray:5 4}
+.phase-t{font:400 13px 'Inter',-apple-system,'Segoe UI',sans-serif;fill:#5a6677}
+.phase-b{font-weight:600;fill:#17202c}
+.badge{font:500 9.5px 'JetBrains Mono','SF Mono',Menlo,monospace;fill:#5a6677}
+.qd{fill:#b4471f}.qt{font:600 10px 'JetBrains Mono','SF Mono',Menlo,monospace;fill:#ffffff}
+.c-rollway{--c:#a86a12}.c-broker{--c:#6a4cc0}.c-flume{--c:#0d7686}.c-sluice{--c:#2c7a38}
+.c-millpond{--c:#ad375f}.c-boom{--c:#3d5ea6}.c-timber{--c:#7a6417}.c-person{--c:#3b4452}.c-cloud{--c:#5a6677}.c-agent{--c:#7a4fa0}
+.c-headwater{--c:#b4471f}.c-weir{--c:#1f6fa8}.c-schemas{--c:#9b2f8f}.c-crew{--c:#5c7d12}.c-flake{--c:#4a4fb8}.c-host{--c:#6b5d4f}
+.chip{stroke:var(--c);stroke-width:1.5;fill:color-mix(in srgb,var(--c) 12%,#ffffff)}
+.chip.todo{stroke-dasharray:5 3;fill:#ffffff}
+.chip.calc{stroke-dasharray:2 3;fill:#ffffff}
+.dot{fill:var(--c)}.stc{fill:var(--c)}.tnc{fill:var(--c)}
+.wire{fill:none;stroke-width:1.7}
+@media (prefers-color-scheme: dark){
+.bg{fill:#161b23}
+.ink,.h-name,.ev,.calc,.what,.tc .em,.phase-b{fill:#e5e9ef}
+.mut,.h-where,.num,.tc,.tnone,.lab,.phase-t,.badge{fill:#98a3b4}
+.lane-g,.line{stroke:#2b323d}
+.card{fill:#0e1218;stroke:#2b323d}.card-none{stroke:#2b323d}
+.phase{fill:#0e1218;stroke:#3a4250}
+.qd{fill:#f08a5d}.qt{fill:#161b23}
+.c-rollway{--c:#e9b45c}.c-broker{--c:#b19dff}.c-flume{--c:#5ccbd8}.c-sluice{--c:#7fcf8a}
+.c-millpond{--c:#f08aac}.c-boom{--c:#8fb0f0}.c-timber{--c:#d8c070}.c-person{--c:#c9d0da}.c-cloud{--c:#98a3b4}.c-agent{--c:#d0a8f0}
+.c-headwater{--c:#f08a5d}.c-weir{--c:#6cb8ec}.c-schemas{--c:#e98ad9}.c-crew{--c:#b5d45c}.c-flake{--c:#a3a8f5}.c-host{--c:#c4b5a3}
+.chip{fill:color-mix(in srgb,var(--c) 14%,#161b23)}
+.chip.todo,.chip.calc{fill:#161b23}
+}
+</style>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L9,5 L0,9 z" fill="#98a3b4"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1106" height="506" rx="14"/>
+<text class="lab" x="46" y="39">ONE GATE · EVERY PROMOTION</text><text class="lab" x="688" y="39">WHAT A GATE READS</text><line class="line" x1="10" x2="1096" y1="78" y2="78"/><g class="mut"><path class="wire" d="M188.9,140 L234.2,140" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)"/></g><g class="mut"><path class="wire" d="M363.8,140 L425.3,140" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)"/></g><g class="mut"><path class="wire" d="M492.7,140 L565.0,140" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)"/></g><g class="mut"><path class="wire" d="M300.0,156 L300.0,222" stroke="#98a3b4" stroke-dasharray="4 4" opacity="0.7" marker-end="url(#ah)"/></g><g class="mut"><path class="wire" d="M460.0,156 L460.0,215" stroke="#98a3b4" opacity="0.9" marker-end="url(#ah)"/></g><g class="c-cloud"><path class="wire" d="M537.1,240 C610.0,240 610.0,240 610.0,165" stroke="var(--c)" opacity="0.9" marker-end="url(#ah)"/></g><g class="c-cloud"><rect class="chip " x="47.1" y="117" width="141.8" height="46" rx="9"/><text class="ev" x="59.1" y="135">artifact</text><text class="st stc" x="59.1" y="149">named by its digest</text></g><g class="c-cloud"><rect class="chip calc" x="236.2" y="124" width="127.5" height="32" rx="16.0"/><text class="calc" x="248.2" y="142">required checks</text></g><g class="c-cloud"><rect class="chip calc" x="427.3" y="124" width="65.4" height="32" rx="16.0"/><text class="calc" x="439.3" y="142">policy</text></g><g class="c-cloud"><rect class="chip " x="567.0" y="117" width="86.0" height="46" rx="9"/><text class="ev" x="579.0" y="135">promoted</text><text class="st stc" x="579.0" y="149">next place</text></g><rect class="card-none" x="245.0" y="224" width="110" height="32" rx="7"/><text class="tnone" x="300.0" y="244" text-anchor="middle">not promoted</text><g class="c-person"><rect class="chip " x="382.9" y="217" width="154.2" height="46" rx="9"/><text class="ev" x="394.9" y="235">approval</text><text class="st stc" x="394.9" y="249">signed by an approver</text></g><text class="tc" x="394.5" y="132.0" text-anchor="middle">pass</text><text class="tc" x="528.9" y="132.0" text-anchor="middle">auto</text><text class="tc" x="308.0" y="193.0" text-anchor="start">fail</text><text class="tc" x="468.0" y="189.5" text-anchor="start">manual</text><text class="what" x="688" y="108">Every promotion passes one gate: a landing, a channel's move,</text><text class="what" x="688" y="126">a deploy or a pin's move.</text><text class="what" x="688" y="152">The gate reads its required checks, its policy and its</text><text class="what" x="688" y="170">approvals, and nothing else.</text><text class="what" x="688" y="196">An approval names one artifact by its digest. A newer</text><text class="what" x="688" y="214">artifact waits for an approval of its own. The approver's</text><text class="what" x="688" y="232">passkey or security key signs it, with a touch.</text><text class="lab" x="46" y="314">THE SAME THREE KEYS IN EACH TOOL</text><text class="ev" x="290" y="338">require</text><text class="ev" x="640" y="338">policy</text><text class="ev" x="800" y="338">approvers</text><rect class="card" x="46" y="348" width="1046" height="42" rx="7"/><g class="c-sluice"><circle class="dot" cx="64" cy="364" r="4.5"/><text class="tn tnc" x="76" y="368">sluice</text></g><text class="tc" x="126.8" y="368">a branch</text><text class="tc" x="76" y="384">[branches.main]</text><text class="tc" x="290" y="368"><tspan class="em">["#check-static", "headwater:check"]</tspan></text><text class="tc" x="640" y="368"><tspan class="em">"auto"</tspan></text><text class="tc" x="800" y="368"><tspan class="em">["chuck"]</tspan></text><rect class="card" x="46" y="396" width="1046" height="42" rx="7"/><g class="c-timber"><circle class="dot" cx="64" cy="412" r="4.5"/><text class="tn tnc" x="76" y="416">timber</text></g><text class="tc" x="126.8" y="416">a channel</text><text class="tc" x="76" y="432">[channels.flake.stable]</text><text class="tc" x="290" y="416"><tspan class="em">[{ kind = "verdict", check = "set:boot" }]</tspan></text><text class="tc" x="640" y="416"><tspan class="em">"manual"</tspan></text><text class="tc" x="800" y="416"><tspan class="em">["chuck"]</tspan></text><rect class="card" x="46" y="444" width="1046" height="42" rx="7"/><g class="c-rollway"><circle class="dot" cx="64" cy="460" r="4.5"/><text class="tn tnc" x="76" y="464">Rollway</text></g><text class="tc" x="133.6" y="464">a bolt</text><text class="tc" x="76" y="480">rollway bolt policy</text><text class="tc" x="290" y="464">the branch's, in sluice</text><text class="tc" x="640" y="464"><tspan class="em">auto</tspan> or <tspan class="em">manual</tspan></text><text class="tc" x="640" y="480">BoltPolicySet</text><text class="tc" x="800" y="464">the branch's approvers</text><text class="tc" x="800" y="480">sign BoltApproved</text>
+</svg>
