@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The book's Map view</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&amp;family=Space+Grotesk:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0e1116}a:hover{color:#7d6110}
+kbd{font-family:'IBM Plex Mono',monospace;font-size:11px;line-height:16px;padding:0 5px;border:1px solid #c9c7bf;border-bottom-width:2px;border-radius:4px;background:#f7f6f2;color:#2f343d}
+</style>
+</helmet>
+<div style="min-height: 100vh; display: flex; flex-direction: column; background: #f7f6f2; color: #0e1116; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 14px; line-height: 22px">
+
+<header style="min-height: 46px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 0 16px; border-bottom: 1px solid #dedbd2; background: #f7f6f2">
+  <svg width="22" height="22" viewBox="0 0 22 22" role="img" aria-label="Boomdrive"><rect x="1" y="1" width="20" height="20" rx="5" fill="#0e1116"></rect><path d="M6 15 L11 6 L16 15" fill="none" stroke="#f7f6f2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+  <span style="font-family: 'Space Grotesk', sans-serif; font-weight: 500; font-size: 15px; letter-spacing: -0.015em">boomdrive</span>
+  <nav aria-label="Drive" style="display: flex; gap: 4px">
+    <a href="#" style="padding: 6px 10px; border-radius: 6px; color: #2f343d; text-decoration: none; font-size: 13.5px">Board</a>
+    <a href="Main.dc.html" aria-current="page" style="padding: 6px 10px; border-radius: 6px; background: #e9e7e0; color: #0e1116; text-decoration: none; font-size: 13.5px; font-weight: 600">Book</a>
+  </nav>
+  <span style="flex: 1"></span>
+  <button type="button" style="height: 32px; min-width: 260px; padding: 0 8px 0 10px; border: 1px solid #c9c7bf; border-radius: 6px; background: #f2f1ec; display: flex; align-items: center; gap: 8px; font: inherit; font-size: 13px; color: #5d6370">
+    <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="none" stroke="#5d6370" stroke-width="1.5"></circle><path d="M9 9 L12.5 12.5" stroke="#5d6370" stroke-width="1.5" stroke-linecap="round"></path></svg>
+    <span style="flex: 1; text-align: left">Search the book</span><kbd>/</kbd><kbd>⌘K</kbd>
+  </button>
+  <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">Boom's log at entry 4414</span>
+  <button type="button" style="height: 30px; padding: 0 10px; border: 1px solid #c9c7bf; border-radius: 999px; background: #f7f6f2; font: inherit; font-size: 12px; color: #2f343d">MadSwan</button>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; align-items: stretch">
+
+  <nav aria-label="The book's contents" style="flex: 1 1 280px; max-width: 280px; box-sizing: border-box; padding: 20px 16px 32px; border-right: 1px solid #dedbd2; background: #f2f1ec; display: flex; flex-direction: column; gap: 6px">
+    <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: #5d6370">PART I</div>
+    <a href="Main.dc.html" style="display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; text-decoration: none; color: #0e1116">
+      <span style="flex: 1; font-size: 13.5px">The whole system</span>
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">132</span>
+    </a>
+    <div style="margin-top: 18px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: #5d6370">PART II · REPOSITORIES</div>
+    <sc-for list="{{ before }}" as="ch" hint-placeholder-count="2">
+      <a href="Chapter.dc.html" style="display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; text-decoration: none; color: #0e1116">
+        <span style="flex: 1; font-size: 13.5px">{{ ch.name }}</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">{{ ch.count }}</span>
+      </a>
+    </sc-for>
+    <a href="Chapter.dc.html" style="display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; text-decoration: none; color: #0e1116">
+      <span style="flex: 1; font-size: 13.5px; font-weight: 600">sluice</span>
+      <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">285</span>
+    </a>
+    <div style="display: flex; flex-direction: column; gap: 2px; margin: 0 0 4px 14px; padding-left: 10px; border-left: 2px solid #c9c7bf">
+      <a href="#" aria-current="true" style="display: flex; gap: 8px; padding: 5px 8px; border-radius: 6px; background: #f0e7cc; text-decoration: none; color: #0e1116; font-size: 13px; font-weight: 600"><span style="flex: 1">sluice-host-process</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; font-weight: 400; color: #2f343d">17</span></a>
+      <a href="#" style="display: flex; gap: 8px; padding: 5px 8px; border-radius: 6px; text-decoration: none; color: #0e1116; font-size: 13px"><span style="flex: 1">sluice-forge</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">1</span></a>
+      <a href="#" style="display: flex; gap: 8px; padding: 5px 8px; border-radius: 6px; text-decoration: none; color: #0e1116; font-size: 13px"><span style="flex: 1">sluice-plugins</span><span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">1</span></a>
+    </div>
+    <sc-for list="{{ after }}" as="ch" hint-placeholder-count="8">
+      <a href="Chapter.dc.html" style="display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; text-decoration: none; color: #0e1116">
+        <span style="flex: 1; font-size: 13.5px">{{ ch.name }}</span>
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: #5d6370">{{ ch.count }}</span>
+      </a>
+    </sc-for>
+  </nav>
+
+  <main style="flex: 999 1 640px; min-width: 0; box-sizing: border-box; display: flex; flex-direction: column">
+    <div style="flex: 1; padding: 20px 24px 24px; display: flex; flex-direction: column; gap: 14px">
+
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px">
+        <nav aria-label="Where you are" style="flex: 1 1 360px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; color: #5d6370">
+          <a href="Main.dc.html" style="color: #2f343d">Book</a><span aria-hidden="true">›</span>
+          <a href="#" style="color: #2f343d">Whole system</a><span aria-hidden="true">›</span>
+          <a href="Chapter.dc.html" style="color: #2f343d">sluice</a><span aria-hidden="true">›</span>
+          <span aria-current="location" style="padding: 1px 6px; border-radius: 4px; background: #f0e7cc; color: #0e1116; font-weight: 600">sluice-host-process</span>
+        </nav>
+        <div role="group" aria-label="View" style="display: flex; padding: 3px; border-radius: 8px; background: #e9e7e0; gap: 2px">
+          <a href="Chapter.dc.html" style="height: 28px; padding: 0 12px; border-radius: 6px; display: flex; align-items: center; text-decoration: none; font-size: 13px; color: #2f343d">Pages</a>
+          <a href="#" aria-current="page" style="height: 28px; padding: 0 12px; border-radius: 6px; display: flex; align-items: center; background: #f7f6f2; box-shadow: 0 1px 2px rgba(14,17,22,0.12); text-decoration: none; font-size: 13px; font-weight: 600; color: #0e1116">Map</a>
+        </div>
+        <span style="display: flex; align-items: center; gap: 6px; font-size: 12px; color: #5d6370"><kbd>m</kbd> switches, the cursor stays put</span>
+      </div>
+
+      <div role="group" aria-label="Overlay" style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px">
+        <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: #5d6370">OVERLAY</span>
+        <button type="button" aria-pressed="true" style="height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid #0e1116; background: #0e1116; color: #f7f6f2; font: inherit; font-size: 12.5px">None</button>
+        <button type="button" aria-pressed="false" style="height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid #c9c7bf; background: #f7f6f2; color: #2f343d; font: inherit; font-size: 12.5px">A narrative's path</button>
+        <button type="button" aria-pressed="false" style="height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid #c9c7bf; background: #f7f6f2; color: #2f343d; font: inherit; font-size: 12.5px">Work in flight, from the Board</button>
+        <button type="button" aria-pressed="false" style="height: 30px; padding: 0 12px; border-radius: 999px; border: 1px solid #c9c7bf; background: #f7f6f2; color: #2f343d; font: inherit; font-size: 12.5px">Terms that translate</button>
+      </div>
+
+      <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+
+        <div style="position: relative; flex: none; width: 780px; height: 680px; border: 1px solid #dedbd2; border-radius: 10px; background: #fbfaf7; overflow: hidden">
+          <div style="position: absolute; left: 36px; top: 62px; width: 208px; height: 136px; box-sizing: border-box; border: 1px dashed #c9c7bf; border-radius: 10px; background: #f2f1ec"></div>
+          <div style="position: absolute; left: 286px; top: 62px; width: 208px; height: 136px; box-sizing: border-box; border: 1px dashed #c9c7bf; border-radius: 10px; background: #f2f1ec"></div>
+          <div style="position: absolute; left: 536px; top: 62px; width: 208px; height: 136px; box-sizing: border-box; border: 1px dashed #c9c7bf; border-radius: 10px; background: #f2f1ec"></div>
+          <div style="position: absolute; left: 36px; top: 262px; width: 460px; height: 330px; box-sizing: border-box; border: 1.5px solid #c9c7bf; border-radius: 10px; background: #f2f1ec"></div>
+          <div style="position: absolute; left: 536px; top: 262px; width: 208px; height: 330px; box-sizing: border-box; border: 1px dashed #c9c7bf; border-radius: 10px; background: #f2f1ec"></div>
+
+          <svg role="img" aria-label="From boom-log down to sluice-forge, published language" width="8" height="143" viewBox="0 0 8 143" preserveAspectRatio="none" style="position: absolute; left: 136px; top: 158px; width: 8px; height: 143px; overflow: visible; fill: none; stroke: #9a978d; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-1" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#9a978d" stroke="none" style="stroke: none; fill: #9a978d; fill: context-stroke"></path></marker></defs><path d="M 4 0 L 4 139" marker-end="url(#dc-arrow-head-filled-1)"></path></svg>
+          <svg role="img" aria-label="From weir-resident down to sluice-host-process, conformist" width="8" height="143" viewBox="0 0 8 143" preserveAspectRatio="none" style="position: absolute; left: 386px; top: 158px; width: 8px; height: 143px; overflow: visible; fill: none; stroke: #7d6110; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-2" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#7d6110" stroke="none" style="stroke: none; fill: #7d6110; fill: context-stroke"></path></marker></defs><path d="M 4 0 L 4 139" marker-end="url(#dc-arrow-head-filled-2)"></path></svg>
+          <svg role="img" aria-label="From flume-store down to inception, shared kernel" width="8" height="143" viewBox="0 0 8 143" preserveAspectRatio="none" style="position: absolute; left: 636px; top: 158px; width: 8px; height: 143px; overflow: visible; fill: none; stroke: #9a978d; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-3" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#9a978d" stroke="none" style="stroke: none; fill: #9a978d; fill: context-stroke"></path></marker></defs><path d="M 4 0 L 4 139" marker-end="url(#dc-arrow-head-filled-3)"></path></svg>
+          <svg role="img" aria-label="From sluice-forge to sluice-host-process, anticorruption layer" width="81" height="8" viewBox="0 0 81 8" preserveAspectRatio="none" style="position: absolute; left: 224px; top: 326px; width: 81px; height: 8px; overflow: visible; fill: none; stroke: #7d6110; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-4" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#7d6110" stroke="none" style="stroke: none; fill: #7d6110; fill: context-stroke"></path></marker></defs><path d="M 0 4 L 77 4" marker-end="url(#dc-arrow-head-filled-4)"></path></svg>
+          <svg role="img" aria-label="From sluice-host-process to inception, customer and supplier" width="81" height="8" viewBox="0 0 81 8" preserveAspectRatio="none" style="position: absolute; left: 474px; top: 326px; width: 81px; height: 8px; overflow: visible; fill: none; stroke: #7d6110; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-5" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#7d6110" stroke="none" style="stroke: none; fill: #7d6110; fill: context-stroke"></path></marker></defs><path d="M 0 4 L 77 4" marker-end="url(#dc-arrow-head-filled-5)"></path></svg>
+          <svg role="img" aria-label="From sluice-host-process down to sluice-plugins, open host service" width="8" height="143" viewBox="0 0 8 143" preserveAspectRatio="none" style="position: absolute; left: 386px; top: 358px; width: 8px; height: 143px; overflow: visible; fill: none; stroke: #7d6110; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-6" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#7d6110" stroke="none" style="stroke: none; fill: #7d6110; fill: context-stroke"></path></marker></defs><path d="M 4 0 L 4 139" marker-end="url(#dc-arrow-head-filled-6)"></path></svg>
+          <svg role="img" aria-label="From inception down to lineage, partnership" width="8" height="143" viewBox="0 0 8 143" preserveAspectRatio="none" style="position: absolute; left: 636px; top: 358px; width: 8px; height: 143px; overflow: visible; fill: none; stroke: #9a978d; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round"><defs><marker id="dc-arrow-head-filled-7" orient="auto" markerWidth="5" markerHeight="5" refX="2" refY="2" overflow="visible"><path d="M0 0 L4 2 L0 4 Z" fill="#9a978d" stroke="none" style="stroke: none; fill: #9a978d; fill: context-stroke"></path></marker></defs><path d="M 4 0 L 4 139" marker-end="url(#dc-arrow-head-filled-7)"></path></svg>
+
+          <div style="position: absolute; left: 48px; top: 70px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; line-height: 16px; letter-spacing: 0.06em; color: #5d6370">BOOM</div>
+          <div style="position: absolute; left: 298px; top: 70px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; line-height: 16px; letter-spacing: 0.06em; color: #5d6370">WEIR</div>
+          <div style="position: absolute; left: 548px; top: 70px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; line-height: 16px; letter-spacing: 0.06em; color: #5d6370">FLUME</div>
+          <div style="position: absolute; left: 48px; top: 270px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; line-height: 16px; letter-spacing: 0.06em; color: #0e1116; font-weight: 500">SLUICE · 3 CONTEXTS</div>
+          <div style="position: absolute; left: 548px; top: 270px; font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; line-height: 16px; letter-spacing: 0.06em; color: #5d6370">BOOMDRIVE-CLOUD</div>
+
+          <div style="position: absolute; left: 56px; top: 102px; width: 168px; height: 56px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #f7f6f2; border: 1px solid #c9c7bf; border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px">boom-log</div>
+          <div style="position: absolute; left: 306px; top: 102px; width: 168px; height: 56px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #f7f6f2; border: 1px solid #c9c7bf; border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px">weir-resident</div>
+          <div style="position: absolute; left: 556px; top: 102px; width: 168px; height: 56px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #f7f6f2; border: 1px solid #c9c7bf; border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px">flume-store</div>
+          <div style="position: absolute; left: 56px; top: 302px; width: 168px; height: 56px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #f7f6f2; border: 1px solid #c9c7bf; border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 17px"><span>sluice-forge<br><span style="font-size: 11px; color: #5d6370">1 claim</span></span></div>
+          <div style="position: absolute; left: 306px; top: 302px; width: 168px; height: 56px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #f0e7cc; border: 2px solid #7d6110; border-radius: 8px; box-shadow: 0 0 0 4px rgba(125,97,16,0.15); font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 17px; font-weight: 500"><span>sluice-host-process<br><span style="font-size: 11px; font-weight: 400; color: #2f343d">17 claims</span></span></div>
+          <div style="position: absolute; left: 556px; top: 302px; width: 168px; height: 56px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #f7f6f2; border: 1px solid #c9c7bf; border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px">inception</div>
+          <div style="position: absolute; left: 306px; top: 502px; width: 168px; height: 56px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #f7f6f2; border: 1px solid #c9c7bf; border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; line-height: 17px"><span>sluice-plugins<br><span style="font-size: 11px; color: #5d6370">1 claim</span></span></div>
+          <div style="position: absolute; left: 556px; top: 502px; width: 168px; height: 56px; box-sizing: border-box; padding: 8px; display: flex; align-items: center; justify-content: center; text-align: center; background: #f7f6f2; border: 1px solid #c9c7bf; border-radius: 8px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px">lineage</div>
+
+          <div style="position: absolute; left: 152px; top: 222px; width: 120px; font-size: 12px; line-height: 16px; color: #5d6370">published lang.</div>
+          <div style="position: absolute; left: 402px; top: 222px; width: 80px; font-size: 12px; line-height: 16px; color: #7d6110; font-weight: 600">conformist</div>
+          <div style="position: absolute; left: 652px; top: 222px; width: 100px; font-size: 12px; line-height: 16px; color: #5d6370">shared kernel</div>
+          <div style="position: absolute; left: 249px; top: 302px; width: 32px; text-align: center; font-size: 12px; line-height: 16px; color: #7d6110; font-weight: 600">ACL</div>
+          <div style="position: absolute; left: 499px; top: 302px; width: 32px; text-align: center; font-size: 12px; line-height: 16px; color: #7d6110; font-weight: 600">C/S</div>
+          <div style="position: absolute; left: 402px; top: 422px; width: 80px; font-size: 12px; line-height: 16px; color: #7d6110; font-weight: 600">open host</div>
+          <div style="position: absolute; left: 652px; top: 422px; width: 90px; font-size: 12px; line-height: 16px; color: #5d6370">partnership</div>
+
+          <div style="position: absolute; left: 36px; top: 620px; width: 708px; display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12px; line-height: 16px; color: #5d6370"><span>Arrows run upstream to downstream.</span><span>Gold: the cursor's relationships.</span><span>+ 6 more repositories off screen</span></div>
+        </div>
+
+        <aside aria-label="sluice-host-process" style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: 16px 18px; border: 1px solid #dedbd2; border-radius: 10px; background: #f7f6f2">
+          <div style="display: flex; align-items: center; gap: 8px">
+            <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; line-height: 14px; padding: 2px 8px; border-radius: 999px; border: 1px solid #c9c7bf; color: #2f343d">CONTEXT</span>
+            <span style="font-size: 12px; color: #5d6370">in sluice</span>
+          </div>
+          <h1 style="margin: 0; font-family: 'IBM Plex Mono', monospace; font-size: 16px; line-height: 22px; font-weight: 500">sluice-host-process</h1>
+          <p style="margin: 0; font-size: 13.5px; line-height: 20px; color: #2f343d"><code style="font-family: 'IBM Plex Mono', monospace; font-size: 12.5px">sluice host</code>, the one process of sluice on a host: it moves the queues, holds the limit of the host on checks, and owns its workers.</p>
+          <div style="font-size: 12.5px; color: #2f343d">4 rules · 13 decisions</div>
+
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: #5d6370">NEIGHBOURS</div>
+            <sc-for list="{{ neighbours }}" as="nb" hint-placeholder-count="4">
+              <a href="Edge.dc.html" style="display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid #dedbd2; text-decoration: none; color: #0e1116; font-size: 13px">
+                <span style="width: 18px; color: #5d6370; font-family: 'IBM Plex Mono', monospace; font-size: 12px">{{ nb.dir }}</span>
+                <span style="flex: 1; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px">{{ nb.name }}</span>
+                <span style="font-size: 12px; color: #5d6370">{{ nb.rel }}</span>
+              </a>
+            </sc-for>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 4px">
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; font-weight: 500; letter-spacing: 0.08em; color: #5d6370">NARRATIVES THAT CROSS IT</div>
+            <a href="Reading.dc.html" style="padding: 7px 0; border-top: 1px solid #dedbd2; font-size: 13px; line-height: 19px">The residents: one process for each tool on a host, its clients and workers, how they talk and end</a>
+            <a href="Reading.dc.html" style="padding: 7px 0; border-top: 1px solid #dedbd2; font-size: 13px; line-height: 19px">sluice, the merge queue: what must hold of it, the contracts of its seams, and its profiles</a>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px">
+            <a href="Chapter.dc.html" style="height: 34px; padding: 0 12px; border-radius: 6px; background: #0e1116; color: #f7f6f2; display: flex; align-items: center; gap: 8px; text-decoration: none; font-size: 13px; font-weight: 600">Open in Pages <kbd>m</kbd></a>
+            <a href="#" style="height: 34px; padding: 0 12px; border-radius: 6px; border: 1px solid #c9c7bf; display: flex; align-items: center; gap: 8px; text-decoration: none; font-size: 13px">Its claims <kbd>→</kbd></a>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 10px 24px; border-top: 1px solid #c9c7bf; background: #f7f6f2; font-size: 12px; color: #2f343d">
+      <span style="display: flex; gap: 4px; align-items: center"><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> nearest neighbour that way</span>
+      <span style="display: flex; gap: 4px; align-items: center"><kbd>↵</kbd> step in</span>
+      <span style="display: flex; gap: 4px; align-items: center"><kbd>Esc</kbd> step out to sluice</span>
+      <span style="display: flex; gap: 4px; align-items: center"><kbd>Tab</kbd> walk its edges</span>
+      <span style="display: flex; gap: 4px; align-items: center"><kbd>m</kbd> Pages</span>
+      <span style="display: flex; gap: 4px; align-items: center"><kbd>?</kbd> all keys</span>
+    </div>
+  </main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      before: [ { name: "boomdrive-cloud", count: 434 }, { name: "flume", count: 369 } ],
+      after: [ { name: "boomdrive", count: 169 }, { name: "timber", count: 165 }, { name: "weir", count: 129 }, { name: "boom", count: 110 }, { name: "millpond", count: 84 }, { name: "crew", count: 8 }, { name: "headwater", count: 6 }, { name: "rollway", count: 5 } ],
+      neighbours: [
+        { dir: "↑", name: "weir-resident", rel: "conformist" },
+        { dir: "←", name: "sluice-forge", rel: "ACL" },
+        { dir: "→", name: "inception", rel: "customer / supplier" },
+        { dir: "↓", name: "sluice-plugins", rel: "open host" }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>
