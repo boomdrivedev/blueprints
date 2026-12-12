@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 21,
+  "branch": "main",
+  "head": "ec15f3320adc3bbf4ed5e5412dbe042b9bc708ac",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/42",
+    "head": "design/weir-dual-licence"
+  },
+  "submitted": "2026-12-12T00:44:12Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "89aab59fd6d1a6daf240cf5c0cbf1fc97907c22e",
+    "on": "8f5ddf519a18b84df8e100c6bfa0edfed325f763",
+    "submissions": [
+      21
+    ]
+  },
+  "result": "passed",
+  "landed_as": "e0f7a93c26b58087ccab60b070daf921207d4862",
+  "subject": "design/weir-dual-licence",
+  "under_test_ms": 13000,
+  "span": "00-fc120daea173c2c9fff9e4933748a756-9a7eef7984a87307-01"
+}

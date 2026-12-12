@@ -1,0 +1,27 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 14,
+  "branch": "main",
+  "head": "8d889ac452c7c39187773178df5a8dc44d9050bd",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/35",
+    "head": "design/no-commercial-text-in-research"
+  },
+  "submitted": "2026-12-09T16:30:24Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "7223722882a22aed3e1031a64634242ba455a975",
+    "on": "1deaff6604f26645132b9c86ad1be6c493ee0247",
+    "submissions": [
+      14
+    ]
+  },
+  "result": "passed",
+  "landed_as": "939d67d492b392721da964493c79e87266f29675",
+  "subject": "design/no-commercial-text-in-research",
+  "under_test_ms": 17000
+}

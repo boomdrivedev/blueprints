@@ -1,0 +1,27 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 18,
+  "branch": "main",
+  "head": "6c1ac194ff33f161f6a595d3f7f5cbc005133b69",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/39",
+    "head": "design/a-talk-tells-what-waits"
+  },
+  "submitted": "2026-12-10T01:43:27Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "427dd96082342d143afdd54a8efe9cad75aeaf78",
+    "on": "5a24fb970db2d43c2e21caccfda87f29b35b9b65",
+    "submissions": [
+      18
+    ]
+  },
+  "result": "passed",
+  "landed_as": "edb89d880bd985415191467272b459b169e0eba5",
+  "subject": "design/a-talk-tells-what-waits",
+  "under_test_ms": 13000
+}

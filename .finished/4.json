@@ -1,0 +1,27 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 4,
+  "branch": "main",
+  "head": "0d0343d82d9c1fbbde380d0ea3a0318e930a4cee",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/25",
+    "head": "design/storage-in-one-page"
+  },
+  "submitted": "2026-12-06T22:37:00Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "b6e6e23aa5e86603325cff3a52c3ebe4e91591e2",
+    "on": "6afcee28eb81bcbc45c225ba32558707c6959c5f",
+    "submissions": [
+      4
+    ]
+  },
+  "result": "passed",
+  "landed_as": "f856861d3d6d98daaad7c7949450af41f50053c3",
+  "subject": "design/storage-in-one-page",
+  "under_test_ms": 14000
+}

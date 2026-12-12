@@ -1,0 +1,27 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 19,
+  "branch": "main",
+  "head": "459eb9ec85e5c0c7b7e85abe3b5e73f26222a8a1",
+  "from": {
+    "agent": "research/how-an-intent-enters-inception-and-which-path-it-takes",
+    "worktree": "pull/40",
+    "head": "research/how-an-intent-enters-inception-and-which-path-it-takes"
+  },
+  "submitted": "2026-12-10T15:43:28Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "679d966a64df9def6beaccf9d2b26d87f8d56d47",
+    "on": "edb89d880bd985415191467272b459b169e0eba5",
+    "submissions": [
+      19
+    ]
+  },
+  "result": "passed",
+  "landed_as": "5178be9be924df9a6573ae91b68bca6effe8d55d",
+  "subject": "research/how-an-intent-enters-inception-and-which-path-it-takes",
+  "under_test_ms": 17000
+}

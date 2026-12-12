@@ -1,0 +1,27 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 10,
+  "branch": "main",
+  "head": "a8e94bbeda00573ec3fb72db9c4dce3cbceae3b5",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/31",
+    "head": "research/the-lineage-shown-from-a-bolt-back-to-its-sources"
+  },
+  "submitted": "2026-12-08T03:01:46Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "df6046ea8902a9ac15b7f9876eebf1b890db28ba",
+    "on": "d1ea6403d2f23e4b5a1d5b7d0c3d8fb5c76e0f67",
+    "submissions": [
+      10
+    ]
+  },
+  "result": "passed",
+  "landed_as": "b477c2ac236a96997c4103202952872ec95e537c",
+  "subject": "research/the-lineage-shown-from-a-bolt-back-to-its-sources",
+  "under_test_ms": 15000
+}

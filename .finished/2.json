@@ -1,0 +1,27 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 2,
+  "branch": "main",
+  "head": "4f7cdbe7dfadb5783377739a8a8739c3bfe09502",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/23",
+    "head": "design/pages-are-repo-files"
+  },
+  "submitted": "2026-12-05T04:03:38Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "20d3b6700562d0e61c19c0e5a0dd4292cc0792ef",
+    "on": "4d90493e6d67aff64a3f1abee49d9a6e5865aa9a",
+    "submissions": [
+      2
+    ]
+  },
+  "result": "passed",
+  "landed_as": "9d316fc91b6b388b501d5ec42a4838c60e8064c4",
+  "subject": "design/pages-are-repo-files",
+  "under_test_ms": 11000
+}
