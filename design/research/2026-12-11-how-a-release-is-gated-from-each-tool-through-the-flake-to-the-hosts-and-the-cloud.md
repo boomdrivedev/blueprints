@@ -727,7 +727,7 @@ it shows each other member's keys, then each machine's keys. Each
 tool's signed head moves to a section of its own, Proof, with the
 public anchor and an export to verify.
 
-### Who may change a key (my proposal)
+### Who may change a key (decided 2026-12-12)
 
 1. **Your own keys.** You add a key only by an entry that a key you
    hold signs. Your first key is registered at your first sign-in. You
@@ -747,6 +747,16 @@ public anchor and an export to verify.
 6. **What shows.** Each change is a signed entry of the ledger. Every
    member sees every public key and each change, and the ledger holds no
    secret.
+
+You agreed on 2026-12-12: "i agree with your section on who may change a
+key". It waits in Boom as a new version of
+`timber-is-the-root-of-signing@611858207ecd`, with six new claims and
+three amended ones. The cloud's part is a claim of its own,
+`the-cloud-writes-a-first-key-only-at-a-sign-in`.
+
+```console
+$ boom accept timber-is-the-root-of-signing@611858207ecd --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
+```
 
 ### timber alone, with the tools on a host
 
