@@ -794,7 +794,7 @@ on each machine, and Boomdrive adds sync, places, agents and the inbox.
 
 You agreed on 2026-12-12: "yes. i agree to this". Two batches wait.
 
-1. **The narrative** `timber-is-the-root-of-signing@ccf113d6a83e`, with the figure above.
+1. **The narrative** `timber-is-the-root-of-signing@75a3b4cda6c1`, with the figure above.
    It includes 19 proposed versions and 11 accepted claims.
    - **New, timber's:** the term `ledger@bd1e88a8e3d3`;
      `each-account-has-one-ledger-of-its-keys-and-its-stores-heads@89231d1144ef`;
@@ -805,7 +805,7 @@ You agreed on 2026-12-12: "yes. i agree to this". Two batches wait.
    - **Superseded by them:** `each-drives-timber-store-holds-the-keys-that-sign-in-it`,
      `a-revocation-is-ordered-in-each-store-that-judges-a-signature` and
      `the-account-copies-each-key-event-into-each-drives-timber-store`.
-   - **Amended:** the consoles, in `timber-dev-is-a-way-into-the-same-cloud@ec4160d02724`;
+   - **Amended:** the consoles, in `timber-dev-is-a-way-into-the-same-cloud@189f6d8c5809`;
      the profile, in `your-profile-is-a-page-of-its-own@899677c15216`; a passkey for
      each address, in `a-members-signing-passkey-is-registered-in-each-accounts-key-log@2e16ecd4c463`;
      the sync, in `a-store-syncs-with-its-object-while-host-toml-names-its-drive@8299919c06b5`;
@@ -816,7 +816,7 @@ You agreed on 2026-12-12: "yes. i agree to this". Two batches wait.
    store, in two.
 
 ```console
-$ boom accept timber-is-the-root-of-signing@ccf113d6a83e --cause ledger@bd1e88a8e3d3
+$ boom accept timber-is-the-root-of-signing@75a3b4cda6c1 --cause ledger@bd1e88a8e3d3
 ```
 
 Three proposals of other sessions predate the signing design that you
