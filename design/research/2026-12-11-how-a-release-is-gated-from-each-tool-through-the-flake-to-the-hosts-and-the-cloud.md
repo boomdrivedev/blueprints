@@ -606,6 +606,7 @@ release where it meets the drive's work.
 | The chain of promotions | History | |
 | Each repository's policy and its approvers | Signers and policy | |
 | The keys | Keys | `/me` lists them, and makes this site's passkey |
+| Each store's head in the ledger, the public anchor, and an export to verify | Proof | |
 | Upstream releases into each pin, the update ladder, notes rolled up to managers | | the Inbox: Dependencies and Rules |
 | The drive's own releases with the work in each: its intents, bolts and landings | | Releases |
 | The other product | **Add Boomdrive** on a timber plan; **Open Boomdrive ↗** on a Boomdrive plan | **timber ↗** |
@@ -699,6 +700,53 @@ m_h3d9…  ssh-ed25519                      machine deneb         ledger 812
 $ timber keys add --machine ci --kms arn:aws:kms:<region>:<account>:key/<id>
 registered ecdsa-sha2-nistp256 for m_ci4f… at ledger 2206
 ```
+
+### Who a signer is (my proposal)
+
+Three things connect a person to a signature. You sign in with your
+account, and the sign-in signs nothing. You sign as a principal, a
+signing id in the account's ledger, which is the digest of your first
+key event. Your keys are the devices that sign for that principal. A
+repository's policy, in git, names you by the principal's id, so no one
+who controls the account can swap the keys that count as you.
+
+```text
+chuck, member of boomdrive        signs in with WorkOS; signs nothing
+  └─ principal p_7Q2c…            the signing id, in the account's ledger
+       ├─ security key            sk-ssh-ed25519
+       ├─ passkey                 app.boomdrive.dev
+       └─ passkey                 app.timber.dev
+
+.config/timber.toml, in git
+  [signers.chuck]   key = "p_7Q2c…@boomdrive"
+  [channels.stable] approvers = ["chuck"]
+```
+
+timber's Keys page shows you first, with your keys and Add a key. Then
+it shows each other member's keys, then each machine's keys. Each
+tool's signed head moves to a section of its own, Proof, with the
+public anchor and an export to verify.
+
+### Who may change a key (my proposal)
+
+1. **Your own keys.** You add a key only by an entry that a key you
+   hold signs. Your first key is registered at your first sign-in. You
+   revoke your own key at any time.
+2. **Another person's keys.** An owner revokes a member's key, for a
+   lost device or a person who leaves. No one adds a key for another
+   person.
+3. **Recovery.** A person who lost every key gets a first key again
+   only by an owner's signed entry and the person's new sign-in. An
+   account keeps two owners, or an owner keeps a second security key, so
+   that it cannot lock itself out.
+4. **Machines.** An owner adds and revokes a machine's key, with their
+   own key. A machine's key signs only for its machine.
+5. **Approvers.** A change to a channel's approvers counts only once an
+   approver that the policy lists signs it
+   (`a-change-to-who-signs-a-persons-move-counts-once-an-approver-signs-it`).
+6. **What shows.** Each change is a signed entry of the ledger. Every
+   member sees every public key and each change, and the ledger holds no
+   secret.
 
 ### timber alone, with the tools on a host
 

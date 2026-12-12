@@ -224,6 +224,18 @@ code { font:400 12px/18px var(--font-mono); color:var(--ap-fg); }
 .rungs a span { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); }
 .rungs a.on { border-color:var(--ap-accent); background:var(--accent-soft); box-shadow:0 0 0 1px var(--ap-accent); }
 .rungs .arrow { font:400 12px/1 var(--font-mono); color:var(--ap-fg-4); }
+.own { display:inline-flex; align-items:center; height:15px; padding:0 4px; margin-left:5px; font:500 9px/1 var(--font-mono); letter-spacing:.07em; text-transform:uppercase; color:var(--ap-fg-2); border:1px solid var(--ap-fg-3); border-radius:3px; white-space:nowrap; vertical-align:2px; cursor:help; }
+.chain { display:inline-flex; align-items:center; gap:4px; height:22px; padding:0 8px; font:400 11.5px/1 var(--font-mono); color:var(--ap-fg-2); text-decoration:none; border:1px solid var(--ap-line); border-radius:var(--radius-pill); background:var(--well); white-space:nowrap; }
+.chain b { color:var(--ap-fg); font-weight:600; }
+.chain:hover { border-color:var(--ap-accent); }
+.opts.o2 { grid-template-columns:repeat(2, minmax(0,1fr)); }
+.addk { padding:12px 14px; border-top:1px solid var(--ap-line); }
+.addk .addh { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin-bottom:8px; }
+.addk .addh b { font:700 13.5px/18px var(--font-display); color:var(--ap-fg); }
+.addk .addh span { font-size:12px; color:var(--ap-fg-3); }
+.printed .hl { display:inline-block; width:100%; background:var(--accent-soft); box-shadow:-14px 0 0 var(--accent-soft), 14px 0 0 var(--accent-soft); color:var(--ap-fg); }
+.bd-table td.act small { margin-top:3px; }
+a.sigl { text-decoration:none; }
 .rungs .waitl { margin-left:8px; height:22px; padding:0 9px; font-size:11.5px; text-decoration:none; }
 .ph h1 .bd-chip { vertical-align:4px; margin-left:4px; }
 
@@ -360,7 +372,7 @@ code { font:400 12px/18px var(--font-mono); color:var(--ap-fg); }
   .bd-lanes { grid-template-columns:minmax(0,1fr); }
   .bd-lane { border-right:0; border-bottom:1px solid var(--ap-line); padding-bottom:16px; }
   .two, .plans { grid-template-columns:minmax(0,1fr); }
-  .opts { grid-template-columns:minmax(0,1fr); }
+  .opts, .opts.o2 { grid-template-columns:minmax(0,1fr); }
   .addr .why, .addr .legend span.lt { display:none; }
 }
 @media (max-width:760px) {
@@ -411,6 +423,7 @@ code { font:400 12px/18px var(--font-mono); color:var(--ap-fg); }
             <a href="#timber/waiting">Waiting on you</a>
             <a href="#timber/environments">Environments</a>
             <a href="#timber/history">History</a>
+            <a href="#timber/proof">Proof</a>
             <a href="#timber/signers">Signers and policy</a>
             <a href="#timber/keys">Keys</a>
             <a href="#timber/settings">Settings</a>
@@ -504,17 +517,18 @@ const stableOf = (repo) => { const m = moveOf(repo); return m && done(m) ? MOVES
 const waitingIds = () => Object.keys(MOVES).filter((k) => !done(k));
 
 const KEYS = [
-  { id: 'k1', p: 'p_7Q2c…', who: 'chuck', mine: true, type: 'sk-ssh-ed25519', held: 'security key', signs: 'chuck, with a touch', at: 1040 },
-  { id: 'k2', p: 'p_7Q2c…', who: 'chuck', mine: true, type: 'webauthn-sk-ecdsa-sha2-nistp256', held: 'passkey, app.boomdrive.dev', site: true, signs: 'chuck, in the page', at: 1192 },
-  { id: 'k3', p: 'p_7Q2c…', who: 'chuck', mine: true, type: 'webauthn-sk-ecdsa-sha2-nistp256', held: 'passkey, app.timber.dev', site: true, signs: 'chuck, in the page', at: 1193 },
+  { id: 'k1', p: 'p_7Q2c…', who: 'chuck', mine: true, type: 'sk-ssh-ed25519', held: 'security key', signs: 'you, with a touch', at: 1040 },
+  { id: 'k2', p: 'p_7Q2c…', who: 'chuck', mine: true, type: 'webauthn-sk-ecdsa-sha2-nistp256', held: 'passkey, app.boomdrive.dev', site: true, signs: 'you, in the page', at: 1192 },
+  { id: 'k3', p: 'p_7Q2c…', who: 'chuck', mine: true, type: 'webauthn-sk-ecdsa-sha2-nistp256', held: 'passkey, app.timber.dev', site: true, signs: 'you, in the page', at: 1193 },
   { id: 'k4', p: 'p_9Kx1…', who: 'a member', type: 'sk-ssh-ed25519', held: 'security key', signs: 'the member, with a touch', at: 1650 },
-  { id: 'k5', p: 'm_h3d9…', who: 'machine deneb', type: 'ssh-ed25519', held: 'SSH key on disk', signs: 'the machine only', at: 812 },
-  { id: 'k6', p: 'm_bx2e…', who: 'machine box', type: 'ssh-ed25519', held: 'SSH key on disk', signs: 'the machine only', at: 1420 },
-  { id: 'k7', p: 'm_dp4f…', who: 'machine deploy', type: 'ecdsa-sha2-nistp256', held: 'AWS KMS', signs: 'the machine only', at: 1301 },
+  { id: 'k8', p: 'p_9Kx1…', who: 'a member', type: 'webauthn-sk-ecdsa-sha2-nistp256', held: 'passkey, app.boomdrive.dev', site: true, signs: 'the member, in the page', at: 1652 },
+  { id: 'k5', p: 'm_h3d9…', who: 'deneb', type: 'ssh-ed25519', held: 'SSH key on disk', signs: 'its machine only', at: 812 },
+  { id: 'k6', p: 'm_bx2e…', who: 'box', type: 'ssh-ed25519', held: 'SSH key on disk', signs: 'its machine only', at: 1420 },
+  { id: 'k7', p: 'm_dp4f…', who: 'deploy', type: 'ecdsa-sha2-nistp256', held: 'AWS KMS', signs: 'its machine only', at: 1301 },
 ];
 const madeKeys = () => ['mk-me', 'mk-first', 'mk-timber'].filter(done).map((id) => ({
   id, p: 'p_7Q2c…', who: 'chuck', mine: true, type: 'webauthn-sk-ecdsa-sha2-nistp256', fresh: true,
-  held: `passkey, ${S.sign[id].site}`, site: true, signs: 'chuck, in the page', at: S.sign[id].at,
+  held: `passkey, ${S.sign[id].site}`, site: true, signs: 'you, in the page', at: S.sign[id].at,
 }));
 const allKeys = () => { const k = KEYS.concat(madeKeys()); return ['p_7Q2c…', 'p_9Kx1…', 'm_h3d9…', 'm_bx2e…', 'm_dp4f…'].flatMap((p) => k.filter((x) => x.p === p)); };
 
@@ -535,6 +549,7 @@ const PP = {
   keys: 'Proposed today: the Keys page, and one ledger for each account.',
   passkey: 'Proposed today: a passkey for each address. A yes signs in the page, with no window.',
   links: 'Proposed today: Open Boomdrive ↗ and timber ↗ open the other product’s tab, on the same account.',
+  proof: 'Proposed today: the Proof page: each store\u2019s signed head in the ledger, anchored in a public log.',
   releases: 'Proposed today: Boomdrive’s Releases shows the drive’s own releases with the work in each.',
 };
 const pp = (k) => `<span class="pp" title="${PP[k]}">proposed</span>`;
@@ -575,6 +590,7 @@ const T_NAV = [
   ['waiting', 'Waiting on you', () => waitingIds().length || '', 'you'],
   ['environments', 'Environments', () => 7],
   ['history', 'History'],
+  ['proof', 'Proof', null, '', 'proof'],
   ['signers', 'Signers and policy'],
   ['keys', 'Keys', () => allKeys().length, '', 'keys'],
   ['settings', 'Settings'],
@@ -590,7 +606,7 @@ function timberApp(route) {
   const picker = `<div class="picker"><b>boomdrive</b><select data-nav-select aria-label="Section">${T_NAV.map(([id, label]) => `<option value="timber/${id}"${p === id ? ' selected' : ''}>${label}</option>`).join('')}</select></div>`;
   let main;
   if (p === 'releases' && a && R[a]) main = tVersion(a, b || R[a].beta);
-  else main = ({ releases: tReleases, waiting: tWaiting, environments: tEnvironments, history: tHistory, signers: tSigners, keys: tKeys, settings: tSettings }[p] || tReleases)();
+  else main = ({ releases: tReleases, waiting: tWaiting, environments: tEnvironments, history: tHistory, proof: tProof, signers: tSigners, keys: tKeys, settings: tSettings }[p] || tReleases)();
   return `${top}<div class="bd-console">${nav}${picker}<main>${main}</main></div>`;
 }
 
@@ -680,6 +696,11 @@ function tHistory() {
     sec('Promotions', table(['#', 'When', 'Repository', 'Move', 'Channel', 'Signed by', 'Policy', ['Ledger head', 'num']], rows), { foot: 'Nothing here is ever rewritten.' });
 }
 
+const ownChip = '<span class="own" title="Only the account’s owner can do this.">owner</span>';
+const EXPLAIN = 'You sign in with your account. You sign with your keys. A policy names you by your signing id, so no one can swap the keys that count as you.';
+const chuckKeys = () => allKeys().filter((k) => k.mine && !S.revoked[k.id]).length;
+const chain = () => `<a class="chain" href="#timber/keys" title="chuck signs as p_7Q2c… with any of these keys"><b>chuck</b> → p_7Q2c… · ${chuckKeys()} keys</a>`;
+
 function tSigners() {
   const req = (xs) => `<span class="reqs">${xs.map((x) => chip(x)).join('')}</span>`;
   const rows = [
@@ -691,23 +712,26 @@ function tSigners() {
     ['', 'stable', ['checks', 'schema compare', 'on staging'], 'manual', 'chuck'],
     ['sluice', 'beta', ['build ×3', 'boot'], 'auto', ''],
     ['', 'stable', ['build ×3', 'boot', 'slow suite'], 'auto', ''],
-  ].map(([repo, chn, rq, pol, ap]) => `<tr class="${repo ? 'grp' : ''}"><td>${repo ? `<span class="nm">${repo}</span>` : ''}</td><td>${chip(chn, 'ch')}</td><td>${req(rq)}</td><td>${pol === 'manual' ? chip('manual', 'wait') : chip('auto')}</td><td class="nm">${ap || '<small>none</small>'}</td></tr>`);
+  ].map(([repo, chn, rq, pol, ap]) => `<tr class="${repo ? 'grp' : ''}"><td>${repo ? `<span class="nm">${repo}</span>` : ''}</td><td>${chip(chn, 'ch')}</td><td>${req(rq)}</td><td>${pol === 'manual' ? chip('manual', 'wait') : chip('auto')}</td><td>${ap ? chain() : '<small>none</small>'}</td></tr>`);
   const signers = table(['Signer', 'Signs', 'Key'], [
     '<tr><td><span class="nm">sluice</span></td><td>verdicts: build ×3, boot</td><td><span class="nm">m_h3d9…</span><small>machine deneb</small></td></tr>',
     '<tr><td><span class="nm">release.yml</span></td><td>SLSA provenance</td><td><span class="nm">Sigstore</span><small>boomdrivedev/*, keyless</small></td></tr>',
     '<tr><td><span class="nm">deploy</span></td><td>deploy reports</td><td><span class="nm">m_dp4f…</span><small>AWS KMS</small></td></tr>',
-    '<tr><td><span class="nm">approvers</span></td><td>manual moves</td><td><span class="nm">p_7Q2c…</span><small>chuck</small></td></tr>',
+    `<tr><td><span class="nm">approvers</span></td><td>manual moves</td><td>${chain()}</td></tr>`,
   ]);
   const toml = `<pre class="printed"><span class="kw">[roots.boomdrive]</span>
 domain = "sha256:4c1f…"
 
 <span class="kw">[channels.stable]</span>
 policy = "manual"
-approvers = ["chuck"]</pre>`;
+approvers = ["chuck"]
+
+<span class="hl"><span class="kw">[signers.chuck]</span>
+key = "p_7Q2c…@boomdrive"</span></pre>`;
   return head('Signers and policy', 'What each channel needs before it moves, and who signs.') +
     sec('Channels', table(['Repository', 'Channel', 'require', 'policy', 'approvers'], rows), { foot: '6 more repositories follow flume’s policy.' }) +
-    `<div class="two"><div>${sec('Trust domain', `<dl class="facts"><dt>Domain</dt><dd>the boomdrive account</dd><dt>Pinned</dt><dd><code>sha256:4c1f…9a07</code></dd><dt>Ledger</dt><dd>head ${S.next - 1} · <a href="#timber/keys">Keys</a></dd></dl>`, { flush: false })}${sec('Signers', signers)}</div>` +
-    `${sec('timber.toml', toml, { sub: 'as a repository holds it' })}</div>`;
+    `<div class="two"><div>${sec('Trust domain', `<dl class="facts"><dt>Domain</dt><dd>the boomdrive account</dd><dt>Pinned</dt><dd><code>sha256:4c1f…9a07</code></dd><dt>Ledger</dt><dd>head ${S.next - 1} · <a href="#timber/proof">Proof</a></dd></dl>`, { flush: false })}${sec('Signers', signers)}</div>` +
+    `${sec('timber.toml', toml, { sub: 'as a repository holds it', foot: 'The policy, in git, pins the person by signing id; changing it takes a current approver’s signature.' })}</div>`;
 }
 
 function keyRows(keys, opts) {
@@ -715,36 +739,60 @@ function keyRows(keys, opts) {
   keys.forEach((k) => { (groups[k.p] = groups[k.p] || []).push(k); });
   return Object.values(groups).flatMap((g) => g.map((k, i) => {
     const rv = S.revoked[k.id];
-    const pcell = i === 0 && opts.principal ? `<td class="p" rowspan="${g.length}"><span class="nm">${k.p}</span><small>${k.who}</small></td>` : '';
-    const act = opts.revoke ? `<td class="act">${rv ? `<small>revoked, ledger ${rv}</small>` : `<button type="button" class="bd-btn sm" data-revoke="${k.id}">Revoke</button>`}</td>` : '';
+    const pcell = opts.principal ? (i === 0 ? `<td class="p" rowspan="${g.length}"><span class="nm">${k.who}</span><small class="mono">${k.p}</small></td>` : '') : '';
+    const act = opts.revoke ? `<td class="act">${rv ? `<small>revoked, ledger ${rv}</small>` : `<button type="button" class="bd-btn sm" data-revoke="${k.id}">Revoke</button>${opts.revoke === 'owner' ? ownChip : ''}${opts.why ? `<small>${opts.why}</small>` : ''}`}</td>` : '';
     return `<tr class="${i === 0 ? 'grp' : ''} ${rv ? 'gone' : ''} ${k.fresh ? 'new' : ''}">${pcell}<td><span class="nm">${k.type}</span><small class="mono">SHA256:${b64(k.id + 'fp', 4)}…${b64(k.id + 'fq', 4)}</small></td><td>${k.held}${k.site ? pp('passkey') : ''}</td><td class="hide-sm">${k.signs}</td><td class="num">${k.at}</td>${act}</tr>`;
   }));
 }
 
+/* "You": the signed-in person, the same block in timber's Keys and Boomdrive's /me */
+function youBlock(site) {
+  const mine = allKeys().filter((k) => k.mine);
+  const onT = site === 'app.timber.dev';
+  const keys = table(['Key', 'Held in', ['Signs for', 'hide-sm'], ['Ledger entry', 'num']].concat(onT ? [''] : []), keyRows(mine, { revoke: onT ? 'self' : '' }));
+  let add;
+  if (onT) {
+    const opts = [['security', 'Security key', 'sk-ssh-ed25519 · a touch'], ['passkey', 'This site’s passkey', 'app.timber.dev · in the page']]
+      .map(([id, b, s]) => `<button type="button" class="opt" data-choice="${id}" aria-pressed="${(S.choice === 'passkey' ? 'passkey' : 'security') === id}"><span class="dot"></span><span><b>${b}</b>${id === 'passkey' ? pp('passkey') : ''}<small>${s}</small></span></button>`).join('');
+    const work = S.choice === 'passkey' ? `<div class="work">${signBtn('mk-timber', site, 'Make this site’s passkey')}</div>` : '<div class="cmd" style="margin-top:10px"><span class="p">$</span>timber keys add --security-key</div>';
+    add = `<div class="opts o2">${opts}</div>${work}`;
+  } else {
+    add = `<div class="work" style="margin-top:0">${signBtn('mk-me', site, 'Make this site’s passkey')}${S.sign['mk-me'] ? '' : pp('passkey')}<a class="sigl" href="#timber/keys">a security key is added in timber ↗</a></div>`;
+  }
+  return sec('You', `${keys}<div class="addk"><div class="addh"><b>Add a key</b><span>a new key is signed by a key you already hold</span></div>${add}</div>`,
+    { cnt: mine.length, sub: 'chuck · member of boomdrive · signs as <code>p_7Q2c…</code>' });
+}
+
 function tKeys() {
   const keys = allKeys();
-  const principals = new Set(keys.map((k) => k.p)).size;
-  const keysTable = table(['Principal', 'Key', 'Held in', ['Signs for', 'hide-sm'], ['Ledger entry', 'num'], ''], keyRows(keys, { principal: true, revoke: true }));
-  const opts = [
-    ['security', 'Security key', 'sk-ssh-ed25519 · a touch'],
-    ['passkey', 'This site’s passkey', 'app.timber.dev · in the page'],
-    ['machine', 'Machine key', 'SSH or AWS KMS · a machine only'],
-  ].map(([id, b, s]) => `<button type="button" class="opt" data-choice="${id}" aria-pressed="${S.choice === id}"><span class="dot"></span><span><b>${b}</b>${id === 'passkey' ? pp('passkey') : ''}<small>${s}</small></span></button>`).join('');
-  const work = {
-    security: '<div class="cmd"><span class="p">$</span>timber keys add --security-key</div>',
-    passkey: `<div class="work">${signBtn('mk-timber', 'app.timber.dev', 'Make this site’s passkey')}</div>`,
-    machine: '<div class="cmd"><span class="p">$</span>timber keys add --machine deploy --kms arn:aws:kms:&lt;region&gt;:&lt;account&gt;:key/&lt;id&gt;</div><div class="cmd" style="margin-top:6px"><span class="p">$</span>timber keys add --machine box --ssh /etc/ssh/ssh_host_ed25519_key.pub</div>',
-  }[S.choice];
+  const people = keys.filter((k) => k.p === 'p_9Kx1…');
+  const machines = keys.filter((k) => k.p.startsWith('m_'));
+  const addMachine = S.addMachine ? '<div class="addk"><div class="cmd"><span class="p">$</span>timber keys add --machine deploy --kms arn:aws:kms:&lt;region&gt;:&lt;account&gt;:key/&lt;id&gt;</div><div class="cmd" style="margin-top:6px"><span class="p">$</span>timber keys add --machine box --ssh /etc/ssh/ssh_host_ed25519_key.pub</div></div>' : '';
+  return head(`Keys${pp('keys')}`, `${EXPLAIN}<br><span class="mono">in the ledger of the boomdrive account · head ${S.next - 1} · <a href="#timber/proof">Proof</a></span>`) +
+    youBlock('app.timber.dev') +
+    sec('People', table(['Member', 'Key', 'Held in', ['Signs for', 'hide-sm'], ['Ledger entry', 'num'], ['As owner', 'act']], keyRows(people, { principal: true, revoke: 'owner', why: 'lost device or leaving' })),
+      { cnt: 1, sub: 'Each other member, and the keys that sign as them. Each member adds their own keys.' }) +
+    sec('Machines', table(['Machine', 'Key', 'Held in', ['Signs for', 'hide-sm'], ['Ledger entry', 'num'], ['As owner', 'act']], keyRows(machines, { principal: true, revoke: 'owner' })) + addMachine,
+      { cnt: machines.length, sub: 'A machine key has no touch, so it signs for its machine only.', sa: `<button type="button" class="bd-btn sm" data-toggle="addMachine">Add a machine key</button>${ownChip}` });
+}
+
+function tProof() {
   const synced = S.plan === 'boomdrive';
-  const stores = [['boom', 4550, 2190], ['sluice', 9113, 2203], ['flume', 3318, 2199], ['rollway', 742, 2197], ['timber', 1287, 2204]];
-  const storeRows = stores.map(([s, h, at]) => {
-    const local = !synced && s !== 'timber';
-    return `<tr><td><span class="nm">${s}</span></td><td class="nm">${local ? 'local' : (synced ? 'boomdrive' : '<small>the account’s</small>')}</td><td class="num">${h}</td><td class="num">${at}</td><td>${local ? 'deneb' : '<small>syncs</small>'}</td></tr>`;
-  }).concat(synced ? ['<tr><td><span class="nm">boom</span></td><td class="nm">local</td><td class="num">87</td><td class="num">2201</td><td>deneb<small>no sync</small></td></tr>'] : []);
-  return head(`Keys${pp('keys')}`, `<span class="mono" style="color:var(--ap-fg)">ledger of the boomdrive account: head ${S.next - 1}, anchored 2026-12-12 09:00</span><br>${principals} principals · ${keys.length} keys · checked on each host against its copy`) +
-    sec('Principals and their keys', keysTable, { cnt: keys.length, foot: 'A key with no touch signs for a machine only.' }) +
-    sec('Add a key', `<div class="opts">${opts}</div>${work}`, { flush: false }) +
-    sec('Stores’ heads', table(['Store', 'Drive', ['Head', 'num'], ['At ledger', 'num'], 'Host'], storeRows), { sub: 'Each store writes its signed head here after each signed act.', foot: synced ? '' : 'On a timber plan only timber’s store syncs. The rest stay on the host.' });
+  const moved = S.next - 2205;
+  const rows = [['timber', 1287 + moved, S.next - 1, moved ? 'just now' : '09:38'], ['sluice', 9113, 2203, '09:31'], ['flume', 3318, 2199, '09:20'], ['rollway', 742, 2197, '09:16'], ['boom', 4550, 2190, '09:02']]
+    .map(([s, h, at, t]) => {
+      const local = !synced && s !== 'timber';
+      return `<tr><td><span class="nm">${s}</span></td><td class="nm">${local ? 'local · deneb' : (synced ? 'boomdrive' : '<small>the account’s</small>')}</td><td class="num">${h}</td><td class="num">${at}</td><td class="mono">${t}</td></tr>`;
+    })
+    .concat(synced ? [`<tr class="drift"><td><span class="nm">boom</span></td><td class="nm">local · deneb</td><td class="num">87</td><td class="num"><small>none yet</small></td><td>${chip('waiting to sync', 'wait')}</td></tr>`] : []);
+  const out = `<pre class="printed"><span class="cm">$</span> timber verify --export boomdrive-2026-12-12.tar
+ledger   ${S.next - 1} entries · every signature good · anchor 09:00 found in the public log
+stores   5 heads match their stores · ${synced ? '1 waits to sync: boom, local, deneb' : '4 stay on deneb'}
+wrote    boomdrive-2026-12-12.tar · check it anywhere with timber verify &lt;file&gt;</pre>`;
+  return head(`Proof${pp('proof')}`, `<span class="mono" style="color:var(--ap-fg)">ledger head ${S.next - 1} · anchored in a public log 2026-12-12 09:00 · next anchor 10:00</span>`) +
+    sec('Each store’s last head in the ledger', table(['Store', 'Drive', ['Head', 'num'], ['Ledger entry', 'num'], 'When'], rows),
+      { cnt: rows.length, sub: 'Each tool writes its store’s signed head into the ledger after each signed act, so a rewritten store shows, and an act signed after a key’s revocation never counts.', foot: synced ? '' : 'On a timber plan only timber’s store syncs. The rest stay on deneb and still write their heads here.' }) +
+    sec('Export and verify', out, { sub: 'The ledger, its anchors and every head, checked offline.' });
 }
 
 function tSettings() {
@@ -1003,10 +1051,7 @@ function mePage(route) {
   if (a === 'security') main = widget('Security', 'Your password and multi-factor authentication', 'User Security');
   else if (a === 'sessions') main = widget('Sessions', 'Where you are signed in', 'User Sessions');
   else if (a === 'keys') {
-    const mine = allKeys().filter((k) => k.mine);
-    main = head(`Signing keys${pp('keys')}`, 'Your keys, from the ledger of each account you belong to.', ext('Manage every key in timber', '#timber/keys')) +
-      sec('Your keys', table(['Key', 'Held in', ['Signs for', 'hide-sm'], ['Ledger entry', 'num']], keyRows(mine, { principal: false, revoke: false })), { cnt: mine.length, sub: 'principal p_7Q2c… · ledger of the boomdrive account' }) +
-      sec('This site’s passkey', `<div class="work" style="margin-top:0">${signBtn('mk-me', 'app.boomdrive.dev', 'Make this site’s passkey')}${S.sign['mk-me'] ? '' : pp('passkey')}</div>`, { flush: false, sub: 'Signs your yes on the rail, in the page. One for each device.' });
+    main = head(`Signing keys${pp('keys')}`, EXPLAIN, ext('Manage every key in timber', '#timber/keys')) + youBlock('app.boomdrive.dev');
   } else if (a === 'accounts') main = head('Accounts', '') + sec('Your accounts', table(['Account', 'Role', 'Plan', ''], ['<tr><td><span class="nm">boomdrive</span></td><td>owner</td><td>' + (S.plan === 'boomdrive' ? 'Boomdrive' : 'timber Free') + '</td><td class="act"><a class="bd-btn sm" href="#boomdrive/drives">Open</a></td></tr>']), { cnt: 1 });
   else if (a === 'data') main = head('Your data', '') + sec('Your data', '<div class="widget">A download of your data, and its erasure</div>');
   else main = widget('Profile', 'Your name, email and picture', 'User Profile');
@@ -1068,7 +1113,7 @@ function go(hash) {
 window.addEventListener('hashchange', () => { S.menu = null; parseHash(); render(); window.scrollTo(0, 0); });
 
 document.addEventListener('click', (e) => {
-  const t = e.target.closest('[data-sign],[data-plan],[data-theme-set],[data-menu],[data-revoke],[data-choice],tr[data-href]');
+  const t = e.target.closest('[data-sign],[data-plan],[data-theme-set],[data-menu],[data-revoke],[data-choice],[data-toggle],tr[data-href]');
   if (!t) {
     if (S.menu && !e.target.closest('.menu')) { S.menu = null; render(); }
     if (!e.target.closest('.pages')) document.querySelectorAll('.pages[open]').forEach((d) => d.removeAttribute('open'));
@@ -1091,6 +1136,7 @@ document.addEventListener('click', (e) => {
   if (t.dataset.menu) { S.menu = S.menu === t.dataset.menu ? null : t.dataset.menu; render(); return; }
   if (t.dataset.revoke) { S.revoked[t.dataset.revoke] = S.next++; render(); return; }
   if (t.dataset.choice) { S.choice = t.dataset.choice; render(); return; }
+  if (t.dataset.toggle) { S[t.dataset.toggle] = !S[t.dataset.toggle]; render(); return; }
 });
 document.addEventListener('change', (e) => { if (e.target.matches('[data-nav-select]')) go(e.target.value); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.menu) { S.menu = null; render(); } });
