@@ -1681,7 +1681,7 @@ Constraints already fixed:
   sluice, flume and Boomdrive already take weir's crates. Each of them
   takes it in place of a copy of its own, in a change of its own
   (agentplot-design's ruling of 2026-11-10; weir record 0008).
-- weir is free and open source, under MIT, in a public repository of
+- weir is free and open source, under MIT OR Apache-2.0, in a public repository of
   the family's own, `agentplot/weir`, scaffolded from kit-standard's
   code profile, with `main` under sluice's gate.
 
