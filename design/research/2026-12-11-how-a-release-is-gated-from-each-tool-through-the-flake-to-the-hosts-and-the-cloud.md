@@ -749,14 +749,14 @@ public anchor and an export to verify.
    secret.
 
 You agreed on 2026-12-12: "i agree with your section on who may change a
-key". It waits in Boom as a new version of
-`timber-is-the-root-of-signing@611858207ecd`, with six new claims and
-three amended ones. The cloud's part is a claim of its own,
-`the-cloud-writes-a-first-key-only-at-a-sign-in`.
-
-```console
-$ boom accept timber-is-the-root-of-signing@611858207ecd --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
-```
+key", and accepted it in Boom's entry 4605:
+`timber-is-the-root-of-signing@611858207ecd`, with
+`no-one-adds-a-key-for-another-person`,
+`a-person-revokes-their-own-key-and-an-owner-revokes-any-members`,
+`only-an-owner-adds-or-revokes-a-machines-key`,
+`a-trust-domain-keeps-two-keys-that-sign-as-an-owner`,
+`every-member-sees-every-public-key-and-each-change`, and the cloud's
+part, `the-cloud-writes-a-first-key-only-at-a-sign-in`.
 
 ### timber alone, with the tools on a host
 
