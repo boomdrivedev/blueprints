@@ -183,7 +183,7 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
 <header class="intro">
   <h1>Following another drive's releases</h1>
   <p>One drive publishes releases through timber. Another drive's repositories pin them, or its managers want their notes. This page designs how one drive follows another: timber's store of the publishing drive is the output, headwater in the following drive is the input, and following sets up everything between them.</p>
-  <p class="cite">A research talk, 2026-12-09, held with the person by the design agent's researcher · beside: <a href="2026-12-09-how-a-drive-shares-its-releases-with-another.md">the talk's page</a> · rests on each-tool-keeps-its-own-store-for-each-drive · timber-dev-is-a-way-into-the-same-cloud · a-member-reaches-a-drive-only-through-a-grant · the-console-answers-no-decision · a-release-goes-down-to-each-pin-and-up-to-each-manager · the mockups <a href="2026-12-07-millpond-in-the-console.html">millpond in the console</a> and <a href="2026-12-07-timber-on-its-own.html">timber on its own</a></p>
+  <p class="cite">A research talk, 2026-12-09, held with the person by the design agent's researcher; the person accepted its two narratives in Boom, <code>how-a-drive-follows-another-drives-releases</code> and <code>what-moves-stable-and-what-timber-gives-of-each-version</code> · beside: <a href="2026-12-09-how-a-drive-shares-its-releases-with-another.md">the talk's page</a> · rests on each-tool-keeps-its-own-store-for-each-drive · timber-dev-is-a-way-into-the-same-cloud · a-member-reaches-a-drive-only-through-a-grant · the-console-answers-no-decision · a-release-goes-down-to-each-pin-and-up-to-each-manager · the mockups <a href="2026-12-07-millpond-in-the-console.html">millpond in the console</a> and <a href="2026-12-07-timber-on-its-own.html">timber on its own</a></p>
   <nav class="toc" aria-label="Parts">
     <a href="#decided">decided</a><a href="#stores">1 drive and stores</a><a href="#flow">2 the flow</a><a href="#making">3 following a drive</a><a href="#who">4 who may follow</a><a href="#back">5 a take-back</a><a href="#stable">6 what moves stable</a><a href="#reports">7 manager's reports</a><a href="#timber-dev">8 timber.dev</a><a href="#clouds">9 staging and production</a><a href="#takes">10 what it takes</a><a href="#open">11 open</a>
   </nav>
@@ -196,9 +196,9 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
       <q>I think we can move everything, keep everything on production, and set something else up on staging. I don't know that we have to build boomdrive on staging. We can back out of that decision.</q> <span class="who">the person, 2026-12-09</span></li>
     <li><b>The follow runs from timber's store of the publishing drive to headwater in the following drive, and making it sets everything up.</b> timber on a host stays the command line for that host's own checkouts.<br>
       <q>If you connect drives, you're not necessarily connecting a package manager to a dependency file automatically but you are connecting Timber on the output to Headwater on the input on the drives. We want that connection to be automated.</q> <span class="who">the person, 2026-12-09</span></li>
-    <li><b>Who may follow: option A, leaning, to confirm on this design.</b> A public repository's releases are open to any drive; a private repository's are followed only through a grant to a named drive inside one account.<br>
+    <li><b>Who may follow: option A.</b> A public repository's releases are open to any drive; a private repository's are followed only through a grant to a named drive inside one account.<br>
       <q>I think A probably makes sense.</q> <span class="who">the person, 2026-12-09</span></li>
-    <li><b>Stable's promotion takes a policy that can grow: one or several people's yes, and suites that pass on a QA environment.</b> The merge queue stays light; the heavy testing comes before stable. How a requirement is modelled is proposed in part 6.<br>
+    <li><b>Stable's promotion takes a policy that can grow: one or several people's yes, and suites that pass on a QA environment.</b> The merge queue stays light; the heavy testing comes before stable. A requirement is one of a closed list of kinds, the researcher's recommendation in part 6.<br>
       <q>It could be one person's approval or multiple people's approval. It could be a passing test suite, like a check. The idea would be that we have more lenient checks in the merge queue to get to main but before we promote to stable, we do some very extensive testing in a QA environment.</q> <span class="who">the person, 2026-12-09</span></li>
     <li><b>Staging holds one or more test drives, each set up with its own data, for targeted regression tests.</b><br>
       <q>We should create one or more drives that set up different data conditions so that we can easily run specific targeted regression tests.</q> <span class="who">the person, 2026-12-09</span></li>
@@ -208,7 +208,10 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
       <q>All of them … I was thinking about exposing through Timber, via either API or subscription, a richer software attestation lineage that could be used and programmed against.</q> <span class="who">the person, 2026-12-09</span></li>
     <li><b>A claim says what a setting does; the person settles its keys and values on the setting's draft documentation.</b> Every setting on this page is a sketch, and its names wait for that review.<br>
       <q>it's hard to really get precise at this claim/design stage. i think as long as we have a good review step where i can see a draft documentation for what the intended configs are that is good.</q> <span class="who">the person, 2026-12-09</span></li>
+    <li><b>A manager's report covers each project they manage on one page.</b> One window gathers the releases of every followed repository; the digest writes a section for each project once, and each manager's page holds the sections of their projects. The answer is the researcher's, in Boom.<br>
+      <q>how are multiple repos/projects included in a weekly snapshot for manager?</q> <span class="who">the person, 2026-12-09</span></li>
   </ol>
+  <p>The person accepted each in Boom, with every claim the two narratives include. The design agent folds each into its statement.</p>
 </section>
 
 <section class="part" id="stores">
@@ -268,7 +271,7 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
       <tr><td><b>Opens</b></td><td>the whole drive, every store, as the role allows</td><td>timber's store, read only</td></tr>
       <tr><td><b>Reads</b></td><td>everything the drive's page and console show</td><td>for each followed repository: its versions, its channels and every signed move of them, and each version's notes</td></tr>
       <tr><td><b>Never reads</b></td><td></td><td>the inbox, the plan, the board, the machines, the other tools' stores</td></tr>
-      <tr><td><b>State</b></td><td><span class="st decided">decided, accepted</span> <small><code>a-member-reaches-a-drive-only-through-a-grant</code></small></td><td><span class="st proposed">proposed</span></td></tr>
+      <tr><td><b>State</b></td><td><span class="st decided">decided, accepted</span> <small><code>a-member-reaches-a-drive-only-through-a-grant</code></small></td><td><span class="st decided">decided, accepted</span> <small><code>a-follow-reads-releases-and-nothing-else-of-the-drive</code>; not built</small></td></tr>
     </tbody>
   </table>
   </div>
@@ -325,7 +328,7 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
       <tr><td>timber publishes a merge as a version, moves beta to it, and your yes moves stable</td><td><span class="st built">built</span></td><td>timber <code>README.md</code>; no repository of the family has a timber policy yet</td></tr>
       <tr><td>Each version, each signed move and each version's notes are timber's store for the drive, in the cloud</td><td><span class="st decided">decided, accepted</span><small>not built</small></td><td>Boom <code>timber-dev-is-a-way-into-the-same-cloud</code>; timber's statement, a version carries its notes</td></tr>
       <tr><td>headwater's timber lookup asks timber on its own host, for repositories checked out there</td><td><span class="st built">built</span></td><td>headwater <code>crates/headwater-lookups/src/timber.rs</code>; timber's statement, its web page</td></tr>
-      <tr class="rec"><td><b>headwater asks the cloud for a followed repository's channel: its version, the signed moves and the notes</b></td><td><span class="st proposed">proposed</span></td><td>this page</td></tr>
+      <tr class="rec"><td><b>headwater asks the cloud for a followed repository's channel: its version, the signed moves and the notes</b></td><td><span class="st decided">decided, accepted</span><small>not built</small></td><td>Boom <code>a-drive-reads-another-drives-publishes-through-headwater</code></td></tr>
       <tr><td>Each version newer than a pin is one capture in the following drive, naming each repository that pins it, with the publisher's facts</td><td><span class="st decided">decided, accepted</span></td><td>Boom <code>a-releases-capture-names-each-repository-of-the-drive-that-pins-it</code>; headwater's statement, its scenario of another drive's publish</td></tr>
       <tr><td>A rule updates each repository that pins it, or sends the week's notes to a project's managers</td><td><span class="st decided">decided, accepted</span></td><td>Boom <code>a-release-goes-down-to-each-pin-and-up-to-each-manager</code></td></tr>
       <tr><td>A rule's update moves the pins and merges with no agent</td><td><span class="st decided">decided</span></td><td>the millpond talk, 2026-12-09: a rule's release update carries no intent</td></tr>
@@ -374,9 +377,9 @@ footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
   <table class="tbl">
     <thead><tr><th>Set up</th><th>Where</th><th>Today</th></tr></thead>
     <tbody>
-      <tr><td><b>The follow</b>: afterthought follows boomdrive's repositories on stable</td><td>the cloud, beside the account's grants</td><td><span class="st proposed">proposed</span></td></tr>
-      <tr><td><b>A source</b>, with its host and schedule</td><td>afterthought's millpond settings, synced to its hosts</td><td><span class="st built">built</span>: settings recorded on a host <small>adding one on a card's yes: <span class="st proposed">proposed</span></small></td></tr>
-      <tr><td><b>Which packages headwater asks the cloud for</b></td><td>read from the follow by headwater</td><td><span class="st built">built</span>: each repository's <code>.config/headwater.toml</code> names them <small>read from the follow: <span class="st proposed">proposed</span>; no repository file changes</small></td></tr>
+      <tr><td><b>The follow</b>: afterthought follows boomdrive's repositories on stable</td><td>the cloud, beside the account's grants</td><td><span class="st decided">decided, accepted</span><small><code>a-drive-follows-releases-by-one-choice-and-one-yes</code>; not built</small></td></tr>
+      <tr><td><b>A source</b>, with its host and schedule</td><td>afterthought's millpond settings, synced to its hosts</td><td><span class="st built">built</span>: settings recorded on a host <small>adding one on a card's yes: <span class="st decided">decided, accepted</span></small></td></tr>
+      <tr><td><b>Which packages headwater asks the cloud for</b></td><td>read from the follow by headwater</td><td><span class="st built">built</span>: each repository's <code>.config/headwater.toml</code> names them <small>read from the follow: <span class="st decided">decided, accepted</span>; no repository file changes</small></td></tr>
       <tr><td><b>Rules</b></td><td>none new: the drive's rules already match a release's facts, such as which repositories pin it, its level and its project</td><td><span class="st decided">decided, accepted</span></td></tr>
     </tbody>
   </table>
@@ -529,16 +532,16 @@ window = "*/10 * * * *"</pre>
     <thead><tr><th>Requirement</th><th>What it is on the version</th><th>State</th></tr></thead>
     <tbody>
       <tr><td><b>A person's yes</b></td><td>a promotion signed by their passkey</td><td><span class="st decided">decided</span><small>timber's statement, an approval is a promotion; the passkey line is not built</small></td></tr>
-      <tr><td><b>Several people's yes</b>, such as two of three</td><td>an approval from each, attached to the version before the move</td><td><span class="st proposed">proposed</span><small>today one yes moves the channel, and nothing countersigns it</small></td></tr>
+      <tr><td><b>Several people's yes</b>, such as two of three</td><td>an approval from each, attached to the version before the move</td><td><span class="st decided">decided, accepted</span><small>not built: today one yes moves the channel, and nothing countersigns it</small></td></tr>
       <tr><td><b>A suite passed on an environment</b></td><td>an in-toto Test claim naming the suite, the environment and the version's digest, signed by the job that ran it</td><td><span class="st decided">decided</span><small>a channel's line adds a claim its versions must carry; in-toto's Test is timber's test claim</small></td></tr>
-      <tr><td><b>Ran on an environment for a time</b>, with nothing back</td><td>the environment's reports of what it runs, and no failed deploy or move back since</td><td><span class="st proposed">proposed</span><small>a channel already moves once named environments report running a version; the time is new</small></td></tr>
+      <tr><td><b>Ran on an environment for a time</b>, with nothing back</td><td>the environment's reports of what it runs, and no failed deploy or move back since</td><td><span class="st decided">decided, accepted</span><small>not built: a channel already moves once named environments report running a version; the time is new</small></td></tr>
       <tr><td><b>The merge queue's checks</b></td><td>sluice's signed verdicts, attached when the version is published</td><td><span class="st decided">decided</span><small>timber's statement, a landing's verdicts</small></td></tr>
       <tr><td><b>Later: following drives took it on beta</b></td><td>each following drive's result: the version it took and whether its checks passed</td><td><span class="st proposed">proposed, later</span></td></tr>
     </tbody>
   </table>
   </div>
 
-  <p>The policy, in the publishing repository's timber file. The <code>require</code> lines are the new part. Once every one holds, the policy moves stable and names each claim as the cause. Where the last requirement is a person's yes, their passkey signs the move.</p>
+  <p>The policy, in the publishing repository's timber file, in the one gate every promotion passes: required checks, a policy of <code>auto</code> or <code>manual</code>, and approvers (decided, accepted: <code>every-tools-policy-spells-a-gate-with-require-policy-and-approvers</code>). Once every requirement holds, the policy moves stable and names each claim as the cause. Where the last requirement is a person's yes, their passkey signs the move. The keys are a sketch: the person settles them on the draft documentation.</p>
 <pre class="cfg"><span class="c"># crew/.config/timber.toml</span>
 [signers.qa]                     <span class="c"># the job that runs the regression suites on staging</span>
 kms   = "arn:aws:kms:us-east-1:&lt;account&gt;:key/&lt;id&gt;"
@@ -547,11 +550,13 @@ kinds = ["test"]
 [environments.staging]
 channel = "beta"                 <span class="c"># deploys each new version to staging's test drives</span>
 
-[channels.stable]
-<span class="new">require = [
-  { test = "regression", on = "staging", by = "qa" },     # every targeted suite passed
-  { ran = "staging", for = "48h" },                       # two days with nothing back
-  { approvals = 2, of = ["chuck", "amy", "sam"] },        # two of three said yes
+[channels.crew.stable]
+policy    = "manual"             <span class="c"># waits for the approvers' yes</span>
+approvers = ["chuck", "amy", "sam"]
+<span class="new">approvals = 2</span>                    <span class="c"># how many of them: one unless set (my proposal, below)</span>
+<span class="new">require   = [
+  { kind = "test", suite = "regression", environment = "staging", signers = ["qa"] },
+  { kind = "ran", environment = "staging", time = "48h" },   # two days with nothing back
 ]</span></pre>
 
   <div class="mocks">
@@ -581,7 +586,20 @@ channel = "beta"                 <span class="c"># deploys each new version to s
       </table>
     </div>
   </div>
-  <p><b>Recommendation: A.</b> The card says exactly what stable waits on, every requirement is a claim a following drive can check, and the kinds cover what was asked: one or several people, a suite on a QA environment, and time with nothing back.</p>
+  <p><b>Decided: A,</b> the researcher's recommendation, which the person accepted in Boom (<code>stable-moves-once-every-requirement-of-its-policy-holds</code>). The card says exactly what stable waits on, every requirement is a claim a following drive can check, and the kinds cover what was asked: one or several people, a suite on a QA environment, and time with nothing back.</p>
+
+  <h3>How many approvers say yes</h3>
+  <p>The one gate names who may say yes, and stable's policy asks for a number of them. The number belongs to the gate, so that any gate can ask for it: a branch that wants two reviewers takes the same setting as stable.</p>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>Where the number lives</th><th>What it costs</th></tr></thead>
+    <tbody>
+      <tr class="rec"><td><b>On every gate, one unless set</b></td><td>One setting reads the same in sluice and timber. sluice counts approvals as timber does.</td></tr>
+      <tr><td>On a channel only</td><td>sluice stays as it is. A branch that wants two reviewers has no way to ask.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p><b>My proposal: on every gate, one unless set.</b> It keeps the gate one shape, which the person asked for on 2026-12-11, and costs sluice one count it already makes for one approval.</p>
 </section>
 
 <section class="part" id="reports">
@@ -634,8 +652,8 @@ window     = "0 8 * * 1"                      # Monday at eight</pre>
     <tbody>
       <tr><td>A project with its managers; a rule aimed at <code>project.managers</code>; the <code>digest</code> kind; the digest as a card for each person it is for</td><td><span class="st decided">decided, accepted</span><small>Boom: the narratives <code>a-project-in-the-drives-settings</code> and <code>a-release-goes-down-to-each-pin-and-up-to-each-manager</code></small></td></tr>
       <tr><td>Each version arrives with where the publisher runs it</td><td><span class="st decided">decided</span><small>the person, in this talk; read from the follow</small></td></tr>
-      <tr><td>Two shapes of one <code>digest</code> kind, picked by <code>params</code></td><td><span class="st proposed">proposed</span></td></tr>
-      <tr><td>A rule whose window sends even when nothing matched, for the snapshot</td><td><span class="st proposed">proposed</span><small>today a window with nothing in it sends nothing</small></td></tr>
+      <tr><td>Two shapes of one <code>digest</code> kind, picked by <code>params</code></td><td><span class="st decided">decided, accepted</span><small><code>a-digest-kind-writes-one-page-from-a-windows-releases</code></small></td></tr>
+      <tr><td>A rule whose window sends even when nothing matched, for the snapshot</td><td><span class="st decided">decided, accepted</span><small><code>a-rules-window-can-send-when-nothing-matched</code>; today a window with nothing in it sends nothing</small></td></tr>
     </tbody>
   </table>
   </div>
@@ -743,7 +761,7 @@ window     = "0 8 * * 1"                      # Monday at eight</pre>
       <text x="390" y="136" text-anchor="middle" class="d-t2">each step a signed claim on the version's digest</text>
     </svg>
   </figure>
-  <p>timber already keeps every step as a signed in-toto claim on the version's digest: SLSA's provenance for the build, in-toto's Test for a suite, a promotion for each move (decided: timber's statement, its claims). timber.dev exposes the whole chain two ways. Both are proposed.</p>
+  <p>timber already keeps every step as a signed in-toto claim on the version's digest: SLSA's provenance for the build, in-toto's Test for a suite, a promotion for each move (decided: timber's statement, its claims). timber.dev exposes the whole chain two ways. Both are decided and accepted (<code>timber-gives-each-versions-claims-to-read-and-to-subscribe</code>); neither is built.</p>
   <div class="scroll">
   <table class="tbl">
     <thead><tr><th>Way</th><th>What it gives</th></tr></thead>
@@ -790,9 +808,39 @@ timber verify crew@0.70.0 \
     <thead><tr><th>What it changes</th><th>State</th></tr></thead>
     <tbody>
       <tr><td>The boomdrive drive moves to production with willdan, afterthought and madswan, each once its work on staging has drained</td><td><span class="st decided">decided</span> <small>the person, 2026-12-09; it takes back the 2026-12-07 decision that the boomdrive drive stays on staging</small></td></tr>
-      <tr><td>Staging holds one or more test drives, each set up with its own data, such as an empty drive, a busy one and one with a failed deploy, for targeted regression suites</td><td><span class="st decided">decided</span> <small>the person, 2026-12-09; which drives and which data are open</small></td></tr>
-      <tr><td>Each new version of the cloud deploys to staging, the suites run against the test drives, and their results are the claims stable requires (part 6)</td><td><span class="st proposed">proposed</span></td></tr>
+      <tr><td>Staging holds one or more test drives, each set up with its own data, such as an empty drive, a busy one and one with a failed deploy, for targeted regression suites</td><td><span class="st decided">decided, accepted</span> <small><code>every-drive-lives-on-production-and-staging-holds-test-drives</code>; their data is no member's, so a reset costs nothing (<code>staging-test-drives-hold-no-data-a-member-keeps</code>)</small></td></tr>
+      <tr><td>Each new version of the cloud deploys to staging, the suites run against the test drives, and their results are the claims stable requires (part 6)</td><td><span class="st decided">decided, accepted</span><small>not built: no test drive or data for one exists in the cloud yet</small></td></tr>
       <tr><td>The card that moves the cloud's production sits on the boomdrive drive's page, now on production. When production is down, you move it from your Mac with <code>timber promote</code> and <code>gh workflow run</code></td><td><span class="st decided">decided</span> <small>the Mac path, 2026-12-07; the card's place follows the drive</small></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>The first test drives</h3>
+  <p>The follow is the new path, and a follow needs two drives. So staging starts with a pair, each set up from a file of data kept in boomdrive-cloud's repository and set up again on each deploy.</p>
+  <figure>
+    <svg viewBox="0 0 780 190" role="img" aria-label="On staging, a publisher test drive is followed by a follower test drive; the suite publishes and moves stable on the publisher, then checks the follower's pin moved and moved back">
+      <defs>
+        <marker id="g9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
+        <marker id="a9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head-a"/></marker>
+      </defs>
+      <text x="16" y="24" class="d-t2">staging</text>
+      <rect x="120" y="44" width="200" height="60" rx="10" class="d-out"/><text x="220" y="72" text-anchor="middle" class="d-tb">publisher</text><text x="220" y="92" text-anchor="middle" class="d-t2">stable's policy</text>
+      <rect x="460" y="44" width="200" height="60" rx="10" class="d-in"/><text x="560" y="72" text-anchor="middle" class="d-tb">follower</text><text x="560" y="92" text-anchor="middle" class="d-t2">pins it</text>
+      <path d="M320,74 L456,74" class="d-follow" marker-end="url(#a9)"/><text x="388" y="66" text-anchor="middle" class="d-ta">follow</text>
+      <rect x="320" y="140" width="140" height="36" rx="18" class="d-store"/><text x="390" y="163" text-anchor="middle" class="d-t3">the suite</text>
+      <path d="M340,140 L250,108" class="d-dash" marker-end="url(#g9)"/><text x="308" y="163" text-anchor="end" class="d-t2">publish, yes</text>
+      <path d="M440,140 L530,108" class="d-dash" marker-end="url(#g9)"/><text x="472" y="163" class="d-t2">pin moved? back?</text>
+    </svg>
+    <figcaption>My recommendation. It proves the follow from one end to the other, the first time it exists. Each later drive comes when a suite needs its data.</figcaption>
+  </figure>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>Test drive</th><th>Set up with</th><th>What its suite proves</th></tr></thead>
+    <tbody>
+      <tr class="rec"><td><b>publisher</b></td><td>one repository publishing through timber, with a stable policy and one approver</td><td>a version publishes, beta takes it, stable moves on the yes</td></tr>
+      <tr class="rec"><td><b>follower</b></td><td>one repository pinning the publisher's, and the rule that updates each pinning repository</td><td>the pin moves to the new stable, and moves back when stable does</td></tr>
+      <tr><td>later: busy</td><td>many repositories, bolts in flight, a full rail</td><td>the console and the rail under load</td></tr>
+      <tr><td>later: broken</td><td>a failed deploy and a moved-back channel</td><td>what a rule and a report do with a failure</td></tr>
     </tbody>
   </table>
   </div>
@@ -800,19 +848,20 @@ timber verify crew@0.70.0 \
 
 <section class="part" id="takes">
   <h2><span class="n">10</span>What it takes</h2>
-  <p class="lede">Each is proposed, for the design agent to turn into records and units.</p>
+  <p class="lede">Each is decided and accepted in Boom, and none is built. The design agent folds each into its statement, and the planner into units.</p>
   <div class="scroll">
   <table class="tbl">
     <thead><tr><th>Repository</th><th>Work</th></tr></thead>
     <tbody>
       <tr><td><b>the family's tools</b></td><td>each publishes through timber from CI on main, with a policy naming who says yes to stable; until then a release is a git tag and there is no stable to follow</td></tr>
-      <tr><td><b>timber</b></td><td>timber's store for each drive, already on the road; <code>require</code> on a channel with several people's yes and time on an environment; the lineage to read and to subscribe to; where each version runs, as a fact a follower reads</td></tr>
+      <tr><td><b>timber</b></td><td>timber's store for each drive, already on the road; a channel's gate asking for several people's yes, and time on an environment; the lineage to read and to subscribe to; where each version runs, as a fact a follower reads</td></tr>
       <tr><td><b>boomdrive-cloud</b></td><td>the follow, kept beside the grants; <i>Follow releases</i> on Sources and its card; <i>Who can follow</i> on a private repository's Releases page; the card that shows what stable waits on; the Reports list; the test drives on staging and the job that runs the suites against them</td></tr>
-      <tr><td><b>headwater</b></td><td>its timber lookup asks the cloud for a followed repository, and still asks timber on the host for the host's own checkouts; which packages are followed, read from the follow</td></tr>
+      <tr><td><b>headwater</b></td><td>its timber lookup asks the cloud for a followed repository, and still asks timber on the host for the host's own checkouts; which packages are followed, read from the follow; its statement's section 10 still calls the carrier open</td></tr>
       <tr><td><b>millpond</b></td><td>a source added on a card's yes; <code>follows</code> in its settings; a window that sends when empty</td></tr>
       <tr><td><b>weir</b></td><td>rules that test the publisher's facts: who moved the channel, a move back, where and how long the publisher has run it</td></tr>
       <tr><td><b>Boomdrive's kinds</b></td><td>the <code>digest</code> kind's two shapes, snapshot and newsletter</td></tr>
-      <tr><td><b>ops</b></td><td>the boomdrive drive drained on staging and added on production, with the other drives; staging's test drives, once their data is chosen</td></tr>
+      <tr><td><b>sluice</b></td><td>a gate's number of approvals, if the person takes part 6's proposal</td></tr>
+      <tr><td><b>ops</b></td><td>the boomdrive drive drained on staging and added on production, with the other drives; staging's test drives, set up from their data files</td></tr>
     </tbody>
   </table>
   </div>
@@ -821,10 +870,8 @@ timber verify crew@0.70.0 \
 <section class="part" id="open">
   <h2><span class="n">11</span>Open, for the person</h2>
   <ol class="qs">
-    <li><b>Option A as drawn in part 4:</b> public repositories open to any drive, private ones through a grant to a named drive of one account?</li>
-    <li><b>How a requirement is modelled</b> (part 6): a closed list of kinds, weir's rules, or a general engine.</li>
-    <li><b>Which test drives staging holds first</b>, and the data each is set up with.</li>
-    <li><b>For a public repository, which environments a follower sees</b>: all of them, or the ones the publisher marks.</li>
+    <li><b>Which test drives staging holds first</b>, and the data each is set up with. My recommendation: the publisher and follower pair (part 9).</li>
+    <li><b>Where a gate's number of approvals lives.</b> My proposal: on every gate, one unless set (part 6).</li>
   </ol>
 </section>
 

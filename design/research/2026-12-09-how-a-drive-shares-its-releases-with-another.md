@@ -28,7 +28,7 @@ table and its questions section.
 
 Read on GitHub's main of timber, headwater, millpond, weir and
 boomdrive-cloud, in this repository's statements and research, and in
-Boom, on 2026-12-09.
+Boom, on 2026-12-09; Boom and boomdrive-cloud read again on 2026-12-13.
 
 | What | State | Where it was read |
 |---|---|---|
@@ -46,6 +46,9 @@ Boom, on 2026-12-09.
 | A person reaches a drive only through a grant on it; accounts are sealed from each other | decided, accepted | Boom: `a-member-reaches-a-drive-only-through-a-grant`, `grant-access-per-drive-within-a-sealed-customer-account` |
 | The console answers no decision; an act a host must do raises an item on the rail | decided, accepted | Boom: `the-console-answers-no-decision` |
 | crew, flume and the family's other tools are public repositories | built | GitHub |
+| Every promotion passes one gate: required checks, a policy of `auto` or `manual`, and approvers | decided, accepted | Boom: `every-tools-policy-spells-a-gate-with-require-policy-and-approvers` |
+| Test drives on staging hold no data a member keeps, so a change that breaks their data costs a reset | decided, accepted | Boom: `staging-test-drives-hold-no-data-a-member-keeps` |
+| No test drive, and no data to set one up, exists in the cloud yet | built: none | boomdrive-cloud main |
 
 ## 1. A drive, and the stores of its tools
 
@@ -98,7 +101,7 @@ flowchart LR
 |---|---|
 | timber publishes a merge as a version, beta moves to it, your yes moves stable | built |
 | Each version, each signed move and each version's notes are timber's store for the drive | decided, accepted; not built |
-| headwater asks the cloud for a followed repository's channel: its version, the signed moves and the notes | proposed |
+| headwater asks the cloud for a followed repository's channel: its version, the signed moves and the notes | decided, accepted; not built |
 | Each version newer than a pin is one capture in the following drive, with the publisher's facts | decided, accepted |
 | A rule updates each pinning repository, or sends the notes to a project's managers | decided, accepted |
 
@@ -122,9 +125,9 @@ never sees: another drive's channels, signed moves and notes.
 
 | Set up by the yes | Where | State |
 |---|---|---|
-| The follow: afterthought follows boomdrive's repositories on stable | the cloud, beside the account's grants | proposed |
-| A source, with its host and schedule | the following drive's millpond settings | proposed: added on a card's yes; settings recorded on a host are built |
-| Which packages headwater asks the cloud for | read from the follow | proposed: no repository file changes; today each repository's `.config/headwater.toml` names them |
+| The follow: afterthought follows boomdrive's repositories on stable | the cloud, beside the account's grants | decided, accepted; not built |
+| A source, with its host and schedule | the following drive's millpond settings | decided, accepted: added on a card's yes; settings recorded on a host are built |
+| Which packages headwater asks the cloud for | read from the follow | decided, accepted: no repository file changes; today each repository's `.config/headwater.toml` names them |
 | Rules | none new: the drive's rules already match a release's facts | decided, accepted |
 
 The settings after the yes; the `follows` line is new:
@@ -197,16 +200,18 @@ flowchart LR
 | Requirement | What it is on the version | State |
 |---|---|---|
 | A person's yes | a promotion signed by their passkey | decided: timber's statement, an approval is a promotion; the passkey line is not built |
-| Several people's yes, such as two of three | an approval from each, attached to the version before the move | proposed: today one yes moves the channel, and nothing countersigns it |
+| Several people's yes, such as two of three | an approval from each, attached to the version before the move | decided, accepted; not built: today one yes moves the channel, and nothing countersigns it |
 | A suite passed on an environment | an in-toto Test claim naming the suite, the environment and the version's digest, signed by the job that ran it | decided: a channel's line adds a claim its versions must carry, and in-toto's Test is timber's test claim |
-| Ran on an environment for a time, with nothing back | the environment's reports, and no failed deploy or move back since | proposed: a channel already moves once named environments report running a version; the time is new |
+| Ran on an environment for a time, with nothing back | the environment's reports, and no failed deploy or move back since | decided, accepted; not built: a channel already moves once named environments report running a version; the time is new |
 | The merge queue's checks | sluice's signed verdicts, attached when the version is published | decided: timber's statement |
 | Later: following drives took it on beta | each following drive's result | proposed, later |
 
-The policy, in the publishing repository's timber file. Once every
-requirement holds, the policy moves stable and names each claim as the
-cause; where the last requirement is a person's yes, their passkey
-signs the move.
+The policy, in the publishing repository's timber file, in the one
+gate every promotion passes: required checks, a policy of `auto` or
+`manual`, and approvers. Once every requirement holds, the policy moves
+stable and names each claim as the cause; where the last requirement
+is a person's yes, their passkey signs the move. The keys are a sketch:
+the person settles them on the draft documentation.
 
 ```toml
 # crew/.config/timber.toml
@@ -217,13 +222,31 @@ kinds = ["test"]
 [environments.staging]
 channel = "beta"                 # deploys each new version to staging's test drives
 
-[channels.stable]
-require = [                      # new
-  { test = "regression", on = "staging", by = "qa" },     # every targeted suite passed
-  { ran = "staging", for = "48h" },                       # two days with nothing back
-  { approvals = 2, of = ["chuck", "amy", "sam"] },        # two of three said yes
+[channels.crew.stable]
+policy    = "manual"             # waits for the approvers' yes
+approvers = ["chuck", "amy", "sam"]
+approvals = 2                    # how many of them: one unless set (my proposal, below)
+require   = [
+  { kind = "test", suite = "regression", environment = "staging", signers = ["qa"] },
+  { kind = "ran", environment = "staging", time = "48h" },   # two days with nothing back
 ]
 ```
+
+### How many approvers say yes
+
+The one gate names who may say yes, and stable's policy asks for a
+number of them. The number belongs to the gate, so that any gate can
+ask for it: a branch that wants two reviewers takes the same setting
+as stable.
+
+| Where the number lives | What it costs |
+|---|---|
+| **On every gate, one unless set** | One setting reads the same in sluice and timber. sluice counts approvals as timber does. |
+| On a channel only | sluice stays as it is. A branch that wants two reviewers has no way to ask. |
+
+**My proposal: on every gate, one unless set.** It keeps the gate one
+shape, which the person asked for on 2026-12-11, and costs sluice one
+count it already makes for one approval.
 
 The card on the publishing drive's rail lists each requirement, met or
 waiting: "regression passed on staging, ran 48 h, chuck said yes; one
@@ -235,8 +258,9 @@ more yes: amy or sam".
 | B. weir's rules, the language millpond's rules use | One language on both sides of a follow. timber takes weir's crate, and timber.dev's users learn a rule language. |
 | C. A general engine, CEL or Rego over the claims | Anything can be written. A second language to review, and the card can only say the policy failed, not which part. |
 
-**Recommendation: A.** The card says exactly what stable waits on,
-every requirement is a claim a following drive can check, and the kinds
+**Decided: A,** the researcher's recommendation, which the person
+accepted in Boom. The card says exactly what stable waits on, every
+requirement is a claim a following drive can check, and the kinds
 cover what was asked: one or several people, a suite on a QA
 environment, and time with nothing back.
 
@@ -291,8 +315,8 @@ window     = "0 8 * * 1"
 |---|---|
 | A project with its managers; a rule aimed at `project.managers`; the `digest` kind; the digest as a card for each person it is for | decided, accepted: Boom, the narratives `a-project-in-the-drives-settings` and `a-release-goes-down-to-each-pin-and-up-to-each-manager` |
 | Each version arrives with where the publisher runs it | decided: the person, in this talk |
-| Two shapes of one `digest` kind, picked by `params` | proposed |
-| A rule whose window sends even when nothing matched, for the snapshot | proposed: today a window with nothing in it sends nothing |
+| Two shapes of one `digest` kind, picked by `params` | decided, accepted: Boom, `a-digest-kind-writes-one-page-from-a-windows-releases` |
+| A rule whose window sends even when nothing matched, for the snapshot | decided, accepted: Boom, `a-rules-window-can-send-when-nothing-matched`; today a window with nothing in it sends nothing |
 
 The console's Rules page lists both reports with when each runs, whom
 it goes to, its last issue and how many issues it has; every past issue
@@ -331,7 +355,8 @@ flowchart LR
 timber already keeps every step as a signed in-toto claim on the
 version's digest: SLSA's provenance for the build, in-toto's Test for a
 suite, a promotion for each move (decided: timber's statement, its
-claims). timber.dev exposes the whole chain two ways, both proposed:
+claims). timber.dev exposes the whole chain two ways, both decided and
+accepted, neither built:
 
 - **Read:** by a digest, a version or a channel, the whole chain, each
   claim with its signer, which anyone can check offline with
@@ -367,10 +392,37 @@ private repository.
   and madswan, each once its work on staging has drained.
 - Staging holds one or more test drives, each set up with its own data,
   such as an empty drive, a busy one and one with a failed deploy, for
-  targeted regression suites. Which drives and which data are open.
+  targeted regression suites. Their data is no member's, so a reset
+  costs nothing.
 - Each new version of the cloud deploys to staging, the suites run
   against the test drives, and their results are the claims stable
-  requires (part 6). This is proposed.
+  requires (part 6). This is decided and accepted.
+
+### The first test drives
+
+The follow is the new path, and a follow needs two drives. So staging
+starts with a pair, each set up from a file of data kept in
+boomdrive-cloud's repository and set up again on each deploy:
+
+```mermaid
+flowchart LR
+  subgraph STG["staging"]
+    P["publisher<br/>one repository<br/>stable's policy"] -- follow --> F["follower<br/>one repository<br/>pins it"]
+  end
+  S["the suite"] -. "publish, move stable" .-> P
+  S -. "pin moved? moved back?" .-> F
+```
+
+| Test drive | Set up with | What its suite proves |
+|---|---|---|
+| **publisher** | one repository publishing through timber, with a stable policy and one approver | a version publishes, beta takes it, stable moves on the yes |
+| **follower** | one repository pinning the publisher's, and the rule that updates each pinning repository | the pin moves to the new stable, and moves back when stable does |
+| later: busy | many repositories, bolts in flight, a full rail | the console and the rail under load |
+| later: broken | a failed deploy and a moved-back channel | what a rule and a report do with a failure |
+
+**My recommendation: the pair first.** It proves the follow from one
+end to the other, the first time it exists. Each later drive comes
+when a suite needs its data.
 - The card that moves the cloud's production sits on the boomdrive
   drive's page, now on production. When production is down, you move it
   from your Mac with `timber promote` and `gh workflow run`, as the talk
@@ -378,13 +430,14 @@ private repository.
 
 ## What it takes
 
-Each is proposed, for the design agent to turn into records and units:
+Each is decided and accepted in Boom, and none is built. The design
+agent folds each into its statement, and the planner into units:
 
 - **the family's tools:** each publishes through timber from CI on main,
   with a policy naming who says yes to stable. Until then a release is a
   git tag, and no drive has a stable to follow.
 - **timber:** timber's store for each drive, already on the road;
-  `require` on a channel with several people's yes and time on an
+  a channel's gate asking for several people's yes, and time on an
   environment; the lineage to read and to subscribe to; where each
   version runs, as a fact a follower reads.
 - **boomdrive-cloud:** the follow, kept beside the grants; *Follow
@@ -402,25 +455,24 @@ Each is proposed, for the design agent to turn into records and units:
   channel, a move back, where and how long the publisher has run it.
 - **Boomdrive's kinds:** the `digest` kind's two shapes, snapshot and
   newsletter.
+- **sluice:** a gate's number of approvals, if the person takes part
+  6's proposal.
 - **ops:** the boomdrive drive drained on staging and added on
-  production, with the other drives; staging's test drives, once their
-  data is chosen.
+  production, with the other drives; staging's test drives, set up from
+  their data files.
 
 ## Open
 
-1. Option A as drawn in part 4: public repositories open to any drive,
-   private ones through a grant to a named drive of one account.
-2. How a requirement is modelled (part 6): a closed list of kinds,
-   weir's rules, or a general engine.
-3. Which test drives staging holds first, and the data each is set up
-   with.
-4. For a public repository, which environments a follower sees: all of
-   them, or the ones the publisher marks.
+1. Which test drives staging holds first, and the data each is set up
+   with. My recommendation: the publisher and follower pair (part 9).
+2. Where a gate's number of approvals lives. My proposal: on every
+   gate, one unless set (part 6).
 
 ## What was decided
 
 Each decision below is the person's, made in this talk on 2026-12-09.
-The design agent records each afterwards where it belongs.
+The person accepted each in Boom, in the two narratives below. The
+design agent folds each into its statement afterwards.
 
 1. **Every drive lives on production, the boomdrive drive among them,
    and staging holds something else.** This takes back decision 3 of
@@ -436,12 +488,15 @@ The design agent records each afterwards where it belongs.
    connecting a package manager to a dependency file automatically but
    you are connecting Timber on the output to Headwater on the input on
    the drives. We want that connection to be automated."
-3. **Who may follow: option A, the person leaning, to confirm on the
-   design page.** The person: "I think A probably makes sense."
+3. **Who may follow: option A.** A public repository's releases are
+   open to any drive; a private one's only through a grant to a named
+   drive of the same account. The person: "I think A probably makes
+   sense." (Boom: `who-may-follow-a-repository-is-set-by-its-visibility`)
 4. **Stable's promotion takes a policy that can grow: one or several
    people's yes, and suites that pass on a QA environment.** The merge
-   queue stays light, and the heavy testing comes before stable. How a
-   requirement is modelled is proposed in part 6. The person: "It could
+   queue stays light, and the heavy testing comes before stable. A
+   requirement is one of a closed list of kinds, the researcher's
+   recommendation in part 6. The person: "It could
    be one person's approval or multiple people's approval. It could be a
    passing test suite, like a check. The idea would be that we have more
    lenient checks in the merge queue to get to main but before we promote
@@ -474,6 +529,21 @@ The design agent records each afterwards where it belongs.
 
 ## In Boom
 
-Two narratives hold the claims, each one batch for one accept:
+Two narratives hold the claims, and the person accepted both, with
+every claim they include, in one signed act (entry 4611):
 `how-a-drive-follows-another-drives-releases`, for the whole system, and
 `what-moves-stable-and-what-timber-gives-of-each-version`, for timber.
+
+| Decision | Claim |
+|---|---|
+| 1, 5 | `every-drive-lives-on-production-and-staging-holds-test-drives` |
+| 2 | `a-drive-reads-another-drives-publishes-through-headwater`, `a-follow-reads-releases-and-nothing-else-of-the-drive`, `a-drive-follows-releases-by-one-choice-and-one-yes` |
+| 3 | `who-may-follow-a-repository-is-set-by-its-visibility` |
+| 4 | `main-lands-on-light-checks-and-stable-takes-the-heavy-testing`, `stable-moves-once-every-requirement-of-its-policy-holds` |
+| 6 | `a-follow-carries-where-the-publisher-runs-each-version` |
+| 7 | `timber-gives-each-versions-claims-to-read-and-to-subscribe` |
+| 8 | `a-settings-names-are-settled-on-its-draft-documentation` |
+| 9 | `a-report-holds-a-section-for-each-project-of-its-reader` |
+
+headwater's statement still calls the carrier open (section 10), and
+timber's names no count of approvals: both wait for the design agent.
