@@ -13,8 +13,9 @@ bolt, the merge onto main, beta, stable and the deploy. It is the same
 gate you approved on 2026-12-11, with a preset for each tier. Boom
 gives an agent the tests its change needs at the first edit. Boom also
 judges whether each repository's gates match its tier, and planning
-plans each gap like any other rule that does not hold. A new developer
-can set up the first version in an afternoon.
+plans each gap like any other rule that does not hold. The design also
+says which tests leave deneb and where they run. A new developer can
+set up the first version in an afternoon.
 
 Each step below is marked **built**, **decided** (accepted in Boom or
 ruled by you, not built) or **my proposal**. The last section says
@@ -37,6 +38,8 @@ defined once here.
 | **Canary** | One installation takes a version before the rest | timber's `after` between installations |
 | **Soak** | A version runs on an environment for a time with nothing sent back | timber's "an environment ran the version for a time" |
 | **Quarantine** | A flaky test leaves the required checks until its fix lands | nothing |
+| **Signer** | Whose signature makes a result count at a gate, and for which systems | sluice's `[signers]`; deneb signs as `sessions` |
+| **Pool** | Machines outside the hosts that take a gate's runs | sluice's `[pools]`: GitHub's runners, CodeBuild |
 
 ### The test layers
 
@@ -68,7 +71,13 @@ Read on main of each repository and in Boom on 2026-12-13.
 | No test runs in any merge gate | built, on your word of 2026-12-03 | `.config/sluice.toml` on main of sluice, timber, flume, boom and weir: `required = ["#check-static"]` |
 | boomdrive-cloud's main gate also runs its end-to-end tests | built | `.config/sluice.toml` on boomdrive-cloud main: `["#check-static", "#check-binary"]` |
 | A flaky test reads as the branch's policy says | built | sluice's `flaky = "fail"` on each branch; Boom: `a-flaky-key-reads-as-the-policy-says-whatever-came-first` |
-| An agent's own signed pass counts at the gate when the task's key matches | built | sluice's `trust = ["sessions"]`; Boom: `a-bolts-gate-runs-the-unit-and-seam-tiers-and-mains-gate-adds-the-binary-tier` |
+| An agent's own signed pass counts at the gate when the task's key matches, while deneb's signer may claim the run's system | built | sluice's `trust = ["sessions"]`; Boom: `a-bolts-gate-runs-the-unit-and-seam-tiers-and-mains-gate-adds-the-binary-tier` |
+| A signer with `systems = []` claims no run, and nothing it signs counts | built | Boom: `a-signer-with-no-systems-claims-no-run`; sluice `crates/sluice-core/src/policy.rs`, `may_claim` |
+| A gate names the systems on which each required check must pass | built | Boom: `a-pass-on-one-system-never-stands-for-another` |
+| The family's checks move to a pool, GitHub Actions first | decided, by you on 2026-11-16 | ops' review of the Actions pool, 2026-12-13 |
+| The lead gives a run to a pool only when no live host has room for it | built | Boom: `a-pool-gets-a-run-only-when-no-live-host-has-room` |
+| The flake's Linux checks run on GitHub's runners through sluice's pool | decided, by you on 2026-12-11 | blueprints: the release-gating page |
+| Agents run every test layer by hand on deneb, browser runs among them | built; no gate requires a test, so a pool takes none of it | ops' review of the Actions pool, finding 1 |
 | A failure under load in a test a change does not touch is filed for this policy, and fixed in the code that fails | decided, accepted | Boom: `a-known-failure-outside-a-change-does-not-block-its-archive`, `code-behaves-correctly-under-load` |
 | A pattern lives in code that agents call, and no gate checks it | decided, accepted | Boom: `a-pattern-lives-in-code-that-agents-call` |
 | Boom judges each claim in each repository it binds. Planning plans each repository from what does not hold there | decided, accepted | Boom: `planning-plans-each-repository-from-what-does-not-hold-there` |
@@ -108,7 +117,8 @@ The tier fills in each gate (my proposal):
 
 Merge stays fast at every tier. An agent runs the unit tests of what it
 changed before it submits, and sluice counts that signed pass when the
-key matches. So unit tests at merge cost the host almost nothing. The
+key matches, while deneb's signer may claim deneb's system (section 2).
+So unit tests at merge cost the host almost nothing. The
 slower layers gate stable, where the release path you approved on
 2026-12-11 already puts a tool's slower suite.
 
@@ -153,7 +163,82 @@ $ timber follow                                       # built; output illustrati
 stable → v0.17.0 waits: #check-e2e by ci: missing
 ```
 
-## 2. Where a tier is set
+## 2. What leaves deneb, and where it runs
+
+No gate requires a test today, so agents run every test layer by hand
+on deneb, browser runs among them. A pool that takes only the gates'
+runs moves none of that. The load to move is the slow layers, run
+whole, not the static checks.
+
+```mermaid
+flowchart LR
+  subgraph D["deneb"]
+    agent["agent<br/>static · unit"] --> gate["gate<br/>replays"]
+  end
+  subgraph G["GitHub's runners"]
+    ci["main's CI<br/>contract · end-to-end · UI"]
+  end
+  gate --> merged["merged"] --> ci --> stable["stable"]
+  classDef g fill:#f0e7cc,stroke:#7d6110,color:#0e1116
+  class ci g
+```
+
+| Layer | Where it runs | When |
+|---|---|---|
+| static, unit, of the projects a change touches | deneb, in the agent's worktree; the gate counts that pass | before submit |
+| one slow test the agent wrote or changed | deneb, that test alone | before submit |
+| contract, end-to-end and UI, whole | GitHub's runners, in main's CI after the merge | before stable |
+| end-to-end at `critical` | GitHub's runners, through sluice's pool, as a required check | at merge onto main |
+| smoke | each installation, after its deploy | after deploy |
+
+No agent runs a whole slow layer on deneb.
+
+| Option | What leaves deneb | Cost |
+|---|---|---|
+| **A. Slow layers to main's CI (my recommendation)** | every whole run of contract, end-to-end and UI | the slow layers answer after the merge, before stable |
+| B. Every gate run to the pool, deneb's signer at `systems = []` | the gates' static checks alone | nothing deneb signs counts, so the pool runs each agent's checks again; the slow layers stay on deneb |
+| C. Slow layers into the merge gate, through the pool | the slow layers, at merge | tests return to merge, against your rule of 2026-12-03; each merge waits on GitHub's queue, five macOS jobs at once on Free and Team |
+
+A runs each check once, where its cache is warm, and keeps your rule
+of no slow tests at merge. GitHub's Linux runners cost nothing on a
+public repository. The pool keeps the work it was decided for: runs on
+a system deneb is not, such as the flake's Linux builds, and the
+`critical` end-to-end check.
+
+```toml
+# timber/.config/sluice.toml
+[signers.sessions]                  # deneb
+ssh     = "deneb ssh-ed25519 AAAA… sluice deneb"
+systems = ["macos-arm64"]           # built key: deneb's passes count; never []
+```
+
+```yaml
+# timber/.github/workflows/release.yml (my proposal; the 2026-12-11 examples call its signer `ci`)
+on:
+  push:
+    branches: [main]
+jobs:
+  slow:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: devenv shell -- moon run '#check-contract' '#check-e2e'
+      # then the verdicts, signed by this job's GitHub identity, which stable requires
+```
+
+Two things from ops' review change the policy, and each waits on ops'
+card, not on this talk:
+
+- **boomdrive-cloud is private.** Its minutes are billed, and signing
+  on a private repository needs a paid GitHub plan. Where its slow
+  layers run waits on that choice: Enterprise Cloud, a public
+  repository, or CodeBuild on Linux.
+- **The tested code can write its own report.** A pass from a run is
+  only as good as that run's report. At `critical`, your approval of
+  stable stays the backstop until sluice signs a verdict that the
+  tested code cannot write.
+
+## 3. Where a tier is set
 
 | Option | How | Cost |
 |---|---|---|
@@ -164,7 +249,7 @@ stable → v0.17.0 waits: #check-e2e by ci: missing
 A tier says how much something matters, which is your call. Boom keeps
 your calls, and it works with no cloud. The gate files still say what
 runs, since sluice and timber read them. Boom judges whether they match
-the tier (section 5).
+the tier (section 6).
 
 ```console
 $ boom repo set timber --tier standard --key …        # my proposal
@@ -174,7 +259,7 @@ timber: tier standard, signed by chuck
 Each file gets one tier:
 
 - A repository with no tier gets the test rules every tier shares
-  (section 3), and no preset for its gates.
+  (section 4), and no preset for its gates.
 - A file in no context takes its repository's tier.
 - A file in two contexts takes the higher tier.
 
@@ -197,7 +282,7 @@ tasks:
 This needs no new syntax in sluice or timber. Only sluice has contexts
 in Boom, so the first version sets tiers on repositories alone.
 
-## 3. Which test each change needs
+## 4. Which test each change needs
 
 | The change | The test it needs | Tiers |
 |---|---|---|
@@ -215,7 +300,7 @@ in Boom, so the first version sets tiers on repositories alone.
 One test proves each behavior. A test that proves what another test
 proves goes.
 
-## 4. How an agent gets the policy
+## 5. How an agent gets the policy
 
 | Option | How | Cost |
 |---|---|---|
@@ -226,7 +311,7 @@ proves goes.
 The first edit is where an agent picks its test, so A puts the policy
 there. C adds to A once planning reads tiers.
 
-## 5. How a gap becomes work
+## 6. How a gap becomes work
 
 The presets of section 1 are rules in Boom, one for each tier. Boom
 already judges each rule in each repository it binds (decided), and
@@ -255,7 +340,7 @@ Nothing waits on a gap, and no merge is refused. A gap is setup to
 plan, not an agent's mistake to catch, and your rules refuse checks of
 patterns.
 
-## 6. A flaky test
+## 7. A flaky test
 
 A flaky test passes and fails on the same inputs. Under your rule of
 2026-12-10, it gets no one-off fix inside an unrelated change.
@@ -278,7 +363,7 @@ requires. Its fix is a fix of main under
 `code-behaves-correctly-under-load`, with a test that forces the order
 the load made. Then the test goes back to its layer.
 
-## 7. Starting on Boomdrive's own repositories
+## 8. Starting on Boomdrive's own repositories
 
 | Option | How | Cost |
 |---|---|---|
@@ -291,7 +376,7 @@ the 2026-12-11 design changes first. A has the same shape as a new
 developer's first day: one repository, its tier, and each set of tests
 that returns is one you approved.
 
-## 8. The first version
+## 9. The first version
 
 ```mermaid
 flowchart LR
@@ -306,7 +391,7 @@ flowchart LR
 | boom | a repository's tier as a setting an owner signs |
 | boom | a rule can bind a tier; the hook gives a file's tier rules at the first edit, and the repository's at session start |
 | boom | judging the tier rules from the gate files, the layer tags and the `proves:` lines |
-| Boom's claims | the presets of section 1, the changes of section 3, and the flaky rule, as rules; "tier" to "layer" in the test claims |
+| Boom's claims | the presets of section 1, where each layer runs from section 2, the changes of section 4, and the flaky rule, as rules; "tier" to "layer" in the test claims |
 | each repository | the layer tags renamed: `check-static`, `check-unit`, `check-contract`, `check-e2e`, `check-ui`, `check-smoke`, `check-quarantine` |
 | timber | its tier set, then its gaps planned like any rule that does not hold |
 
@@ -331,6 +416,9 @@ Nothing yet.
   has one.
 - `moon.yml` and `.moon/workspace.yml` on main of sluice, timber,
   flume, boom, weir, headwater and boomdrive-cloud.
+- ops' review of sluice's Actions pool, with ops' notes, 2026-12-13:
+  `~/Code/boomdrive/trackers/actions-pool-design-review.md`.
+- sluice main: `crates/sluice-core/src/policy.rs`, `may_claim`.
 - `boom --help`, `boom repo set --help` and `boom propose --help`,
   boom 0.39.0.
 - blueprints main: `design/research/2026-12-11-how-a-release-is-gated-from-each-tool-through-the-flake-to-the-hosts-and-the-cloud.md`
