@@ -129,7 +129,13 @@ A drive is already what a person or a machine gets a grant on
 tool already keeps its own store for each drive
 (`each-tool-keeps-its-own-store-for-each-drive`, decided). So a big
 organization makes a drive for each team. Each team's packages are kept
-apart, under one account, one bill and one sign-in for its people. One
+apart, under one account, one bill and one sign-in for its people.
+
+The ledger stays one object for the account
+(`timbers-ledger-is-one-object-for-each-account`, decided), and holds
+every drive's grants and keys. Two things go to each drive. Its bytes
+have a prefix of their own in R2, under the drive's own key. And the
+cloud checks who may pull and push against the drive's grants. One
 team uses another's private releases by a follow, which reads releases
 and nothing else (`how-a-drive-follows-another-drives-releases`,
 decided).
@@ -227,7 +233,7 @@ Each a change to the copy of serverless-registry:
   file is shared between drives, and a copy from another repository
   works only inside one drive.
 - **Counting.** Each file put or deleted changes its drive's count of
-  bytes, kept in the account's own Durable Object. The account's bill
+  bytes, kept in the account's ledger. The account's bill
   adds its drives. Signed records are not counted.
 - **Clean-up.** Runs for one drive at a time, and never removes a tag, a
   package's name or a signed record. serverless-registry's "untagged"

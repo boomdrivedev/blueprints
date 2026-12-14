@@ -443,7 +443,7 @@ q { font-style:italic; color:var(--ap-fg-1); }
   <div class="fig">
   <svg viewBox="0 0 900 296" role="img" aria-label="Account acme holds three drives, shop, platform and data, each with its own key, grants and bytes held, walled from each other. A follow lets shop read platform's releases and nothing else.">
     <rect class="group" x="16" y="14" width="868" height="272" rx="14"/>
-    <text class="sm dim" x="34" y="38">account acme · one bill · one sign-in for its people</text>
+    <text class="sm dim" x="34" y="38">account acme · one ledger · one bill · one sign-in for its people</text>
     <rect class="acme" x="40" y="56" width="240" height="150" rx="12"/>
     <text class="big t-acme" x="160" y="88" text-anchor="middle">shop</text>
     <text class="xs mono dim" x="160" y="110" text-anchor="middle">acme/shop/…</text>
@@ -469,6 +469,13 @@ q { font-style:italic; color:var(--ap-fg-1); }
   </svg>
   </div>
   <p class="note">A follow inside one account <span class="chip decided">decided</span> (<code>how-a-drive-follows-another-drives-releases</code>; <code>a-follow-reads-releases-and-nothing-else-of-the-drive</code>) · a follow's hosts pull the followed repositories, and push none <span class="chip proposed">proposed</span></p>
+
+  <div class="two">
+    <div class="pane"><h4>Stays with the account</h4>
+      <ul><li>the ledger: one object for the account, which holds every drive's grants and keys (<code>timbers-ledger-is-one-object-for-each-account</code> <span class="chip decided">decided</span>)</li><li>the bill, and the sign-in for its people</li><li>one Worker and one bucket for each stage</li></ul></div>
+    <div class="pane"><h4>Goes to each drive <span class="chip proposed">proposed</span></h4>
+      <ul><li>where its bytes are: its own prefix in R2</li><li>its key, kept in the account's ledger</li><li>who may pull and push: the token's repository is checked against the drive's grants</li><li>its bytes held, added up on the account's bill</li></ul></div>
+  </div>
 
   <h3>The path</h3>
   <div class="fig">
@@ -548,7 +555,7 @@ notes      <span class="c">local</span>            →  [store] in ~/.config/tim
 
   <div class="two" style="margin-top:14px">
     <div class="pane"><h4>Counting <span class="chip proposed">proposed</span></h4>
-      <ul><li>each file put or deleted changes its drive's bytes held, in the account's own Durable Object</li><li>signed records are never counted</li><li>the account's bill adds its drives; Stripe meters what passes a plan's allowance</li></ul></div>
+      <ul><li>each file put or deleted changes its drive's bytes held, in the account's ledger</li><li>signed records are never counted</li><li>the account's bill adds its drives; Stripe meters what passes a plan's allowance</li></ul></div>
     <div class="pane"><h4>Clean-up <span class="chip proposed">proposed</span></h4>
       <ul><li>Boomdrive's own, one drive at a time</li><li>never removes a tag, a name or a signed record (<code>a-registry-lifecycle-rule-never-expires-an-accepted-versions-attestations</code>)</li><li>serverless-registry's "untagged" clean-up never runs</li></ul></div>
   </div>
