@@ -12,8 +12,9 @@ bolts. Each history proves its own entries with a fingerprint over all
 of them. After each signed act, the tool writes that fingerprint into
 the account's ledger: timber's list of every key of the account, and
 the newest fingerprint of each history. The cloud keeps one log over
-every account's ledger, and posts one fingerprint of that log to a
-public log each hour. Your yes is signed by your own key. So anyone
+every account's ledger, and posts one fingerprint of that log each hour
+to Rekor, the public log of Sigstore, the open signing project that
+timber already uses to check CI's signatures. Your yes is signed by your own key. So anyone
 holding a drive's history can check that nothing in it changed, and
 who said yes to what.
 
@@ -26,6 +27,30 @@ a grace period. Four things are open, and this page designs them:
 3. What the lock on the cloud's archive protects, and for how long.
 4. How a proof stays checkable after the public log it was posted to
    is retired.
+
+The drawings of this page are in `2026-12-13-the-drives-signed-history.html`.
+
+## What is stored, and where
+
+Read in boomdrive-cloud `design/stores.html` and in timber's statement,
+8, 39 and C.1, C.13 and C.14.
+
+| What | What it holds | Where | Kept |
+|---|---|---|---|
+| A history's log | each event, your signed yes among them | each tool's history for the drive: on a host in the tool's folder, in the cloud in the history's own object | while the account lives |
+| The tree beside the log | one leaf for each event, and its top, which the cloud signs | beside the log, in the same object; with no cloud, the host builds it | with the log |
+| Tables | what pages and tools read | built from the log, on the page, the host and in the cloud | built again at any time |
+| The archive | old events and their tree, as two files | R2 | question 3 |
+| The ledger | every key, and each history's signed top | one for each account in the cloud, a copy on each host | while the account lives |
+| The account's records | members, drives and hosts | plain tables in the cloud | while the account lives |
+| A release and its attestations | the release's bytes by digest, and the signed claims attached to it, a copy of each move of a channel among them | timber's OCI registry | your registry's own rules |
+| Files | a file's bytes; the history keeps only its digest | R2 | with the history that names it |
+| The cloud's log | each ledger's signed top | the cloud | question 4 |
+| Rekor | one fingerprint of the cloud's log each hour | Sigstore's public log | as long as Sigstore serves it |
+
+timber's moves of a channel are events of its log for the drive. The
+claims in the OCI registry are copies, written again from the log where
+the two differ.
 
 ## What signing in the cloud's page needs from the ledger
 

@@ -99,6 +99,194 @@ code { font:13px "JetBrains Mono",Menlo,monospace; }
 <h1>The drive's signed history</h1>
 <p class="sub">How long each part is kept. A research talk, 2026-12-13. The reasons and sources are in <code>2026-12-09-the-drives-signed-history-and-how-long-it-is-kept.md</code>.</p>
 
+<div class="legend">
+  <span><i></i>built</span><span><i class="dash"></i>decided, not built</span>
+  <span><i class="ok"></i>kept</span><span><i class="warn"></i>can be cleared</span><span><i class="bad"></i>deleted or lost</span><span><i class="rec"></i>recommended</span>
+</div>
+
+<!-- ============ The map ============ -->
+<section>
+<h2>What is stored, and where</h2>
+<p class="ask">Each tool keeps one history for each drive: a log of events, with a tree beside it that proves the log. The account's ledger holds every key and each history's signed top. Everything else points at those.</p>
+<figure>
+<svg viewBox="0 0 960 560" role="img" aria-label="A tool's history is a log with a tree beside it; tables are built from the log; old events go to the archive; the tree's signed top goes to the account's ledger; the ledger goes to the cloud's log and Rekor; timber's releases and attestations live in an OCI registry; files live in R2">
+  <rect class="zone" x="10" y="30" width="560" height="300" rx="10"/>
+  <text class="lab" x="26" y="54">ONE HISTORY PER TOOL, PER DRIVE</text>
+
+  <rect class="box" x="30" y="70" width="240" height="150" rx="8"/>
+  <text class="t big" x="150" y="98" text-anchor="middle">log</text>
+  <text class="s" x="150" y="118" text-anchor="middle">events, append-only</text>
+  <rect x="50" y="132" width="200" height="20" rx="3" style="fill:var(--bg2)"/><text class="m" x="60" y="147">event</text>
+  <rect x="50" y="156" width="200" height="20" rx="3" style="fill:var(--bg2)"/><text class="m" x="60" y="171">event</text>
+  <rect x="50" y="180" width="200" height="20" rx="3" style="fill:var(--ok-soft);stroke:var(--ok)"/><text class="m" x="60" y="195" style="fill:var(--ok)">your yes · signed</text>
+
+  <rect class="box" x="300" y="70" width="250" height="150" rx="8"/>
+  <text class="t big" x="425" y="98" text-anchor="middle">tree</text>
+  <text class="s" x="425" y="118" text-anchor="middle">beside the log, a leaf per event</text>
+  <g style="stroke:var(--fg3);stroke-width:1.5">
+    <line x1="425" y1="142" x2="395" y2="172"/><line x1="425" y1="142" x2="455" y2="172"/>
+    <line x1="395" y1="172" x2="380" y2="202"/><line x1="395" y1="172" x2="410" y2="202"/>
+    <line x1="455" y1="172" x2="440" y2="202"/><line x1="455" y1="172" x2="470" y2="202"/>
+  </g>
+  <circle cx="425" cy="142" r="8" style="fill:var(--rec)"/>
+  <text class="s rec" x="411" y="146" text-anchor="end">signed top</text>
+  <circle cx="395" cy="172" r="6" style="fill:var(--fg3)"/><circle cx="455" cy="172" r="6" style="fill:var(--fg3)"/>
+  <circle cx="380" cy="202" r="5" style="fill:var(--fg3)"/><circle cx="410" cy="202" r="5" style="fill:var(--fg3)"/>
+  <circle cx="440" cy="202" r="5" style="fill:var(--fg3)"/><circle cx="470" cy="202" r="5" style="fill:var(--fg3)"/>
+  <path class="ar" d="M252,190 C300,190 320,202 371,202"/>
+
+  <rect class="box dim" x="30" y="245" width="240" height="64" rx="8"/>
+  <text class="t" x="150" y="272" text-anchor="middle">tables</text>
+  <text class="s" x="150" y="292" text-anchor="middle">rebuilt from the log</text>
+  <rect class="box" x="300" y="245" width="250" height="64" rx="8"/>
+  <text class="t" x="425" y="272" text-anchor="middle">archive · R2</text>
+  <text class="s" x="425" y="292" text-anchor="middle">old events + their tree</text>
+  <path class="ar" d="M150,222 V241"/><path class="ar" d="M425,222 V241"/>
+
+  <rect class="zone" x="600" y="30" width="350" height="300" rx="10"/>
+  <text class="lab" x="616" y="54">ONE PER ACCOUNT</text>
+  <rect class="box todo" x="620" y="70" width="310" height="150" rx="8"/>
+  <text class="t big" x="636" y="98">ledger</text>
+  <rect class="box rec todo" x="635" y="112" width="135" height="94" rx="6"/>
+  <text class="t" x="702" y="152" text-anchor="middle">signed tops</text>
+  <text class="s" x="702" y="172" text-anchor="middle">one per history</text>
+  <rect class="box ok todo" x="780" y="112" width="135" height="94" rx="6"/>
+  <text class="t" x="847" y="152" text-anchor="middle">keys</text>
+  <text class="s" x="847" y="172" text-anchor="middle">add · revoke</text>
+  <path class="ar" d="M434,142 H631"/>
+  <rect class="box" x="620" y="245" width="310" height="64" rx="8"/>
+  <text class="t" x="775" y="272" text-anchor="middle">account records</text>
+  <text class="s" x="775" y="292" text-anchor="middle">members · drives · hosts</text>
+
+  <rect class="box" x="10" y="390" width="330" height="150" rx="8"/>
+  <text class="t" x="24" y="416">timber's OCI registry</text>
+  <rect class="box" x="25" y="432" width="145" height="92" rx="6"/>
+  <text class="t" x="97" y="470" text-anchor="middle">release</text>
+  <text class="s" x="97" y="490" text-anchor="middle">by digest</text>
+  <rect class="box" x="180" y="432" width="145" height="92" rx="6"/>
+  <text class="t" x="252" y="470" text-anchor="middle">attestations</text>
+  <text class="s" x="252" y="490" text-anchor="middle">signed claims</text>
+  <path class="ar dot" d="M300,332 V428"/>
+  <text class="s" x="310" y="372">promotions copied</text>
+
+  <rect class="box todo" x="370" y="390" width="200" height="150" rx="8"/>
+  <text class="t" x="470" y="446" text-anchor="middle">files · R2</text>
+  <text class="s" x="470" y="468" text-anchor="middle">the history keeps</text>
+  <text class="s" x="470" y="486" text-anchor="middle">only their digest</text>
+  <path class="ar dot" d="M470,332 V386"/>
+
+  <rect class="box todo" x="600" y="390" width="160" height="150" rx="8"/>
+  <text class="t" x="680" y="452" text-anchor="middle">the cloud's log</text>
+  <text class="s" x="680" y="474" text-anchor="middle">every account</text>
+  <path class="ar" d="M680,332 V386"/>
+
+  <rect class="box todo" x="790" y="390" width="160" height="150" rx="8"/>
+  <text class="t" x="870" y="438" text-anchor="middle">Rekor</text>
+  <text class="s" x="870" y="460" text-anchor="middle">Sigstore's</text>
+  <text class="s" x="870" y="478" text-anchor="middle">public log</text>
+  <text class="s" x="870" y="496" text-anchor="middle">one fingerprint an hour</text>
+  <path class="ar" d="M762,465 H786"/>
+</svg>
+</figure>
+</section>
+
+<!-- ============ The chain ============ -->
+<section>
+<h2>How one yes is proved</h2>
+<p class="ask">Each step holds the signed top of the step before it. Rekor is the public log of Sigstore, the open signing project timber already uses to check CI's signatures. The decided design posts one fingerprint there each hour, so not even the cloud can rewrite a history without it showing.</p>
+<figure>
+<svg viewBox="0 0 960 180" role="img" aria-label="Your yes, the log, the tree, the ledger, the cloud's log, Rekor">
+  <rect class="box ok" x="10" y="40" width="130" height="80" rx="8"/>
+  <text class="t" x="75" y="76" text-anchor="middle">your yes</text>
+  <text class="s" x="75" y="98" text-anchor="middle">your key signs</text>
+  <rect class="box" x="172" y="40" width="130" height="80" rx="8"/>
+  <text class="t" x="237" y="76" text-anchor="middle">log</text>
+  <text class="s" x="237" y="98" text-anchor="middle">one event</text>
+  <rect class="box" x="334" y="40" width="130" height="80" rx="8"/>
+  <text class="t" x="399" y="76" text-anchor="middle">tree</text>
+  <text class="s" x="399" y="98" text-anchor="middle">signed top</text>
+  <rect class="box todo" x="496" y="40" width="130" height="80" rx="8"/>
+  <text class="t" x="561" y="76" text-anchor="middle">ledger</text>
+  <text class="s" x="561" y="98" text-anchor="middle">every top, every key</text>
+  <rect class="box todo" x="658" y="40" width="130" height="80" rx="8"/>
+  <text class="t" x="723" y="76" text-anchor="middle">cloud's log</text>
+  <text class="s" x="723" y="98" text-anchor="middle">every account</text>
+  <rect class="box todo" x="820" y="40" width="130" height="80" rx="8"/>
+  <text class="t" x="885" y="76" text-anchor="middle">Rekor</text>
+  <text class="s" x="885" y="98" text-anchor="middle">public, hourly</text>
+  <path class="ar" d="M142,80 H168"/><path class="ar" d="M304,80 H330"/><path class="ar" d="M466,80 H492"/><path class="ar" d="M628,80 H654"/><path class="ar" d="M790,80 H816"/>
+  <text class="lab" x="172" y="152">ONE PER TOOL, PER DRIVE</text>
+  <text class="lab" x="496" y="152">PER ACCOUNT</text>
+  <text class="lab" x="658" y="152">ONE FOR ALL</text>
+</svg>
+</figure>
+</section>
+
+<!-- ============ How long ============ -->
+<section>
+<h2>How long each is kept</h2>
+<p class="ask">The same parts, on the life of an account. Blue is what this talk recommends.</p>
+<figure>
+<svg viewBox="0 0 960 500" role="img" aria-label="Each part's life: while the account lives, the grace period, the lock, and for good; then what a host keeps and what the registry keeps">
+  <text class="lab" x="415" y="24" text-anchor="middle">ACCOUNT LIVES</text>
+  <text class="lab" x="650" y="24" text-anchor="middle">GRACE</text>
+  <text class="lab" x="780" y="24" text-anchor="middle">LOCK</text>
+  <text class="lab" x="905" y="24" text-anchor="middle">FOR GOOD</text>
+  <g style="stroke:var(--fg4);stroke-width:1.5;stroke-dasharray:4 4">
+    <line x1="600" y1="34" x2="600" y2="335"/><line x1="700" y1="34" x2="700" y2="335"/><line x1="860" y1="34" x2="860" y2="335"/>
+  </g>
+  <text class="s" x="600" y="352" text-anchor="middle">account closes</text>
+
+  <text class="t" x="20" y="61">log + tree</text>
+  <rect x="230" y="47" width="370" height="16" rx="3" style="fill:var(--ok)"/><rect x="600" y="47" width="100" height="16" rx="3" style="fill:var(--warn)"/>
+  <path class="x" d="M708,47 l16,16 M724,47 l-16,16"/>
+
+  <text class="t" x="20" y="101">ledger</text>
+  <rect x="230" y="87" width="370" height="16" rx="3" style="fill:var(--ok)"/><rect x="600" y="87" width="100" height="16" rx="3" style="fill:var(--warn)"/>
+  <path class="x" d="M708,87 l16,16 M724,87 l-16,16"/>
+
+  <text class="t" x="20" y="141">account records</text>
+  <rect x="230" y="127" width="370" height="16" rx="3" style="fill:var(--ok)"/><rect x="600" y="127" width="100" height="16" rx="3" style="fill:var(--warn)"/>
+  <path class="x" d="M708,127 l16,16 M724,127 l-16,16"/>
+
+  <text class="t" x="20" y="181">archive · words</text>
+  <rect x="230" y="167" width="370" height="16" rx="3" style="fill:var(--ok)"/><rect x="600" y="167" width="100" height="16" rx="3" style="fill:var(--warn)"/>
+  <path class="x" d="M708,167 l16,16 M724,167 l-16,16"/>
+
+  <text class="t rec" x="20" y="221">archive · proof</text>
+  <rect x="230" y="207" width="370" height="16" rx="3" style="fill:var(--ok)"/><rect x="600" y="207" width="260" height="16" rx="3" style="fill:var(--rec)"/>
+  <use href="#lock" x="770" y="200" width="20" height="24"/>
+  <path class="x" d="M868,207 l16,16 M884,207 l-16,16"/>
+
+  <text class="t rec" x="20" y="261">the cloud's log</text>
+  <rect x="230" y="247" width="700" height="16" rx="3" style="fill:var(--rec)"/>
+  <path class="ar" style="stroke:var(--rec)" d="M930,255 H952"/>
+  <text class="s" x="240" y="283">fingerprints only, no account named</text>
+
+  <text class="t" x="20" y="321">Rekor</text>
+  <rect x="230" y="307" width="700" height="16" rx="3" style="fill:var(--fg3)"/>
+  <path class="ar" d="M930,315 H952"/>
+
+  <line x1="10" y1="370" x2="950" y2="370" style="stroke:var(--line)"/>
+  <text class="lab" x="230" y="394">TODAY</text>
+  <text class="lab" x="560" y="394">RECOMMENDED</text>
+
+  <text class="t" x="20" y="428">host · only copy</text>
+  <rect class="box warn" x="230" y="406" width="280" height="34" rx="6"/><text class="s" x="370" y="428" text-anchor="middle">until the folder is cleared</text>
+  <path class="ar" d="M512,423 H554"/>
+  <rect class="box rec" x="560" y="406" width="280" height="34" rx="6"/><text class="s" x="700" y="428" text-anchor="middle">for good, kept folder</text>
+
+  <text class="t" x="20" y="476">host · cloud copy</text>
+  <rect class="box warn" x="230" y="454" width="280" height="34" rx="6"/><text class="s" x="370" y="476" text-anchor="middle">every entry, for good</text>
+  <path class="ar" d="M512,471 H554"/>
+  <rect class="box rec" x="560" y="454" width="280" height="34" rx="6"/><text class="s" x="700" y="476" text-anchor="middle">from the newest snapshot</text>
+</svg>
+</figure>
+<p class="ask" style="margin-top:10px">A release in the OCI registry stays as long as your registry's own rules keep it; timber removes none.</p>
+</section>
+
+<section>
+<h2>The four questions</h2>
 <div class="tiles">
   <div class="tile"><b>Signing</b><span>needs the ledger's keys only. Nothing here blocks it.</span></div>
   <div class="tile"><b>1 · Only copy</b><span>goes in the kept folder.</span></div>
@@ -106,43 +294,6 @@ code { font:13px "JetBrains Mono",Menlo,monospace; }
   <div class="tile"><b>3 · Lock</b><span>proofs only. <b style="display:inline;color:var(--warn)">You pick how long.</b></span></div>
   <div class="tile"><b>4 · Public log</b><span>keep Rekor's answer.</span></div>
 </div>
-<div class="legend">
-  <span><i></i>built</span><span><i class="dash"></i>decided, not built</span>
-  <span><i class="ok"></i>kept</span><span><i class="warn"></i>can be cleared</span><span><i class="bad"></i>deleted or lost</span><span><i class="rec"></i>recommended</span>
-</div>
-
-<!-- ============ 0. The chain ============ -->
-<section>
-<h2>How one yes is proved</h2>
-<p class="ask">Each step holds a fingerprint of the step before it.</p>
-<figure>
-<svg viewBox="0 0 960 190" role="img" aria-label="Your yes, Boom's history, the account ledger, the cloud's log, Rekor">
-  <rect class="box" x="10" y="40" width="160" height="80" rx="8"/>
-  <text class="t" x="90" y="78" text-anchor="middle">your yes</text>
-  <text class="s" x="90" y="100" text-anchor="middle">your key signs</text>
-
-  <rect class="box" x="205" y="40" width="160" height="80" rx="8"/>
-  <text class="t" x="285" y="78" text-anchor="middle">Boom's history</text>
-  <text class="s" x="285" y="100" text-anchor="middle">fingerprint</text>
-
-  <rect class="box todo" x="400" y="40" width="160" height="80" rx="8"/>
-  <text class="t" x="480" y="78" text-anchor="middle">account ledger</text>
-  <text class="s" x="480" y="100" text-anchor="middle">keys + fingerprints</text>
-
-  <rect class="box todo" x="595" y="40" width="160" height="80" rx="8"/>
-  <text class="t" x="675" y="78" text-anchor="middle">the cloud's log</text>
-  <text class="s" x="675" y="100" text-anchor="middle">every account</text>
-
-  <rect class="box todo" x="790" y="40" width="160" height="80" rx="8"/>
-  <text class="t" x="870" y="78" text-anchor="middle">Rekor</text>
-  <text class="s" x="870" y="100" text-anchor="middle">public · each hour</text>
-
-  <path class="ar" d="M172,80 H201"/><path class="ar" d="M367,80 H396"/><path class="ar" d="M562,80 H591"/><path class="ar" d="M757,80 H786"/>
-  <text class="lab" x="10" y="160">ONE PER DRIVE</text>
-  <text class="lab" x="400" y="160">ONE PER ACCOUNT</text>
-  <text class="lab" x="790" y="160">ONE FOR ALL</text>
-</svg>
-</figure>
 </section>
 
 <!-- ============ Signing ============ -->
@@ -309,8 +460,8 @@ code { font:13px "JetBrains Mono",Menlo,monospace; }
 
 <!-- ============ 4. Rekor ============ -->
 <section>
-<h2>4 · When Rekor retires a log</h2>
-<p class="ask"><span class="tag rec">recommend</span>Keep Rekor's answer each hour, so your export checks with no call to anyone.</p>
+<h2>4 · When Sigstore retires a Rekor log</h2>
+<p class="ask"><span class="tag rec">recommend</span>Rekor is the public log from the chain above. Sigstore starts a new Rekor log from time to time and later turns the old one off. Keep Rekor's answer each hour, so your export still checks.</p>
 <figure>
 <svg viewBox="0 0 960 250" role="img" aria-label="The cloud keeps Rekor's answer and puts it in your export; timber verify checks it even after Rekor's old log is turned off">
   <rect class="box todo" x="10" y="40" width="160" height="70" rx="8"/>
