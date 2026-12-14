@@ -476,11 +476,10 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
 .st.o { color:var(--ap-warn); border-color:var(--ap-warn); background:var(--warn-soft); }
 .q { font-style:italic; color:var(--ap-fg-2); }
 .claimgrp { margin:14px 0 6px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
-.bd-table td .rel, .bd-table td.q .rel { display:block; margin-top:3px; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.bd-table td .rel { display:block; margin-top:3px; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
 .bd-table td .rel code, .bd-table td code { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-2); }
 
-.frames { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
-.frame.card-only { max-width:520px; }
+.frames { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:16px; align-items:start; }
 .frame { border:1px solid var(--ap-line); border-radius:var(--radius-md); overflow:hidden; background:var(--ground); box-shadow:var(--shadow-float); }
 .frame .bar { display:flex; align-items:center; gap:8px; padding:6px 12px; background:var(--chrome); font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
 .frame .bar .dots { display:inline-flex; gap:5px; }
@@ -496,7 +495,6 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
 .rail .rh .sub { font-size:12px; color:var(--ap-fg-3); }
 .bd-dc .quote { margin:8px 0 0; padding:8px 10px; background:var(--well); border-radius:var(--radius-sm); font-size:12.5px; line-height:18px; color:var(--ap-fg-2); }
 .bd-dc .quote small { display:block; margin-top:4px; font:400 11px/14px var(--font-mono); color:var(--ap-fg-3); }
-.bd-table td.mono { white-space:nowrap; }
 .bd-dc pre { margin:8px 0 0; padding:8px 10px; background:var(--well); border:1px dashed var(--ap-warn); border-radius:var(--radius-sm); font:400 11.5px/17px var(--font-mono); color:var(--ap-fg); white-space:pre-wrap; overflow-wrap:anywhere; }
 .bd-dc pre .cm { color:var(--ap-fg-3); }
 .bd-dc .nx .bd-eyebrow { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
@@ -522,6 +520,24 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
   .grid th, .grid td { padding:8px 6px; }
   .cap .w { display:none; }
 }
+.bd-table td.mono { white-space:nowrap; }
+.subpage { display:none; }
+.subpage.on { display:block; }
+.mtabs { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 10px; }
+.mtabs .k { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); margin-right:4px; }
+.mtabs button { height:26px; padding:0 9px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12px/1 var(--font-sans); cursor:pointer; }
+.mtabs button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--ap-accent); color:var(--ap-fg); }
+.fbar { display:flex; flex-wrap:wrap; align-items:center; gap:6px 8px; padding:10px 14px; border-bottom:1px solid var(--ap-line); }
+.fbar .search { flex:1 1 220px; display:flex; align-items:center; gap:8px; height:30px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--page); color:var(--ap-fg-3); font-size:13px; }
+.fbar .bd-chip.on { color:var(--ap-fg); border-color:var(--ap-accent); background:var(--accent-soft); }
+.envs { display:flex; flex-wrap:wrap; gap:4px; }
+.how { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+.stat { margin:0 0 14px; font:400 12px/18px var(--font-mono); color:var(--ap-fg-3); }
+.stat b { color:var(--ap-fg); font-weight:500; }
+.bd-console nav a.sub[aria-current] { color:var(--ap-fg); font-weight:600; background:var(--accent-soft); }
+.bd-console nav a.grp-h { color:var(--ap-fg); font-weight:600; }
+.frames { grid-template-columns:minmax(0,1fr); }
+.frame.card-only { max-width:520px; }
 </style>
 </head>
 <body>
@@ -542,11 +558,11 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
 
 <section class="part" aria-labelledby="p1">
   <h2 id="p1"><span class="no">1</span>The picture</h2>
-  <p class="lead">Agents stay on your computer. Your sign-ins stay yours. Vendors are reached through the drive's gateway, and a production act waits for your card.</p>
+  <p class="lead">Agents stay on your computer. Your sign-ins stay yours. Any vendor is reached one of two ways, and a production act waits for your card.</p>
   <div class="panel">
     <svg class="fig" viewBox="0 0 1080 470" role="img" aria-labelledby="f1t f1d">
       <title id="f1t">Where each agent's access comes from</title>
-      <desc id="f1d">On your computer, your sign-ins are walled off from two groups of agents. Agents reach vendors only through the gateway in Boomdrive Cloud, which holds the sign-ins; GitHub and AWS give them short-lived access; a production act waits for your card. A key a tool needs on the host comes from the drive's 1Password vault through SecretSpec.</desc>
+      <desc id="f1d">On your computer, your sign-ins are walled off from two groups of agents. A vendor with a sign-in is reached through a connection in the gateway in Boomdrive Cloud, which holds the sign-in; a vendor that trusts the cloud's identity gives a short-lived role. A production act waits for your card. A key a tool needs on the host comes from the drive's 1Password vault through SecretSpec.</desc>
       <defs>
         <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
         <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah ok" d="M0,0 L10,5 L0,10 z"/></marker>
@@ -581,47 +597,49 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
 
       <rect class="box acc" x="440" y="50" width="300" height="156" rx="6"/>
       <text class="t1" x="456" y="78">gateway</text>
-      <text class="t3" x="540" y="78">call · codemode</text>
-      <text class="t3" x="456" y="108">workos.staging</text>
-      <text class="t3" x="456" y="128">workos.production</text><text class="t3" x="640" y="128">⏸</text>
-      <text class="t3" x="456" y="148">stripe.sandbox</text>
-      <text class="t3" x="456" y="168">stripe.live</text><text class="t3" x="640" y="168">⏸</text>
-      <text class="t3" x="456" y="192">your sign-ins live here</text>
+      <text class="t3" x="560" y="78">call · codemode</text>
+      <text class="t3" x="456" y="110">a connection for each vendor</text>
+      <text class="t3" x="456" y="130">your sign-in, one per environment</text>
+      <text class="t3" x="456" y="150">the phase decides read or act</text>
+      <text class="t3" x="456" y="178">production acts pause</text><text class="t3" x="640" y="178">⏸</text>
 
       <rect class="box" x="440" y="224" width="140" height="62" rx="6"/>
       <text class="t2" x="456" y="250">identity</text>
       <text class="t3" x="456" y="270">phase · minutes</text>
 
       <rect class="box" x="600" y="224" width="140" height="62" rx="6"/>
-      <text class="t2" x="616" y="250">GitHub token</text>
-      <text class="t3" x="616" y="270">one repo · read</text>
+      <text class="t2" x="616" y="250">cloud roles</text>
+      <text class="t3" x="616" y="270">short-lived</text>
 
       <rect class="box" x="440" y="302" width="300" height="56" rx="6"/>
-      <text class="t2" x="456" y="326">AWS role</text>
-      <text class="t3" x="456" y="345">by phase and environment</text>
+      <text class="t2" x="456" y="326">audit log</text>
+      <text class="t3" x="456" y="345">every call · every grant</text>
 
       <rect class="box" x="420" y="396" width="340" height="50" rx="6"/>
       <text class="t2" x="436" y="418">1Password</text>
       <text class="t3" x="436" y="436">the drive's vault · service account</text>
 
-      <rect class="box" x="810" y="60" width="250" height="40" rx="6"/><text class="t2" x="826" y="85">WorkOS</text>
-      <rect class="box" x="810" y="112" width="250" height="40" rx="6"/><text class="t2" x="826" y="137">Stripe</text>
-      <rect class="box" x="810" y="164" width="250" height="40" rx="6"/><text class="t2" x="826" y="189">Cloudflare</text>
-      <rect class="box" x="810" y="235" width="250" height="40" rx="6"/><text class="t2" x="826" y="260">GitHub</text>
-      <rect class="box" x="810" y="310" width="250" height="40" rx="6"/><text class="t2" x="826" y="335">AWS</text>
+      <rect class="box" x="810" y="50" width="250" height="156" rx="6"/>
+      <text class="t2" x="826" y="78">vendors with a sign-in</text>
+      <text class="t3" x="826" y="108">WorkOS · Stripe · Cloudflare</text>
+      <text class="t3" x="826" y="128">Linear · Sentry · Datadog</text>
+      <text class="t3" x="826" y="156">… any with an MCP server</text>
+      <text class="t3" x="826" y="176">or an API description</text>
+
+      <rect class="box" x="810" y="224" width="250" height="96" rx="6"/>
+      <text class="t2" x="826" y="252">vendors that trust the cloud</text>
+      <text class="t3" x="826" y="280">GitHub · AWS</text>
+      <text class="t3" x="826" y="300">Google Cloud · Azure</text>
 
       <rect class="box you" x="810" y="396" width="250" height="50" rx="6"/>
       <text class="t2" x="826" y="418">your card</text>
-      <text class="t3" x="826" y="436">a window for one task</text>
+      <text class="t3" x="826" y="436">temporary access · one task</text>
 
       <path class="ln ok" d="M360,229 C400,229 400,120 438,120" marker-end="url(#ao)"/>
       <path class="ln ok" d="M360,329 C405,329 400,165 438,165" marker-end="url(#ao)"/>
       <path class="ln" d="M440,255 L364,281" marker-end="url(#a)"/>
-      <path class="ln ok" d="M740,80 L808,80" marker-end="url(#ao)"/>
-      <path class="ln ok" d="M740,132 L808,132" marker-end="url(#ao)"/>
-      <path class="ln ok" d="M740,184 L808,184" marker-end="url(#ao)"/>
-      <path class="ln ok" d="M740,255 L808,255" marker-end="url(#ao)"/>
-      <path class="ln ok" d="M740,330 L808,330" marker-end="url(#ao)"/>
+      <path class="ln ok" d="M740,128 L808,128" marker-end="url(#ao)"/>
+      <path class="ln ok" d="M740,262 L808,262" marker-end="url(#ao)"/>
       <path class="ln acc" d="M740,198 L782,198 L782,421 L808,421" marker-end="url(#aa)"/>
       <path class="ln" d="M420,421 L362,417" marker-end="url(#a)"/>
     </svg>
@@ -636,35 +654,35 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
 
 <section class="part" aria-labelledby="p2">
   <h2 id="p2"><span class="no">2</span>Who may do what</h2>
-  <p class="lead">The phase decides. Inception and construction read; operation acts; production acts happen only inside a window you opened.</p>
+  <p class="lead">The phase decides, the same for every vendor. Inception and construction read; operation acts; in production, only with temporary access you granted.</p>
   <div class="panel flush">
     <table class="grid">
-      <thead><tr><th style="text-align:left">Phase</th><th>Vendors</th><th>GitHub</th><th>AWS</th><th>Keys on the host</th><th>Your sign-ins</th></tr></thead>
+      <thead><tr><th style="text-align:left">Phase</th><th>Vendors with a sign-in</th><th>Vendors that trust the cloud</th><th>Keys on the host</th><th>Your sign-ins</th></tr></thead>
       <tbody>
-        <tr><th>Inception</th><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><i class="g none"></i></td><td><i class="g none"></i></td></tr>
-        <tr><th>Construction</th><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><i class="g none"></i></td><td><i class="g none"></i></td></tr>
-        <tr><th>Operation</th><td><span class="cap"><i class="g win"></i><span class="w">act · window</span></span></td><td><span class="cap"><i class="g win"></i><span class="w">act · window</span></span></td><td><span class="cap"><i class="g win"></i><span class="w">act · window</span></span></td><td><span class="cap"><i class="g act"></i><span class="w">by name</span></span></td><td><i class="g none"></i></td></tr>
+        <tr><th>Inception</th><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><i class="g none"></i></td><td><i class="g none"></i></td></tr>
+        <tr><th>Construction</th><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><i class="g none"></i></td><td><i class="g none"></i></td></tr>
+        <tr><th>Operation</th><td><span class="cap"><i class="g win"></i><span class="w">act</span></span></td><td><span class="cap"><i class="g win"></i><span class="w">act</span></span></td><td><span class="cap"><i class="g act"></i><span class="w">by name</span></span></td><td><i class="g none"></i></td></tr>
       </tbody>
     </table>
   </div>
   <div class="legend">
     <span><i class="g read"></i>read</span>
     <span><i class="g act"></i>act</span>
-    <span><i class="g win"></i>act; in production, inside a window</span>
+    <span><i class="g win"></i>act; in production, only with temporary access</span>
     <span><i class="g none"></i>none</span>
-    <span>An agent that needs an act asks the operation phase.</span>
+    <span>A connection may differ from its phase's default. On GitHub, sluice alone merges.</span>
   </div>
 </section>
 
 <section class="part" aria-labelledby="p3">
   <h2 id="p3"><span class="no">3</span>A production act</h2>
-  <p class="lead">Your yes opens one environment to one agent for one task, up to an hour. Every act in it is recorded against the card.</p>
+  <p class="lead">Your yes grants one agent temporary access to one environment for one task, up to an hour. Every act is in the audit log, against the request.</p>
   <div class="steps">
     <div class="step"><span class="who">design agent</span><b>Asks</b><span class="s">"Check the new sign-up flow in WorkOS production."</span><span class="gl">→</span></div>
     <div class="step"><span class="who">operation agent</span><b>Runs</b><span class="s">Its code calls <code>workos.production</code>. The run pauses.</span><span class="gl">⏸</span></div>
-    <div class="step you"><span class="who">you</span><b>Yes</b><span class="s">Your card shows the task and the call. Your passkey signs.</span><span class="gl">✓</span></div>
-    <div class="step"><span class="who">gateway</span><b>Window</b><span class="s">The run goes on. More acts of the same task, up to an hour.</span><span class="gl">→</span></div>
-    <div class="step"><span class="who">gateway</span><b>Closes</b><span class="s">At its end, or when the task ends. The record keeps each act.</span><span class="gl">×</span></div>
+    <div class="step you"><span class="who">you</span><b>Yes</b><span class="s">The request shows the task and the call. Your passkey signs.</span><span class="gl">✓</span></div>
+    <div class="step"><span class="who">gateway</span><b>Granted</b><span class="s">The run goes on. More acts of the same task, up to an hour.</span><span class="gl">→</span></div>
+    <div class="step"><span class="who">gateway</span><b>Ends</b><span class="s">At its time, or when the task ends. The audit log keeps each act.</span><span class="gl">×</span></div>
   </div>
 </section>
 
@@ -678,7 +696,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
         <dt>Agents run as</dt><dd>you, as Claude Code does today</dd>
         <dt>Vendors</dt><dd>each vendor's server on the computer, as today</dd>
         <dt>GitHub</dt><dd>your sign-in</dd>
-        <dt>Production</dt><dd>no window</dd>
+        <dt>Production</dt><dd>no temporary access</dd>
       </dl>
     </div>
     <div class="way mid">
@@ -706,12 +724,12 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
   <h2 id="p5"><span class="no">5</span>The first slice</h2>
   <p class="lead">WorkOS, in Boomdrive Cloud's staging, with a card. Small enough to try in one sitting.</p>
   <ol class="slice">
-    <li>You sign in to WorkOS once, in the browser.</li>
+    <li>You add the WorkOS connection and sign in once, in the browser.</li>
     <li>A construction agent reads WorkOS's users through <code>codemode</code>.</li>
     <li class="refuse">The same agent tries to change a setting. Refused: its phase reads.</li>
     <li>An operation agent changes a setting where the rules need a card. It pauses.</li>
-    <li class="you">Your card opens a window. The run goes on.</li>
-    <li>The record shows each call: agent, phase, environment, card.</li>
+    <li class="you">Your card grants temporary access. The run goes on.</li>
+    <li>The audit log shows each call: agent, phase, environment, request.</li>
   </ol>
 </section>
 
@@ -723,14 +741,14 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
       <tbody>
         <tr><td>Which agents get which access</td><td class="q">“By label”</td><td><span class="st d">decided</span></td></tr>
         <tr><td>What the other phases may do in vendors</td><td class="q">“Read; ask ops to act”</td><td><span class="st d">decided</span></td></tr>
-        <tr><td>What a production card approves</td><td class="q">“A window for one task”</td><td><span class="st d">decided</span></td></tr>
+        <tr><td>What a production card approves</td><td class="q">“A window for one task”: temporary access for one agent, one environment, one task</td><td><span class="st d">decided</span></td></tr>
         <tr><td>GitHub and AWS</td><td class="q">“Yes, same rule”</td><td><span class="st d">decided</span></td></tr>
         <tr><td>A reader's token, an MCP server's key on a host with no cloud</td><td class="q">SecretSpec, “Yes, for those”<span class="rel">A deploy's key stays the file timber's host settings name: you declined SecretSpec for timber on 12-09.</span></td><td><span class="st d">decided</span></td></tr>
         <tr><td>The gateway</td><td class="q">“I like this design conceptually”; “if we could do a small spike on this, that would go a long way”</td><td><span class="st n">after the slice</span></td></tr>
         <tr><td>The first slice</td><td class="q">“WorkOS, staging + a card”</td><td><span class="st d">decided</span></td></tr>
         <tr><td>How each plan treats the gateway's runs</td><td>kept in the cloud's private pricing pages; the gateway counts each <code>codemode</code> run, and a <code>call</code> is not one</td><td><span class="st d">decided</span></td></tr>
         <tr><td>Which system users agents run as</td><td class="q">Two, “but I want to reserve the right to change my mind”</td><td><span class="st n">for now</span></td></tr>
-        <tr><td>Who keeps the list</td><td>the mockup below</td><td><span class="st o">your look</span></td></tr>
+        <tr><td>Who keeps the list</td><td>“I think this is good and it's the right idea”; the mockup below, reworked from your notes</td><td><span class="st o">your look</span></td></tr>
         <tr><td>A person's own Mac, no cloud</td><td>section 4's proposal</td><td><span class="st o">your look</span></td></tr>
       </tbody>
     </table>
@@ -746,11 +764,11 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
     <table class="bd-table">
       <thead><tr><th>Claim</th><th class="hide-sm">Kind</th><th>What it says</th></tr></thead>
       <tbody>
-        <tr><td class="nm">access-is-granted-by-phase</td><td class="hide-sm"><span class="bd-tag">invariant</span></td><td>Each MCP server, sign-in and key that a drive's agents reach names the phases whose agents may have it; a kind may say what it needs and never grants itself any.<span class="rel">widens <code>an-mcp-server-reaches-only-the-labels-it-names</code></span></td></tr>
-        <tr><td class="nm">only-the-operation-phase-acts</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>Inception and construction agents read each vendor, GitHub and AWS; only operation agents act, and another phase that needs an act asks the operation phase.<span class="rel">amends <code>operations-sessions-act-in-the-vendors-with-keys-of-their-own</code> and <code>a-cloud-session-reads-its-vendors-through-their-mcp-servers</code></span></td></tr>
-        <tr><td class="nm">an-agents-act-passes-its-environments-rules</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>An agent's act in an environment passes that environment's <code>require</code>, <code>policy</code> and <code>approvers</code>: auto acts at once, manual waits for a window.<span class="rel">applies <code>every-tools-policy-spells-a-gate-with-require-policy-and-approvers</code></span></td></tr>
-        <tr><td class="nm">a-yes-opens-a-window-for-one-task</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>An approver's yes, signed with their passkey, opens one environment's acts to one operation agent for one task, for the time the card names and at most an hour; each act in it is recorded against the card.<span class="rel">rests on <code>every-approval-is-signed-with-its-approvers-passkey</code></span></td></tr>
-        <tr><td class="nm">github-and-aws-follow-the-phase-rule</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>The cloud's GitHub token reads for every phase and sluice alone merges; AWS trusts the cloud's agent identity and gives a role for each phase and environment; an acting role in a manual environment comes only inside a window.<span class="rel">amends <code>a-repositorys-forge-tokens-come-from-the-control-plane-of-its-account</code> for agents</span></td></tr>
+        <tr><td class="nm">access-is-granted-by-phase</td><td class="hide-sm"><span class="bd-tag">invariant</span></td><td>Each phase has one default for every connection, and a connection, sign-in or key names only where it differs; a kind may say what it needs and never grants itself any.<span class="rel">widens <code>an-mcp-server-reaches-only-the-labels-it-names</code></span></td></tr>
+        <tr><td class="nm">only-the-operation-phase-acts</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>Inception and construction agents read each vendor; only operation agents act, and another phase that needs an act asks the operation phase.<span class="rel">amends <code>operations-sessions-act-in-the-vendors-with-keys-of-their-own</code> and <code>a-cloud-session-reads-its-vendors-through-their-mcp-servers</code></span></td></tr>
+        <tr><td class="nm">an-agents-act-passes-its-environments-rules</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>An agent's act in an environment passes that environment's <code>require</code>, <code>policy</code> and <code>approvers</code>: auto acts at once, manual waits for temporary access.<span class="rel">applies <code>every-tools-policy-spells-a-gate-with-require-policy-and-approvers</code></span></td></tr>
+        <tr><td class="nm">a-yes-grants-temporary-access-for-one-task</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>An approver's yes, signed with their passkey, grants one operation agent the acts of one environment for one task, for the time the request names and at most an hour; each act is in the audit log against the request.<span class="rel">rests on <code>every-approval-is-signed-with-its-approvers-passkey</code></span></td></tr>
+        <tr><td class="nm">github-and-aws-follow-the-phase-rule</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>The cloud's GitHub token reads for every phase and sluice alone merges; a vendor that trusts the cloud's agent identity, such as AWS, gives a role for each phase and environment; an acting role in a manual environment comes only with temporary access.<span class="rel">amends <code>a-repositorys-forge-tokens-come-from-the-control-plane-of-its-account</code> for agents</span></td></tr>
         <tr><td class="nm">secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>SecretSpec reads the token of a tool that reads meetings or messages, and each MCP server's key on a host with no cloud, by name, when the program that names it runs; each host names where it reads, the drive's 1Password vault by default.<span class="rel">leaves a deploy's key to <code>a-targets-credential-is-a-file-the-host-names</code></span></td></tr>
         <tr><td class="nm">agents-run-as-two-users-of-their-own</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>On a host the cloud serves, agents run as two system users apart from the person's: one for operation, one for the other phases.<span class="rel">supersedes <code>every-agent-on-a-host-runs-as-its-persons-user</code> there</span></td></tr>
       </tbody>
@@ -762,8 +780,8 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
     <table class="bd-table">
       <thead><tr><th>Claim</th><th class="hide-sm">Kind</th><th>What it says</th></tr></thead>
       <tbody>
-        <tr><td class="nm">vendor-sign-ins-live-in-the-drives-gateway</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>Each drive's vendor sign-ins live in its gateway, made once by a person in the browser; an agent reaches a vendor only through the gateway, by its own identity.</td></tr>
-        <tr><td class="nm">the-gateway-runs-agents-code-in-code-mode</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>The gateway serves <code>call</code>, for one connector method, and <code>codemode</code>, for code that combines calls; an agent's code runs with no network and no keys and reaches only its phase's connectors; a manual environment's act pauses the run until a window opens; the gateway counts each run for the drive.</td></tr>
+        <tr><td class="nm">vendor-sign-ins-live-in-the-drives-gateway</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>Each drive's vendor sign-ins live in its gateway, one connection for each vendor and one sign-in for each of its environments, made once by a person in the browser; an agent reaches a vendor only through the gateway, by its own identity.</td></tr>
+        <tr><td class="nm">the-gateway-runs-agents-code-in-code-mode</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>The gateway serves <code>call</code>, for one connector method, and <code>codemode</code>, for code that combines calls; an agent's code runs with no network and no keys and reaches only its phase's connections; a manual environment's act pauses the run until an approver grants temporary access; the gateway counts each run for the drive.</td></tr>
         <tr><td class="nm">an-agents-identity-names-its-drive-phase-and-place</td><td class="hide-sm"><span class="bd-tag">invariant</span></td><td>The cloud issues each agent a short-lived identity naming its drive, phase and place, which the host gives only to an agent that runs as that phase's user.</td></tr>
       </tbody>
     </table>
@@ -774,7 +792,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
     <table class="bd-table">
       <tbody>
         <tr><td class="nm">a-persons-own-mac-with-no-cloud-runs-agents-as-the-person</td><td>section 4's proposal</td></tr>
-        <tr><td class="nm">the-drive-keeps-what-each-phase-gets</td><td>the mockup below: the drive's list, kept by the cloud and sent to each host; a host with no cloud writes it in its install</td></tr>
+        <tr><td class="nm">the-drive-keeps-what-each-phase-gets</td><td>the mockup below: each phase's default and its exceptions, kept by the cloud and sent to each host; a host with no cloud writes it in its install</td></tr>
       </tbody>
     </table>
   </div>
@@ -782,12 +800,21 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
 </section>
 
 <section class="part" aria-labelledby="p8">
-  <h2 id="p8"><span class="no">8</span>The mockup: the console's Access page, and the card</h2>
-  <p class="lead">The console shows and changes the drive's list; it answers nothing. A window waits on the drive's rail, where you answer it.</p>
+  <h2 id="p8"><span class="no">8</span>The mockup: the console's Access pages, and the card</h2>
+  <p class="lead">Access is five pages under one heading in the console. The console shows and changes the drive's lists; it answers nothing. A request waits on the drive's rail, where you answer it.</p>
+
+  <div class="mtabs" role="group" aria-label="Access page shown">
+    <span class="k">page</span>
+    <button type="button" data-sub="connections" aria-pressed="true">Connections</button>
+    <button type="button" data-sub="phases" aria-pressed="false">Phases</button>
+    <button type="button" data-sub="environments" aria-pressed="false">Environments</button>
+    <button type="button" data-sub="requests" aria-pressed="false">Requests</button>
+    <button type="button" data-sub="audit" aria-pressed="false">Audit log</button>
+  </div>
 
   <div class="frames">
-    <div class="frame" aria-label="Mockup: the console's Access page">
-      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="u">app.boomdrive.dev/access</span></div>
+    <div class="frame" aria-label="Mockup: the console's Access pages">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="u" id="url">app.boomdrive.dev/access/connections</span></div>
       <div class="bd-top"><span class="mk" aria-hidden="true"></span><span class="name">Boomdrive</span><span class="acct">boomdrive</span><span class="sep"></span><span class="waiting"><b>2</b><span>decisions wait on you</span></span><span class="grow"></span><span class="me" title="chuck">C</span></div>
       <div class="bd-console">
         <nav aria-label="Account">
@@ -797,140 +824,157 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
           <a href="#"><span>Repositories</span><span class="c">11</span></a>
           <a href="#"><span>Inbox</span><span class="c you">6 unmoved</span></a>
           <a href="#"><span>Releases</span><span class="c"></span></a>
-          <a href="#" aria-current="page"><span>Access<span class="pp" title="This page is proposed">proposed</span></span><span class="c you">2</span></a>
+          <a href="#" class="grp-h" data-sub="connections"><span>Access<span class="pp" title="These pages are proposed">proposed</span></span><span class="c you">2</span></a>
+          <a href="#" class="sub" data-sub="connections" aria-current="page"><span>Connections</span><span class="c">14</span></a>
+          <a href="#" class="sub" data-sub="phases"><span>Phases</span><span class="c">2 exceptions</span></a>
+          <a href="#" class="sub" data-sub="environments"><span>Environments</span><span class="c">2</span></a>
+          <a href="#" class="sub" data-sub="requests"><span>Requests</span><span class="c you">1</span></a>
+          <a href="#" class="sub" data-sub="audit"><span>Audit log</span><span class="c"></span></a>
           <a href="#"><span>People</span><span class="c"></span></a>
           <a href="#"><span>Plan</span><span class="c"></span></a>
           <a href="#"><span>Settings</span><span class="c"></span></a>
           <div class="grp">drives</div>
           <a href="#"><span>boomdrive</span><span class="c">10</span></a>
         </nav>
-        <div class="picker"><b>boomdrive</b><select aria-label="Section"><option>Access</option></select></div>
+        <div class="picker"><b>Access</b><select aria-label="Section" data-sub-select>
+          <option value="connections">Connections</option><option value="phases">Phases</option><option value="environments">Environments</option><option value="requests">Requests</option><option value="audit">Audit log</option>
+        </select></div>
         <main>
-          <div class="ph"><div class="t"><h1>Access</h1><p class="lede">What the drive's agents may reach, by phase. Agents never hold these sign-ins; the gateway uses one for each call.</p></div><span class="dpick">drive · boomdrive ▾</span></div>
 
-          <div class="counts">
-            <div class="n"><b>6</b><span>sign-ins</span></div>
-            <div class="n you"><b>1</b><span>window waits on you</span></div>
-            <div class="n"><b>1</b><span>window open · 41 min</span></div>
-            <div class="n"><b>214</b><span>calls today</span></div>
-            <div class="n"><b>1,240</b><span>codemode runs this month · 41% of the plan's</span></div>
-            <div class="n bad"><b>3</b><span>refused today</span></div>
+          <div class="subpage on" data-page="connections">
+            <div class="ph"><div class="t"><h1>Connections</h1><p class="lede">The drive's vendors. You sign in once to each environment; agents never hold the sign-in.</p></div><a class="bd-btn primary" href="#">Add a connection</a></div>
+            <p class="stat"><b>214</b> calls today · <b>1,240</b> codemode runs this month · 41% of the plan's</p>
+            <section class="bd-csec">
+              <div class="fbar"><span class="search">⌕ Search 14 connections</span><span class="bd-chip on">all 14</span><span class="bd-chip wait">needs sign-in 1</span><span class="bd-chip">sign-in 11</span><span class="bd-chip">trusts the cloud 3</span></div>
+              <div class="sb flush">
+                <table class="bd-table">
+                  <thead><tr><th>Vendor</th><th>Environments</th><th class="hide-sm">Phases</th><th>State</th><th></th></tr></thead>
+                  <tbody>
+                    <tr class="drift"><td class="nm">Stripe<small>MCP server · sign-in</small></td><td><span class="envs"><span class="bd-chip run">sandbox ✓</span><span class="bd-chip wait">live</span></span></td><td class="hide-sm">1 exception</td><td><span class="bd-chip wait">needs sign-in</span></td><td class="act"><a class="bd-btn sm" href="#">Sign in to live <span class="ext">↗</span></a></td></tr>
+                    <tr><td class="nm">WorkOS<small>MCP server · sign-in</small></td><td><span class="envs"><span class="bd-chip run">staging ✓</span><span class="bd-chip run">production ✓</span></span></td><td class="hide-sm">defaults</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
+                    <tr><td class="nm">Cloudflare<small>MCP server · sign-in</small></td><td><span class="envs"><span class="bd-chip run">boomdrive ✓</span></span></td><td class="hide-sm">defaults</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
+                    <tr><td class="nm">Linear<small>MCP server · sign-in</small></td><td><span class="envs"><span class="bd-chip run">workspace ✓</span></span></td><td class="hide-sm">defaults</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
+                    <tr><td class="nm">Sentry<small>MCP server · sign-in</small></td><td><span class="envs"><span class="bd-chip run">production ✓</span></span></td><td class="hide-sm">1 exception</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
+                    <tr><td class="nm">Resend<small>API description · key</small></td><td><span class="envs"><span class="bd-chip run">production ✓</span></span></td><td class="hide-sm">defaults</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
+                    <tr><td class="nm">GitHub<small>trusts the cloud · the Boomdrive App</small></td><td><span class="envs"><span class="bd-chip run">11 repositories ✓</span></span></td><td class="hide-sm">defaults · sluice merges</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
+                    <tr><td class="nm">AWS<small>trusts the cloud</small></td><td><span class="envs"><span class="bd-chip run">dev ✓</span><span class="bd-chip run">prod ✓</span></span></td><td class="hide-sm">defaults</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="foot">Showing 8 of 14. Add a connection opens the catalog of vendors with an MCP server, or takes a vendor's API description. A connection with no exception takes each phase's default.</div>
+            </section>
           </div>
 
-          <section class="bd-csec">
-            <div class="sh"><h2>Sign-ins<span class="cnt">6</span></h2><span class="sa"><a class="bd-btn sm" href="#">Add a vendor</a></span><p class="sub">You sign in once, in the browser. The gateway keeps each sign-in for this drive and uses it for one call at a time.</p></div>
-            <div class="sb flush">
-              <table class="bd-table">
-                <thead><tr><th>Vendor</th><th>Environment</th><th class="hide-sm">Signed in</th><th>State</th><th></th></tr></thead>
-                <tbody>
-                  <tr><td class="nm">WorkOS</td><td class="mono">staging</td><td class="hide-sm">chuck · 3 Dec</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
-                  <tr><td class="nm">WorkOS</td><td class="mono">production</td><td class="hide-sm">chuck · 3 Dec</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
-                  <tr><td class="nm">Stripe</td><td class="mono">sandbox</td><td class="hide-sm">chuck · 5 Dec</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
-                  <tr class="drift"><td class="nm">Stripe</td><td class="mono">live</td><td class="hide-sm">—</td><td><span class="bd-chip wait">not signed in</span></td><td class="act"><a class="bd-btn sm" href="#">Sign in <span class="ext">↗</span></a></td></tr>
-                  <tr><td class="nm">GitHub<small>the Boomdrive App</small></td><td class="mono">11 repositories</td><td class="hide-sm">installed · 1 Dec</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
-                  <tr><td class="nm">AWS<small>trusts Boomdrive</small></td><td class="mono">2 accounts · 6 roles</td><td class="hide-sm">chuck · 2 Dec</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <div class="subpage" data-page="phases">
+            <div class="ph"><div class="t"><h1>Phases</h1><p class="lede">One default for every connection, and the few connections that differ. A change that gives a phase more becomes a decision on the rail, signed with your passkey.</p></div><a class="bd-btn" href="#">Change…</a></div>
+            <section class="bd-csec">
+              <div class="sh"><h2>Defaults</h2><p class="sub">A new connection takes these.</p></div>
+              <div class="sb flush">
+                <table class="bd-table">
+                  <thead><tr><th>Phase</th><th>Every connection</th><th>Exceptions</th></tr></thead>
+                  <tbody>
+                    <tr><td class="nm">inception</td><td><span class="bd-chip">read</span></td><td>—</td></tr>
+                    <tr><td class="nm">construction</td><td><span class="bd-chip">read</span></td><td>1</td></tr>
+                    <tr><td class="nm">operation</td><td><span class="bd-chip run">act</span> <small>in a manual environment, only with temporary access</small></td><td>1</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section class="bd-csec">
+              <div class="sh"><h2>Exceptions<span class="cnt">2</span></h2></div>
+              <div class="sb flush">
+                <table class="bd-table">
+                  <thead><tr><th>Connection</th><th>Phase</th><th>Instead of the default</th><th class="hide-sm">Set</th></tr></thead>
+                  <tbody>
+                    <tr><td class="nm">Stripe · live</td><td class="mono">operation</td><td><span class="bd-chip">read</span></td><td class="hide-sm">chuck · 9 Dec</td></tr>
+                    <tr><td class="nm">Sentry · production</td><td class="mono">construction</td><td><span class="bd-chip">none</span></td><td class="hide-sm">chuck · 11 Dec</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="foot">Sent to each machine with the drive's other work settings. A machine with no cloud writes the same list in its install.</div>
+            </section>
+          </div>
 
-          <section class="bd-csec">
-            <div class="sh"><h2>Phases</h2><span class="sa"><a class="bd-btn sm" href="#">Change…</a></span><p class="sub">What each phase's agents get. In a manual environment, operation acts only inside a window. A change that gives a phase more becomes a decision on the rail, signed with your passkey.</p></div>
-            <div class="sb flush">
-              <table class="bd-table">
-                <thead><tr><th>Phase</th><th>WorkOS</th><th>Stripe</th><th class="hide-sm">Cloudflare</th><th>GitHub</th><th>AWS</th></tr></thead>
-                <tbody>
-                  <tr><td class="nm">inception</td><td><span class="bd-chip">read</span></td><td><span class="bd-chip">read</span></td><td class="hide-sm"><span class="bd-chip">read</span></td><td><span class="bd-chip">read</span></td><td><span class="bd-chip">read</span></td></tr>
-                  <tr><td class="nm">construction</td><td><span class="bd-chip">read</span></td><td><span class="bd-chip">read</span></td><td class="hide-sm"><span class="bd-chip">read</span></td><td><span class="bd-chip">read</span></td><td><span class="bd-chip">read</span></td></tr>
-                  <tr><td class="nm">operation</td><td><span class="bd-chip run">act</span></td><td><span class="bd-chip run">act</span></td><td class="hide-sm"><span class="bd-chip run">act</span></td><td><span class="bd-chip run">act</span></td><td><span class="bd-chip run">act</span></td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="foot">Sent to each machine with the drive's other work settings. A machine with no cloud writes the same list in its install.</div>
-          </section>
+          <div class="subpage" data-page="environments">
+            <div class="ph"><div class="t"><h1>Environments</h1><p class="lede">timber's environments. Each one's rule for agents' acts sits beside its channel.</p></div></div>
+            <section class="bd-csec">
+              <div class="sb flush">
+                <table class="bd-table">
+                  <thead><tr><th>Environment</th><th class="hide-sm">Connections</th><th>Agents' acts</th><th>Approvers</th><th>Access for</th></tr></thead>
+                  <tbody>
+                    <tr><td class="nm">control-plane.staging</td><td class="hide-sm">WorkOS staging · Stripe sandbox · AWS dev · 3 more</td><td><span class="bd-chip">auto</span></td><td>—</td><td>—</td></tr>
+                    <tr><td class="nm">control-plane.production</td><td class="hide-sm">WorkOS production · Stripe live · AWS prod · 4 more</td><td><span class="bd-tag">manual</span></td><td class="mono">chuck</td><td class="mono">up to 1h</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
 
-          <section class="bd-csec">
-            <div class="sh"><h2>Environments<span class="cnt">2</span></h2><p class="sub">timber's environments. Each one's rules for agents' acts sit beside its channel.</p></div>
-            <div class="sb flush">
-              <table class="bd-table">
-                <thead><tr><th>Environment</th><th class="hide-sm">Reaches</th><th>Agents' acts</th><th>Approvers</th><th>Window</th></tr></thead>
-                <tbody>
-                  <tr><td class="nm">control-plane.staging</td><td class="hide-sm">WorkOS staging · Stripe sandbox · AWS dev</td><td><span class="bd-chip">auto</span></td><td>—</td><td>—</td></tr>
-                  <tr><td class="nm">control-plane.production</td><td class="hide-sm">WorkOS production · Stripe live · AWS prod</td><td><span class="bd-tag">manual</span></td><td class="mono">chuck</td><td class="mono">up to 1h</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <div class="subpage" data-page="requests">
+            <div class="ph"><div class="t"><h1>Requests</h1><p class="lede">Temporary access an operation agent asked for: one environment, one task, up to an hour. You answer each on the rail.</p></div></div>
+            <section class="bd-csec">
+              <div class="sb flush">
+                <table class="bd-table">
+                  <thead><tr><th>Request</th><th>Agent</th><th class="hide-sm">Task</th><th>State</th><th></th></tr></thead>
+                  <tbody>
+                    <tr><td class="nm">#612<small>WorkOS production</small></td><td class="mono">ops-3</td><td class="hide-sm">confirm the sign-up redirect in production</td><td><span class="marker">⏸ waits on you</span></td><td class="act"><a class="bd-btn sm" href="#rail">open on the rail</a></td></tr>
+                    <tr><td class="nm">#611<small>AWS prod</small></td><td class="mono">ops-1</td><td class="hide-sm">redrive the queue's dead letters</td><td><span class="bd-chip run">granted · 41 min left · 3 acts</span></td><td class="act"><a class="bd-btn sm danger" href="#">End now</a></td></tr>
+                    <tr class="gone"><td class="nm">#609<small>Stripe live</small></td><td class="mono">ops-1</td><td class="hide-sm">refund a duplicate charge</td><td><span class="bd-chip done">ended 08:40 · 2 acts</span></td><td class="act"></td></tr>
+                    <tr class="gone"><td class="nm">#608<small>WorkOS production</small></td><td class="mono">ops-3</td><td class="hide-sm">remove a test organization</td><td><span class="bd-chip done">dropped by chuck</span></td><td class="act"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
 
-          <section class="bd-csec you">
-            <div class="sh"><h2>Windows<span class="cnt">2</span></h2></div>
-            <div class="sb flush">
-              <table class="bd-table">
-                <thead><tr><th>Window</th><th>Agent</th><th class="hide-sm">Task</th><th>State</th><th></th></tr></thead>
-                <tbody>
-                  <tr><td class="nm">#612<small>WorkOS production</small></td><td class="mono">ops-3</td><td class="hide-sm">confirm the sign-up redirect in production</td><td><span class="marker">⏸ waits on you</span></td><td class="act"><a class="bd-btn sm" href="#rail">open on the rail</a></td></tr>
-                  <tr><td class="nm">#611<small>AWS prod</small></td><td class="mono">ops-1</td><td class="hide-sm">rotate the queue's dead letters</td><td><span class="bd-chip run">open · 41 min left · 3 acts</span></td><td class="act"><a class="bd-btn sm danger" href="#">Close</a></td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
+          <div class="subpage" data-page="audit">
+            <div class="ph"><div class="t"><h1>Audit log</h1><p class="lede">Every call an agent made through the gateway, every refusal, and every grant.</p></div><a class="bd-btn" href="#">Export</a></div>
+            <section class="bd-csec">
+              <div class="fbar"><span class="search">⌕ Search calls</span><span class="bd-chip">all phases ▾</span><span class="bd-chip">all connections ▾</span><span class="bd-chip">all environments ▾</span><span class="bd-chip">today ▾</span></div>
+              <div class="sb flush">
+                <table class="bd-table">
+                  <thead><tr><th>Time</th><th>Phase</th><th class="hide-sm">Agent</th><th>Call</th><th>Result</th></tr></thead>
+                  <tbody>
+                    <tr><td class="num">10:14</td><td class="mono">operation</td><td class="hide-sm mono">ops-3</td><td class="mono">workos.production.get_organization</td><td><span class="bd-chip">read</span></td></tr>
+                    <tr><td class="num">10:13</td><td class="mono">operation</td><td class="hide-sm mono">ops-3</td><td class="mono">workos.production.update_redirect_uris</td><td><span class="marker">⏸ request #612</span></td></tr>
+                    <tr><td class="num">10:09</td><td class="mono">construction</td><td class="hide-sm mono">first-run · unit 2</td><td class="mono">workos.staging.list_users</td><td><span class="bd-chip">read</span></td></tr>
+                    <tr class="failed"><td class="num">10:07</td><td class="mono">construction</td><td class="hide-sm mono">first-run · unit 2</td><td class="mono">workos.staging.update_user</td><td><span class="bd-chip bad">× construction reads</span></td></tr>
+                    <tr><td class="num">09:52</td><td class="mono">operation</td><td class="hide-sm mono">ops-1</td><td class="mono">aws.sqs.redrive · prod</td><td><span class="bd-chip run">✓ in #611</span></td></tr>
+                    <tr><td class="num">09:50</td><td class="mono">—</td><td class="hide-sm mono">chuck</td><td class="mono">granted #611 · AWS prod · 1h</td><td><span class="bd-chip ch">grant</span></td></tr>
+                    <tr><td class="num">09:40</td><td class="mono">inception</td><td class="hide-sm mono">design</td><td class="mono">stripe.sandbox.list_prices</td><td><span class="bd-chip">read</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
 
-          <section class="bd-csec">
-            <div class="sh"><h2>Record<span class="cnt">today</span></h2><span class="sa"><span class="bd-chip">all phases ▾</span></span></div>
-            <div class="sb flush">
-              <table class="bd-table">
-                <thead><tr><th>Time</th><th>Phase</th><th class="hide-sm">Agent</th><th>Call</th><th>Result</th></tr></thead>
-                <tbody>
-                  <tr><td class="num">10:14</td><td class="mono">operation</td><td class="hide-sm mono">ops-3</td><td class="mono">workos.production.get_organization</td><td><span class="bd-chip">read</span></td></tr>
-                  <tr><td class="num">10:13</td><td class="mono">operation</td><td class="hide-sm mono">ops-3</td><td class="mono">workos.production.update_redirect_uris</td><td><span class="marker">⏸ #612</span></td></tr>
-                  <tr><td class="num">10:09</td><td class="mono">construction</td><td class="hide-sm mono">first-run · unit 2</td><td class="mono">workos.staging.list_users</td><td><span class="bd-chip">read</span></td></tr>
-                  <tr class="failed"><td class="num">10:07</td><td class="mono">construction</td><td class="hide-sm mono">first-run · unit 2</td><td class="mono">workos.staging.update_user</td><td><span class="bd-chip bad">× construction reads</span></td></tr>
-                  <tr><td class="num">09:52</td><td class="mono">operation</td><td class="hide-sm mono">ops-1</td><td class="mono">aws.sqs.redrive · prod</td><td><span class="bd-chip run">✓ in #611</span></td></tr>
-                  <tr><td class="num">09:40</td><td class="mono">inception</td><td class="hide-sm mono">design</td><td class="mono">stripe.sandbox.list_prices</td><td><span class="bd-chip">read</span></td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
-
-          <section class="bd-csec">
-            <div class="sh"><h2>Machines<span class="cnt">3</span></h2><p class="sub">Who the drive's agents run as on each machine, apart from the person's own sign-ins.</p></div>
-            <div class="sb flush">
-              <table class="bd-table">
-                <thead><tr><th>Machine</th><th>Agents run as</th><th>Apart from you</th></tr></thead>
-                <tbody>
-                  <tr><td class="nm">deneb<small>your Mac</small></td><td class="mono">boomdrive-ops · boomdrive-agents</td><td><span class="bd-chip run">✓ yes</span></td></tr>
-                  <tr><td class="nm">vega<small>a box nobody sits at</small></td><td class="mono">a container for each</td><td><span class="bd-chip run">✓ yes</span></td></tr>
-                  <tr><td class="nm">studio<small>a member's Mac</small></td><td class="mono">the member</td><td><span class="bd-chip wait">no · turn on</span></td></tr>
-                </tbody>
-              </table>
-            </div>
-          </section>
         </main>
       </div>
     </div>
 
-    <div class="frame card-only" id="rail" aria-label="Mockup: the card on the drive's rail">
+    <div class="frame card-only" id="rail" aria-label="Mockup: the request on the drive's rail">
       <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="u">app.boomdrive.dev/boomdrive</span></div>
       <div class="rail">
         <div class="rh"><h2>Decisions</h2><span class="sub">2 wait on you</span></div>
         <div class="bd-dc next">
-          <div class="nx"><span class="bd-eyebrow">next</span><span class="bd-eyebrow">a window</span></div>
+          <div class="nx"><span class="bd-eyebrow">next</span><span class="bd-eyebrow">an access request</span></div>
           <div class="h"><span class="n">#612</span><span class="kind">WorkOS · production</span><span class="end"><span class="bd-tag">manual</span></span></div>
-          <div class="title">Let ops-3 act in WorkOS production for one task, up to an hour</div>
+          <div class="title">ops-3 asks for temporary access to WorkOS production, for one task, up to an hour</div>
           <div class="quote">“Design asks to confirm that the new sign-up flow's redirect works in production. I will add one redirect URI, then read the organization back.”<small>ops-3 · operation · asked by design</small></div>
           <pre><span class="cm">// paused at</span>
 await workos.production.update_redirect_uris({
   add: ["https://app.boomdrive.dev/auth/callback"]
 })</pre>
-          <div class="kv"><span>environment <b>production</b></span><span>approvers <b>chuck</b></span><span>window <b>1h</b></span></div>
+          <div class="kv"><span>environment <b>production</b></span><span>approvers <b>chuck</b></span><span>for <b>1h</b></span></div>
           <div class="acts"><a class="bd-btn primary" href="#">Yes · sign with your passkey</a><a class="bd-btn" href="#">Drop</a><a class="bd-btn" href="#">Later</a></div>
-          <div class="same">Each act in the window is recorded against #612. The window closes after an hour, or when ops-3's task ends.</div>
+          <div class="same">Each act is in the audit log against #612. Access ends after an hour, or when ops-3's task ends.</div>
         </div>
         <div class="then">then</div>
         <div class="bd-dc"><div class="h"><span class="n">#613</span><span class="kind">a change of phases</span></div><div class="title">Let operation act in Stripe live</div><div class="tail">gives a phase more · signed with your passkey</div></div>
       </div>
     </div>
   </div>
+  <p class="note">Who each machine's agents run as is a column of the console's Machines page, not part of Access.</p>
 </section>
 
 </div>
@@ -938,15 +982,30 @@ await workos.production.update_redirect_uris({
 (function () {
   var root = document.documentElement;
   var btns = document.querySelectorAll('[data-theme-set]');
-  function set(v) {
+  function setTheme(v) {
     if (v) root.setAttribute('data-theme', v); else root.removeAttribute('data-theme');
     btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-set') === v)); });
     try { localStorage.setItem('agent-access-theme', v); } catch (e) {}
   }
-  btns.forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-theme-set')); }); });
+  btns.forEach(function (b) { b.addEventListener('click', function () { setTheme(b.getAttribute('data-theme-set')); }); });
   var saved = '';
   try { saved = localStorage.getItem('agent-access-theme') || ''; } catch (e) {}
-  set(saved);
+  setTheme(saved);
+
+  var paths = { connections: 'connections', phases: 'phases', environments: 'environments', requests: 'requests', audit: 'audit-log' };
+  function show(sub) {
+    document.querySelectorAll('.subpage').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-page') === sub); });
+    document.querySelectorAll('.mtabs [data-sub]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-sub') === sub)); });
+    document.querySelectorAll('nav a.sub').forEach(function (a) { if (a.getAttribute('data-sub') === sub) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    var sel = document.querySelector('[data-sub-select]'); if (sel) sel.value = sub;
+    var u = document.getElementById('url'); if (u) u.textContent = 'app.boomdrive.dev/access/' + paths[sub];
+  }
+  document.querySelectorAll('[data-sub]').forEach(function (el) {
+    if (el.tagName === 'SELECT') return;
+    el.addEventListener('click', function (e) { e.preventDefault(); show(el.getAttribute('data-sub')); });
+  });
+  var sel = document.querySelector('[data-sub-select]');
+  if (sel) sel.addEventListener('change', function () { show(sel.value); });
   document.querySelectorAll('a[href="#"]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); }); });
 })();
 </script>

@@ -109,9 +109,8 @@ agents read. Operation agents act. A production act waits for your yes.
 
 | | Inception | Construction | Operation |
 |---|---|---|---|
-| Vendors (WorkOS, Stripe, Cloudflare) | read | read | act; in production, inside an approved window |
-| GitHub | read one repository | read one repository | act (rerun a workflow, edit a release); in production, inside a window |
-| AWS | a read role | a read role | an act role; production's only inside a window |
+| A vendor reached with a sign-in: any vendor with an MCP server or an API description, such as WorkOS, Stripe or Cloudflare | read | read | act; in production, only with temporary access you approved |
+| A vendor that trusts the cloud's identity: GitHub, AWS, Google Cloud, Azure | read | read | act; in production, only with temporary access; on GitHub, sluice alone merges |
 | Keys a tool needs on the host | none | none | by name, for the one program |
 | Your sign-ins | none | none | none |
 
@@ -124,9 +123,9 @@ Each access comes one way:
 
 | Access | Where it comes from | State |
 |---|---|---|
-| A vendor's MCP tools | the drive's gateway in Boomdrive Cloud, which holds your sign-in to the vendor | proposed |
+| A vendor reached with a sign-in | a connection in the drive's gateway, which holds your sign-in: any vendor with an MCP server, or with an API description that the gateway serves as one | proposed |
 | GitHub | the cloud's token for one repository, for each call | built; read-only for agents proposed |
-| AWS | the cloud as an identity provider that AWS trusts, and a role for each phase and environment | proposed |
+| A vendor that trusts an outside identity: AWS, Google Cloud, Azure | the cloud as an identity provider that the vendor trusts, and a role for each phase and environment | proposed |
 | The agent's own identity | the cloud, asked by the host's key, for one agent of one phase, for minutes | decided (an agent acts as itself); its shape proposed |
 | A key a tool needs on the host: a meeting or message reader's token, an MCP server's key on a host with no cloud | SecretSpec, by name, when the program that names it runs | decided by you, 2026-12-14 |
 | A deploy's key | the file that the host's timber settings name, which timber hands to the target's own tool | built (`a-targets-credential-is-a-file-the-host-names`) |
@@ -142,13 +141,13 @@ flowchart LR
     id["agent identity"]
     gw["gateway"]
     tok["GitHub token"]
-    oidc["AWS role"]
+    oidc["cloud roles"]
   end
   ops --> gw
   rest --> gw
   id -.-> ops
   id -.-> rest
-  gw --> vendors["WorkOS · Stripe · Cloudflare"]
+  gw --> vendors["vendors with a sign-in"]
   gw -. production act .-> card["your card"]
   tok --> rest
   tok --> ops
@@ -200,9 +199,16 @@ your computer                  Boomdrive Cloud: the drive's gateway
                               │ record of every call                     │
                               └───────────────────┬──────────────────────┘
                                                   ▼ pause
-                                        card: a window for one task
+                                        card: temporary access, one task
                                         yes ─▶ approve() ─▶ the run goes on
 ```
+
+A drive may reach dozens of vendors, and hundreds have MCP servers. The
+gateway knows none of them by name: each is a connection that the person
+adds from a catalog of vendors with an MCP server, or by a vendor's API
+description, which Code Mode's library serves as one
+([MCP tools with Code Mode](https://developers.cloudflare.com/agents/tools/codemode/mcp/)).
+A connection holds one sign-in for each of the vendor's environments.
 
 The four ways it could be built:
 
@@ -234,14 +240,14 @@ call through the gateway, which needs no sandbox. Two rules keep the cost
 at that one charge:
 
 - **Two tools.** The gateway serves `call`, one connector method with the
-  same phase check and window, beside `codemode`, for code that combines
+  same phase check and the same rule for production, beside `codemode`, for code that combines
   calls. A single read pays for no sandbox.
 - **Objects sleep.** The agent's connection and the vendors' are
   stateless MCP calls. A Durable Object that holds a connection open
   stays awake, and Cloudflare bills it for all that time.
 
-The gateway counts each run for the drive, and the console's Access page
-shows the count. How each plan treats the count is the cloud's
+The gateway counts each run for the drive, and the console's Access pages
+show the count. How each plan treats the count is the cloud's
 commercial matter: you chose it on 2026-12-14, and it is kept in the
 cloud's private pricing pages, not here. The first slice reads the real
 count from Cloudflare's analytics.
@@ -256,8 +262,8 @@ change that rule.
 A host with no Boomdrive Cloud starts each vendor's MCP server itself,
 reads its key through SecretSpec, and gives each server only to the phases
 it names (`an-mcp-server-reaches-only-the-labels-it-names`). It has no
-window, so on such a host only the operation phase's user holds a
-production key.
+temporary access, so on such a host only the operation phase's user
+holds a production key.
 
 ### The first slice
 
@@ -269,17 +275,18 @@ You chose WorkOS in Boomdrive Cloud's staging, with a card:
    reads.
 4. An operation agent changes a setting in an environment whose rules
    need a card. Its run pauses.
-5. Your card shows the task, the call and the environment. Your yes opens
-   a window, and the run goes on.
-6. The gateway's record shows each call, with the agent, the phase, the
+5. Your card shows the task, the call and the environment. Your yes grants
+   temporary access, and the run goes on.
+6. The audit log shows each call, with the agent, the phase, the
    environment and the card.
 
-## 4. The window for one task
+## 4. Temporary access for one task
 
 An act in an environment passes that environment's rules, in the same
 three words as every promotion: `require`, `policy` and `approvers`
 (`every-tools-policy-spells-a-gate-with-require-policy-and-approvers`).
-`policy = "auto"` acts at once; `policy = "manual"` waits for a window.
+`policy = "auto"` acts at once; `policy = "manual"` waits for temporary
+access that an approver grants.
 
 ```mermaid
 sequenceDiagram
@@ -289,20 +296,20 @@ sequenceDiagram
   participant Y as you
   D->>O: check the new sign-up flow in WorkOS production
   O->>G: codemode run: workos.production.update_…
-  G-->>O: paused: production needs a window
+  G-->>O: paused: production needs temporary access
   G->>Y: card: the task, the call, up to 1 hour
   Y->>G: yes, signed with your passkey
   G-->>O: the run goes on
   O->>G: more acts of the same task, recorded against the card
-  Note over G: the window closes at its end or when the task ends
+  Note over G: the access ends at its time or when the task ends
   O->>D: the answer
 ```
 
 Your yes is signed with your passkey, as every approval is
-(`every-approval-is-signed-with-its-approvers-passkey`). The window holds
-one agent, one environment and one task, for a time the card names, up
-to one hour. The same yes gives AWS's acting role for that environment
-for the window.
+(`every-approval-is-signed-with-its-approvers-passkey`). Temporary access
+holds one agent, one environment and one task, for a time the card
+names, up to one hour. The same yes gives the vendor's acting role, such
+as AWS's, for that environment for the same time.
 
 The environments are timber's: each one already names its channel, its
 adapter and the keys its apply uses. An environment's rules for agents'
@@ -316,7 +323,7 @@ policy = "auto"
 [environments.control-plane.production.agents]
 policy    = "manual"
 approvers = ["chuck"]
-window    = "1h"
+access    = "1h"
 ```
 
 ## 5. Agents apart from your sign-ins
@@ -341,11 +348,17 @@ default for a host nobody sits at.
 | Agents run as | you, as Claude Code does today | two users of their own; a setting | two users, or a container for each |
 | Vendor sign-ins | each vendor's server on the host, as today | the gateway | the gateway |
 | GitHub | your sign-in | the cloud's token, read | the cloud's token, read |
-| A production act | no window | your card | your card |
+| A production act | no temporary access | your card | your card |
 
 ## 6. Who keeps the list
 
-The list of what each phase gets is the drive's. Boomdrive Cloud keeps it
+The list of what each phase gets is the drive's. It is short however
+many vendors a drive connects: each phase has one default for every
+connection (inception and construction read; operation acts), and a
+connection lists only where it differs, such as Stripe live, which
+operation only reads.
+
+The list is the drive's. Boomdrive Cloud keeps it
 and sends it to each host with the drive's other work settings, which a
 host can pin
 (`leave-a-managed-hosts-machine-to-its-manager-and-send-it-policy-controls-and-what-the-cloud-issues`).
@@ -353,10 +366,13 @@ A host with no cloud writes the same list in its install. Each repository
 says which MCP servers and keys exist for its work (its devenv and its
 `secretspec.toml`); the drive says which phases get them.
 
-The console's Access page in the mockup beside this page shows the list,
-the sign-ins, the environments' rules, the open windows and the record
-of acts. A change that widens a phase is a decision on the rail, signed
-with your passkey.
+The console's Access pages in the mockup beside this page show it in
+five parts: Connections, a searchable list of the drive's vendors;
+Phases, each phase's default and its exceptions; Environments, each
+one's rule for agents' acts; Requests, temporary access that waits on you
+or is granted; and the Audit log. Who each machine's agents run as is a
+column of the console's Machines page. A change that gives a phase more
+is a decision on the rail, signed with your passkey.
 
 ```toml
 # the same list on a host with no cloud: flume's managed settings (sketch)
@@ -399,13 +415,13 @@ settles the design.
 |---|---|---|---|
 | How agents are kept from your sign-ins | C, a user of the agents' own, with the note "I think we need to think this through a little more holistically" | you, 2026-12-14 | The question became the whole design of access, sections 2 to 6. |
 | Which agents get which access | "By label" | you, 2026-12-14 | Each MCP server, sign-in and key names the phases that get it; a kind never grants itself any. |
-| Who keeps the list | "I would need to see a more high-fidelity mockup at the end to really be able to grok it" | open | The mockup shows the drive's list in the console; section 6 is my proposal. |
+| Who keeps the list | "I would need to see a more high-fidelity mockup at the end to really be able to grok it"; on the mockup, "I think this is good and it's the right idea", with four notes: hundreds of vendors, a word a user would expect for temporary access, a table that grows with each vendor, and too much on one page | open | The mockup now has five Access pages, a default for each phase with exceptions, and an audit log; section 6 is my proposal. |
 | What the other phases may do in vendors | "Read; ask ops to act" | you, 2026-12-14 | Inception and construction read; operation acts. |
-| What a production card approves | "A window for one task" | you, 2026-12-14 | One agent, one environment, one task, up to an hour, each act recorded against the card. |
+| What a production card approves | "A window for one task" | you, 2026-12-14 | Temporary access for one agent, one environment and one task, up to an hour, each act recorded against the card. |
 | The gateway | "I like this design conceptually"; "if we could do a small spike on this, that would go a long way" | you, 2026-12-14 | A gateway in Boomdrive Cloud on Code Mode, proven by a small slice before its claims are proposed. |
 | The first slice | "WorkOS, staging + a card" | you, 2026-12-14 | Section 3's six steps. |
 | How each plan treats the gateway's runs | kept in the cloud's private pricing pages | you, 2026-12-14 | The gateway counts each `codemode` run for the drive and shows it on the Access page; a `call` is not a run. |
-| GitHub and AWS | "Yes, same rule" | you, 2026-12-14 | Every phase reads; operation acts; production only inside a window. |
+| GitHub and AWS | "Yes, same rule" | you, 2026-12-14 | Every phase reads; operation acts; production only with temporary access. |
 | Keys a tool needs on the host | "Yes, for those" | you, 2026-12-14 | SecretSpec reads a meeting or message reader's token and an MCP server's key on a host with no cloud; MCP sign-ins go to the gateway. A deploy's key stays the file that timber's host settings name: you declined SecretSpec for timber on 2026-12-09, and the question of 2026-12-14 listed deploy keys without saying so. |
 | Which system users agents run as | "I could go with your recommendation of two but I want to reserve the right to change my mind" | you, for now | Two users: operation, and the rest. |
 | A person's own Mac with no cloud | "I worry about the multi-user problem being too complex for a user just trying to kick the tires" | open | Section 5's proposal: agents run as the person until the person turns the users on. |
@@ -418,11 +434,11 @@ The design agent proposes these in Boom once you have read them here.
 
 | Claim | Kind | Binds | What it says | Its relation |
 |---|---|---|---|---|
-| `access-is-granted-by-phase` | invariant | whole system | Each MCP server, sign-in and key that a drive's agents reach names the phases whose agents may have it; a kind may say what it needs and never grants itself any. | widens `an-mcp-server-reaches-only-the-labels-it-names` from servers to sign-ins and keys |
+| `access-is-granted-by-phase` | invariant | whole system | Each phase has one default for every connection, and a connection, sign-in or key names only where it differs; a kind may say what it needs and never grants itself any. | widens `an-mcp-server-reaches-only-the-labels-it-names` from servers to sign-ins and keys |
 | `only-the-operation-phase-acts` | decision | whole system | Inception and construction agents read each vendor, GitHub and AWS; only operation agents act, and another phase that needs an act asks the operation phase. | amends `operations-sessions-act-in-the-vendors-with-keys-of-their-own` and `a-cloud-session-reads-its-vendors-through-their-mcp-servers` |
-| `an-agents-act-passes-its-environments-rules` | decision | timber, boomdrive-cloud | An agent's act in an environment passes that environment's `require`, `policy` and `approvers`: `auto` acts at once, `manual` waits for a window. | applies `every-tools-policy-spells-a-gate-with-require-policy-and-approvers` to agents' acts |
-| `a-yes-opens-a-window-for-one-task` | decision | boomdrive-cloud | An approver's yes, signed with their passkey, opens one environment's acts to one operation agent for one task, for the time the card names and at most an hour; each act in it is recorded against the card. | rests on `every-approval-is-signed-with-its-approvers-passkey` |
-| `github-and-aws-follow-the-phase-rule` | decision | boomdrive-cloud, sluice | The cloud's GitHub token reads for every phase and sluice alone merges; AWS trusts the cloud's agent identity and gives a role for each phase and environment; an acting role in a manual environment comes only inside a window. | amends `a-repositorys-forge-tokens-come-from-the-control-plane-of-its-account` for agents |
+| `an-agents-act-passes-its-environments-rules` | decision | timber, boomdrive-cloud | An agent's act in an environment passes that environment's `require`, `policy` and `approvers`: `auto` acts at once, `manual` waits for temporary access. | applies `every-tools-policy-spells-a-gate-with-require-policy-and-approvers` to agents' acts |
+| `a-yes-grants-temporary-access-for-one-task` | decision | boomdrive-cloud | An approver's yes, signed with their passkey, grants one operation agent the acts of one environment for one task, for the time the card names and at most an hour; each act in it is recorded against the card. | rests on `every-approval-is-signed-with-its-approvers-passkey` |
+| `github-and-aws-follow-the-phase-rule` | decision | boomdrive-cloud, sluice | The cloud's GitHub token reads for every phase and sluice alone merges; AWS trusts the cloud's agent identity and gives a role for each phase and environment; an acting role in a manual environment comes only with temporary access. | amends `a-repositorys-forge-tokens-come-from-the-control-plane-of-its-account` for agents |
 | `secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server` | decision | boomdrive, flume, weir | SecretSpec reads the token of a tool that reads meetings or messages, and each MCP server's key on a host with no cloud, by name, when the program that names it runs; each host names where SecretSpec reads, the drive's 1Password vault through a service account by default. | leaves a deploy's key to `a-targets-credential-is-a-file-the-host-names` |
 | `agents-run-as-two-users-of-their-own` | decision | boomdrive, flume | On a host the cloud serves, agents run as two system users apart from the person's: one for operation, one for the other phases. | supersedes `every-agent-on-a-host-runs-as-its-persons-user` there |
 
@@ -431,7 +447,7 @@ The design agent proposes these in Boom once you have read them here.
 | Claim | Kind | Binds | What it says |
 |---|---|---|---|
 | `vendor-sign-ins-live-in-the-drives-gateway` | decision | boomdrive-cloud | Each drive's vendor sign-ins live in its gateway, made once by a person in the browser; an agent reaches a vendor only through the gateway, by its own identity. |
-| `the-gateway-runs-agents-code-in-code-mode` | decision | boomdrive-cloud | The gateway serves `call`, for one connector method, and `codemode`, for code that combines calls; an agent's code runs with no network and no keys and reaches only its phase's connectors; a manual environment's act pauses the run until a window opens; the gateway counts each run for the drive. |
+| `the-gateway-runs-agents-code-in-code-mode` | decision | boomdrive-cloud | The gateway serves `call`, for one connector method, and `codemode`, for code that combines calls; an agent's code runs with no network and no keys and reaches only its phase's connectors; a manual environment's act pauses the run until an approver grants temporary access; the gateway counts each run for the drive. |
 | `an-agents-identity-names-its-drive-phase-and-place` | invariant | boomdrive-cloud, flume | The cloud issues each agent a short-lived identity naming its drive, phase and place, which the host gives only to an agent that runs as that phase's user. |
 
 **Waiting on your answer**
