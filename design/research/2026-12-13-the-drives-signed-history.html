@@ -84,6 +84,12 @@ code { font:13px "JetBrains Mono",Menlo,monospace; }
 .v { fill:none; stroke:var(--ok); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; }
 .lock { fill:var(--fg); }
 .lock-sh { fill:none; stroke:var(--fg); stroke-width:3; }
+.mkt { font:700 13px Inter,-apple-system,sans-serif; fill:var(--bg); text-anchor:middle; }
+ol.found { margin:14px 0 0; padding-left:28px; color:var(--fg2); font-size:15px; }
+ol.found li { margin:6px 0; padding-left:4px; }
+ol.found li.rec::marker { color:var(--rec); font-weight:700; }
+ol.found li.you::marker { color:var(--warn); font-weight:700; }
+ol.found b { color:var(--fg); }
 </style>
 </head>
 <body>
@@ -383,6 +389,53 @@ code { font:13px "JetBrains Mono",Menlo,monospace; }
   <text class="s" x="825" y="362" text-anchor="middle">checks each, offline</text>
 </svg>
 </figure>
+</section>
+
+<!-- ============ Outside review ============ -->
+<section>
+<h2>Where an outside review found weak points</h2>
+<p class="ask">A reviewer read only this page, with no rule or record behind it, on 2026-12-13. <span class="tag rec">blue</span>a fix within this talk's design. <span class="tag you">amber</span>changes a design you accepted, so it is your call.</p>
+<figure>
+<svg viewBox="0 0 960 360" role="img" aria-label="The chain from your yes to Rekor, with the host copy, the archive and the account records, marked where the review found weak points">
+  <rect class="box" x="10" y="60" width="130" height="70" rx="8"/><text class="t" x="75" y="100" text-anchor="middle">your yes</text>
+  <rect class="box" x="172" y="60" width="130" height="70" rx="8"/><text class="t" x="237" y="100" text-anchor="middle">log</text>
+  <rect class="box" x="334" y="60" width="130" height="70" rx="8"/><text class="t" x="399" y="100" text-anchor="middle">tree</text>
+  <rect class="box todo" x="496" y="60" width="130" height="70" rx="8"/><text class="t" x="561" y="100" text-anchor="middle">ledger</text>
+  <rect class="box todo" x="658" y="60" width="130" height="70" rx="8"/><text class="t" x="723" y="100" text-anchor="middle">log of ledgers</text>
+  <rect class="box todo" x="820" y="60" width="130" height="70" rx="8"/><text class="t" x="885" y="100" text-anchor="middle">Rekor</text>
+  <path class="ar" d="M142,95 H168"/><path class="ar" d="M304,95 H330"/><path class="ar" d="M466,95 H492"/><path class="ar" d="M628,95 H654"/><path class="ar" d="M790,95 H816"/>
+
+  <rect class="box" x="172" y="240" width="130" height="70" rx="8"/><text class="t" x="237" y="272" text-anchor="middle">host copy</text><text class="s" x="237" y="292" text-anchor="middle">each host</text>
+  <rect class="box" x="334" y="240" width="130" height="70" rx="8"/><text class="t" x="399" y="272" text-anchor="middle">archive</text><text class="s" x="399" y="292" text-anchor="middle">R2</text>
+  <rect class="box" x="496" y="240" width="130" height="70" rx="8"/><text class="t" x="561" y="272" text-anchor="middle">account</text><text class="s" x="561" y="292" text-anchor="middle">records</text>
+  <path class="ar dot" d="M237,132 V236"/><path class="ar" d="M399,132 V236"/>
+
+  <g class="mk">
+    <circle cx="140" cy="60" r="14" style="fill:var(--warn)"/><text class="mkt" x="140" y="65">1</text>
+    <circle cx="481" cy="60" r="14" style="fill:var(--rec)"/><text class="mkt" x="481" y="65">2</text>
+    <circle cx="626" cy="60" r="14" style="fill:var(--rec)"/><text class="mkt" x="626" y="65">3</text>
+    <circle cx="626" cy="240" r="14" style="fill:var(--warn)"/><text class="mkt" x="626" y="245">4</text>
+    <circle cx="788" cy="60" r="14" style="fill:var(--warn)"/><text class="mkt" x="788" y="65">5</text>
+    <circle cx="940" cy="60" r="14" style="fill:var(--rec)"/><text class="mkt" x="940" y="65">6</text>
+    <circle cx="464" cy="240" r="14" style="fill:var(--warn)"/><text class="mkt" x="464" y="245">7</text>
+    <circle cx="464" cy="310" r="14" style="fill:var(--rec)"/><text class="mkt" x="464" y="315">8</text>
+    <circle cx="302" cy="240" r="14" style="fill:var(--rec)"/><text class="mkt" x="302" y="245">9</text>
+    <circle cx="302" cy="310" r="14" style="fill:var(--warn)"/><text class="mkt" x="302" y="315">10</text>
+  </g>
+</svg>
+</figure>
+<ol class="found">
+  <li class="you"><b>The page shows one batch, your key signs another.</b> A passkey signs what the page hands it. Fix: show the batch's fingerprint on a second device.</li>
+  <li class="rec"><b>Merges with no yes never reach the ledger.</b> A history writes its top only after a signed act. Fix: each hour, every history's top goes in.</li>
+  <li class="rec"><b>A ledger snapshot makes hosts trust its key table.</b> Fix: every key change stays whole on every host; only old signed tops are cut.</li>
+  <li class="you"><b>Who is an owner has no log.</b> The cloud could make someone an owner unseen. Fix: roles, host attaches and a drive's start and end become ledger entries.</li>
+  <li class="you"><b>Two hosts can be shown two ledgers.</b> Rekor stamps whatever the cloud posts. Fix: each host keeps the last top it saw and refuses one that does not extend it; an export carries every answer from the start; outside witnesses co-sign each top.</li>
+  <li class="rec"><b>Rekor's new logs give no time.</b> Fix: keep a time stamp from a time-stamp service with each answer.</li>
+  <li class="you"><b>The lock can be lifted.</b> Whoever may change the bucket's settings removes the rule. Fix: only a person holds that right, or the proofs are copied to a store whose lock nobody can lift.</li>
+  <li class="rec"><b>Short words are guessed back from fingerprints.</b> A fingerprint of "yes" or an email is guessed. Fix: a random salt in each entry, deleted with its words.</li>
+  <li class="rec"><b>Entries a host has not sent sit in the clearable folder.</b> Fix: they count as an only copy and go in the kept folder; a restore from backup proves it is behind the ledger and says what it lost.</li>
+  <li class="you"><b>An offline host takes a revoked key.</b> A yes counts on the host at once. Fix: a gate that moves a release waits until the yes counts for good.</li>
+</ol>
 </section>
 
 <section>

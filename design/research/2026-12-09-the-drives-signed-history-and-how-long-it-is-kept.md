@@ -347,6 +347,33 @@ its entries there are fingerprints of nothing anyone holds.
 export is meant to be checked with no call to any service, and that
 must hold after Sigstore moves on.
 
+## The outside review, 2026-12-13
+
+At the person's ask, a reviewer read this page alone, with no rule,
+record or repository behind it, and checked the outside facts it rests
+on. Its findings, and whose each change is:
+
+| Found | Change | Whose |
+|---|---|---|
+| A passkey signs what the page hands it, so a page can show one batch and collect a yes on another | show the batch's fingerprint on a second device | the person's: it changes how a yes is given |
+| A history writes its top into the ledger only after a signed act, so merges with no yes never reach the ledger or the public log | each hour, every history's current top goes into the ledger | the design's |
+| A ledger started from a snapshot takes its key table on trust, since the tree proves entries and not tables | every key change stays whole on every host; only old signed tops are cut | the design's |
+| The account's records are plain tables with no log, so the cloud can make someone an owner unseen | role grants, host attaches and a drive's start and end become ledger entries | the person's: it changes the accepted plain tables |
+| Rekor stamps whatever the cloud posts, so the cloud can show two hosts two ledgers and both check | each host keeps the last top it saw and refuses one that does not extend it; an export carries every answer from the account's start; outside witnesses co-sign each top | the person's: it changes the accepted public log |
+| Rekor's newer logs give no time | keep a time stamp from a time-stamp service with each answer | the design's |
+| Whoever may change the bucket's settings removes a lock rule, so the lock does not hold against the cloud's own keys | only a person holds the right to change the lock, or the proofs are copied to a store whose lock nobody can lift, such as S3 Object Lock in compliance mode | the person's: a second vendor, or who holds the right |
+| A fingerprint of short words, such as "yes" or an email, can be guessed back after the words are deleted | a random salt in each entry, deleted with its words | the design's |
+| Entries an attached host has not sent are an only copy in the clearable folder, and a restore from backup behind the ledger has no defined end | unsent entries count as an only copy; a restored history proves it is behind the ledger's top and records what it lost | the design's |
+| An offline host counts a yes from a key revoked elsewhere, and a gate can move a release on it | a gate that moves a release waits until the yes counts for good | the person's: it changes when an accepted yes counts |
+| Questions 3 and 4 disagree: one refuses to keep a closed account's fingerprints for good, the other keeps them | one rule: a salted fingerprint that names no account is no account's data, and may be kept for good | the person's: it reads the accepted rule on a closed account |
+| 10,000 entries do not fall on the tree's own boundaries | cut the archive at 8,192, or in the standard tile layout of transparency logs, whose full pieces never change | the design's |
+
+The reviewer kept as sound: the only copy in the kept folder, keeping
+Rekor's whole answer, the words and the proof as two files, never
+locking words, one ledger for each account, one log of ledgers over
+every account, every change to each key kept, and the log as the one
+source with tables and the registry as copies.
+
 ## Recommendations together
 
 | Question | Recommendation | Whose choice |
