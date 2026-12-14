@@ -3,7 +3,8 @@
 A research talk, 2026-12-13, held with the person by the design agent's
 researcher. The settings pages and cards it designs are drawn on
 [sharing a drive](2026-12-13-sharing-a-drive.html): open it in a
-browser.
+browser. Each screen is also cut as an image under
+`2026-12-13-sharing-a-drive-mockups/`.
 
 ## What this designs
 
@@ -38,6 +39,9 @@ Read in Boom and on GitHub's main of sluice, timber, the planning tool
 | The planning tool's settings give your id, your key and its passphrase program | decided, accepted; the key is built | Boom: `rollway-keeps-the-members-key-in-its-own-settings`; Rollway `crates/rollway/src/settings.rs` |
 | Every agent on a host runs as the host's person | decided, accepted | Boom: `every-agent-on-a-host-runs-as-its-persons-user` |
 | WorkOS keeps groups for each account: made by API or on its dashboard, with events when a member joins or leaves one, and a role on a drive can be given to a group | offered by WorkOS | WorkOS docs: "Groups" (AuthKit), "Assignments" and "Access checks" (FGA), "Events" |
+| Each grant and removal of a role is an entry of the account's ledger that an owner's key signs, and the Account keeps no grant | decided by the person, 2026-12-13 | Boom: `timbers-ledger-is-one-object-for-each-account`, `administrative-records-are-plain-tables-in-their-objects` |
+| The change that makes the ledger hold each grant stopped, because WorkOS's widget cannot sign a role's change | found by the change's place, 2026-12-13 | flume place `change--the-ledger-holds-each-grant-as-a-signed-entry` |
+| A drive's members fill the people list that weir and millpond read, with each person's `teams` | decided | weir's statement, C.2 (`design/weir/requirements.md`) |
 | No account has teams | built: none | boomdrive-cloud main |
 
 ## 1. Three questions, three places
@@ -149,34 +153,46 @@ Read on 2026-12-13:
   "Access checks", "Identity provider role assignment", "Events",
   "Organization membership".
 
-## 3. Teams are WorkOS groups of the account
+## 3. Roles and teams live in the account's ledger
 
-WorkOS already keeps groups for each account, with an API, a tab on its
-dashboard, and an event each time someone joins or leaves one. So a
-team is a WorkOS group, and the cloud builds no team list of its own.
-The same holds for every people feature WorkOS offers: the cloud takes
-it from WorkOS and builds only the page around it.
+Two rules disagreed on where a role lives. On 2026-12-10 owners changed
+roles in WorkOS's People widget, and WorkOS answered each check. On
+2026-12-13 each grant of a role became an entry of the account's
+signed ledger. WorkOS's widget cannot take a passkey's signature, so a
+role changed there would be a grant that no one signed. A team gives
+access to drives and decides approvals, so it is a grant in the same
+way. The person chose the ledger for both.
 
 ```mermaid
 flowchart LR
-  S["Account settings<br/>Teams"] -->|group API| W[("WorkOS<br/>groups")]
-  W -->|events| A["Account"]
-  A --> D["Drive access"]
-  A --> G["Gate: @release"]
+  S["Cloud's People<br/>and Teams pages"] -->|owner's key| L[("Ledger")]
+  L --> C["Every check<br/>cloud and hosts"]
+  L -->|copy| W[("WorkOS")]
+  W --> I["Sign-in<br/>invitations"]
+  style L fill:#e8f5e9,stroke:#2e7d32
   style W fill:#e3f2fd,stroke:#1565c0
 ```
 
-- A team belongs to the account, and holds across all its drives.
-- The account's owners make teams and change who is on them, in the
-  account's settings. Only owners manage people today, so only owners
-  manage teams.
-- A drive's access can go to a team, as WorkOS gives a group a role on
-  one drive. Joining the team gives the drive; leaving takes it away.
-- A change in WorkOS counts at once, for access and for approvals
-  alike. The person who approves still signs with their own key.
+| | The ledger decides (chosen) | WorkOS decides | WorkOS, then an owner signs |
+|---|---|---|---|
+| Where an owner changes a role or a team | the cloud's People and Teams pages, with one touch of their key | WorkOS's widget | WorkOS's widget, then a card to sign |
+| What every check reads | the ledger, on the cloud and on each host | WorkOS | the ledger |
+| What WorkOS keeps | a copy the cloud writes, for sign-in and invitations | the truth | a second list that can disagree |
+| A change made in WorkOS alone | counts for nothing; the cloud puts WorkOS back and sends the owners one card | counts | counts once signed |
+| What it costs | the cloud's own role and team controls | unsigned grants: whoever controls WorkOS, or the cloud's key to it, can make anyone an owner or an approver | a card for every change |
 
-A file names the job, `@release`, and the account says who does it.
-When Sam takes over from Amy, an owner changes the team once, and every
+- An invitation still comes through WorkOS, and a new person's first
+  role is the one their invitation holds, written at their first
+  sign-in as their first key is.
+- After that, only an owner's signed entry changes a role, a team or a
+  drive's access. It counts at once, since the owner signs it as they
+  make it.
+- The cloud takes sign-in, invitations and profiles from WorkOS and
+  builds none of them again. Who may act is the ledger's.
+
+A team belongs to the account and holds across all its drives. A file
+names the job, `@release`, and the account says who does it. When Sam
+takes over from Amy, an owner changes the team once, and every
 repository that names `@release` follows. A team of one is still a
 team, so a file never names a person.
 
@@ -194,6 +210,8 @@ bound_to  = "beta"
 approvers = ["@release"]
 ```
 
+- A drive's access can go to a person, a role or a team. Joining a team
+  gives its drives; leaving takes them away.
 - An approval counts only from someone on the team who can see the
   drive, at the moment they sign. Leaving the team later does not undo
   it.
@@ -201,6 +219,8 @@ approvers = ["@release"]
   no one in it, stops the merge and says which team.
 - A file with no `approvers` lets anyone with access who may approve
   say yes, as it does now.
+- The teams of a person are the `teams` that the drive's people list
+  gives weir and millpond.
 
 ## 4. What owning means
 
@@ -213,7 +233,7 @@ answer, so work never stops while its owner is away.
 | Is told when it fails or waits | yes | no | no |
 | Can answer its cards | yes | yes | yes |
 | Can approve a merge or a move to stable | only if on the team | yes | only if the file names no team |
-| Can hand it to someone else | yes | no | yes |
+| Can hand it to someone else | yes | no | if their role allows assigning |
 
 Ownership moves down from the intent:
 
@@ -232,7 +252,7 @@ flowchart TD
   owner. The proposal can name someone else, and whoever answers it can
   change that.
 - A unit takes its bolt's owner.
-- Anyone with access hands any piece to a new owner.
+- Anyone whose role allows assigning hands any piece to a new owner.
 
 For your first case, the drive says who gets new bolts, repository by
 repository. It names people, so it lives with the drive's settings,
@@ -329,9 +349,9 @@ flowchart LR
 | What happens | What changes | What does not |
 |---|---|---|
 | Someone joins | an owner adds them to the account and to their teams | no file, no record |
-| Someone changes job | an owner moves them between teams; their drives follow their teams; they hand off their work or keep it | no file |
-| Someone leaves | an owner removes them; WorkOS drops them from every team; their keys are revoked; their open work loses its owner, and one card lists it for the account's owners | no file; their approvals already counted stand |
-| Work moves to someone else | its owner, or anyone with access, names a new owner | the work's history keeps who owned it when |
+| Someone changes job | an owner moves them between teams, signing each change; their drives follow their teams; they hand off their work or keep it | no file |
+| Someone leaves | an owner's signed removal ends their roles and teams; their keys are revoked; their open work loses its owner, and one card lists it for the account's owners | no file; their approvals already counted stand |
+| Work moves to someone else | its owner, or anyone whose role allows assigning, names a new owner | the work's history keeps who owned it when |
 
 ## 9. An agent works for a person
 
@@ -345,9 +365,10 @@ sign-ins is the talk on agents' tools and credentials.
 ## What this leans on
 
 - **The talk on the drive's signed history** keeps people's and
-  computers' keys. This design needs of it only that every host holds
-  the account's ledger, which it already decides, so a tool can read
-  who signed from the key.
+  computers' keys and the account's ledger. This design needs of it
+  that every host holds the ledger, so a tool reads who signed from the
+  key, and that the ledger holds each change of a team and each grant
+  of a drive's access, signed by an owner.
 - **The talk on agents' tools and credentials** gives an agent its own
   identity. This design needs only that an agent's work is reported to
   the work's owner.
@@ -360,9 +381,11 @@ Asked of the person on 2026-12-13, in the talk.
 
 | Decision | Who decided | The person's words |
 |---|---|---|
-| A file names a team, which is a WorkOS group of the account, as `@release`; owners manage teams in the account's settings, across all its drives | the person | "We would need to be able to manage this from the account settings. I guess the question is whether it's account-level, so it applies across drives, although I do think we might need some clarity in the rules around drives." |
-| The cloud takes each people feature that WorkOS offers from WorkOS | the person | "Make sure we have an invariant, or something that ensures we don't reinvent the wheel when building teams, if we can leverage functionality that already exists in WorkOS." |
-| A change of a team in WorkOS counts at once, for approvals as for access | the person | chose the recommendation |
+| A file names a team of the account as `@release`; owners manage teams in the account's settings, across all its drives | the person | "We would need to be able to manage this from the account settings. I guess the question is whether it's account-level, so it applies across drives, although I do think we might need some clarity in the rules around drives." |
+| The cloud takes each people feature that WorkOS offers from WorkOS, except who may act, which is the ledger's | the person | "Make sure we have an invariant, or something that ensures we don't reinvent the wheel when building teams, if we can leverage functionality that already exists in WorkOS." |
+| Where a role lives: the ledger decides each role, team and drive's access, each change an owner's signed entry; every check reads it; WorkOS keeps a copy the cloud writes | the person | chose it on the design agent's question of 2026-12-13, between the ledger, WorkOS, and WorkOS with an owner's signature after |
+| Teams follow the same answer as roles | the person | chose the recommendation |
+| An owner's change of a team counts at once | the person | chose "at once" before the ledger question; it holds, since the owner signs as they make the change |
 | A drive's access can go to a team | the person | "I think, yes, I'm going with your recommendation. This seems consistent with my original idea to try to match drives to GitHub and to how GitHub manages its settings. In there you can assign teams or individuals. I think we're headed in the right direction. It would be nice to see a mockup of this though" |
 | Your settings name only your key; the tool reads who you are from it | the person | chose the recommendation |
 | An intent's owner is its maker; a bolt takes the drive's pick for its repository, else the intent's owner; a unit takes its bolt's owner | the person | chose the recommendation |
@@ -373,6 +396,7 @@ Asked of the person on 2026-12-13, in the talk.
 | An approval counts only from someone on the team who can see the drive when they sign; a team that names no one, or that the account does not have, stops the gate | the researcher, from the rule that access comes first and from GitLab's empty-entry case | Not taken: an empty team that passes. |
 | A send-back of one part keeps the yes of each part the planner leaves as it was | the researcher | Not taken: every part asked again. |
 | The team that accepts a repository's design is named in Boom's settings for the repository, which an owner signs | the researcher | Not taken: a file in the repository, which Boom does not read when a person accepts on the cloud's page. |
+| A role or a group changed in WorkOS alone counts for nothing: the cloud writes WorkOS back from the ledger and sends the owners one card | the researcher | Not taken: leaving WorkOS and the ledger apart. |
 
 <!-- vale Blueprints.Hedges = YES -->
 

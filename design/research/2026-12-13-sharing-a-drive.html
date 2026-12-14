@@ -229,7 +229,7 @@ pre.cfg .hl { background:var(--accent-soft); color:var(--ap-fg); }
   <h2>Three questions, three places</h2>
   <p class="sub">Each question has one answer, kept in one place.</p>
   <div class="three">
-    <div class="q a"><div class="ask">Who can see it?</div><div class="ans">Access</div><div class="where">The account: people, roles and teams, given access to each drive.</div></div>
+    <div class="q a"><div class="ask">Who can see it?</div><div class="ans">Access</div><div class="where">The account's signed ledger: people, roles and teams, given access to each drive.</div></div>
     <div class="q o"><div class="ask">Who is asked and told?</div><div class="ans">The owner</div><div class="where">The work: one person, or nobody. Anyone with access can still answer.</div></div>
     <div class="q t"><div class="ask">Who must say yes?</div><div class="ans">A team</div><div class="where">The repository names it: <code>approvers = ["@release"]</code>.</div></div>
   </div>
@@ -257,7 +257,31 @@ pre.cfg .hl { background:var(--accent-soft); color:var(--ap-fg); }
 
 <section class="s" id="teams">
   <h2>Teams, in the account's settings</h2>
-  <p class="sub">A team is a WorkOS group of the account. Owners manage teams here, and the page calls WorkOS: the cloud keeps no team list of its own.</p>
+  <p class="sub">Roles and teams live in the account's signed ledger. An owner changes them on the cloud's own pages, signing each change with one touch of their key, and the cloud copies each into WorkOS. WorkOS still signs people in and sends invitations.</p>
+
+  <div class="frame" role="img" aria-label="Mockup: the account's People page">
+    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>madswan</b>/settings/people</span></div>
+    <div class="bd-top"><span class="mk"></span><span class="name">Boomdrive</span><span class="acct">madswan</span><span class="grow"></span><span class="me">CS</span></div>
+    <div class="shell">
+      <nav class="side" aria-label="Account settings"><span class="k eyebrow">Account</span><a>General</a><a class="on">People <span class="pp">changed</span></a><a>Teams</a><a>Drives</a><a>Keys</a><a>Plan</a></nav>
+      <div class="main">
+        <h3>People</h3>
+        <p class="hsub">Invite people through WorkOS. A role changes only when an owner signs it with their key; the ledger keeps who changed it.</p>
+        <div class="row-h"><span class="search">Find a person</span><span class="grow"></span><span class="bd-btn">Invite <span class="from">WorkOS</span></span></div>
+        <div class="panel">
+          <table class="t">
+            <thead><tr><th>Person</th><th>Role</th><th>Teams</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><div class="person"><span class="av">CS</span><div><b>You</b><small>owner since 2026-10-31</small></div></div></td><td><span class="sel">Owner</span></td><td><span class="chip">@design</span></td><td></td></tr>
+              <tr><td><div class="person"><span class="av">AM</span><div><b>Amy</b><small>joined 2026-12-11</small></div></div></td><td><span class="sel">Member</span></td><td><span class="chip">@release</span></td><td style="text-align:right"><span class="bd-btn sm ghost">Remove</span></td></tr>
+              <tr class="hatch"><td><div class="person"><span class="av">SR</span><div><b>Sam</b><small>Member → Operator · waits for your key</small></div></div></td><td><span class="sel">Operator</span></td><td><span class="chip">@release</span><span class="chip">@cloud</span></td><td style="text-align:right"><span class="bd-btn sm yes">Sign · touch key</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note"><b>Changed in WorkOS alone?</b> A role or a group changed on WorkOS's dashboard counts for nothing. The cloud puts WorkOS back from the ledger and sends the owners one card that names the change.</p>
+      </div>
+    </div>
+  </div>
 
   <div class="frame" role="img" aria-label="Mockup: the account's Teams settings">
     <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>madswan</b>/settings/teams</span></div>
@@ -291,7 +315,7 @@ pre.cfg .hl { background:var(--accent-soft); color:var(--ap-fg); }
       <div class="main">
         <div class="eyebrow">Teams /</div>
         <h3>@release</h3>
-        <p class="hsub">Says yes to merges and to stable. Only the account's owners change who is on it, and a change counts at once.</p>
+        <p class="hsub">Says yes to merges and to stable. Only the account's owners change who is on it. Each change is signed with your key and counts at once.</p>
         <div class="panel">
           <div class="ph"><h4>People</h4><span class="n">2</span><span class="grow"></span><span class="bd-btn sm">Add someone</span></div>
           <table class="t"><tbody>
@@ -329,7 +353,7 @@ pre.cfg .hl { background:var(--accent-soft); color:var(--ap-fg); }
       <nav class="side" aria-label="Drive settings"><span class="k eyebrow">Drive</span><a>General</a><a class="on">Access <span class="pp">new</span></a><a>New bolts</a><a>Repositories</a><a>Machines</a></nav>
       <div class="main">
         <h3>Access</h3>
-        <p class="hsub">Who can see this drive and what they may do in it. The account's owners always can.</p>
+        <p class="hsub">Who can see this drive and what they may do in it. The account's owners always can. Each change is an owner's signed entry in the ledger.</p>
         <div class="row-h"><span class="search">Find a team or a person</span><span class="grow"></span><span class="bd-btn primary">Add a team or a person</span></div>
         <div class="panel">
           <div class="ph"><h4>Teams</h4><span class="n">3</span></div>
@@ -356,7 +380,7 @@ pre.cfg .hl { background:var(--accent-soft); color:var(--ap-fg); }
       <nav class="side" aria-label="Drive settings"><span class="k eyebrow">Drive</span><a>General</a><a>Access</a><a class="on">New bolts <span class="pp">new</span></a><a>Repositories</a><a>Machines</a></nav>
       <div class="main">
         <h3>New bolts go to</h3>
-        <p class="hsub">Who owns a new bolt in each repository. Where no one is named, a bolt goes to whoever owns the intent it came from. Anyone can hand a bolt on.</p>
+        <p class="hsub">Who owns a new bolt in each repository. Where no one is named, a bolt goes to whoever owns the intent it came from. Anyone whose role allows assigning can hand a bolt on.</p>
         <div class="panel">
           <table class="t">
             <thead><tr><th>Repository</th><th>New bolts go to</th></tr></thead>
@@ -383,7 +407,7 @@ pre.cfg .hl { background:var(--accent-soft); color:var(--ap-fg); }
       <tr><td>Told when it fails or waits</td><td>yes</td><td>no</td><td>no</td></tr>
       <tr><td>Can answer its cards</td><td>yes</td><td>yes</td><td>yes</td></tr>
       <tr><td>Can approve a merge or stable</td><td>only if on the team</td><td>yes</td><td>only if the file names no team</td></tr>
-      <tr><td>Can hand it on</td><td>yes</td><td>no</td><td>yes</td></tr>
+      <tr><td>Can hand it on</td><td>yes</td><td>no</td><td>if their role allows assigning</td></tr>
     </tbody>
   </table>
   <div class="flows" style="margin-top:12px">
@@ -391,6 +415,16 @@ pre.cfg .hl { background:var(--accent-soft); color:var(--ap-fg); }
       <h3>Ownership moves down</h3>
       <div class="lane"><span class="node or">Intent: its maker</span><span class="arr">→</span><span class="node or">Design · Proposal</span></div>
       <div class="lane"><span class="arr">→</span><span class="node gr">Bolt: the drive's pick, or the intent's owner</span><span class="arr">→</span><span class="node gr">Units</span></div>
+    </div>
+    <div class="flow">
+      <h3>Who owns it, on the work itself</h3>
+      <div class="dc" role="img" aria-label="Mockup: a bolt's owner and its hand-on control in the drawer" style="margin-bottom:8px">
+        <div class="h"><span class="n">bolt</span><span class="kind" style="color:var(--ap-fg-3)">construction</span></div>
+        <div class="title">teams-settings-page</div>
+        <div class="tail">boomdrive-cloud · 2 of 4 units merged</div>
+        <div class="answers" style="align-items:center"><span class="person"><span class="av">AM</span><div><b>Amy</b><small>owner · from the drive's pick for boomdrive-cloud</small></div></span><span class="grow" style="flex:1"></span><span class="bd-btn sm">Hand on</span></div>
+      </div>
+      <p class="cap">Every intent, bolt and unit shows its owner and where the owner came from. Pending You filters by <b>Mine</b> or <b>All</b>.</p>
     </div>
     <div class="flow">
       <h3>Who accepts design</h3>
@@ -430,7 +464,7 @@ crew: claims accepted by @design</pre>
 
 <section class="s" id="leaves">
   <h2>When someone leaves</h2>
-  <p class="sub">WorkOS drops them from every team, their keys are revoked, and their open work loses its owner. No file changes. Approvals they already gave still count.</p>
+  <p class="sub">An owner's signed removal ends their roles and teams, their keys are revoked, and their open work loses its owner. No file changes. Approvals they already gave still count.</p>
   <div class="rail" role="img" aria-label="Mockup: the one card after someone leaves">
     <div class="dc">
       <div class="h"><span class="n">533</span><span class="kind">Decide</span></div>
@@ -486,9 +520,11 @@ key = { path = "~/.ssh/id_ecdsa_sk",
   <table class="doc-t">
     <thead><tr><th>Decision</th><th>Who</th></tr></thead>
     <tbody>
-      <tr><td>A file names a team, a WorkOS group of the account, as <code>@release</code>; owners manage teams in account settings, across all drives</td><td><span class="who you">you</span></td></tr>
-      <tr><td>The cloud takes each people feature WorkOS offers from WorkOS, and builds none again</td><td><span class="who you">you</span></td></tr>
-      <tr><td>A change of a team in WorkOS counts at once, for approvals as for access</td><td><span class="who you">you</span></td></tr>
+      <tr><td>A file names a team as <code>@release</code>; owners manage teams in account settings, across all drives</td><td><span class="who you">you</span></td></tr>
+      <tr><td>The ledger decides each role, each team and each drive's access, signed by an owner's key; every check reads it; WorkOS keeps a copy the cloud writes</td><td><span class="who you">you</span></td></tr>
+      <tr><td>Teams follow the same answer as roles</td><td><span class="who you">you</span></td></tr>
+      <tr><td>The cloud takes sign-in, invitations and profiles from WorkOS and builds none again; who may act is the ledger's</td><td><span class="who you">you</span></td></tr>
+      <tr><td>An owner's team change counts at once, since they sign it as they make it</td><td><span class="who you">you</span></td></tr>
       <tr><td>A drive's access can go to a team</td><td><span class="who you">you</span></td></tr>
       <tr><td>Your settings name only your key; the tool reads who you are from it</td><td><span class="who you">you</span></td></tr>
       <tr><td>Ownership moves down from the intent; the drive can name who gets new bolts per repository</td><td><span class="who you">you</span></td></tr>
@@ -499,6 +535,7 @@ key = { path = "~/.ssh/id_ecdsa_sk",
       <tr><td>An approval counts only from a team member who can see the drive; an empty or unknown team stops the gate</td><td><span class="who res">researcher</span></td></tr>
       <tr><td>A send-back keeps the yes of each part the planner leaves as it was</td><td><span class="who res">researcher</span></td></tr>
       <tr><td>The design team is named in Boom's settings for the repository, signed by an owner, not in a file</td><td><span class="who res">researcher</span></td></tr>
+      <tr><td>A role or group changed in WorkOS alone counts for nothing; the cloud puts WorkOS back and sends the owners one card</td><td><span class="who res">researcher</span></td></tr>
     </tbody>
   </table>
 </section>
