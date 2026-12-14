@@ -247,6 +247,34 @@ approvers = ["release-managers"]
 A repository pins a policy like any dependency. A new version of the
 policy reaches it as a pin bump through its gate.
 
+### How the library changes, and plugins that ship policies
+
+- A policy is a file in a released package: the recommended library, a
+  team's own package, or a Boomdrive plugin.
+- A released version never changes. A repository takes a new version
+  only by a pin bump through its gate, and the bump says what each tier
+  gains or loses. A bump that requires less waits for an approval, like
+  a lower tier.
+- A repository's file extends one policy. A policy that extends another
+  replaces each gate of a tier that it names, and may add a tier or a
+  layer, never remove one.
+- A Boomdrive plugin is one flake that gives each tool its addition
+  (accepted). Its policies are one more addition, at the plugin's
+  version. A plugin's policy only adds: its own check, as a layer,
+  required at the tiers it names. The chore that turns the plugin on
+  adds its policy.
+- Each policy names its format version, and each tool reads every
+  released format, so an older policy keeps its meaning.
+
+```toml
+# the acme-accessibility plugin's policy (example)
+[layers]
+accessibility = { tag = "check-accessibility", runs = "remote" }
+
+[tier.critical.stable]
+require = ["accessibility"]
+```
+
 ## 6. Who runs which tests, and how often
 
 The load comes from how often a heavy suite runs, not from where it
@@ -421,8 +449,10 @@ tests on GitHub's runners, and a test run that can write its own pass.
 The person approved this page in its review on 2026-12-13, with each
 note resolved, and asked for the changes in Boom: "Now you need to put
 together all of the Boom changes we need for this". The narrative
-`a-test-and-release-policy-for-agents@e2119fd2d9a8` holds the design,
-with 15 claims, and waits for the person's accept in Boom. Accepting it
+`a-test-and-release-policy-for-agents@e3c3017abae1` holds the design,
+with 17 claims, and waits for the person's accept in Boom. On the
+person's question that day, it also covers how the library changes
+over time and how a Boomdrive plugin ships its policies. Accepting it
 supersedes `a-bolts-gate-runs-the-unit-and-seam-tiers-and-mains-gate-adds-the-binary-tier`
 and amends `logic-is-tested-as-units-and-few-tests-run-the-binary`.
 
