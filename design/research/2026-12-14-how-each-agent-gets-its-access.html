@@ -581,7 +581,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
 
       <rect class="box acc" x="440" y="50" width="300" height="156" rx="6"/>
       <text class="t1" x="456" y="78">gateway</text>
-      <text class="t3" x="540" y="78">Code Mode · one tool</text>
+      <text class="t3" x="540" y="78">call · codemode</text>
       <text class="t3" x="456" y="108">workos.staging</text>
       <text class="t3" x="456" y="128">workos.production</text><text class="t3" x="640" y="128">⏸</text>
       <text class="t3" x="456" y="148">stripe.sandbox</text>
@@ -728,6 +728,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
         <tr><td>A reader's token, an MCP server's key on a host with no cloud</td><td class="q">SecretSpec, “Yes, for those”<span class="rel">A deploy's key stays the file timber's host settings name: you declined SecretSpec for timber on 12-09.</span></td><td><span class="st d">decided</span></td></tr>
         <tr><td>The gateway</td><td class="q">“I like this design conceptually”; “if we could do a small spike on this, that would go a long way”</td><td><span class="st n">after the slice</span></td></tr>
         <tr><td>The first slice</td><td class="q">“WorkOS, staging + a card”</td><td><span class="st d">decided</span></td></tr>
+        <tr><td>How each plan treats the gateway's runs</td><td>kept in the cloud's private pricing pages; the gateway counts each <code>codemode</code> run, and a <code>call</code> is not one</td><td><span class="st d">decided</span></td></tr>
         <tr><td>Which system users agents run as</td><td class="q">Two, “but I want to reserve the right to change my mind”</td><td><span class="st n">for now</span></td></tr>
         <tr><td>Who keeps the list</td><td>the mockup below</td><td><span class="st o">your look</span></td></tr>
         <tr><td>A person's own Mac, no cloud</td><td>section 4's proposal</td><td><span class="st o">your look</span></td></tr>
@@ -762,7 +763,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
       <thead><tr><th>Claim</th><th class="hide-sm">Kind</th><th>What it says</th></tr></thead>
       <tbody>
         <tr><td class="nm">vendor-sign-ins-live-in-the-drives-gateway</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>Each drive's vendor sign-ins live in its gateway, made once by a person in the browser; an agent reaches a vendor only through the gateway, by its own identity.</td></tr>
-        <tr><td class="nm">the-gateway-runs-agents-code-in-code-mode</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>The gateway serves one <code>codemode</code> tool; an agent's code runs with no network and no keys and reaches only its phase's connectors; a manual environment's act pauses the run until a window opens.</td></tr>
+        <tr><td class="nm">the-gateway-runs-agents-code-in-code-mode</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>The gateway serves <code>call</code>, for one connector method, and <code>codemode</code>, for code that combines calls; an agent's code runs with no network and no keys and reaches only its phase's connectors; a manual environment's act pauses the run until a window opens; the gateway counts each run for the drive.</td></tr>
         <tr><td class="nm">an-agents-identity-names-its-drive-phase-and-place</td><td class="hide-sm"><span class="bd-tag">invariant</span></td><td>The cloud issues each agent a short-lived identity naming its drive, phase and place, which the host gives only to an agent that runs as that phase's user.</td></tr>
       </tbody>
     </table>
@@ -812,8 +813,8 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
             <div class="n you"><b>1</b><span>window waits on you</span></div>
             <div class="n"><b>1</b><span>window open · 41 min</span></div>
             <div class="n"><b>214</b><span>calls today</span></div>
+            <div class="n"><b>1,240</b><span>codemode runs this month · 41% of the plan's</span></div>
             <div class="n bad"><b>3</b><span>refused today</span></div>
-            <div class="n"><b>3</b><span>machines</span></div>
           </div>
 
           <section class="bd-csec">

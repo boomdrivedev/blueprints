@@ -225,6 +225,27 @@ your production card is a step of the library and not code of our own,
 and the agent's context stays small however many vendors a drive adds.
 Pin the library's version, and prove it with a small slice first.
 
+### What a run costs
+
+Cloudflare bills each new sandbox
+([Dynamic Workers pricing](https://developers.cloudflare.com/dynamic-workers/pricing/)),
+and an agent's code is new at each run, so a run costs far more than one
+call through the gateway, which needs no sandbox. Two rules keep the cost
+at that one charge:
+
+- **Two tools.** The gateway serves `call`, one connector method with the
+  same phase check and window, beside `codemode`, for code that combines
+  calls. A single read pays for no sandbox.
+- **Objects sleep.** The agent's connection and the vendors' are
+  stateless MCP calls. A Durable Object that holds a connection open
+  stays awake, and Cloudflare bills it for all that time.
+
+The gateway counts each run for the drive, and the console's Access page
+shows the count. How each plan treats the count is the cloud's
+commercial matter: you chose it on 2026-12-14, and it is kept in the
+cloud's private pricing pages, not here. The first slice reads the real
+count from Cloudflare's analytics.
+
 The cloud's rule that it keeps no customer's key allows this for a
 vendor whose sign-in is a grant to Boomdrive's app with a token that
 rotates (`the-control-plane-keeps-no-customers-credential`). A vendor
@@ -383,6 +404,7 @@ settles the design.
 | What a production card approves | "A window for one task" | you, 2026-12-14 | One agent, one environment, one task, up to an hour, each act recorded against the card. |
 | The gateway | "I like this design conceptually"; "if we could do a small spike on this, that would go a long way" | you, 2026-12-14 | A gateway in Boomdrive Cloud on Code Mode, proven by a small slice before its claims are proposed. |
 | The first slice | "WorkOS, staging + a card" | you, 2026-12-14 | Section 3's six steps. |
+| How each plan treats the gateway's runs | kept in the cloud's private pricing pages | you, 2026-12-14 | The gateway counts each `codemode` run for the drive and shows it on the Access page; a `call` is not a run. |
 | GitHub and AWS | "Yes, same rule" | you, 2026-12-14 | Every phase reads; operation acts; production only inside a window. |
 | Keys a tool needs on the host | "Yes, for those" | you, 2026-12-14 | SecretSpec reads a meeting or message reader's token and an MCP server's key on a host with no cloud; MCP sign-ins go to the gateway. A deploy's key stays the file that timber's host settings name: you declined SecretSpec for timber on 2026-12-09, and the question of 2026-12-14 listed deploy keys without saying so. |
 | Which system users agents run as | "I could go with your recommendation of two but I want to reserve the right to change my mind" | you, for now | Two users: operation, and the rest. |
@@ -409,7 +431,7 @@ The design agent proposes these in Boom once you have read them here.
 | Claim | Kind | Binds | What it says |
 |---|---|---|---|
 | `vendor-sign-ins-live-in-the-drives-gateway` | decision | boomdrive-cloud | Each drive's vendor sign-ins live in its gateway, made once by a person in the browser; an agent reaches a vendor only through the gateway, by its own identity. |
-| `the-gateway-runs-agents-code-in-code-mode` | decision | boomdrive-cloud | The gateway serves one `codemode` tool; an agent's code runs with no network and no keys and reaches only its phase's connectors; a manual environment's act pauses the run until a window opens. |
+| `the-gateway-runs-agents-code-in-code-mode` | decision | boomdrive-cloud | The gateway serves `call`, for one connector method, and `codemode`, for code that combines calls; an agent's code runs with no network and no keys and reaches only its phase's connectors; a manual environment's act pauses the run until a window opens; the gateway counts each run for the drive. |
 | `an-agents-identity-names-its-drive-phase-and-place` | invariant | boomdrive-cloud, flume | The cloud issues each agent a short-lived identity naming its drive, phase and place, which the host gives only to an agent that runs as that phase's user. |
 
 **Waiting on your answer**
