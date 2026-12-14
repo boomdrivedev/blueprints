@@ -57,7 +57,7 @@ named, in Boom, and in this agent's own environment on the person's Mac.
 | sluice's git never asks a person for a credential | built | Boom: `sluices-git-never-asks-a-person-for-a-credential` |
 | A check in AWS CodeBuild or GitHub Actions gets a token that reads one repository; the signing step holds the keys and runs none of the change's code | built, never run live | sluice `openspec/specs/codebuild-pool`, `actions-pool` |
 | timber keeps no key. A deploy's key is a file that the host names, which timber hands to the target's own tool | built | Boom: `timber-keeps-no-credential`, `a-targets-credential-is-a-file-the-host-names`; timber `openspec/specs/host-bindings` |
-| timber asks SecretSpec for a key, as a file for one run | proposed | blueprints `design/timber/requirements.md` (118) |
+| timber asks SecretSpec for a key, as a file for one run | declined by you, 2026-12-09; timber's statement still shows it as proposed | blueprints `design/timber/requirements.md`, the `[credentials]` clause |
 | No machine holds a key that accepts or promotes a release. Main's CI job signs the moves that the policy makes | decided | timber statement 96; Boom: `mains-ci-job-runs-timber-follow-after-its-publish` |
 | The person deploys Boomdrive Cloud's production from their Mac, its keys read from its 1Password vault as the apply runs | decided by the person, 2026-12-09 | Boom: `the-person-deploys-production-from-their-mac` |
 | A GitHub job deploys each of the cloud's environments with that environment's key alone | decided | Boom: `a-github-job-deploys-each-stage-with-that-stages-key-alone` |
@@ -112,7 +112,7 @@ agents read. Operation agents act. A production act waits for your yes.
 | Vendors (WorkOS, Stripe, Cloudflare) | read | read | act; in production, inside an approved window |
 | GitHub | read one repository | read one repository | act (rerun a workflow, edit a release); in production, inside a window |
 | AWS | a read role | a read role | an act role; production's only inside a window |
-| Keys made for a job | none | none | by name, for the one program |
+| Keys a tool needs on the host | none | none | by name, for the one program |
 | Your sign-ins | none | none | none |
 
 An agent of another phase that needs an act, such as a check of a feature
@@ -128,7 +128,8 @@ Each access comes one way:
 | GitHub | the cloud's token for one repository, for each call | built; read-only for agents proposed |
 | AWS | the cloud as an identity provider that AWS trusts, and a role for each phase and environment | proposed |
 | The agent's own identity | the cloud, asked by the host's key, for one agent of one phase, for minutes | decided (an agent acts as itself); its shape proposed |
-| A key made for a job | SecretSpec, by name, when the program that names it runs | decided by you, 2026-12-14 |
+| A key a tool needs on the host: a meeting or message reader's token, an MCP server's key on a host with no cloud | SecretSpec, by name, when the program that names it runs | decided by you, 2026-12-14 |
+| A deploy's key | the file that the host's timber settings name, which timber hands to the target's own tool | built (`a-targets-credential-is-a-file-the-host-names`) |
 | Your sign-ins | your devices; no agent | proposed |
 
 ```mermaid
@@ -365,6 +366,7 @@ settles the design.
   time.
 - **timber:** nothing says how a deploy key held as a GitHub secret
   becomes the file that timber's host file names, in a CI job.
+- **timber:** its statement's `[credentials]` clause still offers a SecretSpec secret leased as a file, marked proposed; you declined it on 2026-12-09.
 - **sluice and timber (my reading, not stated):** a check's release
   step runs in the check's cleared environment, with no registry key.
 - **boomdrive, flume, crew:** plugins reach an agent four ways; the
@@ -382,7 +384,7 @@ settles the design.
 | The gateway | "I like this design conceptually"; "if we could do a small spike on this, that would go a long way" | you, 2026-12-14 | A gateway in Boomdrive Cloud on Code Mode, proven by a small slice before its claims are proposed. |
 | The first slice | "WorkOS, staging + a card" | you, 2026-12-14 | Section 3's six steps. |
 | GitHub and AWS | "Yes, same rule" | you, 2026-12-14 | Every phase reads; operation acts; production only inside a window. |
-| Keys made for a job | "Yes, for those" | you, 2026-12-14 | SecretSpec reads every key a job needs, and every key on a host with no cloud; MCP sign-ins go to the gateway. |
+| Keys a tool needs on the host | "Yes, for those" | you, 2026-12-14 | SecretSpec reads a meeting or message reader's token and an MCP server's key on a host with no cloud; MCP sign-ins go to the gateway. A deploy's key stays the file that timber's host settings name: you declined SecretSpec for timber on 2026-12-09, and the question of 2026-12-14 listed deploy keys without saying so. |
 | Which system users agents run as | "I could go with your recommendation of two but I want to reserve the right to change my mind" | you, for now | Two users: operation, and the rest. |
 | A person's own Mac with no cloud | "I worry about the multi-user problem being too complex for a user just trying to kick the tires" | open | Section 5's proposal: agents run as the person until the person turns the users on. |
 
@@ -399,7 +401,7 @@ The design agent proposes these in Boom once you have read them here.
 | `an-agents-act-passes-its-environments-rules` | decision | timber, boomdrive-cloud | An agent's act in an environment passes that environment's `require`, `policy` and `approvers`: `auto` acts at once, `manual` waits for a window. | applies `every-tools-policy-spells-a-gate-with-require-policy-and-approvers` to agents' acts |
 | `a-yes-opens-a-window-for-one-task` | decision | boomdrive-cloud | An approver's yes, signed with their passkey, opens one environment's acts to one operation agent for one task, for the time the card names and at most an hour; each act in it is recorded against the card. | rests on `every-approval-is-signed-with-its-approvers-passkey` |
 | `github-and-aws-follow-the-phase-rule` | decision | boomdrive-cloud, sluice | The cloud's GitHub token reads for every phase and sluice alone merges; AWS trusts the cloud's agent identity and gives a role for each phase and environment; an acting role in a manual environment comes only inside a window. | amends `a-repositorys-forge-tokens-come-from-the-control-plane-of-its-account` for agents |
-| `secretspec-reads-every-key-made-for-a-job` | decision | whole system | SecretSpec reads every key that a job needs, and every key on a host with no cloud, by name, when the program that names it runs; each host names where SecretSpec reads, the drive's 1Password vault through a service account by default. | widens `secretspec-gives-each-stage-its-keys-from-its-vault` to every drive |
+| `secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server` | decision | boomdrive, flume, weir | SecretSpec reads the token of a tool that reads meetings or messages, and each MCP server's key on a host with no cloud, by name, when the program that names it runs; each host names where SecretSpec reads, the drive's 1Password vault through a service account by default. | leaves a deploy's key to `a-targets-credential-is-a-file-the-host-names` |
 | `agents-run-as-two-users-of-their-own` | decision | boomdrive, flume | On a host the cloud serves, agents run as two system users apart from the person's: one for operation, one for the other phases. | supersedes `every-agent-on-a-host-runs-as-its-persons-user` there |
 
 **After the first slice**

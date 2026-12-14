@@ -476,7 +476,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
 .st.o { color:var(--ap-warn); border-color:var(--ap-warn); background:var(--warn-soft); }
 .q { font-style:italic; color:var(--ap-fg-2); }
 .claimgrp { margin:14px 0 6px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
-.bd-table td .rel { display:block; margin-top:3px; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.bd-table td .rel, .bd-table td.q .rel { display:block; margin-top:3px; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
 .bd-table td .rel code, .bd-table td code { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-2); }
 
 .frames { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
@@ -546,7 +546,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
   <div class="panel">
     <svg class="fig" viewBox="0 0 1080 470" role="img" aria-labelledby="f1t f1d">
       <title id="f1t">Where each agent's access comes from</title>
-      <desc id="f1d">On your computer, your sign-ins are walled off from two groups of agents. Agents reach vendors only through the gateway in Boomdrive Cloud, which holds the sign-ins; GitHub and AWS give them short-lived access; a production act waits for your card. Keys for jobs come from the drive's 1Password vault through SecretSpec.</desc>
+      <desc id="f1d">On your computer, your sign-ins are walled off from two groups of agents. Agents reach vendors only through the gateway in Boomdrive Cloud, which holds the sign-ins; GitHub and AWS give them short-lived access; a production act waits for your card. A key a tool needs on the host comes from the drive's 1Password vault through SecretSpec.</desc>
       <defs>
         <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
         <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah ok" d="M0,0 L10,5 L0,10 z"/></marker>
@@ -639,7 +639,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
   <p class="lead">The phase decides. Inception and construction read; operation acts; production acts happen only inside a window you opened.</p>
   <div class="panel flush">
     <table class="grid">
-      <thead><tr><th style="text-align:left">Phase</th><th>Vendors</th><th>GitHub</th><th>AWS</th><th>Keys for jobs</th><th>Your sign-ins</th></tr></thead>
+      <thead><tr><th style="text-align:left">Phase</th><th>Vendors</th><th>GitHub</th><th>AWS</th><th>Keys on the host</th><th>Your sign-ins</th></tr></thead>
       <tbody>
         <tr><th>Inception</th><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><i class="g none"></i></td><td><i class="g none"></i></td></tr>
         <tr><th>Construction</th><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><i class="g none"></i></td><td><i class="g none"></i></td></tr>
@@ -725,7 +725,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
         <tr><td>What the other phases may do in vendors</td><td class="q">“Read; ask ops to act”</td><td><span class="st d">decided</span></td></tr>
         <tr><td>What a production card approves</td><td class="q">“A window for one task”</td><td><span class="st d">decided</span></td></tr>
         <tr><td>GitHub and AWS</td><td class="q">“Yes, same rule”</td><td><span class="st d">decided</span></td></tr>
-        <tr><td>Keys made for a job</td><td class="q">SecretSpec, “Yes, for those”</td><td><span class="st d">decided</span></td></tr>
+        <tr><td>A reader's token, an MCP server's key on a host with no cloud</td><td class="q">SecretSpec, “Yes, for those”<span class="rel">A deploy's key stays the file timber's host settings name: you declined SecretSpec for timber on 12-09.</span></td><td><span class="st d">decided</span></td></tr>
         <tr><td>The gateway</td><td class="q">“I like this design conceptually”; “if we could do a small spike on this, that would go a long way”</td><td><span class="st n">after the slice</span></td></tr>
         <tr><td>The first slice</td><td class="q">“WorkOS, staging + a card”</td><td><span class="st d">decided</span></td></tr>
         <tr><td>Which system users agents run as</td><td class="q">Two, “but I want to reserve the right to change my mind”</td><td><span class="st n">for now</span></td></tr>
@@ -750,7 +750,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
         <tr><td class="nm">an-agents-act-passes-its-environments-rules</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>An agent's act in an environment passes that environment's <code>require</code>, <code>policy</code> and <code>approvers</code>: auto acts at once, manual waits for a window.<span class="rel">applies <code>every-tools-policy-spells-a-gate-with-require-policy-and-approvers</code></span></td></tr>
         <tr><td class="nm">a-yes-opens-a-window-for-one-task</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>An approver's yes, signed with their passkey, opens one environment's acts to one operation agent for one task, for the time the card names and at most an hour; each act in it is recorded against the card.<span class="rel">rests on <code>every-approval-is-signed-with-its-approvers-passkey</code></span></td></tr>
         <tr><td class="nm">github-and-aws-follow-the-phase-rule</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>The cloud's GitHub token reads for every phase and sluice alone merges; AWS trusts the cloud's agent identity and gives a role for each phase and environment; an acting role in a manual environment comes only inside a window.<span class="rel">amends <code>a-repositorys-forge-tokens-come-from-the-control-plane-of-its-account</code> for agents</span></td></tr>
-        <tr><td class="nm">secretspec-reads-every-key-made-for-a-job</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>SecretSpec reads every key a job needs, and every key on a host with no cloud, by name, when the program that names it runs; each host names where it reads, the drive's 1Password vault by default.<span class="rel">widens <code>secretspec-gives-each-stage-its-keys-from-its-vault</code></span></td></tr>
+        <tr><td class="nm">secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>SecretSpec reads the token of a tool that reads meetings or messages, and each MCP server's key on a host with no cloud, by name, when the program that names it runs; each host names where it reads, the drive's 1Password vault by default.<span class="rel">leaves a deploy's key to <code>a-targets-credential-is-a-file-the-host-names</code></span></td></tr>
         <tr><td class="nm">agents-run-as-two-users-of-their-own</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>On a host the cloud serves, agents run as two system users apart from the person's: one for operation, one for the other phases.<span class="rel">supersedes <code>every-agent-on-a-host-runs-as-its-persons-user</code> there</span></td></tr>
       </tbody>
     </table>
