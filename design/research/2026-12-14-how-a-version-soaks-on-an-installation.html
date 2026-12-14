@@ -229,7 +229,12 @@ require   = [<span class="s">"#check-ui"</span>]
 
 [tier.critical.deploy]
 canary    = true       <span class="c"># one installation first</span>
-<span class="hl">soak_time</span> = <span class="s">"1h"</span>   <span class="c"># the rest wait this long</span>
+require   = [<span class="s">"#check-smoke"</span>]</pre>
+    </div>
+    <div class="snap"><div class="snap-h"><span class="k">acme/policies: a team's deploy</span><span class="st"><i class="tag person">you chose</i></span></div>
+<pre>[tier.critical.deploy]
+canary    = true
+<span class="hl">soak_time</span> = <span class="s">"1h"</span>   <span class="c"># the rest wait this long too</span>
 require   = [<span class="s">"#check-smoke"</span>]</pre>
     </div>
     <div class="snap"><div class="snap-h"><span class="k">beta-co: the drive's weir policy</span><span class="st"><i class="tag prop">my proposal</i></span></div>
@@ -378,7 +383,7 @@ kind = <span class="s">"update"</span></pre>
 <!-- 6 ─────────────────────────────────────────── -->
 <section id="follow">
 <h2><span class="num">6</span>A following drive</h2>
-<p class="sub"><span class="tag decided">decided</span> A rule can wait until the publisher has run a version for a time, and reads where and since when as facts. Not built: the cloud's read of a publisher's releases carries no installation yet. <span class="tag prop">my proposal</span> <b>The timer goes where the soak time is written.</b> The follower's rule holds it, so the follower's millpond keeps the row, and nothing waits in the cloud.</p>
+<p class="sub"><span class="tag decided">decided</span> A rule can wait until the publisher has run a version for a time, and reads where and since when as facts. Not built: the cloud's read of a publisher's releases carries no installation yet. <span class="tag person">you chose</span> <b>The timer goes where the soak time is written.</b> The follower's rule holds it, so the follower's millpond keeps the row, and nothing waits in the cloud.</p>
 <svg viewBox="0 0 1120 330" role="img" aria-label="First capture: weir answers holds at Wednesday; millpond keeps a row; at Wednesday headwater reads the run again, a new capture, weir takes it and the update starts; if production moved back the row ends">
   <defs>
     <marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="s-head"/></marker>
@@ -417,7 +422,7 @@ kind = <span class="s">"update"</span></pre>
   <text x="225" y="240" text-anchor="middle" class="s-sm">an idle drive costs nothing</text>
 </svg>
 <h3 style="margin-top:16px">From the row to the work</h3>
-<p class="sub">The row only makes headwater due once more, for one version. From there the path is the one every release already takes: the capture's rule makes an item, and the item's send is a <code>flume launch</code> of an update place in the follower's repository.</p>
+<p class="sub">The row only makes headwater due once more, for one version. From there the path is the one every release already takes: the capture's rule makes an item, and the item's send is a <code>flume launch</code> of an update place in the follower's repository. While the rule waits, the first capture's signal waits on it, so curation doesn't count it as unmoved. The new capture has its own key, and weir reads only the waiting rule for it, so no other rule matches the release twice.</p>
 <svg viewBox="0 0 1120 250" role="img" aria-label="Row due, tick runs headwater for one version, capture, weir's rule moves, millpond's item, send: flume launch update, an agent updates the pin and sluice lands it">
   <defs><marker id="ah7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="s-head"/></marker></defs>
   <rect x="10" y="40" width="140" height="70" rx="10" class="s-box wait"/>
@@ -452,7 +457,7 @@ kind = <span class="s">"update"</span></pre>
 </svg>
 <table style="margin-top:12px">
   <tr><th>Design</th><th>Keeps the time</th><th>Reads fresh when due</th><th>A wait per rule</th><th>Fits our rules</th></tr>
-  <tr><td><b>Rule answers "holds at" a time, millpond keeps a row</b> <i class="tag prop">my pick</i></td><td>a row in millpond, its tick</td><td>yes</td><td>yes</td><td>yes</td></tr>
+  <tr><td><b>Rule answers "holds at" a time, millpond keeps a row</b> <i class="tag person">you chose</i></td><td>a row in millpond, its tick</td><td>yes</td><td>yes</td><td>yes</td></tr>
   <tr><td>Wait on the follow, headwater checks on its schedule</td><td>headwater's schedule</td><td>yes</td><td>no</td><td>yes, but changes the accepted follow</td></tr>
   <tr><td>Cloud row per follow, pushed to the follower</td><td>the cloud's alarm</td><td>yes</td><td>no</td><td>yes, but needs a push path to the host</td></tr>
   <tr><td>A Cloudflare Workflow per version, sleeping 2 days</td><td>Workflows</td><td>yes</td><td>no</td><td>no: a timer outside the one alarm</td></tr>

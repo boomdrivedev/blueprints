@@ -83,14 +83,16 @@ by the person, not built) or **my proposal**.
    ("Smoke, plus optional time").
 
    ```toml
+   # acme/policies: a team's policy
    [tier.critical.deploy]
    canary    = true
    soak_time = "1h"
    ```
 
-## Open
+   The recommended policy's `deploy` sets `canary` and no soak time,
+   so its rest wait for the smoke check alone.
 
-### Where a following drive's wait lives
+## Decided: where a following drive's wait lives
 
 The person asked for an investigation first: "I want you to have an
 agent investigate the cloud infrastructure and architecture design
@@ -122,8 +124,8 @@ The designs, back within our rules:
 | A Cloudflare Workflow for each version | Workflows | yes | no | no: a timer outside the one alarm |
 | weir reads the rule again over time | millpond's tick | no | yes | no: a rule is read once |
 
-**My proposal: the timer goes where the soak time is written.** The
-follower's rule holds its soak time, so:
+**The timer goes where the soak time is written.** The follower's rule
+holds its soak time, so:
 
 1. When a capture is taken and the soak has not passed, weir answers
    that the rule holds at a time: the run's start plus the soak time.
@@ -134,6 +136,14 @@ follower's rule holds its soak time, so:
    read is a new capture. weir takes it once. If the run still stands,
    the update starts. If production moved back, the rule does not hold
    and the row ends.
+
+While the rule waits, the first capture's signal waits on it, so
+curation does not count it as unmoved. The new capture has a key of its
+own, which names the rule, the release and the soak's start, so a row
+due twice lands once. weir reads only the waiting rule for it, and that
+rule moves the waiting signal: a join into its item, or a drop that
+says the publisher moved back. So no other rule matches the release a
+second time.
 
 This keeps the accepted decision that a rule can wait on the
 publisher's run and reads it as facts. It allows a wait for each kind
@@ -154,7 +164,9 @@ which runs `timber follow`.
 
 The person, 2026-12-14: "I think I'm okay with the Mill Pond
 recommendation although I'm not sure I understand how that row turns
-into a dispatch (some actual execution that gets dispatched)".
+into a dispatch (some actual execution that gets dispatched)". The
+page then showed the path from the row to the work, and the person
+approved the page in its review with no comments.
 
 ## Decided: a soak counts the versions after it
 
@@ -169,6 +181,11 @@ change in each stage; or stable moves only after a quiet stretch.
 
 The person, 2026-12-14: "I'm happy with your recommendation for
 Section 7."
+
+## The review
+
+The person approved the companion page in Crit on 2026-12-14, with no
+comments.
 
 ## Where I read it, 2026-12-14
 
