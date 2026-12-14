@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Following another drive's releases</title>
+<style>
+/* Tokens and component styles from the Boomdrive Cloud design system, as the 2026-12-07 mockups use them. */
+:root, [data-theme="light"] {
+  --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
+  --ap-fg:#0e1116; --ap-fg-1:#1b1f27; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
+  --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b; --ap-accent:#7d6110;
+  --page:var(--ap-bg); --ground:var(--ap-bg-2); --card:var(--ap-bg); --well:var(--ap-bg-3);
+  --control:#80868f; --accent-soft:#f0e7cc; --ok-soft:#e3f1e8; --warn-soft:#f6ead2; --info:#2f5f9e; --info-soft:#e1eaf6;
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+  --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --well:var(--ap-bg-2);
+  --control:#646b78; --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412; --info:#8ab4ef; --info-soft:#18243a;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+    --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+    --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+    --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --well:var(--ap-bg-2);
+    --control:#646b78; --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412; --info:#8ab4ef; --info-soft:#18243a;
+    color-scheme:dark;
+  }
+}
+:root {
+  --radius-sm:6px; --radius-md:8px; --radius-lg:12px;
+  --font-sans:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display:'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing:border-box; }
+html, body { background:var(--ap-bg-2); }
+body { margin:0; color:var(--ap-fg-2); font:400 14px/21px var(--font-sans); -webkit-font-smoothing:antialiased; }
+a { color:var(--ap-accent); }
+code, pre { font-family:var(--font-mono); }
+code { font-size:12.5px; padding:1px 4px; background:var(--well); border:1px solid var(--ap-line-soft); border-radius:4px; }
+
+.wrap { max-width:1040px; margin:0 auto; padding:0 16px; }
+header.intro { padding:24px 0 8px; }
+header.intro h1 { margin:0 0 6px; font:700 26px/32px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+header.intro p { margin:0 0 8px; max-width:78ch; }
+.cite { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); overflow-wrap:anywhere; }
+.toc { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 4px; }
+.toc a { font:500 12px/1 var(--font-mono); padding:6px 8px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); text-decoration:none; }
+
+section.part { margin:18px 0; padding:18px 20px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-lg); }
+section.part > h2 { margin:0 0 4px; font:700 19px/25px var(--font-display); letter-spacing:-.01em; color:var(--ap-fg); }
+section.part > h2 .n { font:500 13px/1 var(--font-mono); color:var(--ap-fg-3); margin-right:8px; }
+section.part > p.lede { margin:0 0 12px; color:var(--ap-fg-3); max-width:80ch; }
+section.part h3 { margin:16px 0 6px; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+section.part p { max-width:80ch; }
+
+.decided { border-color:var(--ap-accent); background:var(--accent-soft); }
+.decided ol { margin:0; padding-left:20px; }
+.decided li { margin-bottom:8px; }
+.decided q { font-style:italic; color:var(--ap-fg-1); }
+.decided .who { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+
+figure { margin:8px 0 6px; }
+figure svg { display:block; width:100%; height:auto; max-height:420px; }
+figcaption { margin-top:6px; font-size:12.5px; color:var(--ap-fg-3); max-width:80ch; }
+
+/* diagram parts */
+.d-acct { fill:none; stroke:var(--ap-fg-4); stroke-dasharray:6 5; stroke-width:1.5; }
+.d-drive { fill:var(--well); stroke:var(--ap-line); stroke-width:1.5; }
+.d-store { fill:var(--card); stroke:var(--ap-line); stroke-width:1.2; }
+.d-out { fill:var(--accent-soft); stroke:var(--ap-accent); stroke-width:2; }
+.d-in { fill:var(--info-soft); stroke:var(--info); stroke-width:2; }
+.d-ok { fill:var(--ok-soft); stroke:var(--ap-ok); stroke-width:2; }
+.d-cloud { fill:var(--ground); stroke:var(--ap-line); stroke-width:1.2; }
+.d-t1 { fill:var(--ap-fg); font:700 17px var(--font-display); }
+.d-t2 { fill:var(--ap-fg-3); font:400 12px var(--font-mono); }
+.d-t3 { fill:var(--ap-fg-1); font:600 13.5px var(--font-sans); }
+.d-tb { fill:var(--ap-fg); font:700 14px var(--font-sans); }
+.d-ta { fill:var(--ap-accent); font:700 13px var(--font-mono); }
+.d-ti { fill:var(--info); font:700 13px var(--font-mono); }
+.d-line { stroke:var(--ap-fg-4); stroke-width:1.6; fill:none; }
+.d-follow { stroke:var(--ap-accent); stroke-width:3; fill:none; }
+.d-follow-i { stroke:var(--info); stroke-width:2.4; fill:none; }
+.d-dash { stroke:var(--ap-fg-4); stroke-width:1.6; fill:none; stroke-dasharray:5 4; }
+.d-head { fill:var(--ap-fg-4); }
+.d-head-a { fill:var(--ap-accent); }
+.d-head-i { fill:var(--info); }
+
+/* tables */
+.tbl { width:100%; border-collapse:collapse; font-size:13px; margin:6px 0; }
+.tbl th { text-align:left; padding:7px 10px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); border-bottom:1px solid var(--ap-line); background:var(--well); }
+.tbl td { padding:8px 10px; vertical-align:top; border-bottom:1px solid var(--ap-line-soft); }
+.tbl tr:last-child td { border-bottom:0; }
+.tbl .rec td { background:var(--accent-soft); }
+.tbl b { color:var(--ap-fg); }
+.tbl small { display:block; color:var(--ap-fg-3); font-size:11.5px; line-height:16px; }
+.st { display:inline-block; font:500 10.5px/1 var(--font-mono); padding:3px 6px; border-radius:4px; border:1px solid; white-space:nowrap; }
+.st.built { color:var(--ap-ok); border-color:var(--ap-ok); background:var(--ok-soft); }
+.st.decided { color:var(--ap-accent); border-color:var(--ap-accent); background:var(--accent-soft); }
+.st.proposed { color:var(--info); border-color:var(--info); background:var(--info-soft); }
+.st.open { color:var(--ap-warn); border-color:var(--ap-warn); background:var(--warn-soft); }
+.scroll { overflow-x:auto; }
+
+/* steps */
+.steps { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:10px; margin:8px 0; }
+.step { padding:12px; border:1px solid var(--ap-line); border-radius:var(--radius-md); background:var(--well); }
+.step .k { font:700 22px/1 var(--font-display); color:var(--ap-accent); }
+.step b { display:block; margin:6px 0 2px; font:700 14px/19px var(--font-display); color:var(--ap-fg); }
+.step span { font-size:12.5px; line-height:18px; color:var(--ap-fg-3); }
+@media (max-width:760px) { .steps { grid-template-columns:minmax(0,1fr); } }
+
+/* console pieces, from the design system */
+.mock { margin:10px 0; padding:14px; border:1px dashed var(--ap-fg-4); border-radius:var(--radius-md); background:var(--ground); }
+.mock .lbl { margin-bottom:8px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.mocks { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:12px; }
+@media (max-width:760px) { .mocks { grid-template-columns:minmax(0,1fr); } }
+.bd-dc { padding:10px 12px 12px; background:var(--card); border:2px solid var(--ap-accent); border-radius:var(--radius-sm); }
+.bd-dc .h { display:flex; align-items:center; gap:7px; font-size:12px; color:var(--ap-fg-3); }
+.bd-dc .h .n { font:500 13px/18px var(--font-mono); color:var(--ap-fg); }
+.bd-dc .title { font:700 16px/22px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); margin-top:2px; }
+.bd-dc .tail { font-size:12.5px; line-height:18px; color:var(--ap-fg-2); margin-top:2px; }
+.bd-dc .acts { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+.bd-btn { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 9px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); }
+.bd-btn.yes { border-color:var(--ap-accent); color:var(--ap-accent); background:var(--accent-soft); }
+.bd-key { display:inline-flex; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 3px; font:500 10px/1 var(--font-mono); color:var(--ap-fg-3); background:var(--well); border:1px solid var(--ap-line); border-radius:3px; }
+.bd-csec { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.bd-csec .sh { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; padding:9px 12px; border-bottom:1px solid var(--ap-line); }
+.bd-csec .sh h4 { margin:0; font:700 14px/19px var(--font-display); color:var(--ap-fg); }
+.bd-csec .sh .sub { flex-basis:100%; margin:0; font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+.bd-csec .sh .sa { margin-left:auto; }
+.bd-chip { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 7px; font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--well); border:1px solid var(--ap-line); border-radius:999px; white-space:nowrap; }
+.bd-chip.run { color:var(--ap-ok); border-color:var(--ap-ok); background:var(--ok-soft); }
+.bd-chip.follow { color:var(--ap-accent); border-color:var(--ap-accent); background:var(--accent-soft); }
+.bd-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+.bd-table th { text-align:left; padding:6px 12px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); border-bottom:1px solid var(--ap-line); background:var(--well); }
+.bd-table td { padding:8px 12px; vertical-align:top; border-bottom:1px solid var(--ap-line-soft); }
+.bd-table tr:last-child td { border-bottom:0; }
+.bd-table .nm { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.bd-table small { display:block; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.bd-table tr.new td { background:var(--accent-soft); }
+pre.cfg { margin:8px 0; padding:10px 12px; overflow-x:auto; font-size:12.5px; line-height:18px; color:var(--ap-fg-1); background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
+pre.cfg .c { color:var(--ap-fg-3); }
+pre.cfg .new { color:var(--ap-accent); font-weight:600; }
+
+.caps { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin:8px 0; }
+.cap { padding:12px; border:1px solid var(--ap-line); border-left:4px solid var(--ap-accent); border-radius:var(--radius-sm); background:var(--well); }
+.cap b { display:block; font:700 14.5px/20px var(--font-display); color:var(--ap-fg); }
+.cap span { display:block; margin-top:3px; font-size:12.5px; line-height:18px; color:var(--ap-fg-2); }
+.cap .npm { margin-top:6px; font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+@media (max-width:760px) { .caps { grid-template-columns:minmax(0,1fr); } }
+
+.qs { margin:0; padding-left:20px; }
+.qs li { margin-bottom:8px; }
+.qs b { color:var(--ap-fg); }
+.steps.five { grid-template-columns:repeat(5, minmax(0,1fr)); }
+@media (max-width:760px) { .steps.five { grid-template-columns:minmax(0,1fr); } }
+ul.req { margin:8px 0 0; padding:0; list-style:none; font-size:12.5px; line-height:19px; }
+ul.req li { padding-left:20px; position:relative; }
+ul.req li::before { position:absolute; left:2px; font:700 12px/19px var(--font-mono); }
+ul.req li.ok { color:var(--ap-fg-2); } ul.req li.ok::before { content:"\2713"; color:var(--ap-ok); }
+ul.req li.wait { color:var(--ap-warn); font-weight:600; } ul.req li.wait::before { content:"\25CB"; color:var(--ap-warn); }
+.bd-dc.quiet { border:1px solid var(--ap-line); border-left:4px solid var(--info); }
+.drawer { margin-top:10px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); overflow:hidden; }
+.drawer .dh { padding:9px 12px; font:700 14px/19px var(--font-display); color:var(--ap-fg); border-bottom:1px solid var(--ap-line); background:var(--well); }
+.drawer.prose { padding-bottom:6px; }
+.drawer.prose h5 { margin:10px 12px 2px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.drawer.prose p { margin:2px 12px 6px; font-size:13px; line-height:19px; }
+.drawer.prose b { color:var(--ap-fg); }
+.mocks > pre.cfg { margin:0; }
+.mocks.one { grid-template-columns:minmax(0,1fr); }
+footer { padding:8px 0 40px; font-size:12px; color:var(--ap-fg-3); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="intro">
+  <h1>Following another drive's releases</h1>
+  <p>One drive publishes releases through timber. Another drive's repositories pin them, or its managers want their notes. This page designs how one drive follows another: timber's store of the publishing drive is the output, headwater in the following drive is the input, and following sets up everything between them.</p>
+  <p class="cite">A research talk, 2026-12-09, held with the person by the design agent's researcher; the person accepted its two narratives in Boom, <code>how-a-drive-follows-another-drives-releases</code> and <code>what-moves-stable-and-what-timber-gives-of-each-version</code> · beside: <a href="2026-12-09-how-a-drive-shares-its-releases-with-another.md">the talk's page</a> · rests on each-tool-keeps-its-own-store-for-each-drive · timber-dev-is-a-way-into-the-same-cloud · a-member-reaches-a-drive-only-through-a-grant · the-console-answers-no-decision · a-release-goes-down-to-each-pin-and-up-to-each-manager · the mockups <a href="2026-12-07-millpond-in-the-console.html">millpond in the console</a> and <a href="2026-12-07-timber-on-its-own.html">timber on its own</a></p>
+  <nav class="toc" aria-label="Parts">
+    <a href="#decided">decided</a><a href="#stores">1 drive and stores</a><a href="#flow">2 the flow</a><a href="#making">3 following a drive</a><a href="#who">4 who may follow</a><a href="#back">5 a take-back</a><a href="#stable">6 what moves stable</a><a href="#reports">7 manager's reports</a><a href="#timber-dev">8 timber.dev</a><a href="#clouds">9 staging and production</a><a href="#takes">10 what it takes</a><a href="#open">11 open</a>
+  </nav>
+</header>
+
+<section class="part decided" id="decided">
+  <h2>What the person decided in this talk</h2>
+  <ol>
+    <li><b>Every drive lives on production, the boomdrive drive among them, and staging holds something else.</b> This takes back the 2026-12-07 decision that the boomdrive drive stays on staging.<br>
+      <q>I think we can move everything, keep everything on production, and set something else up on staging. I don't know that we have to build boomdrive on staging. We can back out of that decision.</q> <span class="who">the person, 2026-12-09</span></li>
+    <li><b>The follow runs from timber's store of the publishing drive to headwater in the following drive, and making it sets everything up.</b> timber on a host stays the command line for that host's own checkouts.<br>
+      <q>If you connect drives, you're not necessarily connecting a package manager to a dependency file automatically but you are connecting Timber on the output to Headwater on the input on the drives. We want that connection to be automated.</q> <span class="who">the person, 2026-12-09</span></li>
+    <li><b>Who may follow: option A.</b> A public repository's releases are open to any drive; a private repository's are followed only through a grant to a named drive inside one account.<br>
+      <q>I think A probably makes sense.</q> <span class="who">the person, 2026-12-09</span></li>
+    <li><b>Stable's promotion takes a policy that can grow: one or several people's yes, and suites that pass on a QA environment.</b> The merge queue stays light; the heavy testing comes before stable. A requirement is one of a closed list of kinds, the researcher's recommendation in part 6.<br>
+      <q>It could be one person's approval or multiple people's approval. It could be a passing test suite, like a check. The idea would be that we have more lenient checks in the merge queue to get to main but before we promote to stable, we do some very extensive testing in a QA environment.</q> <span class="who">the person, 2026-12-09</span></li>
+    <li><b>Staging holds one or more test drives, each set up with its own data, for targeted regression tests.</b><br>
+      <q>We should create one or more drives that set up different data conditions so that we can easily run specific targeted regression tests.</q> <span class="who">the person, 2026-12-09</span></li>
+    <li><b>A follow shows where the publisher runs each version, which a manager's reports need.</b> Part 7 draws the reports: a snapshot each morning and a newsletter each week.<br>
+      <q>I think this is important for the executive rollup case.</q> <span class="who">the person, 2026-12-09</span></li>
+    <li><b>All six capabilities belong to timber.dev, and timber exposes the version's signed lineage to read and to subscribe to.</b><br>
+      <q>All of them … I was thinking about exposing through Timber, via either API or subscription, a richer software attestation lineage that could be used and programmed against.</q> <span class="who">the person, 2026-12-09</span></li>
+    <li><b>A claim says what a setting does; the person settles its keys and values on the setting's draft documentation.</b> Every setting on this page is a sketch, and its names wait for that review.<br>
+      <q>it's hard to really get precise at this claim/design stage. i think as long as we have a good review step where i can see a draft documentation for what the intended configs are that is good.</q> <span class="who">the person, 2026-12-09</span></li>
+    <li><b>A manager's report covers each project they manage on one page.</b> One window gathers the releases of every followed repository; the digest writes a section for each project once, and each manager's page holds the sections of their projects. The answer is the researcher's, in Boom.<br>
+      <q>how are multiple repos/projects included in a weekly snapshot for manager?</q> <span class="who">the person, 2026-12-09</span></li>
+  </ol>
+  <p>The person accepted each in Boom, with every claim the two narratives include. The design agent folds each into its statement.</p>
+</section>
+
+<section class="part" id="stores">
+  <h2><span class="n">1</span>A drive, and the stores of its tools</h2>
+  <p class="lede">A drive is what a person gets a grant on. Each tool keeps a store of its own for the drive. A follow opens one store, timber's, to one tool of another drive.</p>
+  <figure>
+    <svg viewBox="0 0 780 330" role="img" aria-label="Two drives in one account, each with six tool stores; a follow runs from the first drive's timber store to the second drive's headwater">
+      <defs>
+        <marker id="ha" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head-a"/></marker>
+        <marker id="hg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
+      </defs>
+      <rect x="8" y="8" width="764" height="314" rx="14" class="d-acct"/>
+      <text x="24" y="32" class="d-t2">one account · sealed from every other</text>
+
+      <!-- publishing drive -->
+      <rect x="28" y="48" width="320" height="226" rx="12" class="d-drive"/>
+      <text x="46" y="78" class="d-t1">boomdrive</text>
+      <text x="46" y="98" class="d-t2">repositories · people · hosts</text>
+      <rect x="46"  y="116" width="88" height="40" rx="7" class="d-store"/><text x="90"  y="141" text-anchor="middle" class="d-t3">flume</text>
+      <rect x="144" y="116" width="88" height="40" rx="7" class="d-store"/><text x="188" y="141" text-anchor="middle" class="d-t3">sluice</text>
+      <rect x="242" y="116" width="88" height="40" rx="7" class="d-store"/><text x="286" y="141" text-anchor="middle" class="d-t3">boom</text>
+      <rect x="46"  y="166" width="88" height="40" rx="7" class="d-store"/><text x="90"  y="191" text-anchor="middle" class="d-t3">millpond</text>
+      <rect x="144" y="166" width="88" height="40" rx="7" class="d-store"/><text x="188" y="191" text-anchor="middle" class="d-t3">headwater</text>
+      <rect x="242" y="166" width="88" height="40" rx="7" class="d-out"/><text x="286" y="191" text-anchor="middle" class="d-tb">timber</text>
+      <text x="46" y="234" class="d-t2">a grant opens all of it</text>
+      <text x="46" y="252" class="d-t2">to a person</text>
+
+      <!-- following drive -->
+      <rect x="432" y="48" width="320" height="226" rx="12" class="d-drive"/>
+      <text x="450" y="78" class="d-t1">afterthought</text>
+      <text x="450" y="98" class="d-t2">repositories · people · hosts</text>
+      <rect x="450" y="116" width="88" height="40" rx="7" class="d-store"/><text x="494" y="141" text-anchor="middle" class="d-t3">flume</text>
+      <rect x="548" y="116" width="88" height="40" rx="7" class="d-store"/><text x="592" y="141" text-anchor="middle" class="d-t3">sluice</text>
+      <rect x="646" y="116" width="88" height="40" rx="7" class="d-store"/><text x="690" y="141" text-anchor="middle" class="d-t3">boom</text>
+      <rect x="450" y="166" width="88" height="40" rx="7" class="d-in"/><text x="494" y="191" text-anchor="middle" class="d-tb">headwater</text>
+      <rect x="548" y="166" width="88" height="40" rx="7" class="d-store"/><text x="592" y="191" text-anchor="middle" class="d-t3">millpond</text>
+      <rect x="646" y="166" width="88" height="40" rx="7" class="d-store"/><text x="690" y="191" text-anchor="middle" class="d-t3">timber</text>
+
+      <!-- the follow -->
+      <path d="M332,186 L446,186" class="d-follow" marker-end="url(#ha)"/>
+      <text x="389" y="176" text-anchor="middle" class="d-ta">follow</text>
+      <text x="389" y="210" text-anchor="middle" class="d-t2">read only</text>
+
+      <!-- headwater into millpond -->
+      <path d="M538,196 L546,196" class="d-line" marker-end="url(#hg)"/>
+
+      <text x="390" y="306" text-anchor="middle" class="d-t2">the cloud syncs each store to its own drive's hosts · timber.dev and boomdrive.dev are one cloud</text>
+    </svg>
+    <figcaption>Each drive holds a store for each tool (decided, accepted: <code>each-tool-keeps-its-own-store-for-each-drive</code>). timber's records are timber's store for the drive, in the cloud (decided, accepted: <code>timber-dev-is-a-way-into-the-same-cloud</code>; not built).</figcaption>
+  </figure>
+
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th></th><th>A grant</th><th>A follow</th></tr></thead>
+    <tbody>
+      <tr><td><b>Given to</b></td><td>a person, or a role in the account</td><td>another drive, and only its headwater</td></tr>
+      <tr><td><b>Opens</b></td><td>the whole drive, every store, as the role allows</td><td>timber's store, read only</td></tr>
+      <tr><td><b>Reads</b></td><td>everything the drive's page and console show</td><td>for each followed repository: its versions, its channels and every signed move of them, and each version's notes</td></tr>
+      <tr><td><b>Never reads</b></td><td></td><td>the inbox, the plan, the board, the machines, the other tools' stores</td></tr>
+      <tr><td><b>State</b></td><td><span class="st decided">decided, accepted</span> <small><code>a-member-reaches-a-drive-only-through-a-grant</code></small></td><td><span class="st decided">decided, accepted</span> <small><code>a-follow-reads-releases-and-nothing-else-of-the-drive</code>; not built</small></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>So the drive stays whole and private, and one tool's output reaches one tool's input. That is why a drive follows timber's store and not the drive: a drive that follows gets releases, and nothing else of the drive it follows.</p>
+</section>
+
+<section class="part" id="flow">
+  <h2><span class="n">2</span>The flow, from a merge to an update</h2>
+  <p class="lede">The publishing drive does what it does today. The following drive's headwater reads the follow, and millpond's rules decide what each release means there.</p>
+  <figure>
+    <svg viewBox="0 0 780 300" role="img" aria-label="A merge becomes a version on beta; your yes moves stable; timber's store holds it; headwater in the following drive reads it, millpond takes a capture, a rule updates each pinning repository or sends notes to managers">
+      <defs>
+        <marker id="g2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
+        <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head-a"/></marker>
+        <marker id="i2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head-i"/></marker>
+      </defs>
+      <text x="16" y="24" class="d-t2">boomdrive · publishes</text>
+      <rect x="16"  y="36" width="104" height="44" rx="22" class="d-store"/><text x="68"  y="63" text-anchor="middle" class="d-t3">merged</text>
+      <rect x="160" y="36" width="120" height="44" rx="8"  class="d-store"/><text x="220" y="63" text-anchor="middle" class="d-t3">crew 0.70.0</text>
+      <circle cx="350" cy="58" r="26" class="d-store"/><text x="350" y="63" text-anchor="middle" class="d-t3">beta</text>
+      <rect x="410" y="36" width="104" height="44" rx="8" class="d-ok"/><text x="462" y="63" text-anchor="middle" class="d-tb">your yes</text>
+      <circle cx="580" cy="58" r="30" class="d-out"/><text x="580" y="63" text-anchor="middle" class="d-tb">stable</text>
+      <path d="M120,58 L156,58" class="d-line" marker-end="url(#g2)"/>
+      <path d="M280,58 L320,58" class="d-line" marker-end="url(#g2)"/>
+      <path d="M376,58 L406,58" class="d-line" marker-end="url(#g2)"/>
+      <path d="M514,58 L546,58" class="d-line" marker-end="url(#g2)"/>
+
+      <!-- store -->
+      <path d="M640,104 a62,12 0 0,0 124,0 v42 a62,12 0 0,1 -124,0 z" class="d-out"/>
+      <ellipse cx="702" cy="104" rx="62" ry="12" class="d-out"/>
+      <text x="702" y="138" text-anchor="middle" class="d-tb">timber's store</text>
+      <path d="M610,64 C650,70 690,78 700,90" class="d-follow" marker-end="url(#a2)"/>
+
+      <!-- follow down -->
+      <path d="M702,160 L702,206" class="d-follow" marker-end="url(#a2)"/>
+      <text x="712" y="188" class="d-ta">follow</text>
+
+      <text x="430" y="200" class="d-t2">afterthought · follows</text>
+      <rect x="596" y="212" width="168" height="44" rx="8" class="d-in"/><text x="680" y="239" text-anchor="middle" class="d-tb">headwater asks</text>
+      <rect x="430" y="212" width="124" height="44" rx="8" class="d-store"/><text x="492" y="239" text-anchor="middle" class="d-t3">a capture</text>
+      <rect x="290" y="212" width="100" height="44" rx="8" class="d-store"/><text x="340" y="239" text-anchor="middle" class="d-t3">a rule</text>
+      <rect x="16" y="196" width="230" height="40" rx="8" class="d-ok"/><text x="131" y="221" text-anchor="middle" class="d-tb">update each pinning repo</text>
+      <rect x="16" y="246" width="230" height="40" rx="8" class="d-store"/><text x="131" y="271" text-anchor="middle" class="d-t3">notes to a project's managers</text>
+      <path d="M596,234 L558,234" class="d-follow-i" marker-end="url(#i2)"/>
+      <path d="M430,234 L394,234" class="d-line" marker-end="url(#g2)"/>
+      <path d="M290,228 L250,218" class="d-line" marker-end="url(#g2)"/>
+      <path d="M290,242 L250,262" class="d-line" marker-end="url(#g2)"/>
+    </svg>
+  </figure>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>Step</th><th>State</th><th>Where it was read</th></tr></thead>
+    <tbody>
+      <tr><td>timber publishes a merge as a version, moves beta to it, and your yes moves stable</td><td><span class="st built">built</span></td><td>timber <code>README.md</code>; no repository of the family has a timber policy yet</td></tr>
+      <tr><td>Each version, each signed move and each version's notes are timber's store for the drive, in the cloud</td><td><span class="st decided">decided, accepted</span><small>not built</small></td><td>Boom <code>timber-dev-is-a-way-into-the-same-cloud</code>; timber's statement, a version carries its notes</td></tr>
+      <tr><td>headwater's timber lookup asks timber on its own host, for repositories checked out there</td><td><span class="st built">built</span></td><td>headwater <code>crates/headwater-lookups/src/timber.rs</code>; timber's statement, its web page</td></tr>
+      <tr class="rec"><td><b>headwater asks the cloud for a followed repository's channel: its version, the signed moves and the notes</b></td><td><span class="st decided">decided, accepted</span><small>not built</small></td><td>Boom <code>a-drive-reads-another-drives-publishes-through-headwater</code></td></tr>
+      <tr><td>Each version newer than a pin is one capture in the following drive, naming each repository that pins it, with the publisher's facts</td><td><span class="st decided">decided, accepted</span></td><td>Boom <code>a-releases-capture-names-each-repository-of-the-drive-that-pins-it</code>; headwater's statement, its scenario of another drive's publish</td></tr>
+      <tr><td>A rule updates each repository that pins it, or sends the week's notes to a project's managers</td><td><span class="st decided">decided, accepted</span></td><td>Boom <code>a-release-goes-down-to-each-pin-and-up-to-each-manager</code></td></tr>
+      <tr><td>A rule's update moves the pins and merges with no agent</td><td><span class="st decided">decided</span></td><td>the millpond talk, 2026-12-09: a rule's release update carries no intent</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="part" id="making">
+  <h2><span class="n">3</span>Following a drive: one choice, one yes</h2>
+  <p class="lede">The person who keeps the following drive picks what to follow. One card asks for the yes. Everything else is set up from the follow.</p>
+  <div class="steps">
+    <div class="step"><span class="k">1</span><b>Pick what to follow</b><span>On the console's Sources page of the following drive: <i>Follow releases</i>, then a drive of the account, or a public repository on timber.dev, and a channel, stable unless you pick beta.</span></div>
+    <div class="step"><span class="k">2</span><b>One card on the rail</b><span>The console answers no decision, and adding a source is work a host does. So the pick raises one card on the following drive's rail.</span></div>
+    <div class="step"><span class="k">3</span><b>Your yes sets it all up</b><span>The cloud keeps the follow. The host that runs the drive's sources records the settings with the new source, which sync to every host. headwater reads the follow for which packages are whose.</span></div>
+  </div>
+
+  <div class="mocks">
+    <div class="mock">
+      <div class="lbl">afterthought's rail</div>
+      <div class="bd-dc">
+        <div class="h"><span class="n">531</span><span>afterthought · a source</span></div>
+        <div class="title">Follow boomdrive's stable releases?</div>
+        <div class="tail">crew, flume, sluice, timber and 3 more · headwater on deneb, every 30 minutes · your rules decide what each release does</div>
+        <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><span class="bd-btn">later <span class="bd-key">l</span></span><span class="bd-btn">which repositories</span></div>
+      </div>
+    </div>
+    <div class="mock">
+      <div class="lbl">afterthought · console · Sources, after the yes</div>
+      <div class="bd-csec">
+        <div class="sh"><h4>Sources</h4><span class="sa"><span class="bd-btn">Follow releases</span></span></div>
+        <table class="bd-table">
+          <thead><tr><th>Source</th><th>Host</th><th>Last run</th></tr></thead>
+          <tbody>
+            <tr><td><span class="nm">releases</span><small>headwater · what the drive's repositories pin from registries</small></td><td>deneb</td><td><span class="bd-chip run">14:00 · ok</span></td></tr>
+            <tr class="new"><td><span class="nm">boomdrive's releases</span><small>headwater · 7 repositories · stable · <span class="bd-chip follow">followed</span></small></td><td>deneb</td><td><span class="bd-chip run">14:00 · ok</span></td></tr>
+            <tr><td><span class="nm">meetings, Zoom</span><small>eddy · your Zoom recordings</small></td><td>vega</td><td><span class="bd-chip run">13:00 · ok</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <h3>What the yes sets up</h3>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>Set up</th><th>Where</th><th>Today</th></tr></thead>
+    <tbody>
+      <tr><td><b>The follow</b>: afterthought follows boomdrive's repositories on stable</td><td>the cloud, beside the account's grants</td><td><span class="st decided">decided, accepted</span><small><code>a-drive-follows-releases-by-one-choice-and-one-yes</code>; not built</small></td></tr>
+      <tr><td><b>A source</b>, with its host and schedule</td><td>afterthought's millpond settings, synced to its hosts</td><td><span class="st built">built</span>: settings recorded on a host <small>adding one on a card's yes: <span class="st decided">decided, accepted</span></small></td></tr>
+      <tr><td><b>Which packages headwater asks the cloud for</b></td><td>read from the follow by headwater</td><td><span class="st built">built</span>: each repository's <code>.config/headwater.toml</code> names them <small>read from the follow: <span class="st decided">decided, accepted</span>; no repository file changes</small></td></tr>
+      <tr><td><b>Rules</b></td><td>none new: the drive's rules already match a release's facts, such as which repositories pin it, its level and its project</td><td><span class="st decided">decided, accepted</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The settings after the yes, as the console's Rules page shows their text. The <code>follows</code> line is new.</p>
+<pre class="cfg"><span class="c"># afterthought's millpond settings</span>
+[adapters.boomdrive-releases]          <span class="c"># added by your yes on card 531</span>
+host     = "deneb"
+schedule = "*/30 * * * *"
+<span class="new">follows  = { drive = "boomdrive", channel = "stable" }   # every repository the follow names</span>
+
+[[rules]]                              <span class="c"># already there: the family's releases update at once</span>
+name   = "family"
+when   = { fact = "identity", contains = "pkg:github/boomdrivedev/" }
+kind   = "update"
+repositories = "pinning"
+window = "*/10 * * * *"</pre>
+</section>
+
+<section class="part" id="who">
+  <h2><span class="n">4</span>Who may follow: a repository's own visibility</h2>
+  <p class="lede">Option A. A public repository's releases are as open as its code. A private repository's releases are followed only through a grant to a named drive of the same account. Accounts stay sealed.</p>
+  <figure>
+    <svg viewBox="0 0 780 230" role="img" aria-label="A public repository's releases reach any drive in any account; a private repository's reach only a named drive in the same account">
+      <defs>
+        <marker id="a4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head-a"/></marker>
+      </defs>
+      <rect x="16" y="20" width="360" height="196" rx="12" class="d-drive"/>
+      <text x="34" y="50" class="d-t1">public repository</text>
+      <text x="34" y="70" class="d-t2">crew, flume, sluice, timber</text>
+      <rect x="34" y="100" width="110" height="40" rx="8" class="d-out"/><text x="89" y="125" text-anchor="middle" class="d-tb">releases</text>
+      <path d="M144,112 L214,92"  class="d-follow" marker-end="url(#a4)"/>
+      <path d="M144,120 L214,124" class="d-follow" marker-end="url(#a4)"/>
+      <path d="M144,128 L214,158" class="d-follow" marker-end="url(#a4)"/>
+      <text x="222" y="96"  class="d-t3">afterthought</text>
+      <text x="222" y="129" class="d-t3">willdan</text>
+      <text x="222" y="162" class="d-t3">anyone's drive</text>
+      <text x="34" y="198" class="d-t2">no grant · any account</text>
+
+      <rect x="404" y="20" width="360" height="196" rx="12" class="d-drive"/>
+      <rect x="414" y="56" width="340" height="150" rx="10" class="d-acct"/>
+      <text x="422" y="50" class="d-t1">private repository</text>
+      <text x="424" y="76" class="d-t2">acme's account</text>
+      <rect x="424" y="100" width="110" height="40" rx="8" class="d-out"/><text x="479" y="125" text-anchor="middle" class="d-tb">releases</text>
+      <path d="M534,120 L604,120" class="d-follow" marker-end="url(#a4)"/>
+      <text x="612" y="116" class="d-t3">acme-exec</text>
+      <text x="612" y="134" class="d-t2">granted by name</text>
+      <text x="424" y="190" class="d-t2">a grant · this account only</text>
+    </svg>
+  </figure>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>Case</th><th>How it follows</th><th>Works</th></tr></thead>
+    <tbody>
+      <tr><td>crew to afterthought</td><td>crew is public; both drives on production</td><td><span class="st built">public today</span></td></tr>
+      <tr><td>crew to Willdan's drives, in another account</td><td>crew is public</td><td>yes, with no grant</td></tr>
+      <tr><td>acme's team drives to acme's manager's drive</td><td>private; a grant to the manager's drive, in acme's account</td><td>yes</td></tr>
+      <tr><td>acme's private library to another account's drive</td><td></td><td>no: accounts are sealed</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="mock">
+    <div class="lbl">acme · console · Releases · acme/infra</div>
+    <div class="bd-csec">
+      <div class="sh"><h4>Who can follow</h4><p class="sub">acme/infra is private, so only drives of this account that you name can follow its releases. A drive that follows reads its versions, channels and notes, and nothing else of acme-platform.</p></div>
+      <table class="bd-table">
+        <thead><tr><th>Drive</th><th>Channel</th><th>Runs</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><span class="nm">acme-exec</span><small>notes to the managers, each Monday</small></td><td>stable</td><td>3.0.0</td><td><span class="bd-btn">Remove</span></td></tr>
+          <tr><td><span class="nm">acme-web</span><small>pins acme/infra in 2 repositories</small></td><td>stable</td><td>2.9.1</td><td><span class="bd-btn">Remove</span></td></tr>
+          <tr><td colspan="4"><span class="bd-btn">Add a drive of this account</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p>Giving and removing a grant is setup the console already does for people. The publisher sees each drive it named and what that drive runs. For a public repository it sees nothing: like a public package, it never learns who follows.</p>
+</section>
+
+<section class="part" id="back">
+  <h2><span class="n">5</span>When you take a release back</h2>
+  <p class="lede">A move back on stable is a signed move like any other. It reaches every following drive at its next read, and each drive's rule moves its pin back with no agent.</p>
+  <figure>
+    <svg viewBox="0 0 780 170" role="img" aria-label="Stable moves from 0.69.2 to 0.70.0 and back; afterthought's pin follows both moves">
+      <defs>
+        <marker id="g5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
+        <marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head-a"/></marker>
+      </defs>
+      <text x="16" y="46" class="d-t2">crew stable</text>
+      <rect x="140" y="24" width="110" height="36" rx="18" class="d-store"/><text x="195" y="47" text-anchor="middle" class="d-t3">0.69.2</text>
+      <rect x="330" y="24" width="110" height="36" rx="18" class="d-out"/><text x="385" y="47" text-anchor="middle" class="d-tb">0.70.0</text>
+      <rect x="560" y="24" width="110" height="36" rx="18" class="d-store"/><text x="615" y="47" text-anchor="middle" class="d-t3">0.69.2</text>
+      <path d="M250,42 L326,42" class="d-line" marker-end="url(#g5)"/><text x="288" y="34" text-anchor="middle" class="d-t2">your yes</text>
+      <path d="M440,42 L556,42" class="d-follow" marker-end="url(#a5)"/><text x="498" y="34" text-anchor="middle" class="d-ta">moved back</text>
+
+      <text x="16" y="126" class="d-t2">afterthought pin</text>
+      <rect x="140" y="104" width="110" height="36" rx="8" class="d-store"/><text x="195" y="127" text-anchor="middle" class="d-t3">0.69.2</text>
+      <rect x="330" y="104" width="110" height="36" rx="8" class="d-in"/><text x="385" y="127" text-anchor="middle" class="d-tb">0.70.0</text>
+      <rect x="560" y="104" width="110" height="36" rx="8" class="d-in"/><text x="615" y="127" text-anchor="middle" class="d-tb">0.69.2</text>
+      <path d="M385,62 L385,100" class="d-dash" marker-end="url(#g5)"/>
+      <path d="M615,62 L615,100" class="d-dash" marker-end="url(#g5)"/>
+      <text x="700" y="127" class="d-t2">no agent</text>
+    </svg>
+    <figcaption>One version back is always safe (decided, accepted: <code>a-release-never-drops-what-the-one-before-reads</code>). The capture says the channel moved back, so a rule can test it; how a rule says "follow the move back" is part of the following drive's rules.</figcaption>
+  </figure>
+</section>
+
+<section class="part" id="stable">
+  <h2><span class="n">6</span>What moves stable: a promotion policy</h2>
+  <p class="lede">The merge queue keeps main moving on light checks. Stable asks for much more: every targeted suite passes on staging's test drives, the version runs there for a while with nothing back, and the people the policy names say yes. Each requirement is a signed claim on the version, so every following drive reads the same proof.</p>
+  <figure>
+    <svg viewBox="0 0 780 250" role="img" aria-label="Main on light checks publishes to beta; beta deploys to staging's test drives; suites pass, the version runs 48 hours, two people say yes; then stable moves and production deploys">
+      <defs>
+        <marker id="g6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
+        <marker id="a6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head-a"/></marker>
+      </defs>
+      <rect x="16" y="20" width="120" height="44" rx="22" class="d-store"/><text x="76" y="47" text-anchor="middle" class="d-t3">main</text>
+      <text x="76" y="84" text-anchor="middle" class="d-t2">light checks</text>
+      <circle cx="200" cy="42" r="26" class="d-store"/><text x="200" y="47" text-anchor="middle" class="d-t3">beta</text>
+      <path d="M136,42 L170,42" class="d-line" marker-end="url(#g6)"/>
+
+      <rect x="262" y="12" width="250" height="132" rx="12" class="d-drive"/>
+      <text x="278" y="36" class="d-tb">staging</text>
+      <text x="278" y="54" class="d-t2">test drives, set data</text>
+      <rect x="278" y="66"  width="70" height="30" rx="6" class="d-store"/><text x="313" y="86"  text-anchor="middle" class="d-t2">empty</text>
+      <rect x="354" y="66"  width="70" height="30" rx="6" class="d-store"/><text x="389" y="86"  text-anchor="middle" class="d-t2">busy</text>
+      <rect x="430" y="66"  width="70" height="30" rx="6" class="d-store"/><text x="465" y="86"  text-anchor="middle" class="d-t2">broken</text>
+      <rect x="278" y="104" width="222" height="30" rx="6" class="d-in"/><text x="389" y="124" text-anchor="middle" class="d-ti">suites run here</text>
+      <path d="M226,42 L258,52" class="d-line" marker-end="url(#g6)"/>
+
+      <rect x="560" y="12"  width="200" height="34" rx="8" class="d-ok"/><text x="660" y="34"  text-anchor="middle" class="d-t3">suites passed</text>
+      <rect x="560" y="54"  width="200" height="34" rx="8" class="d-ok"/><text x="660" y="76"  text-anchor="middle" class="d-t3">ran 48 h, nothing back</text>
+      <rect x="560" y="96"  width="200" height="34" rx="8" class="d-ok"/><text x="660" y="118" text-anchor="middle" class="d-t3">2 of 3 said yes</text>
+      <path d="M512,70 L556,30"  class="d-line" marker-end="url(#g6)"/>
+      <path d="M512,78 L556,72"  class="d-line" marker-end="url(#g6)"/>
+      <path d="M512,86 L556,112" class="d-line" marker-end="url(#g6)"/>
+
+      <circle cx="560" cy="204" r="30" class="d-out"/><text x="560" y="209" text-anchor="middle" class="d-tb">stable</text>
+      <path d="M660,130 C660,190 620,204 594,204" class="d-follow" marker-end="url(#a6)"/>
+      <text x="676" y="172" class="d-ta">all hold</text>
+      <rect x="340" y="186" width="140" height="38" rx="8" class="d-store"/><text x="410" y="210" text-anchor="middle" class="d-t3">production</text>
+      <path d="M530,204 L484,204" class="d-line" marker-end="url(#g6)"/>
+      <rect x="40" y="186" width="230" height="38" rx="8" class="d-in"/><text x="155" y="210" text-anchor="middle" class="d-tb">following drives read it</text>
+      <path d="M340,205 L274,205" class="d-dash" marker-end="url(#g6)"/>
+    </svg>
+  </figure>
+
+  <h3>What a requirement can be</h3>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>Requirement</th><th>What it is on the version</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td><b>A person's yes</b></td><td>a promotion signed by their passkey</td><td><span class="st decided">decided</span><small>timber's statement, an approval is a promotion; the passkey line is not built</small></td></tr>
+      <tr><td><b>Several people's yes</b>, such as two of three</td><td>an approval from each, attached to the version before the move</td><td><span class="st decided">decided, accepted</span><small>not built: today one yes moves the channel, and nothing countersigns it</small></td></tr>
+      <tr><td><b>A suite passed on an environment</b></td><td>an in-toto Test claim naming the suite, the environment and the version's digest, signed by the job that ran it</td><td><span class="st decided">decided</span><small>a channel's line adds a claim its versions must carry; in-toto's Test is timber's test claim</small></td></tr>
+      <tr><td><b>Ran on an environment for a time</b>, with nothing back</td><td>the environment's reports of what it runs, and no failed deploy or move back since</td><td><span class="st decided">decided, accepted</span><small>not built: a channel already moves once named environments report running a version; the time is new</small></td></tr>
+      <tr><td><b>The merge queue's checks</b></td><td>sluice's signed verdicts, attached when the version is published</td><td><span class="st decided">decided</span><small>timber's statement, a landing's verdicts</small></td></tr>
+      <tr><td><b>Later: following drives took it on beta</b></td><td>each following drive's result: the version it took and whether its checks passed</td><td><span class="st proposed">proposed, later</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>The policy, in the publishing repository's timber file, in the one gate every promotion passes: required checks, a policy of <code>auto</code> or <code>manual</code>, and approvers (decided, accepted: <code>every-tools-policy-spells-a-gate-with-require-policy-and-approvers</code>). Once every requirement holds, the policy moves stable and names each claim as the cause. Where the last requirement is a person's yes, their passkey signs the move. The keys are a sketch: the person settles them on the draft documentation. Every key below is built on timber's main except the lines marked new.</p>
+<pre class="cfg"><span class="c"># crew/.config/timber.toml</span>
+[signers.qa]                     <span class="c"># the job that runs the regression suites on staging</span>
+workflow = "https://github.com/boomdrivedev/crew/.github/workflows/staging-suites.yml@refs/heads/main"
+kinds    = ["test"]
+
+[signers.staging]                <span class="c"># the host that applies crew to staging and reports what runs</span>
+ssh   = "ssh-ed25519 AAAA… staging"
+kinds = ["report"]
+
+[installations.crew.staging]
+channel = "beta"                 <span class="c"># deploys each new version to staging's test drives</span>
+
+[channels.crew.stable]
+policy    = "manual"
+bound_to  = "beta"
+approvers = ["chuck", "amy", "sam"]
+<span class="new">approvals = 2</span>                    <span class="c"># new: how many of them (below)</span>
+require   = [
+  { kind = "test", check = "regression", installation = "staging", signers = ["qa"] },
+  { kind = "report", installation = "staging", signers = ["staging"] },
+]
+<span class="c"># new: the 48 hours with nothing back has no key yet</span></pre>
+
+  <div class="mocks">
+    <div class="mock">
+      <div class="lbl">boomdrive's rail · what stable waits on</div>
+      <div class="bd-dc">
+        <div class="h"><span class="n">540</span><span>crew · stable</span></div>
+        <div class="title">Move crew to stable 0.70.0?</div>
+        <ul class="req">
+          <li class="ok">regression passed on staging · 14 suites, 3 test drives</li>
+          <li class="ok">ran 48 h on staging, nothing back</li>
+          <li class="ok">chuck said yes</li>
+          <li class="wait">one more yes: amy or sam</li>
+        </ul>
+        <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><span class="bd-btn">later <span class="bd-key">l</span></span><span class="bd-btn">the suites</span></div>
+      </div>
+    </div>
+    <div class="mock">
+      <div class="lbl">how to model a requirement</div>
+      <table class="bd-table">
+        <thead><tr><th>Option</th><th>What it costs</th></tr></thead>
+        <tbody>
+          <tr class="new"><td><span class="nm">A. A closed list of kinds</span><small>approvals, a test, ran for, a claim</small></td><td>Each kind maps to a claim timber already checks, and the card can show each one met or missing. A new kind is a change to timber.</td></tr>
+          <tr><td><span class="nm">B. weir's rules</span><small>the language millpond's rules use</small></td><td>One language on both sides of a follow. timber takes weir's crate, and timber.dev's users learn a rule language.</td></tr>
+          <tr><td><span class="nm">C. A general engine</span><small>CEL or Rego over the claims</small></td><td>Anything can be written. A second language to review, and the card can only say the policy failed, not which part.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <p><b>Decided: A,</b> the researcher's recommendation, which the person accepted in Boom (<code>stable-moves-once-every-requirement-of-its-policy-holds</code>). The card says exactly what stable waits on, every requirement is a claim a following drive can check, and the kinds cover what was asked: one or several people, a suite on a QA environment, and time with nothing back.</p>
+
+  <h3>How many approvers say yes</h3>
+  <p>The one gate names who may say yes, and stable's policy asks for a number of them. The number belongs to the gate, so that any gate can ask for it: a branch that wants two reviewers takes the same setting as stable.</p>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>Where the number lives</th><th>What it costs</th></tr></thead>
+    <tbody>
+      <tr class="rec"><td><b>On every gate, one unless set</b></td><td>One setting reads the same in sluice and timber. sluice counts approvals as timber does.</td></tr>
+      <tr><td>On a channel only</td><td>sluice stays as it is. A branch that wants two reviewers has no way to ask.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Today one approval from any of <code>approvers</code> passes either gate. Each file below is built on its tool's main; the highlighted lines are new.</p>
+  <div class="mocks">
+<pre class="cfg"><span class="c"># on every gate, one unless set</span>
+<span class="c"># crew/.config/timber.toml</span>
+[channels.crew.stable]
+policy    = "manual"
+bound_to  = "beta"
+approvers = ["chuck", "amy", "sam"]
+<span class="new">approvals = 2</span>
+
+<span class="c"># crew/.config/sluice.toml</span>
+[branches.main]
+require   = ["#check-static", "#check-binary"]
+policy    = "manual"
+approvers = ["member-7f3a", "member-91c2", "member-c044"]
+<span class="new">approvals = 2</span>
+
+[branches.main.pull_requests]
+reviews = 1   <span class="c"># built: GitHub's approving reviews</span></pre>
+<pre class="cfg"><span class="c"># on a channel only</span>
+<span class="c"># crew/.config/timber.toml</span>
+[channels.crew.stable]
+policy    = "manual"
+bound_to  = "beta"
+approvers = ["chuck", "amy", "sam"]
+<span class="new">approvals = 2</span>
+
+<span class="c"># crew/.config/sluice.toml</span>
+[branches.main]
+require   = ["#check-static", "#check-binary"]
+policy    = "manual"
+approvers = ["member-7f3a", "member-91c2", "member-c044"]
+<span class="c"># approvals refused: two people's yes</span>
+<span class="c"># only through GitHub reviews,</span>
+<span class="c"># on a branch that takes pull requests</span>
+[branches.main.pull_requests]
+reviews = 2</pre>
+  </div>
+  <p><b>My proposal: on every gate, one unless set.</b> It keeps the gate one shape, which the person asked for on 2026-12-11, and costs sluice one count it already makes for one approval. sluice's <code>reviews</code> stays: it counts GitHub's reviews, and <code>approvals</code> counts the drive's own.</p>
+</section>
+
+<section class="part" id="reports">
+  <h2><span class="n">7</span>A manager's reports: a morning snapshot and a weekly newsletter</h2>
+  <p class="lede">A manager's drive follows its team drives. Two rules turn what arrives into reports: a snapshot each working morning and a newsletter each Monday. An agent writes each as one page, and a card on each manager's rail opens it.</p>
+
+  <div class="steps five">
+    <div class="step"><span class="k">1</span><b>Follows bring each version</b><span>with its notes, its channel and where the publisher runs it</span></div>
+    <div class="step"><span class="k">2</span><b>A window closes</b><span>08:00; the rule gathers what matched since the last one</span></div>
+    <div class="step"><span class="k">3</span><b>flume runs <code>digest</code></b><span>on a host, with the window's captures and the snapshot or newsletter shape</span></div>
+    <div class="step"><span class="k">4</span><b>The page is written</b><span>it lands nothing; each issue stays readable from Reports</span></div>
+    <div class="step"><span class="k">5</span><b>A card for each manager</b><span>"for you", opening the page in the drawer</span></div>
+  </div>
+
+  <h3>The configuration</h3>
+  <p>The manager's drive's millpond settings. A follow of each team drive, a project with its managers, and one rule for each report.</p>
+<pre class="cfg"><span class="c"># acme-exec's millpond settings</span>
+[adapters.team-releases]
+host     = "deneb"
+schedule = "0 * * * *"
+<span class="new">follows  = [{ drive = "acme-web" }, { drive = "acme-mobile" }, { drive = "acme-platform" }]   # stable, by each follow</span>
+
+[[project]]
+name         = "Initech migration"
+managers     = ["Raj Patel"]
+repositories = ["acme/infra"]
+
+[[rules]]
+name       = "morning-snapshot"
+when       = { fact = "source", is = "publish" }
+kind       = "digest"
+<span class="new">params     = { shape = "snapshot" }          # what runs where, and what moved since yesterday
+empty      = "send"                          # a quiet morning still says nothing moved</span>
+repository = "acme/handbook"
+to         = "project.managers"
+window     = "0 8 * * 1-5"                    # each working morning
+
+[[rules]]
+name       = "weekly-newsletter"
+when       = { all = [{ fact = "source", is = "publish" }, { fact = "level", in = ["minor", "major"] }] }
+kind       = "digest"
+<span class="new">params     = { shape = "newsletter" }        # one written page across the week</span>
+repository = "acme/handbook"
+to         = "project.managers"
+window     = "0 8 * * 1"                      # Monday at eight</pre>
+
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>Piece</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>A project with its managers; a rule aimed at <code>project.managers</code>; the <code>digest</code> kind; the digest as a card for each person it is for</td><td><span class="st decided">decided, accepted</span><small>Boom: the narratives <code>a-project-in-the-drives-settings</code> and <code>a-release-goes-down-to-each-pin-and-up-to-each-manager</code></small></td></tr>
+      <tr><td>Each version arrives with where the publisher runs it</td><td><span class="st decided">decided</span><small>the person, in this talk; read from the follow</small></td></tr>
+      <tr><td>Two shapes of one <code>digest</code> kind, picked by <code>params</code></td><td><span class="st decided">decided, accepted</span><small><code>a-digest-kind-writes-one-page-from-a-windows-releases</code></small></td></tr>
+      <tr><td>A rule whose window sends even when nothing matched, for the snapshot</td><td><span class="st decided">decided, accepted</span><small><code>a-rules-window-can-send-when-nothing-matched</code>; today a window with nothing in it sends nothing</small></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>How it is kept</h3>
+  <div class="mock">
+    <div class="lbl">acme · console · Inbox · Rules, acme-exec</div>
+    <div class="bd-csec">
+      <div class="sh"><h4>Reports</h4><p class="sub">Each rule that writes a page. Who it goes to and when are the rule's; change them in the drive's settings. Every past issue stays readable here; a digest lands nothing.</p></div>
+      <table class="bd-table">
+        <thead><tr><th>Rule</th><th>When</th><th>To</th><th>Last</th><th>Issues</th></tr></thead>
+        <tbody>
+          <tr><td><span class="nm">morning-snapshot</span><small>digest · snapshot · all publishes</small></td><td>08:00, working days</td><td>the project's managers · 2</td><td><span class="bd-chip run">today 08:04 · landed</span></td><td>48</td></tr>
+          <tr><td><span class="nm">weekly-newsletter</span><small>digest · newsletter · minor and major</small></td><td>Mondays 08:00</td><td>the project's managers · 2</td><td><span class="bd-chip run">Mon 08:11 · landed</span></td><td>11</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>How it reads, on the rail</h3>
+  <div class="mocks">
+    <div class="mock">
+      <div class="lbl">Raj Patel's rail · each working morning</div>
+      <div class="bd-dc quiet">
+        <div class="h"><span class="n">618</span><span>for you · morning snapshot</span></div>
+        <div class="title">Tuesday 9 December</div>
+        <div class="tail">2 moved since yesterday · 1 waits on a yes · production runs acme/infra 3.0.0 since Friday</div>
+        <div class="acts"><span class="bd-btn">Open <span class="bd-key">o</span></span><span class="bd-btn">done <span class="bd-key">d</span></span></div>
+      </div>
+      <div class="drawer">
+        <div class="dh">Morning snapshot · Tuesday 9 December</div>
+        <table class="bd-table">
+          <thead><tr><th>Repository</th><th>Stable</th><th>Production</th><th>Since yesterday</th></tr></thead>
+          <tbody>
+            <tr><td><span class="nm">acme/infra</span><small>Initech migration</small></td><td>3.0.0</td><td>3.0.0 · 4 days</td><td>beta 3.1.0, waits on a yes</td></tr>
+            <tr><td><span class="nm">acme/web-app</span><small>Globex portal</small></td><td>2.3.0</td><td>2.3.0 · 1 day</td><td>stable 2.2.4 to 2.3.0</td></tr>
+            <tr><td><span class="nm">acme/mobile</span><small>Globex portal</small></td><td>4.1.0</td><td>4.0.2 · behind</td><td>production deploy failed, retried</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="mock">
+      <div class="lbl">Raj Patel's rail · each Monday</div>
+      <div class="bd-dc quiet">
+        <div class="h"><span class="n">612</span><span>for you · weekly newsletter</span></div>
+        <div class="title">Initech migration, week of 7 December</div>
+        <div class="tail">1 major, 2 minor shipped · 1 coming · 3 patches left to the team</div>
+        <div class="acts"><span class="bd-btn">Open <span class="bd-key">o</span></span><span class="bd-btn">done <span class="bd-key">d</span></span></div>
+      </div>
+      <div class="drawer prose">
+        <div class="dh">Initech migration, week of 7 December</div>
+        <h5>What shipped</h5>
+        <p><b>acme/infra 3.0.0</b>, major, on production since Friday. The cut-over scripts take Initech's region as a setting, and the old single-region path is gone. Anyone who runs them by hand needs the new flag.</p>
+        <p><b>acme/infra 2.9.0</b> and <b>2.9.1</b>, minor. Dry runs report each step's time, so the cut-over window can be planned to the minute.</p>
+        <h5>What's coming</h5>
+        <p><b>3.1.0</b> passed every suite on staging and waits on a second yes.</p>
+        <h5>Taken back</h5>
+        <p>Nothing this week.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="timber-dev">
+  <h2><span class="n">8</span>What timber.dev can do that a package registry can't</h2>
+  <p class="lede">All six of these belong to timber.dev, as the person said. Under them is one thing a registry has no form for: the whole signed history of a version, from the merge to who runs it, exposed to read and to subscribe to.</p>
+  <div class="caps">
+    <div class="cap"><b>Follow a yes, not the newest tag</b><span>A following drive takes what stable's policy accepted: the suites, the time and the people's yes.</span><span class="npm">a registry: the newest version, or a tag anyone with publish rights moves</span></div>
+    <div class="cap"><b>Every move checked by the follower</b><span>Each move of a channel is signed by whoever made it. The following side checks the chain before its pin moves.</span><span class="npm">a registry: provenance of the build at most, nothing of the promotion</span></div>
+    <div class="cap"><b>A take-back reaches every follower</b><span>Moving stable back moves every following drive's pin back, with no agent.</span><span class="npm">a registry: a deprecation warning</span></div>
+    <div class="cap"><b>Notes travel with the version</b><span>A following drive's managers get a snapshot each morning and a newsletter each week.</span><span class="npm">a registry: a link to a changelog, if there is one</span></div>
+    <div class="cap"><b>Where the publisher runs it</b><span>"production has run 3.0.0 for 4 days" reaches each follower, and a rule can test it.</span><span class="npm">a registry: no idea whether the publisher runs it at all</span></div>
+    <div class="cap"><b>Releases that are not packages</b><span>A website, a service or a deploy has channels a drive can follow.</span><span class="npm">a registry: packages only</span></div>
+  </div>
+
+  <h3>The lineage, to program against</h3>
+  <figure>
+    <svg viewBox="0 0 780 150" role="img" aria-label="A version's lineage: merged, checks passed, published, suites passed, people said yes, stable, runs in production, drives that follow took it">
+      <defs><marker id="g8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker></defs>
+      <g>
+        <rect x="8"   y="40" width="82" height="40" rx="8" class="d-store"/><text x="49"  y="65" text-anchor="middle" class="d-t3">merged</text>
+        <rect x="104" y="40" width="82" height="40" rx="8" class="d-store"/><text x="145" y="65" text-anchor="middle" class="d-t3">checks</text>
+        <rect x="200" y="40" width="82" height="40" rx="8" class="d-store"/><text x="241" y="65" text-anchor="middle" class="d-t3">built</text>
+        <rect x="296" y="40" width="82" height="40" rx="8" class="d-store"/><text x="337" y="65" text-anchor="middle" class="d-t3">suites</text>
+        <rect x="392" y="40" width="82" height="40" rx="8" class="d-ok"/><text x="433" y="65" text-anchor="middle" class="d-t3">yes ×2</text>
+        <rect x="488" y="40" width="82" height="40" rx="8" class="d-out"/><text x="529" y="65" text-anchor="middle" class="d-tb">stable</text>
+        <rect x="584" y="40" width="82" height="40" rx="8" class="d-store"/><text x="625" y="65" text-anchor="middle" class="d-t3">runs</text>
+        <rect x="680" y="40" width="92" height="40" rx="8" class="d-in"/><text x="726" y="65" text-anchor="middle" class="d-tb">followers</text>
+        <path d="M90,60 L100,60"   class="d-line" marker-end="url(#g8)"/>
+        <path d="M186,60 L196,60"  class="d-line" marker-end="url(#g8)"/>
+        <path d="M282,60 L292,60"  class="d-line" marker-end="url(#g8)"/>
+        <path d="M378,60 L388,60"  class="d-line" marker-end="url(#g8)"/>
+        <path d="M474,60 L484,60"  class="d-line" marker-end="url(#g8)"/>
+        <path d="M570,60 L580,60"  class="d-line" marker-end="url(#g8)"/>
+        <path d="M666,60 L676,60"  class="d-line" marker-end="url(#g8)"/>
+      </g>
+      <text x="49"  y="104" text-anchor="middle" class="d-t2">sluice</text>
+      <text x="145" y="104" text-anchor="middle" class="d-t2">verdicts</text>
+      <text x="241" y="104" text-anchor="middle" class="d-t2">SLSA</text>
+      <text x="337" y="104" text-anchor="middle" class="d-t2">in-toto Test</text>
+      <text x="433" y="104" text-anchor="middle" class="d-t2">passkeys</text>
+      <text x="529" y="104" text-anchor="middle" class="d-t2">promotion</text>
+      <text x="625" y="104" text-anchor="middle" class="d-t2">reports</text>
+      <text x="726" y="104" text-anchor="middle" class="d-t2">results</text>
+      <text x="390" y="136" text-anchor="middle" class="d-t2">each step a signed claim on the version's digest</text>
+    </svg>
+  </figure>
+  <p>timber already keeps every step as a signed in-toto claim on the version's digest: SLSA's provenance for the build, in-toto's Test for a suite, a promotion for each move (decided: timber's statement, its claims). timber.dev exposes the whole chain two ways. Both are decided and accepted (<code>timber-gives-each-versions-claims-to-read-and-to-subscribe</code>); neither is built.</p>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>Way</th><th>What it gives</th></tr></thead>
+    <tbody>
+      <tr><td><b>Read</b></td><td>By a digest, a version or a channel: the whole chain, each claim with its signer, which anyone can check offline with <code>timber verify</code>.</td></tr>
+      <tr><td><b>Subscribe</b></td><td>Each event as it happens: a version published, a claim attached, a channel moved or moved back, an environment reporting what it runs. Sent to a web address, or read as a stream.</td></tr>
+      <tr><td><b>Who may</b></td><td>The same as part 4: anyone for a public repository, a named drive or key of the same account for a private one.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The follow in this design is one subscriber: headwater, under a grant. A customer's own deploy job, a security scanner or a dashboard is another. Because the claims are in-toto's and SLSA's, tools that already read those, such as GUAC, Sigstore's policy controller and Kyverno, read timber's lineage with no adapter.</p>
+  <div class="mocks one">
+<pre class="cfg"><span class="c"># read: the lineage of what stable names</span>
+GET https://timber.dev/api/v1/boomdrivedev/crew/channels/stable/lineage
+
+{ "version": "0.70.0", "digest": "sha256:9f2c…",
+  "claims": [
+    { "kind": "https://slsa.dev/provenance/v1", "signer": "ci" },
+    { "kind": "https://in-toto.io/attestation/test-result/v0.1", "suite": "regression",
+      "environment": "staging", "result": "PASSED", "signer": "qa" },
+    { "kind": "promotion", "to": "stable", "asker": "chuck",
+      "signer": "passkey:chuck" } ],
+  "runs": [ { "environment": "production", "since": "2026-12-05T14:02Z" } ] }</pre>
+<pre class="cfg"><span class="c"># subscribe: a deploy job gates on the lineage</span>
+POST https://timber.dev/api/v1/subscriptions
+{ "repository": "boomdrivedev/crew",
+  "events": ["channel.moved", "channel.moved_back"],
+  "channel": "stable",
+  "deliver": "https://deploy.example.com/hooks/timber" }
+
+<span class="c"># the job, before it deploys what arrived</span>
+timber verify crew@0.70.0 \
+  --require test=regression,on=staging \
+  --require approvals=2</pre>
+  </div>
+  <p>Which accounts get each of these is the cloud's own matter, kept in its private repository.</p>
+</section>
+
+<section class="part" id="clouds">
+  <h2><span class="n">9</span>Every drive on production; staging holds test drives</h2>
+  <p class="lede">Decided in this talk: every real drive lives on production. Staging holds drives made for testing, each set up with its own data, so that the suites stable requires run against known conditions.</p>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>What it changes</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>The boomdrive drive moves to production with willdan, afterthought and madswan, each once its work on staging has drained</td><td><span class="st decided">decided</span> <small>the person, 2026-12-09; it takes back the 2026-12-07 decision that the boomdrive drive stays on staging</small></td></tr>
+      <tr><td>Staging holds one or more test drives, each set up with its own data, such as an empty drive, a busy one and one with a failed deploy, for targeted regression suites</td><td><span class="st decided">decided, accepted</span> <small><code>every-drive-lives-on-production-and-staging-holds-test-drives</code>; their data is no member's, so a reset costs nothing (<code>staging-test-drives-hold-no-data-a-member-keeps</code>)</small></td></tr>
+      <tr><td>Each new version of the cloud deploys to staging, the suites run against the test drives, and their results are the claims stable requires (part 6)</td><td><span class="st decided">decided, accepted</span><small>not built: no test drive or data for one exists in the cloud yet</small></td></tr>
+      <tr><td>The card that moves the cloud's production sits on the boomdrive drive's page, now on production. When production is down, you move it from your Mac with <code>timber promote</code> and <code>gh workflow run</code></td><td><span class="st decided">decided</span> <small>the Mac path, 2026-12-07; the card's place follows the drive</small></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>The first test drives</h3>
+  <p>The follow is the new path, and a follow needs two drives. So staging starts with a pair, each set up from a file of data kept in boomdrive-cloud's repository and set up again on each deploy.</p>
+  <figure>
+    <svg viewBox="0 0 780 190" role="img" aria-label="On staging, a publisher test drive is followed by a follower test drive; the suite publishes and moves stable on the publisher, then checks the follower's pin moved and moved back">
+      <defs>
+        <marker id="g9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker>
+        <marker id="a9" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="d-head-a"/></marker>
+      </defs>
+      <text x="16" y="24" class="d-t2">staging</text>
+      <rect x="120" y="44" width="200" height="60" rx="10" class="d-out"/><text x="220" y="72" text-anchor="middle" class="d-tb">publisher</text><text x="220" y="92" text-anchor="middle" class="d-t2">stable's policy</text>
+      <rect x="460" y="44" width="200" height="60" rx="10" class="d-in"/><text x="560" y="72" text-anchor="middle" class="d-tb">follower</text><text x="560" y="92" text-anchor="middle" class="d-t2">pins it</text>
+      <path d="M320,74 L456,74" class="d-follow" marker-end="url(#a9)"/><text x="388" y="66" text-anchor="middle" class="d-ta">follow</text>
+      <rect x="320" y="140" width="140" height="36" rx="18" class="d-store"/><text x="390" y="163" text-anchor="middle" class="d-t3">the suite</text>
+      <path d="M340,140 L250,108" class="d-dash" marker-end="url(#g9)"/><text x="308" y="163" text-anchor="end" class="d-t2">publish, yes</text>
+      <path d="M440,140 L530,108" class="d-dash" marker-end="url(#g9)"/><text x="472" y="163" class="d-t2">pin moved? back?</text>
+    </svg>
+    <figcaption>My recommendation. It proves the follow from one end to the other, the first time it exists. Each later drive comes when a suite needs its data.</figcaption>
+  </figure>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>Test drive</th><th>Set up with</th><th>What its suite proves</th></tr></thead>
+    <tbody>
+      <tr class="rec"><td><b>publisher</b></td><td>one repository publishing through timber, with a stable policy and one approver</td><td>a version publishes, beta takes it, stable moves on the yes</td></tr>
+      <tr class="rec"><td><b>follower</b></td><td>one repository pinning the publisher's, and the rule that updates each pinning repository</td><td>the pin moves to the new stable, and moves back when stable does</td></tr>
+      <tr><td>later: busy</td><td>many repositories, bolts in flight, a full rail</td><td>the console and the rail under load</td></tr>
+      <tr><td>later: broken</td><td>a failed deploy and a moved-back channel</td><td>what a rule and a report do with a failure</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>The pair's settings</h3>
+  <p>Each key is built on its tool's main unless marked new; the repository names and the folder are mine. The publisher's repository publishes through timber like crew, and the suite itself says yes to stable. The follower's repository pins it on stable, and the follower drive's rule updates the pin.</p>
+  <div class="mocks">
+<pre class="cfg"><span class="c"># staging-lib/.config/timber.toml</span>
+[[component]]
+name    = "staging-lib"
+outputs = []
+paths   = ["src/**"]
+prefix  = "v"
+
+[signers.main]
+workflow = "https://github.com/boomdrivedev/staging-lib/.github/workflows/release.yml@refs/heads/main"
+kinds    = ["provenance", "promotion"]
+
+[acceptance]
+require = [{ kind = "provenance", signers = ["main"] }]
+
+[signers.suite]   <span class="c"># the suite's own member on staging</span>
+passkey = "mbr_suite@boomdrive-staging"
+kinds   = ["promotion"]
+
+[channels.staging-lib.stable]
+policy    = "manual"
+bound_to  = "beta"
+approvers = ["suite"]</pre>
+<pre class="cfg"><span class="c"># staging-app/.config/headwater.toml</span>
+[[timber]]
+identities = ["pkg:github/boomdrivedev/staging-lib"]
+channel    = "stable"
+
+<span class="c"># test-drives/follower/millpond.toml, in boomdrive-cloud</span>
+[adapters.releases]
+host     = "deneb"
+schedule = "*/5 * * * *"
+<span class="new">follows  = { drive = "publisher", channel = "stable" }</span>
+
+[[rules]]
+name       = "staging-lib"
+when       = { fact = "identity", is = "pkg:github/boomdrivedev/staging-lib" }
+kind       = "boomdrive-update"
+repository = "boomdrivedev/staging-app"
+priority   = "normal"</pre>
+  </div>
+  <p>The cloud's own policy, where the suite's result gates the cloud's stable:</p>
+<pre class="cfg"><span class="c"># boomdrive-cloud/.config/timber.toml</span>
+[installations.control-plane.staging]   <span class="c"># built</span>
+channel = "beta"
+
+<span class="new">[signers.suites]
+workflow = "https://github.com/boomdrivedev/boomdrive-cloud/.github/workflows/staging-suites.yml@refs/heads/main"
+kinds    = ["test"]
+
+[channels.control-plane.stable]
+require = [
+  { kind = "test", check = "follow", installation = "staging", signers = ["suites"] },
+]</span></pre>
+  <ol>
+    <li>Set both test drives back to their files, and both repositories back to their first commit.</li>
+    <li>Merge a fix on <code>staging-lib</code>; timber publishes <code>v0.2.0</code> and beta moves.</li>
+    <li>The suite says yes; stable moves to <code>v0.2.0</code>.</li>
+    <li>Within ten minutes, <code>staging-app</code>'s main pins <code>v0.2.0</code>.</li>
+    <li>Move stable back to <code>v0.1.0</code>; <code>staging-app</code>'s main pins <code>v0.1.0</code>.</li>
+    <li>Sign a <code>test</code> claim, <code>follow</code>, on the cloud's version.</li>
+  </ol>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>What the pair costs</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>Two small repositories under boomdrivedev</td><td>made once</td></tr>
+      <tr><td>A runner on deneb for staging's two drives</td><td>runs beside production's</td></tr>
+      <tr><td>A test member on staging, whose key the suite's job holds</td><td>staging only: no person's key sits in a job</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="part" id="takes">
+  <h2><span class="n">10</span>What it takes</h2>
+  <p class="lede">Each is decided and accepted in Boom, and none is built. The design agent folds each into its statement, and the planner into units.</p>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>Repository</th><th>Work</th></tr></thead>
+    <tbody>
+      <tr><td><b>the family's tools</b></td><td>each publishes through timber from CI on main, with a policy naming who says yes to stable; until then a release is a git tag and there is no stable to follow</td></tr>
+      <tr><td><b>timber</b></td><td>timber's store for each drive, already on the road; a channel's gate asking for several people's yes, and time on an environment; the lineage to read and to subscribe to; where each version runs, as a fact a follower reads</td></tr>
+      <tr><td><b>boomdrive-cloud</b></td><td>the follow, kept beside the grants; <i>Follow releases</i> on Sources and its card; <i>Who can follow</i> on a private repository's Releases page; the card that shows what stable waits on; the Reports list; the test drives on staging and the job that runs the suites against them</td></tr>
+      <tr><td><b>headwater</b></td><td>its timber lookup asks the cloud for a followed repository, and still asks timber on the host for the host's own checkouts; which packages are followed, read from the follow; its statement's section 10 still calls the carrier open</td></tr>
+      <tr><td><b>millpond</b></td><td>a source added on a card's yes; <code>follows</code> in its settings; a window that sends when empty</td></tr>
+      <tr><td><b>weir</b></td><td>rules that test the publisher's facts: who moved the channel, a move back, where and how long the publisher has run it</td></tr>
+      <tr><td><b>Boomdrive's kinds</b></td><td>the <code>digest</code> kind's two shapes, snapshot and newsletter</td></tr>
+      <tr><td><b>sluice</b></td><td>a gate's number of approvals, if the person takes part 6's proposal</td></tr>
+      <tr><td><b>ops</b></td><td>the boomdrive drive drained on staging and added on production, with the other drives; staging's test drives, set up from their data files</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="part" id="open">
+  <h2><span class="n">11</span>Open, for the person</h2>
+  <ol class="qs">
+    <li><b>Which test drives staging holds first</b>, and the data each is set up with. My recommendation: the publisher and follower pair (part 9).</li>
+    <li><b>Where a gate's number of approvals lives.</b> My proposal: on every gate, one unless set (part 6).</li>
+    <li><b>How a gate names an approver.</b> sluice's <code>approvers</code> lists member ids; timber's lists names of its own <code>[signers]</code> entries, each of which names a member's key. One person is written two ways in one repository's two files. Found on 2026-12-13 and told to the design agent, at the person's ask.</li>
+  </ol>
+</section>
+
+<footer>The versions, names and counts in the mockups are made up.</footer>
+</div>
+</body>
+</html>
