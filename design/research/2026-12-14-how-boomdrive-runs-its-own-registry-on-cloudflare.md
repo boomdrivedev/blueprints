@@ -39,6 +39,9 @@ documentation, on 2026-12-14.
 | Each account's keys and grants live in one Durable Object, its ledger | decided, accepted | Boom: `timbers-ledger-is-one-object-for-each-account` |
 | The cloud is one Worker for each stage, with two R2 buckets, made by Alchemy; production answers at app.boomdrive.dev and app.timber.dev | built | boomdrive-cloud `workers/control-plane/alchemy.run.ts`, `stages.ts` |
 | No drive keeps a package on GitHub's registry: all 52 packages of boomdrivedev are left by timber's test runs, and the publish jobs run with no registry set | found, 2026-12-14 | GitHub's package list for boomdrivedev; boomdrive run 49181693378 |
+| A repository's timber settings name its registry, any host and path | built | timber `[store] registry = "<host>/<root>"`, `crates/timber/src/profiles/store/registry/mod.rs` |
+| The control plane runs on Cloudflare alone, and the open tools are what a customer runs themselves | decided, accepted | Boom: `the-control-plane-runs-on-cloudflare-alone` |
+| The Enterprise plan plans for an install in a customer's own environment | decided by the person, 2026-12-14; what it covers is for a talk of its own | relayed by the design agent, 2026-12-14 |
 
 ## 1. The options
 
@@ -208,6 +211,55 @@ The move is the address in each drive's publish job, `TIMBER_REGISTRY`,
 set to `registry.timber.dev/<account>`. The 52 packages that timber's
 tests left under boomdrivedev can be deleted.
 
+## 8. An install off Cloudflare
+
+The Enterprise plan plans for an install in a customer's own
+environment. A talk of its own settles what that install holds. This
+design keeps its way open: the hosted registry is the default of the
+hosted cloud, and never the only registry a drive can use.
+
+```mermaid
+flowchart LR
+  T["timber"] -->|OCI| H[("registry.timber.dev<br/>hosted")]
+  T -->|OCI| C[("the customer's registry<br/>zot · Harbor · ECR · …")]
+```
+
+timber reaches each registry the same way, by the address in the
+repository's settings. That holds now with GitHub's registry and ECR.
+
+What each option costs an install that runs off Cloudflare:
+
+| Option | Off Cloudflare |
+|---|---|
+| Cloudflare's serverless-registry | Does not run there: it is written for Workers and R2. The install runs another standard registry, and timber reaches it with no change. Boomdrive's additions (the account's path, its key, its byte count) stay in the hosted copy. |
+| Cloudflare's registry for Containers | Nothing goes off Cloudflare. |
+| zot | The same program runs there, on disk or on any S3 store. Lowest cost off Cloudflare. |
+| vojtechmares/registry | Cannot be used anywhere. |
+| Design A of section 2: the registry protocol only | The install needs only a standard registry. |
+| Design B of section 2: each protocol in the cloud | The install needs Boomdrive's own server for each package manager too. |
+
+So the recommendation holds, and the install off Cloudflare makes A of
+section 2 stronger. Four rules keep the way open (proposed):
+
+- **timber names no registry.** Each repository's settings name it;
+  `registry.timber.dev` is the hosted cloud's default.
+- **timber needs only the standard protocol.** The hosted registry
+  speaks it and its standard token sign-in, and anything more stays
+  inside the registry, where timber never depends on it.
+- **The cloud reads packages through the protocol.** No other part of
+  the cloud reads the registry's R2 bucket, so each view works against
+  a customer's registry too.
+- **The token service follows the standard exchange.** zot and the
+  reference registry each take tokens from a service outside them
+  (zot `pkg/api/bearer.go`; the reference registry's `auth.token`), so
+  the same service can sign in to a customer's registry. Harbor and ECR
+  keep their own sign-in, which timber reads from the host's Docker
+  login.
+
+An install of the control plane itself in a customer's environment
+meets an accepted rule: `the-control-plane-runs-on-cloudflare-alone`.
+That is for the talk on what the install holds.
+
 ## What was decided
 
 Asked of the person on 2026-12-14, in the talk.
@@ -221,6 +273,8 @@ Asked of the person on 2026-12-14, in the talk.
 | The registry is part of timber's paid plans | the person | "I think the idea would be to design the registry so that it could be used as part of Timber's paid services." |
 | The registry answers at registry.timber.dev | the person | "registry.timber.dev is good." |
 | The registry keeps accounts apart, can run as more than one instance, and encrypts each customer's bytes with a key of their own | the person | "We just need to make sure we have the right multi-tenant, multi-instance design with customer-level encryption." |
+| The Enterprise plan plans for an install in a customer's own environment, and no decision here stands in its way | the person, relayed by the design agent | "for the enterprise plan, we only thought of it as SaaS, offered with the extra of SSO. I think we need to account for on-prem in there as well. We need to be planning for it and making sure we don't make any big decisions that really interfere with us moving in the direction of an on-prem installation." |
+| The hosted registry is the hosted cloud's default; timber keeps working with any standard registry a customer runs | the design agent, from the person's words above | relayed, 2026-12-14 |
 
 <!-- vale Blueprints.Hedges = YES -->
 
