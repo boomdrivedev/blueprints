@@ -766,7 +766,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
       <tbody>
         <tr><td class="nm">access-is-granted-by-phase</td><td class="hide-sm"><span class="bd-tag">invariant</span></td><td>Each phase has one default for every connection, and a connection, sign-in or key names only where it differs; a kind may say what it needs and never grants itself any.<span class="rel">widens <code>an-mcp-server-reaches-only-the-labels-it-names</code></span></td></tr>
         <tr><td class="nm">only-the-operation-phase-acts</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>Inception and construction agents read each vendor; only operation agents act, and another phase that needs an act asks the operation phase.<span class="rel">amends <code>operations-sessions-act-in-the-vendors-with-keys-of-their-own</code> and <code>a-cloud-session-reads-its-vendors-through-their-mcp-servers</code></span></td></tr>
-        <tr><td class="nm">an-agents-act-passes-its-environments-rules</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>An agent's act in an environment passes that environment's <code>require</code>, <code>policy</code> and <code>approvers</code>: auto acts at once, manual waits for temporary access.<span class="rel">applies <code>every-tools-policy-spells-a-gate-with-require-policy-and-approvers</code></span></td></tr>
+        <tr><td class="nm">an-agents-act-passes-its-installations-rules</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>An agent's act through a sign-in passes the rules of the timber installation that the sign-in belongs to, <code>require</code>, <code>policy</code> and <code>approvers</code>: auto acts at once, manual waits for temporary access.<span class="rel">applies <code>every-tools-policy-spells-a-gate-with-require-policy-and-approvers</code></span></td></tr>
         <tr><td class="nm">a-yes-grants-temporary-access-for-one-task</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>An approver's yes, signed with their passkey, grants one operation agent the acts of one environment for one task, for the time the request names and at most an hour; each act is in the audit log against the request.<span class="rel">rests on <code>every-approval-is-signed-with-its-approvers-passkey</code></span></td></tr>
         <tr><td class="nm">github-and-aws-follow-the-phase-rule</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>The cloud's GitHub token reads for every phase and sluice alone merges; a vendor that trusts the cloud's agent identity, such as AWS, gives a role for each phase and environment; an acting role in a manual environment comes only with temporary access.<span class="rel">amends <code>a-repositorys-forge-tokens-come-from-the-control-plane-of-its-account</code> for agents</span></td></tr>
         <tr><td class="nm">secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>SecretSpec reads the token of a tool that reads meetings or messages, and each MCP server's key on a host with no cloud, by name, when the program that names it runs; each host names where it reads, the drive's 1Password vault by default.<span class="rel">leaves a deploy's key to <code>a-targets-credential-is-a-file-the-host-names</code></span></td></tr>
@@ -794,13 +794,13 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
 
 <section class="part" aria-labelledby="p8">
   <h2 id="p8"><span class="no">8</span>The mockup: the console's Access pages, and the card</h2>
-  <p class="lead">Access is five pages under one heading in the console. The console shows and changes the drive's lists; it answers nothing. A request waits on the drive's rail, where you answer it.</p>
+  <p class="lead">Access is five pages under one heading in the console: Connections, Phases, Installations, Requests and Audit log. The console shows and changes the drive's lists; it answers nothing. A request waits on the drive's rail, where you answer it.</p>
 
   <div class="mtabs" role="group" aria-label="Access page shown">
     <span class="k">page</span>
     <button type="button" data-sub="connections" aria-pressed="true">Connections</button>
     <button type="button" data-sub="phases" aria-pressed="false">Phases</button>
-    <button type="button" data-sub="environments" aria-pressed="false">Environments</button>
+    <button type="button" data-sub="environments" aria-pressed="false">Installations</button>
     <button type="button" data-sub="requests" aria-pressed="false">Requests</button>
     <button type="button" data-sub="audit" aria-pressed="false">Audit log</button>
   </div>
@@ -820,7 +820,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
           <a href="#" class="grp-h" data-sub="connections"><span>Access<span class="pp" title="These pages are proposed">proposed</span></span><span class="c you">2</span></a>
           <a href="#" class="sub" data-sub="connections" aria-current="page"><span>Connections</span><span class="c">14</span></a>
           <a href="#" class="sub" data-sub="phases"><span>Phases</span><span class="c">2 exceptions</span></a>
-          <a href="#" class="sub" data-sub="environments"><span>Environments</span><span class="c">2</span></a>
+          <a href="#" class="sub" data-sub="environments"><span>Installations</span><span class="c">2</span></a>
           <a href="#" class="sub" data-sub="requests"><span>Requests</span><span class="c you">1</span></a>
           <a href="#" class="sub" data-sub="audit"><span>Audit log</span><span class="c"></span></a>
           <a href="#"><span>People</span><span class="c"></span></a>
@@ -830,7 +830,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
           <a href="#"><span>boomdrive</span><span class="c">10</span></a>
         </nav>
         <div class="picker"><b>Access</b><select aria-label="Section" data-sub-select>
-          <option value="connections">Connections</option><option value="phases">Phases</option><option value="environments">Environments</option><option value="requests">Requests</option><option value="audit">Audit log</option>
+          <option value="connections">Connections</option><option value="phases">Phases</option><option value="environments">Installations</option><option value="requests">Requests</option><option value="audit">Audit log</option>
         </select></div>
         <main>
 
@@ -841,7 +841,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
               <div class="fbar"><span class="search">⌕ Search 14 connections</span><span class="bd-chip on">all 14</span><span class="bd-chip wait">needs sign-in 1</span><span class="bd-chip">sign-in 11</span><span class="bd-chip">trusts the cloud 3</span></div>
               <div class="sb flush">
                 <table class="bd-table">
-                  <thead><tr><th>Vendor</th><th>Environments</th><th class="hide-sm">Phases</th><th>State</th><th></th></tr></thead>
+                  <thead><tr><th>Vendor</th><th>Accounts</th><th class="hide-sm">Phases</th><th>State</th><th></th></tr></thead>
                   <tbody>
                     <tr class="drift"><td class="nm">Stripe<small>MCP server · sign-in</small></td><td><span class="envs"><span class="bd-chip run">sandbox ✓</span><span class="bd-chip wait">live</span></span></td><td class="hide-sm">1 exception</td><td><span class="bd-chip wait">needs sign-in</span></td><td class="act"><a class="bd-btn sm" href="#">Sign in to live <span class="ext">↗</span></a></td></tr>
                     <tr><td class="nm">WorkOS<small>MCP server · sign-in</small></td><td><span class="envs"><span class="bd-chip run">staging ✓</span><span class="bd-chip run">production ✓</span></span></td><td class="hide-sm">defaults</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
@@ -868,7 +868,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
                   <tbody>
                     <tr><td class="nm">inception</td><td><span class="bd-chip">read</span></td><td>—</td></tr>
                     <tr><td class="nm">construction</td><td><span class="bd-chip">read</span></td><td>1</td></tr>
-                    <tr><td class="nm">operation</td><td><span class="bd-chip run">act</span> <small>in a manual environment, only with temporary access</small></td><td>1</td></tr>
+                    <tr><td class="nm">operation</td><td><span class="bd-chip run">act</span> <small>in a manual installation, only with temporary access</small></td><td>1</td></tr>
                   </tbody>
                 </table>
               </div>
@@ -889,11 +889,11 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
           </div>
 
           <div class="subpage" data-page="environments">
-            <div class="ph"><div class="t"><h1>Environments</h1><p class="lede">timber's environments. Each one's rule for agents' acts sits beside its channel.</p></div></div>
+            <div class="ph"><div class="t"><h1>Installations</h1><p class="lede">timber's installations. Each one's rule for agents' acts sits beside its channel, and each sign-in belongs to one.</p></div></div>
             <section class="bd-csec">
               <div class="sb flush">
                 <table class="bd-table">
-                  <thead><tr><th>Environment</th><th class="hide-sm">Connections</th><th>Agents' acts</th><th>Approvers</th><th>Access for</th></tr></thead>
+                  <thead><tr><th>Installation</th><th class="hide-sm">Sign-ins</th><th>Agents' acts</th><th>Approvers</th><th>Access for</th></tr></thead>
                   <tbody>
                     <tr><td class="nm">control-plane.staging</td><td class="hide-sm">WorkOS staging · Stripe sandbox · AWS dev · 3 more</td><td><span class="bd-chip">auto</span></td><td>—</td><td>—</td></tr>
                     <tr><td class="nm">control-plane.production</td><td class="hide-sm">WorkOS production · Stripe live · AWS prod · 4 more</td><td><span class="bd-tag">manual</span></td><td class="mono">chuck</td><td class="mono">up to 1h</td></tr>
@@ -904,7 +904,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
           </div>
 
           <div class="subpage" data-page="requests">
-            <div class="ph"><div class="t"><h1>Requests</h1><p class="lede">Temporary access an operation agent asked for: one environment, one task, up to an hour. You answer each on the rail.</p></div></div>
+            <div class="ph"><div class="t"><h1>Requests</h1><p class="lede">Temporary access an operation agent asked for: one installation, one task, up to an hour. You answer each on the rail.</p></div></div>
             <section class="bd-csec">
               <div class="sb flush">
                 <table class="bd-table">
@@ -923,7 +923,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
           <div class="subpage" data-page="audit">
             <div class="ph"><div class="t"><h1>Audit log</h1><p class="lede">Every call an agent made through the gateway, every refusal, and every grant.</p></div><a class="bd-btn" href="#">Export</a></div>
             <section class="bd-csec">
-              <div class="fbar"><span class="search">⌕ Search calls</span><span class="bd-chip">all phases ▾</span><span class="bd-chip">all connections ▾</span><span class="bd-chip">all environments ▾</span><span class="bd-chip">today ▾</span></div>
+              <div class="fbar"><span class="search">⌕ Search calls</span><span class="bd-chip">all phases ▾</span><span class="bd-chip">all connections ▾</span><span class="bd-chip">all installations ▾</span><span class="bd-chip">today ▾</span></div>
               <div class="sb flush">
                 <table class="bd-table">
                   <thead><tr><th>Time</th><th>Phase</th><th class="hide-sm">Agent</th><th>Call</th><th>Result</th></tr></thead>
@@ -958,7 +958,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
 await workos.production.update_redirect_uris({
   add: ["https://app.boomdrive.dev/auth/callback"]
 })</pre>
-          <div class="kv"><span>environment <b>production</b></span><span>approvers <b>chuck</b></span><span>for <b>1h</b></span></div>
+          <div class="kv"><span>installation <b>control-plane.production</b></span><span>approvers <b>chuck</b></span><span>for <b>1h</b></span></div>
           <div class="acts"><a class="bd-btn primary" href="#">Yes · sign with your passkey</a><a class="bd-btn" href="#">Drop</a><a class="bd-btn" href="#">Later</a></div>
           <div class="same">Each act is in the audit log against #612. Access ends after an hour, or when ops-3's task ends.</div>
         </div>
@@ -985,7 +985,7 @@ await workos.production.update_redirect_uris({
   try { saved = localStorage.getItem('agent-access-theme') || ''; } catch (e) {}
   setTheme(saved);
 
-  var paths = { connections: 'connections', phases: 'phases', environments: 'environments', requests: 'requests', audit: 'audit-log' };
+  var paths = { connections: 'connections', phases: 'phases', environments: 'installations', requests: 'requests', audit: 'audit-log' };
   function show(sub) {
     document.querySelectorAll('.subpage').forEach(function (p) { p.classList.toggle('on', p.getAttribute('data-page') === sub); });
     document.querySelectorAll('.mtabs [data-sub]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-sub') === sub)); });

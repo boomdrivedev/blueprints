@@ -311,16 +311,17 @@ holds one agent, one environment and one task, for a time the card
 names, up to one hour. The same yes gives the vendor's acting role, such
 as AWS's, for that environment for the same time.
 
-The environments are timber's: each one already names its channel, its
-adapter and the keys its apply uses. An environment's rules for agents'
-acts sit beside them.
+The environments are timber's installations: each one already names its
+channel, its adapter and the keys its apply uses. An installation's rules
+for agents' acts sit beside them, and each sign-in of a connection
+belongs to one installation.
 
 ```toml
 # .config/timber.toml (sketch)
-[environments.control-plane.staging.agents]
+[installations.control-plane.staging.agents]
 policy = "auto"
 
-[environments.control-plane.production.agents]
+[installations.control-plane.production.agents]
 policy    = "manual"
 approvers = ["chuck"]
 access    = "1h"
@@ -368,8 +369,8 @@ says which MCP servers and keys exist for its work (its devenv and its
 
 The console's Access pages in the mockup beside this page show it in
 five parts: Connections, a searchable list of the drive's vendors;
-Phases, each phase's default and its exceptions; Environments, each
-one's rule for agents' acts; Requests, temporary access that waits on you
+Phases, each phase's default and its exceptions; Installations, each
+timber installation's rule for agents' acts; Requests, temporary access that waits on you
 or is granted; and the Audit log. Who each machine's agents run as is a
 column of the console's Machines page. A change that gives a phase more
 is a decision on the rail, signed with your passkey.
@@ -436,7 +437,7 @@ The design agent proposes these in Boom once you have read them here.
 |---|---|---|---|---|
 | `access-is-granted-by-phase` | invariant | whole system | Each phase has one default for every connection, and a connection, sign-in or key names only where it differs; a kind may say what it needs and never grants itself any. | widens `an-mcp-server-reaches-only-the-labels-it-names` from servers to sign-ins and keys |
 | `only-the-operation-phase-acts` | decision | whole system | Inception and construction agents read each vendor, GitHub and AWS; only operation agents act, and another phase that needs an act asks the operation phase. | amends `operations-sessions-act-in-the-vendors-with-keys-of-their-own` and `a-cloud-session-reads-its-vendors-through-their-mcp-servers` |
-| `an-agents-act-passes-its-environments-rules` | decision | timber, boomdrive-cloud | An agent's act in an environment passes that environment's `require`, `policy` and `approvers`: `auto` acts at once, `manual` waits for temporary access. | applies `every-tools-policy-spells-a-gate-with-require-policy-and-approvers` to agents' acts |
+| `an-agents-act-passes-its-installations-rules` | decision | timber, boomdrive-cloud | An agent's act through a sign-in passes the rules of the timber installation that the sign-in belongs to, `require`, `policy` and `approvers`: `auto` acts at once, `manual` waits for temporary access. | applies `every-tools-policy-spells-a-gate-with-require-policy-and-approvers` to agents' acts |
 | `a-yes-grants-temporary-access-for-one-task` | decision | boomdrive-cloud | An approver's yes, signed with their passkey, grants one operation agent the acts of one environment for one task, for the time the card names and at most an hour; each act in it is recorded against the card. | rests on `every-approval-is-signed-with-its-approvers-passkey` |
 | `github-and-aws-follow-the-phase-rule` | decision | boomdrive-cloud, sluice | The cloud's GitHub token reads for every phase and sluice alone merges; AWS trusts the cloud's agent identity and gives a role for each phase and environment; an acting role in a manual environment comes only with temporary access. | amends `a-repositorys-forge-tokens-come-from-the-control-plane-of-its-account` for agents |
 | `secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server` | decision | boomdrive, flume, weir | SecretSpec reads the token of a tool that reads meetings or messages, and each MCP server's key on a host with no cloud, by name, when the program that names it runs; each host names where SecretSpec reads, the drive's 1Password vault through a service account by default. | leaves a deploy's key to `a-targets-credential-is-a-file-the-host-names` |
