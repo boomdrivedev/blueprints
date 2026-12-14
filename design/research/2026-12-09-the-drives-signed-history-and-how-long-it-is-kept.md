@@ -252,8 +252,10 @@ So only the proof is locked: a closed customer's words are deleted with
 the account, and the proof stays until its lock ends.
 
 R2's lock takes a rule for each folder, by age, until a date, or with
-no end, and stops even the cloud's own keys from deleting what it
-covers. A rule names one folder by the start of its path. The archive
+no end, and refuses a delete of what it covers. Whoever may change the
+bucket's settings can remove a rule first, so the lock holds against
+the cloud's own keys only where those keys cannot change the settings
+(Cloudflare, "Bucket locks"). A rule names one folder by the start of its path. The archive
 built today starts each path with the drive, so no one rule covers
 every proof and no words:
 
@@ -284,7 +286,7 @@ flowchart TB
 
 The ledger's entries name keys and machines, so the ledger's archive
 splits the same way. An age lock holds each file for its length after
-the file is written. So the newest proofs cannot be deleted by anyone;
+the file is written. So no key that cannot change the bucket's settings deletes the newest proofs;
 an older proof can be, and the hourly public fingerprint and every
 export still show that it changed. The lock is production's alone:
 staging is reset with sample data, and a bucket that holds a locked
@@ -293,7 +295,7 @@ file cannot be deleted.
 | Option | What it protects | Cost |
 |---|---|---|
 | A. No lock | nothing beyond the hash tree | Someone holding the cloud's keys can delete history; the public fingerprint shows it changed, and only your export brings it back |
-| **B. Lock `proofs/` by age** | each proof, from deletion by mistake or by a stolen key, for the length chosen | A closed account's proofs, with no words in them, stay until each lock ends. A proof written by mistake cannot be removed early. The built paths change, and an agent moves the files already archived. |
+| **B. Lock `proofs/` by age** | each proof, from deletion by mistake or by a stolen key, for the length chosen | A closed account's proofs, with no words in them, stay until each lock ends. A proof written by mistake stays until someone who may change the bucket's settings removes the rule. The built paths change, and an agent moves the files already archived. |
 | C. Lock `proofs/` with no end | the same, for good | A closed account leaves fingerprints in the cloud for good, which the accepted rule on a closed account forbids: it says locked pieces go when their lock ends |
 
 A lock on the words is not offered. It would keep a closed customer's
@@ -301,7 +303,7 @@ words past their deletion.
 
 **Recommendation: B, and the length is yours.** The lock decides how
 long the cloud promises your history survives its own mistakes and a
-stolen key. It cannot be shortened once set, and it sets how long a
+stolen key, and it sets how long a
 closed account leaves fingerprints behind, so it is a choice for you,
 not for the design. A year covers the twelve months a yearly audit
 looks back over.
