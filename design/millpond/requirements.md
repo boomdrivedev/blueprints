@@ -178,7 +178,8 @@ redefine these.
   item.
 - **send**: one handing of items to one target: one item to a place or
   a planner, one or more to an inquiry.
-- **open**: of a send, that its work has not landed, its inquiry has
+- **open**: of a send, that its work has not landed, its place has not
+  ended with its report, its inquiry has
   neither an accepted conclusion nor been dropped, and the operator has
   not closed it as abandoned.
 - **place**: a working copy of one repository on a branch of its own.
@@ -624,7 +625,11 @@ redefine these.
      the settings give its level, by which the starter orders the
      place among those waiting to start. millpond lists a rule's item
      with its priority, and orders nothing by it (73) (the update-ladder
-     talk, 2026-11-12).
+     talk, 2026-11-12). A send whose place's kind lands nothing and ends
+     with a report closes with that report, whole, as its outcome, which
+     millpond records before flume tidies the place; the cloud reads a
+     digest's page from there (the claim
+     `a-digests-page-is-the-outcome-of-its-send`).
 132. In an inbox whose items go to a planner, a rule's item that has
      closed waits for the planner's take, which hands the planner the
      item's place kind or its person's turn, its repository and its
