@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The drive's signed history</title>
+<style>
+/* Tokens from boomdrive-cloud packages/design-system/tokens.css, as the other research pages draw them. No external request. */
+:root, [data-theme="light"] {
+  --bg:#f7f6f2; --bg2:#e9e7e0; --well:#f2f1ec; --line:#c9c7bf; --line-soft:#dedbd2;
+  --fg:#0e1116; --fg2:#2f343d; --fg3:#5d6370; --fg4:#8c92a0;
+  --ok:#1f8a4c; --ok-soft:#e3f1e8; --warn:#8a5a00; --warn-soft:#f6ead2;
+  --bad:#c0392b; --bad-soft:#f7e1de; --rec:#2f5fb3; --rec-soft:#e2eaf7;
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --bg:#0e1116; --bg2:#161a21; --well:#1b2029; --line:#2a2f38; --line-soft:#20252d;
+  --fg:#f2f1ec; --fg2:#c9cbd2; --fg3:#8c92a0; --fg4:#5d6370;
+  --ok:#45c27a; --ok-soft:#14261b; --warn:#e9b44c; --warn-soft:#2b2312;
+  --bad:#f08a7e; --bad-soft:#2e1714; --rec:#7fa6ee; --rec-soft:#16213a;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#0e1116; --bg2:#161a21; --well:#1b2029; --line:#2a2f38; --line-soft:#20252d;
+    --fg:#f2f1ec; --fg2:#c9cbd2; --fg3:#8c92a0; --fg4:#5d6370;
+    --ok:#45c27a; --ok-soft:#14261b; --warn:#e9b44c; --warn-soft:#2b2312;
+    --bad:#f08a7e; --bad-soft:#2e1714; --rec:#7fa6ee; --rec-soft:#16213a;
+    color-scheme:dark;
+  }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 Inter,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:1000px; margin:0 auto; padding:32px 16px 80px; }
+h1 { font:600 30px/1.2 "Space Grotesk",Inter,-apple-system,sans-serif; margin:0 0 4px; }
+.sub { color:var(--fg3); margin:0 0 28px; }
+section { margin:44px 0 0; }
+h2 { font:600 22px/1.25 "Space Grotesk",Inter,-apple-system,sans-serif; margin:0 0 6px; }
+.ask { margin:0 0 14px; color:var(--fg2); }
+.tag { display:inline-block; font:600 12px/1 "JetBrains Mono",Menlo,monospace; padding:5px 8px; border-radius:4px; margin-right:8px; vertical-align:2px; }
+.tag.rec { background:var(--rec-soft); color:var(--rec); }
+.tag.you { background:var(--warn-soft); color:var(--warn); }
+.tag.ok { background:var(--ok-soft); color:var(--ok); }
+figure { margin:0; background:var(--well); border:1px solid var(--line-soft); border-radius:8px; padding:12px; overflow-x:auto; }
+figure svg { display:block; width:100%; min-width:640px; height:auto; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+.tile { background:var(--well); border:1px solid var(--line-soft); border-radius:8px; padding:12px; }
+.tile b { display:block; font:600 15px "Space Grotesk",Inter,sans-serif; margin-bottom:4px; }
+.tile span { color:var(--fg2); font-size:14px; }
+.legend { display:flex; flex-wrap:wrap; gap:18px; color:var(--fg3); font-size:13px; margin:10px 2px 0; }
+.legend i { display:inline-block; width:26px; height:12px; border-radius:3px; vertical-align:-1px; margin-right:6px; border:2px solid var(--fg3); }
+.legend i.dash { border-style:dashed; }
+.legend i.ok { border-color:var(--ok); background:var(--ok-soft); }
+.legend i.warn { border-color:var(--warn); background:var(--warn-soft); }
+.legend i.bad { border-color:var(--bad); background:var(--bad-soft); }
+.legend i.rec { border-color:var(--rec); background:var(--rec-soft); }
+.src { color:var(--fg3); font-size:13px; margin-top:40px; }
+code { font:13px "JetBrains Mono",Menlo,monospace; }
+
+/* figure parts */
+.box { fill:var(--bg); stroke:var(--fg3); stroke-width:2; }
+.box.todo { stroke-dasharray:7 5; }
+.box.ok { fill:var(--ok-soft); stroke:var(--ok); }
+.box.warn { fill:var(--warn-soft); stroke:var(--warn); }
+.box.bad { fill:var(--bad-soft); stroke:var(--bad); }
+.box.rec { fill:var(--rec-soft); stroke:var(--rec); }
+.box.dim { fill:var(--bg); stroke:var(--line); }
+.zone { fill:none; stroke:var(--line); stroke-width:1.5; stroke-dasharray:4 4; }
+.t { font:600 17px Inter,-apple-system,sans-serif; fill:var(--fg); }
+.t.big { font-size:20px; }
+.s { font:400 13px Inter,-apple-system,sans-serif; fill:var(--fg3); }
+.m { font:500 13px "JetBrains Mono",Menlo,monospace; fill:var(--fg2); }
+.lab { font:600 12px "JetBrains Mono",Menlo,monospace; fill:var(--fg3); letter-spacing:.06em; }
+.t.ok, .s.ok { fill:var(--ok); } .t.bad, .s.bad { fill:var(--bad); } .t.warn, .s.warn { fill:var(--warn); } .t.rec, .s.rec { fill:var(--rec); }
+.t.dim { fill:var(--fg4); }
+.ar { fill:none; stroke:var(--fg3); stroke-width:2; marker-end:url(#arr); }
+.ar.dot { stroke-dasharray:3 5; }
+.ar.ok { stroke:var(--ok); marker-end:url(#arr-ok); }
+.ar.bad { stroke:var(--bad); marker-end:url(#arr-bad); }
+.ah { fill:var(--fg3); } .ah.ok { fill:var(--ok); } .ah.bad { fill:var(--bad); }
+.bar { stroke-width:2; }
+.tick { stroke:var(--fg3); stroke-width:2; }
+.x { stroke:var(--bad); stroke-width:4; stroke-linecap:round; }
+.v { fill:none; stroke:var(--ok); stroke-width:4; stroke-linecap:round; stroke-linejoin:round; }
+.lock { fill:var(--fg); }
+.lock-sh { fill:none; stroke:var(--fg); stroke-width:3; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah ok" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-bad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah bad" d="M0,0 L10,5 L0,10 z"/></marker>
+    <symbol id="lock" viewBox="0 0 24 28"><path class="lock-sh" d="M6,13 V8 a6,6 0 0 1 12,0 V13"/><rect class="lock" x="2" y="12" width="20" height="15" rx="3"/></symbol>
+  </defs>
+</svg>
+<main>
+<h1>The drive's signed history</h1>
+<p class="sub">How long each part is kept. A research talk, 2026-12-13. The reasons and sources are in <code>2026-12-09-the-drives-signed-history-and-how-long-it-is-kept.md</code>.</p>
+
+<div class="tiles">
+  <div class="tile"><b>Signing</b><span>needs the ledger's keys only. Nothing here blocks it.</span></div>
+  <div class="tile"><b>1 · Only copy</b><span>goes in the kept folder.</span></div>
+  <div class="tile"><b>2 · Host copy</b><span>drops what the cloud already holds.</span></div>
+  <div class="tile"><b>3 · Lock</b><span>proofs only. <b style="display:inline;color:var(--warn)">You pick how long.</b></span></div>
+  <div class="tile"><b>4 · Public log</b><span>keep Rekor's answer.</span></div>
+</div>
+<div class="legend">
+  <span><i></i>built</span><span><i class="dash"></i>decided, not built</span>
+  <span><i class="ok"></i>kept</span><span><i class="warn"></i>can be cleared</span><span><i class="bad"></i>deleted or lost</span><span><i class="rec"></i>recommended</span>
+</div>
+
+<!-- ============ 0. The chain ============ -->
+<section>
+<h2>How one yes is proved</h2>
+<p class="ask">Each step holds a fingerprint of the step before it.</p>
+<figure>
+<svg viewBox="0 0 960 190" role="img" aria-label="Your yes, Boom's history, the account ledger, the cloud's log, Rekor">
+  <rect class="box" x="10" y="40" width="160" height="80" rx="8"/>
+  <text class="t" x="90" y="78" text-anchor="middle">your yes</text>
+  <text class="s" x="90" y="100" text-anchor="middle">your key signs</text>
+
+  <rect class="box" x="205" y="40" width="160" height="80" rx="8"/>
+  <text class="t" x="285" y="78" text-anchor="middle">Boom's history</text>
+  <text class="s" x="285" y="100" text-anchor="middle">fingerprint</text>
+
+  <rect class="box todo" x="400" y="40" width="160" height="80" rx="8"/>
+  <text class="t" x="480" y="78" text-anchor="middle">account ledger</text>
+  <text class="s" x="480" y="100" text-anchor="middle">keys + fingerprints</text>
+
+  <rect class="box todo" x="595" y="40" width="160" height="80" rx="8"/>
+  <text class="t" x="675" y="78" text-anchor="middle">the cloud's log</text>
+  <text class="s" x="675" y="100" text-anchor="middle">every account</text>
+
+  <rect class="box todo" x="790" y="40" width="160" height="80" rx="8"/>
+  <text class="t" x="870" y="78" text-anchor="middle">Rekor</text>
+  <text class="s" x="870" y="100" text-anchor="middle">public · each hour</text>
+
+  <path class="ar" d="M172,80 H201"/><path class="ar" d="M367,80 H396"/><path class="ar" d="M562,80 H591"/><path class="ar" d="M757,80 H786"/>
+  <text class="lab" x="10" y="160">ONE PER DRIVE</text>
+  <text class="lab" x="400" y="160">ONE PER ACCOUNT</text>
+  <text class="lab" x="790" y="160">ONE FOR ALL</text>
+</svg>
+</figure>
+</section>
+
+<!-- ============ Signing ============ -->
+<section>
+<h2>What signing in the cloud's page needs</h2>
+<p class="ask"><span class="tag ok">not blocked</span>Only the ledger's keys. The four questions below sit outside that path.</p>
+<figure>
+<svg viewBox="0 0 960 300" role="img" aria-label="Your passkey goes into the keys half of the ledger; the host's copy lets Boom check your yes">
+  <rect class="box ok" x="10" y="95" width="150" height="76" rx="8"/>
+  <text class="t" x="85" y="128" text-anchor="middle">your passkey</text>
+  <text class="s" x="85" y="150" text-anchor="middle">app.boomdrive.dev</text>
+
+  <rect class="zone" x="205" y="40" width="330" height="190" rx="10"/>
+  <text class="lab" x="220" y="64">ACCOUNT LEDGER</text>
+  <rect class="box ok todo" x="220" y="80" width="145" height="130" rx="8"/>
+  <text class="t big ok" x="292" y="140" text-anchor="middle">keys</text>
+  <text class="s ok" x="292" y="164" text-anchor="middle">signing needs</text>
+  <rect class="box dim todo" x="375" y="80" width="145" height="130" rx="8"/>
+  <text class="t big dim" x="447" y="140" text-anchor="middle">fingerprints</text>
+  <text class="s" x="447" y="164" text-anchor="middle">later</text>
+
+  <rect class="box ok todo" x="585" y="95" width="150" height="76" rx="8"/>
+  <text class="t" x="660" y="128" text-anchor="middle">host's copy</text>
+  <text class="s" x="660" y="150" text-anchor="middle">synced</text>
+
+  <rect class="box ok" x="790" y="95" width="160" height="76" rx="8"/>
+  <text class="t ok" x="870" y="128" text-anchor="middle">yes counts</text>
+  <text class="s" x="870" y="150" text-anchor="middle">Boom checked it</text>
+
+  <path class="ar ok" d="M162,133 H216"/>
+  <path class="ar ok" d="M367,96 C460,20 560,40 640,92"/>
+  <path class="ar ok" d="M737,133 H786"/>
+
+  <text class="lab" x="205" y="270">THIS TALK, OFF THE PATH:</text>
+  <g class="s">
+    <rect class="box dim" x="420" y="250" width="110" height="30" rx="15"/><text class="s" x="475" y="270" text-anchor="middle">1 · folder</text>
+    <rect class="box dim" x="540" y="250" width="120" height="30" rx="15"/><text class="s" x="600" y="270" text-anchor="middle">2 · host copy</text>
+    <rect class="box dim" x="670" y="250" width="100" height="30" rx="15"/><text class="s" x="720" y="270" text-anchor="middle">3 · lock</text>
+    <rect class="box dim" x="780" y="250" width="130" height="30" rx="15"/><text class="s" x="845" y="270" text-anchor="middle">4 · public log</text>
+  </g>
+</svg>
+</figure>
+</section>
+
+<!-- ============ 1. Folder ============ -->
+<section>
+<h2>1 · Where the host's only copy lives</h2>
+<p class="ask"><span class="tag rec">recommend</span>The only copy goes in the kept folder. A copy the cloud holds stays in the clearable one.</p>
+<figure>
+<svg viewBox="0 0 960 330" role="img" aria-label="Today a local history sits in the clearable state folder; proposed, every only copy moves to the kept data folder">
+  <text class="lab" x="200" y="26">STATE FOLDER</text>
+  <text class="s warn" x="330" y="26">can be cleared</text>
+  <text class="lab" x="600" y="26">DATA FOLDER</text>
+  <text class="s ok" x="712" y="26">kept</text>
+  <rect class="box warn" x="190" y="40" width="370" height="280" rx="10" style="fill-opacity:.55"/>
+  <rect class="box ok" x="590" y="40" width="360" height="280" rx="10" style="fill-opacity:.55"/>
+  <line class="tick" x1="10" y1="150" x2="950" y2="150" style="stroke:var(--line);stroke-dasharray:4 4"/>
+
+  <text class="t" x="20" y="100">today</text>
+  <rect class="box" x="205" y="70" width="160" height="56" rx="6"/><text class="t" x="285" y="104" text-anchor="middle">cloud copy</text>
+  <rect class="box bad" x="385" y="70" width="160" height="56" rx="6"/><text class="t bad" x="465" y="104" text-anchor="middle">only copy</text>
+  <text class="s bad" x="465" y="143" text-anchor="middle">cleared = gone</text>
+  <rect class="box" x="605" y="70" width="160" height="56" rx="6"/><text class="t" x="685" y="104" text-anchor="middle">Boom's</text>
+
+  <text class="t rec" x="20" y="235">proposed</text>
+  <rect class="box" x="205" y="175" width="160" height="56" rx="6"/><text class="t" x="285" y="209" text-anchor="middle">cloud copy</text>
+  <rect class="box todo" x="385" y="175" width="160" height="56" rx="6"/><text class="t" x="465" y="209" text-anchor="middle">ledger copy</text>
+  <text class="s" x="375" y="262" text-anchor="middle">pulled again from the cloud</text>
+
+  <rect class="box ok" x="605" y="175" width="160" height="56" rx="6"/><text class="t" x="685" y="202" text-anchor="middle">drive local</text><text class="s" x="685" y="221" text-anchor="middle">no cloud</text>
+  <rect class="box ok" x="775" y="175" width="160" height="56" rx="6"/><text class="t" x="855" y="202" text-anchor="middle">tool not synced</text><text class="s" x="855" y="221" text-anchor="middle">attached host</text>
+  <rect class="box ok todo" x="605" y="243" width="160" height="56" rx="6"/><text class="t" x="685" y="270" text-anchor="middle">local ledger</text><text class="s" x="685" y="289" text-anchor="middle">no cloud</text>
+  <rect class="box ok" x="775" y="243" width="160" height="56" rx="6"/><text class="t" x="855" y="277" text-anchor="middle">Boom's</text>
+</svg>
+</figure>
+</section>
+
+<!-- ============ 2. Host copy ============ -->
+<section>
+<h2>2 · How much each host keeps</h2>
+<p class="ask"><span class="tag rec">recommend</span>After each snapshot, a host keeps only what came after it. The ledger works the same way.</p>
+<figure>
+<svg viewBox="0 0 960 300" role="img" aria-label="The cloud archives old entries; today a host keeps everything forever; proposed, it keeps only entries after the newest snapshot">
+  <text class="t" x="20" y="72">the cloud</text>
+  <rect class="box dim bar" x="190" y="48" width="330" height="40" rx="5" style="fill:var(--bg2)"/>
+  <text class="m" x="355" y="73" text-anchor="middle">archive 1 … N</text>
+  <path d="M545,40 L563,68 L545,96 L527,68 z" style="fill:var(--rec);"/>
+  <text class="s rec" x="545" y="118" text-anchor="middle">snapshot, signed</text>
+  <rect class="box ok bar" x="570" y="48" width="370" height="40" rx="5"/>
+  <text class="m" x="755" y="73" text-anchor="middle">N+1 … now</text>
+
+  <text class="t" x="20" y="172">host, today</text>
+  <rect class="box warn bar" x="190" y="148" width="700" height="40" rx="5"/>
+  <text class="m" x="540" y="173" text-anchor="middle">1 … now, kept for good</text>
+  <path class="ar bad" d="M893,168 H948"/>
+  <text class="s bad" x="830" y="210" text-anchor="middle">≈ 400,000 a year, each tool</text>
+
+  <text class="t rec" x="20" y="262">host, proposed</text>
+  <path d="M545,234 L563,258 L545,282 L527,258 z" style="fill:var(--rec);"/>
+  <rect class="box ok bar" x="570" y="238" width="370" height="40" rx="5"/>
+  <text class="m" x="755" y="263" text-anchor="middle">N+1 … now</text>
+  <path class="ar dot" d="M300,92 C300,230 400,258 520,258"/>
+  <text class="s" x="300" y="245" text-anchor="middle">read when needed</text>
+</svg>
+</figure>
+</section>
+
+<!-- ============ 3. Lock ============ -->
+<section>
+<h2>3 · The lock on the archive</h2>
+<p class="ask"><span class="tag rec">recommend</span>Lock the proof, never the words. <span class="tag you">yours</span>How long the lock lasts.</p>
+<figure>
+<svg viewBox="0 0 960 430" role="img" aria-label="Each 10,000 entries split into words and proof; after an account closes the words go at the end of the grace period and the proof goes when its lock ends">
+  <rect class="box" x="10" y="70" width="160" height="80" rx="8"/>
+  <text class="t" x="90" y="106" text-anchor="middle">10,000 entries</text>
+  <text class="s" x="90" y="128" text-anchor="middle">in the archive</text>
+  <path class="ar" d="M172,100 C200,100 200,62 226,62"/>
+  <path class="ar" d="M172,120 C200,120 200,158 226,158"/>
+
+  <rect class="box" x="230" y="36" width="140" height="52" rx="8"/>
+  <text class="t" x="300" y="68" text-anchor="middle">words</text>
+  <rect class="box rec" x="230" y="132" width="140" height="52" rx="8"/>
+  <text class="t" x="290" y="164" text-anchor="middle">proof</text>
+  <use href="#lock" x="334" y="144" width="20" height="24"/>
+
+  <!-- timeline -->
+  <line class="tick" x1="390" y1="62" x2="560" y2="62" style="stroke:var(--fg3);stroke-width:6"/>
+  <line class="tick" x1="390" y1="158" x2="860" y2="158" style="stroke:var(--rec);stroke-width:6"/>
+  <line x1="470" y1="20" x2="470" y2="200" style="stroke:var(--fg4);stroke-dasharray:4 4;stroke-width:1.5"/>
+  <text class="s" x="470" y="214" text-anchor="middle">account closes</text>
+  <line x1="560" y1="20" x2="560" y2="200" style="stroke:var(--fg4);stroke-dasharray:4 4;stroke-width:1.5"/>
+  <text class="s" x="560" y="16" text-anchor="middle">grace ends</text>
+  <path class="x" d="M572,50 l24,24 M596,50 l-24,24"/>
+  <text class="s bad" x="610" y="68">deleted</text>
+  <line x1="860" y1="20" x2="860" y2="200" style="stroke:var(--fg4);stroke-dasharray:4 4;stroke-width:1.5"/>
+  <text class="s" x="860" y="214" text-anchor="middle">lock ends</text>
+  <path class="x" d="M872,146 l24,24 M896,146 l-24,24"/>
+
+  <!-- paths -->
+  <text class="lab" x="10" y="262">WHERE THE FILES GO</text>
+  <rect class="box bad" x="10" y="275" width="450" height="44" rx="6"/>
+  <text class="m" x="24" y="302">drives/‹drive›/…/proofs/…</text>
+  <path class="x" d="M420,286 l20,20 M440,286 l-20,20"/>
+  <text class="s bad" x="10" y="338">built: no one rule covers every proof</text>
+  <rect class="box ok" x="490" y="275" width="460" height="44" rx="6"/>
+  <text class="m" x="504" y="302">proofs/drives/‹drive›/…</text>
+  <path class="v" d="M906,297 l8,8 l16,-18"/>
+  <text class="s ok" x="490" y="338">proposed: one rule, proofs/</text>
+
+  <!-- choice -->
+  <text class="lab" x="10" y="378">HOW LONG · YOUR CHOICE</text>
+  <rect class="box dim" x="250" y="360" width="200" height="56" rx="8"/>
+  <text class="t" x="350" y="384" text-anchor="middle">no lock</text>
+  <text class="s" x="350" y="404" text-anchor="middle">a stolen key deletes</text>
+  <rect class="box rec" x="470" y="360" width="220" height="56" rx="8" style="stroke-width:3"/>
+  <text class="t rec" x="580" y="384" text-anchor="middle">1 year</text>
+  <text class="s" x="580" y="404" text-anchor="middle">a yearly audit's span</text>
+  <rect class="box bad" x="710" y="360" width="240" height="56" rx="8"/>
+  <text class="t" x="830" y="384" text-anchor="middle">forever</text>
+  <text class="s bad" x="830" y="404" text-anchor="middle">breaks a rule you accepted</text>
+</svg>
+</figure>
+</section>
+
+<!-- ============ 4. Rekor ============ -->
+<section>
+<h2>4 · When Rekor retires a log</h2>
+<p class="ask"><span class="tag rec">recommend</span>Keep Rekor's answer each hour, so your export checks with no call to anyone.</p>
+<figure>
+<svg viewBox="0 0 960 250" role="img" aria-label="The cloud keeps Rekor's answer and puts it in your export; timber verify checks it even after Rekor's old log is turned off">
+  <rect class="box todo" x="10" y="40" width="160" height="70" rx="8"/>
+  <text class="t" x="90" y="72" text-anchor="middle">the cloud's log</text>
+  <text class="s" x="90" y="94" text-anchor="middle">each hour</text>
+
+  <rect class="box todo" x="215" y="40" width="150" height="70" rx="8"/>
+  <text class="t" x="290" y="80" text-anchor="middle">Rekor</text>
+
+  <rect class="box rec" x="410" y="40" width="160" height="70" rx="8"/>
+  <text class="t" x="490" y="72" text-anchor="middle">its answer</text>
+  <text class="s" x="490" y="94" text-anchor="middle">kept whole</text>
+
+  <rect class="box ok" x="615" y="40" width="150" height="70" rx="8"/>
+  <text class="t" x="690" y="80" text-anchor="middle">your export</text>
+
+  <rect class="box ok" x="810" y="40" width="140" height="70" rx="8"/>
+  <text class="t" x="880" y="72" text-anchor="middle">timber verify</text>
+  <path class="v" d="M864,88 l8,8 l16,-18"/>
+
+  <path class="ar" d="M172,75 H211"/><path class="ar" d="M367,75 H406"/><path class="ar" d="M572,75 H611"/><path class="ar" d="M767,75 H806"/>
+
+  <rect class="box bad" x="215" y="150" width="150" height="56" rx="8"/>
+  <text class="t bad" x="290" y="176" text-anchor="middle">old log off</text>
+  <text class="s" x="290" y="195" text-anchor="middle">years later</text>
+  <path class="ar dot" d="M290,112 V146"/>
+  <path class="ar bad dot" d="M880,112 C880,190 560,200 369,182"/>
+  <text class="s bad" x="640" y="222" text-anchor="middle">asking Rekor later: no answer</text>
+</svg>
+</figure>
+</section>
+
+<p class="src">Read on main of boomdrive-cloud, timber, weir and boom, and in Boom, on 2026-12-13. Each row's source is in the Markdown page beside this one.</p>
+</main>
+</body>
+</html>
