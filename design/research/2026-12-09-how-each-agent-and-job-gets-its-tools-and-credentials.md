@@ -1,16 +1,16 @@
 # How each agent and job gets its tools and credentials
 
-A research talk, 2026-12-09, held with the person by the design agent's
-researcher.
+A research talk, 2026-12-09 to 2026-12-14, held with the person by the
+design agent's researcher.
 
 ## What this designs
 
 Every agent and every job of a drive needs programs to run and keys to
 reach things. This page shows where each comes from today. It then
-designs one way for every key: who holds it, where it lives, and how it
-reaches the one program that uses it, at the moment of use. It also answers
-the question that held the vendor keys for crew's agents: whether a key
-lives in 1Password or on the host.
+designs what each agent may reach, by its phase, and where each sign-in
+and key lives so that no agent holds one of yours. A mockup of the
+console's Access page is beside it:
+`2026-12-14-how-each-agent-gets-its-access.html`.
 
 ## Where things stand
 
@@ -101,167 +101,252 @@ Three places give three answers for a vendor key. Boom reads it from
 the host. flume puts it in the Claude account's environment, where
 every program the agent starts can read it.
 
-## 2. The design: three kinds of key, one rule each
+## 2. The design: access by phase
 
-| Kind | Examples | Where it lives | How it reaches use |
+Every agent works in one phase: inception, construction or operation.
+The phase decides what the agent may reach. Inception and construction
+agents read. Operation agents act. A production act waits for your yes.
+
+| | Inception | Construction | Operation |
 |---|---|---|---|
-| **Issued** | a GitHub token for one repository; a token to sync a tool's history; later, a certificate for a commit key | nowhere: Boomdrive Cloud makes it for each call | the host's key signs the ask; the program holds it for the call |
-| **Yours** | your Claude accounts; your GitHub, AWS and 1Password sign-ins; your passkey | your devices | you use them; an agent uses only the Claude account it runs on |
-| **Made for a job** | a vendor key for one environment, a deploy key, a token that publishes a release, a meeting service's token | 1Password, in a vault of the drive's | the host finds it by name at the moment of use, for the one program that names it |
+| Vendors (WorkOS, Stripe, Cloudflare) | read | read | act; in production, inside an approved window |
+| GitHub | read one repository | read one repository | act (rerun a workflow, edit a release); in production, inside a window |
+| AWS | a read role | a read role | an act role; production's only inside a window |
+| Keys made for a job | none | none | by name, for the one program |
+| Your sign-ins | none | none | none |
+
+An agent of another phase that needs an act, such as a check of a feature
+against WorkOS, asks the operation phase, as crew's design agents ask its
+operations agents today. The operation agent acts under the environment's
+rules.
+
+Each access comes one way:
+
+| Access | Where it comes from | State |
+|---|---|---|
+| A vendor's MCP tools | the drive's gateway in Boomdrive Cloud, which holds your sign-in to the vendor | proposed |
+| GitHub | the cloud's token for one repository, for each call | built; read-only for agents proposed |
+| AWS | the cloud as an identity provider that AWS trusts, and a role for each phase and environment | proposed |
+| The agent's own identity | the cloud, asked by the host's key, for one agent of one phase, for minutes | decided (an agent acts as itself); its shape proposed |
+| A key made for a job | SecretSpec, by name, when the program that names it runs | decided by you, 2026-12-14 |
+| Your sign-ins | your devices; no agent | proposed |
 
 ```mermaid
 flowchart LR
-  you["you"] --> vault["drive's vault in 1Password"]
-  vault --> sa["host's 1Password service account"]
-  sa --> ss["SecretSpec"]
-  ss --> mcp["vendor MCP server"]
-  ss --> deploy["deploy tool"]
-  ss --> reader["meeting reader"]
-  hostkey["host key"] --> cloud["Boomdrive Cloud"]
-  cloud --> tok["token: one repository, one call"]
-  tok --> git["agent's git: read"]
-  tok --> merge["sluice: merge"]
-  claude["Claude account"] --> agent["agent"]
-  classDef yours fill:#e8eefc,stroke:#3557b7,color:#000
-  classDef issued fill:#e3f4e8,stroke:#2e7d32,color:#000
-  classDef made fill:#fff4d6,stroke:#b7791f,color:#000
-  class you,claude yours
-  class hostkey,cloud,tok,git,merge issued
-  class vault,sa,ss,mcp,deploy,reader made
+  subgraph host["your computer"]
+    ops["operation agents"]
+    rest["inception and construction agents"]
+  end
+  subgraph cloud["Boomdrive Cloud"]
+    id["agent identity"]
+    gw["gateway"]
+    tok["GitHub token"]
+    oidc["AWS role"]
+  end
+  ops --> gw
+  rest --> gw
+  id -.-> ops
+  id -.-> rest
+  gw --> vendors["WorkOS · Stripe · Cloudflare"]
+  gw -. production act .-> card["your card"]
+  tok --> rest
+  tok --> ops
+  oidc --> ops
+  oidc --> rest
+  classDef you fill:#e8eefc,stroke:#3557b7,color:#000
+  classDef cloud fill:#e3f4e8,stroke:#2e7d32,color:#000
+  class card you
+  class id,gw,tok,oidc cloud
 ```
 
-My proposal, as four rules:
+A phase's access is checked where the access is given, never only on the
+host: the gateway checks the identity's phase, the cloud makes GitHub's
+token read-only for agents, and AWS's role trusts only its phase's
+identity.
 
-1. **An agent holds none of your sign-ins but its Claude account.** It
-   reads GitHub with an issued token for one repository, which can
-   only read. sluice merges with a token that can write.
-2. **A key made for a job is named, never copied.** The program that
-   uses it names it: timber's host file, a vendor MCP server's helper,
-   a meeting reader's list. The host finds the name through SecretSpec
-   when the program runs.
-3. **Nothing that runs unattended asks you.** A host reads 1Password
-   through a service account that sees only the drive's vault. Its
-   token is the host's second lasting secret, kept beside the host's
-   key in the macOS keychain or systemd's encrypted credentials.
-4. **A key reaches only its program.** It goes as a file for one run,
-   or as a header that the MCP server's helper reads as it connects.
-   It never goes into an environment that every child process
-   inherits.
+## 3. The gateway, built on Cloudflare's Code Mode
 
-On a person's own Mac with the person there, SecretSpec can use the
-1Password app instead, which asks for Touch ID. A host that keeps its
-keys as files of its own, as your boxes do, names that store as
-its SecretSpec provider. Either way the rule and the names stay the
-same; only the host's configuration changes.
+Agents still run on your computer. Only the vendor sign-ins move. You
+sign in to each vendor once, in the browser, as you add a connector in
+Claude. An agent's settings name one MCP server, the drive's gateway, and
+the agent connects with its own identity. It never holds your sign-in.
 
-An unattended host's SecretSpec settings, as SecretSpec's 1Password
-page gives them:
+Code Mode is Cloudflare's way to serve many tools as one. The agent sees
+one ordinary MCP tool, `codemode`, and writes a short JavaScript function
+against typed calls such as `workos.staging.list_users()`. Claude Code
+needs no change. Cloudflare's library gives four things this design needs
+([how Code Mode works](https://developers.cloudflare.com/agents/tools/codemode/how-it-works/),
+[MCP tools with Code Mode](https://developers.cloudflare.com/agents/tools/codemode/mcp/)):
 
-```toml
-# ~/.config/secretspec/config.toml
-[defaults]
-provider = "onepassword+token://boomdrive-keys"
-# the service account's token comes from the host's credential store
-credentials = { service_account_token = "keyring" }
+- The agent's code runs in a new sandbox for each run, with no network,
+  no files and no keys. It reaches a vendor only through a connector,
+  which holds the sign-in outside the sandbox.
+- A connector's method can need approval. The run then pauses, and
+  `approve()` resumes the same program, or `reject()` ends it.
+- Each call is recorded, with replay and rollback.
+- Only the connectors that the agent's phase may have are given to its run.
+
+```
+your computer                  Boomdrive Cloud: the drive's gateway
+┌────────────────────┐        ┌──────────────────────────────────────────┐
+│ construction agent │──id──▶ │ codemode: the agent's JavaScript         │
+│ operation agent    │──id──▶ │   sandbox: no network, no keys           │
+└────────────────────┘        │       │ calls only its phase's connectors │
+                              │       ▼                                  │
+                              │ workos.staging      read, act            │──▶ WorkOS
+                              │ workos.production   read; act pauses     │──▶ WorkOS
+                              │ stripe.sandbox …                         │──▶ Stripe
+                              │ record of every call                     │
+                              └───────────────────┬──────────────────────┘
+                                                  ▼ pause
+                                        card: a window for one task
+                                        yes ─▶ approve() ─▶ the run goes on
 ```
 
-## 3. Who gets what
+The four ways it could be built:
 
-| Who | Tools from | GitHub | Vendor and deploy keys | Signs its commits with |
+| | Pass-through gateway | Code Mode gateway | The owner's Cloudflare portals | On each host only |
 |---|---|---|---|---|
-| An agent that builds a change | the install, and the repository's devenv | an issued token that reads | none; vendors read through MCP sign-ins that only read | the host's key, later a key the cloud certifies |
-| An agent of crew that designs or plans | the same | the same; crew's plan writes need a token of their own for crew's plan repository | read-only vendor keys, by name | the same |
-| An agent of crew that keeps things running | the same | the same | a key for each vendor and environment, by name, for the one command | the same |
-| A check | the repository's devenv | none | none | does not commit |
-| sluice's merge | its own program | an issued token that writes one repository | none | the Boomdrive App |
-| timber's release and deploy | the repository's devenv, and the target's own tool | the CI job's own identity | by name, as a file for one run | does not commit |
-| A meeting or message reader | the install | none | by name | does not commit |
-| You | your own login | your sign-in | your 1Password | your own key |
+| Where | Boomdrive Cloud | Boomdrive Cloud | the drive owner's Cloudflare account | each host |
+| The agent sees | every vendor tool its phase may have | one `codemode` tool | the portal's chosen tools, or the portal's Code Mode | each vendor's server |
+| A production card | code of our own | the library's pause and approve | needs a Boomdrive step in front | none |
+| Keys reach the agent's code | no | no | no | yes, by SecretSpec |
+| Costs | most code of our own; large tool lists in the agent's context | the library is marked experimental; Cloudflare's sandboxes are in open beta on the paid plan | each owner needs Cloudflare's Zero Trust | the phase wall is only the host's |
 
-## 4. The open choice: how an agent is kept from your sign-ins
+Cloudflare's MCP server portals are out of beta
+([MCP server portals](https://developers.cloudflare.com/cloudflare-one/access-controls/ai-controls/mcp-portals/)):
+a portal keeps sign-ins, shows chosen tools and logs each call, and a
+machine reaches it by a service token. It has no step that waits on a
+person.
 
-| | A. As today | B. Same user, fenced | C. A user of the agents' own |
-|---|---|---|---|
-| What changes | nothing | flume starts each agent with git and GitHub settings of the agents' own, and Claude Code denies reads of your key folders | Boomdrive's install makes a second user on each host; flume starts every agent as that user |
-| What an agent can reach | all you can | less, but the keychain is one per user, so `security` can still read your GitHub token | only what Boomdrive gives it |
-| Work | none | small: the Claude account's settings and a few files | larger: herdr opens the agents' panes as that user; the copies of the repositories belong to it and you can read them; each Claude account signs in once under it |
-| On an unattended box | the box's user is already the agents' | the same | the box's user is the agents' user |
-| A Claude account's sign-in | as today | as today | on the Mac, a user that never signs in at the screen has no open keychain, so each Claude account under it signs in by the long-lived token that `claude setup-token` makes, kept in the host's credential store (my reading of Claude Code's guide) |
-| What changes in Boom | nothing | nothing | a new version of the rule that every agent runs as your user |
+**My recommendation: the Code Mode gateway.** It is the only way in which
+your production card is a step of the library and not code of our own,
+and the agent's context stays small however many vendors a drive adds.
+Pin the library's version, and prove it with a small slice first.
 
-B's settings, for one Claude account (flume's host file and Claude
-Code's settings):
+The cloud's rule that it keeps no customer's key allows this for a
+vendor whose sign-in is a grant to Boomdrive's app with a token that
+rotates (`the-control-plane-keeps-no-customers-credential`). A vendor
+that gives only a fixed key, such as a Stripe restricted key, stays on
+the host through SecretSpec, under the operation phase's user, unless you
+change that rule.
+
+A host with no Boomdrive Cloud starts each vendor's MCP server itself,
+reads its key through SecretSpec, and gives each server only to the phases
+it names (`an-mcp-server-reaches-only-the-labels-it-names`). It has no
+window, so on such a host only the operation phase's user holds a
+production key.
+
+### The first slice
+
+You chose WorkOS in Boomdrive Cloud's staging, with a card:
+
+1. You sign in to WorkOS once, in the browser.
+2. A construction agent reads WorkOS's users through `codemode`.
+3. The same agent tries to change a setting and is refused: its phase
+   reads.
+4. An operation agent changes a setting in an environment whose rules
+   need a card. Its run pauses.
+5. Your card shows the task, the call and the environment. Your yes opens
+   a window, and the run goes on.
+6. The gateway's record shows each call, with the agent, the phase, the
+   environment and the card.
+
+## 4. The window for one task
+
+An act in an environment passes that environment's rules, in the same
+three words as every promotion: `require`, `policy` and `approvers`
+(`every-tools-policy-spells-a-gate-with-require-policy-and-approvers`).
+`policy = "auto"` acts at once; `policy = "manual"` waits for a window.
+
+```mermaid
+sequenceDiagram
+  participant D as design agent
+  participant O as operation agent
+  participant G as gateway
+  participant Y as you
+  D->>O: check the new sign-up flow in WorkOS production
+  O->>G: codemode run: workos.production.update_…
+  G-->>O: paused: production needs a window
+  G->>Y: card: the task, the call, up to 1 hour
+  Y->>G: yes, signed with your passkey
+  G-->>O: the run goes on
+  O->>G: more acts of the same task, recorded against the card
+  Note over G: the window closes at its end or when the task ends
+  O->>D: the answer
+```
+
+Your yes is signed with your passkey, as every approval is
+(`every-approval-is-signed-with-its-approvers-passkey`). The window holds
+one agent, one environment and one task, for a time the card names, up
+to one hour. The same yes gives AWS's acting role for that environment
+for the window.
+
+The environments are timber's: each one already names its channel, its
+adapter and the keys its apply uses. An environment's rules for agents'
+acts sit beside them.
 
 ```toml
-[[pools.work.accounts]]
-name = "work-1"
-program = "claude"
-env = { CLAUDE_CONFIG_DIR = "~/.claude-work-1", GIT_CONFIG_GLOBAL = "~/.config/boomdrive/agents/gitconfig", GH_CONFIG_DIR = "~/.config/boomdrive/agents/gh" }
+# .config/timber.toml (sketch)
+[environments.control-plane.staging.agents]
+policy = "auto"
+
+[environments.control-plane.production.agents]
+policy    = "manual"
+approvers = ["chuck"]
+window    = "1h"
 ```
 
-```json
-{ "permissions": { "deny": ["Read(~/.ssh/**)", "Read(~/.config/gh/**)", "Read(~/.aws/**)"] } }
-```
+## 5. Agents apart from your sign-ins
 
-C's settings, a sketch of an install option that does not exist yet:
+On a host that Boomdrive Cloud serves, agents run as two system users of
+their own, apart from yours: one for the operation phase, and one for
+inception and construction. Code that a construction agent runs then
+cannot take an operation agent's identity. On a box nobody sits at, each
+can be a container instead. You chose two users for now, and may change
+it as the design goes on.
 
-```nix
-services.boomdrive.agents = {
-  user = "boomdrive-agents";   # holds no sign-in of yours
-  readers = [ "you" ];         # who may read the copies of the repositories
-};
-```
+A person who tries Boomdrive on their own Mac with no cloud has Claude
+Code as it is today, with every tool signed in. A second user would need
+each of those set up again. **My proposal:** with no cloud, agents run as
+the person, as Claude Code does today, and the two users are a setting
+the person turns on. With Boomdrive Cloud the gateway holds the vendor
+sign-ins either way, and the cloud's setup offers the two users, on by
+default for a host nobody sits at.
 
-with the agents' own git settings, written by the install:
-
-```ini
-[credential "https://github.com"]
-  helper = <the host's helper that asks the cloud for a token>
-[commit]
-  gpgsign = true
-[user]
-  signingkey = ~/.ssh/agents-signing.pub
-```
-
-**My recommendation: C.** Only a user of their own keeps your keychain
-and your sign-ins out of an agent's reach; B narrows them and leaves
-the keychain open. C has the same shape on your Mac and on a box with
-no person, so one design serves every host. Two of the cloud's rules
-say that an agent acts as itself and that no person's key signs an
-agent's commit. C makes them hold on every host; today they hold only
-on hosts the cloud manages.
-
-C changes one rule you accepted on 2026-12-11: that every agent runs as
-your user, with your files and sign-ins. That rule says how things are
-today, and its own words cover the change: when each agent runs as a
-user of its own, the signature with your passkey stays, and its reason
-narrows to proof of who approved. The signing design stands as it is.
-
-## 5. The question that held the vendor keys
-
-Where a key made for a job lives, and how a host reads it:
-
-| | 1. A secret of each host | 2. 1Password, through a service account | 3. 1Password, through your app |
+| | Trying it, no cloud | With Boomdrive Cloud | A box nobody sits at |
 |---|---|---|---|
-| Where it lives | on each host, entered by hand | the drive's vault | your vault |
-| How a rotated key reaches agents | entered again on each host, then a deploy | at the next start, with no deploy | at the next start |
-| Runs unattended | yes | yes | no: it asks for your Touch ID |
-| Costs | one entry per key per host | a vault and a service account for each drive; its vaults are fixed once made; an agent that starts while 1Password is down starts without the vendor | your presence |
+| Agents run as | you, as Claude Code does today | two users of their own; a setting | two users, or a container for each |
+| Vendor sign-ins | each vendor's server on the host, as today | the gateway | the gateway |
+| GitHub | your sign-in | the cloud's token, read | the cloud's token, read |
+| A production act | no window | your card | your card |
 
-Boomdrive Cloud's own deploys already work as 2: a vault for each
-environment, a service account that reads that vault alone, and
-SecretSpec in front of it, as you chose on 2026-12-10. 2 makes every
-drive's keys for jobs work the same way.
+## 6. Who keeps the list
 
-**My recommendation: 2**, read through SecretSpec, so that 1 stays a
-host's own choice of where SecretSpec looks. Boom's rule then says what
-the key is, whose it is, what it may reach and that it is read at use;
-a host's rule says only how that host reads it. Your hosts' rule that
-every secret is a secret of the host still holds for the service
-account's token, and would change to let that one token read the
-drive's vault.
+The list of what each phase gets is the drive's. Boomdrive Cloud keeps it
+and sends it to each host with the drive's other work settings, which a
+host can pin
+(`leave-a-managed-hosts-machine-to-its-manager-and-send-it-policy-controls-and-what-the-cloud-issues`).
+A host with no cloud writes the same list in its install. Each repository
+says which MCP servers and keys exist for its work (its devenv and its
+`secretspec.toml`); the drive says which phases get them.
 
-## 6. Smaller things found
+The console's Access page in the mockup beside this page shows the list,
+the sign-ins, the environments' rules, the open windows and the record
+of acts. A change that widens a phase is a decision on the rail, signed
+with your passkey.
+
+```toml
+# the same list on a host with no cloud: flume's managed settings (sketch)
+[mcp.workos]
+labels = ["inception", "construction", "operation"]
+act    = ["operation"]
+
+[keys."stripe.live"]          # a SecretSpec name
+labels = ["operation"]
+```
+
+## 7. Smaller things found
 
 Each goes to the repository named, as a fix or a record, once the talk
 settles the design.
@@ -281,11 +366,80 @@ settles the design.
 - **timber:** nothing says how a deploy key held as a GitHub secret
   becomes the file that timber's host file names, in a CI job.
 - **sluice and timber (my reading, not stated):** a check's release
-  step, `timber push`, runs in the check's cleared environment, with no
-  registry key.
+  step runs in the check's cleared environment, with no registry key.
 - **boomdrive, flume, crew:** plugins reach an agent four ways; the
   install's way alone would do.
 
 ## What the talk settled
 
-Nothing yet.
+| Question | Your answer | Who decided | What it settles |
+|---|---|---|---|
+| How agents are kept from your sign-ins | C, a user of the agents' own, with the note "I think we need to think this through a little more holistically" | you, 2026-12-14 | The question became the whole design of access, sections 2 to 6. |
+| Which agents get which access | "By label" | you, 2026-12-14 | Each MCP server, sign-in and key names the phases that get it; a kind never grants itself any. |
+| Who keeps the list | "I would need to see a more high-fidelity mockup at the end to really be able to grok it" | open | The mockup shows the drive's list in the console; section 6 is my proposal. |
+| What the other phases may do in vendors | "Read; ask ops to act" | you, 2026-12-14 | Inception and construction read; operation acts. |
+| What a production card approves | "A window for one task" | you, 2026-12-14 | One agent, one environment, one task, up to an hour, each act recorded against the card. |
+| The gateway | "I like this design conceptually"; "if we could do a small spike on this, that would go a long way" | you, 2026-12-14 | A gateway in Boomdrive Cloud on Code Mode, proven by a small slice before its claims are proposed. |
+| The first slice | "WorkOS, staging + a card" | you, 2026-12-14 | Section 3's six steps. |
+| GitHub and AWS | "Yes, same rule" | you, 2026-12-14 | Every phase reads; operation acts; production only inside a window. |
+| Keys made for a job | "Yes, for those" | you, 2026-12-14 | SecretSpec reads every key a job needs, and every key on a host with no cloud; MCP sign-ins go to the gateway. |
+| Which system users agents run as | "I could go with your recommendation of two but I want to reserve the right to change my mind" | you, for now | Two users: operation, and the rest. |
+| A person's own Mac with no cloud | "I worry about the multi-user problem being too complex for a user just trying to kick the tires" | open | Section 5's proposal: agents run as the person until the person turns the users on. |
+
+## Claims for Boom
+
+The design agent proposes these in Boom once you have read them here.
+
+**From your decisions**
+
+| Claim | Kind | Binds | What it says | Its relation |
+|---|---|---|---|---|
+| `access-is-granted-by-phase` | invariant | whole system | Each MCP server, sign-in and key that a drive's agents reach names the phases whose agents may have it; a kind may say what it needs and never grants itself any. | widens `an-mcp-server-reaches-only-the-labels-it-names` from servers to sign-ins and keys |
+| `only-the-operation-phase-acts` | decision | whole system | Inception and construction agents read each vendor, GitHub and AWS; only operation agents act, and another phase that needs an act asks the operation phase. | amends `operations-sessions-act-in-the-vendors-with-keys-of-their-own` and `a-cloud-session-reads-its-vendors-through-their-mcp-servers` |
+| `an-agents-act-passes-its-environments-rules` | decision | timber, boomdrive-cloud | An agent's act in an environment passes that environment's `require`, `policy` and `approvers`: `auto` acts at once, `manual` waits for a window. | applies `every-tools-policy-spells-a-gate-with-require-policy-and-approvers` to agents' acts |
+| `a-yes-opens-a-window-for-one-task` | decision | boomdrive-cloud | An approver's yes, signed with their passkey, opens one environment's acts to one operation agent for one task, for the time the card names and at most an hour; each act in it is recorded against the card. | rests on `every-approval-is-signed-with-its-approvers-passkey` |
+| `github-and-aws-follow-the-phase-rule` | decision | boomdrive-cloud, sluice | The cloud's GitHub token reads for every phase and sluice alone merges; AWS trusts the cloud's agent identity and gives a role for each phase and environment; an acting role in a manual environment comes only inside a window. | amends `a-repositorys-forge-tokens-come-from-the-control-plane-of-its-account` for agents |
+| `secretspec-reads-every-key-made-for-a-job` | decision | whole system | SecretSpec reads every key that a job needs, and every key on a host with no cloud, by name, when the program that names it runs; each host names where SecretSpec reads, the drive's 1Password vault through a service account by default. | widens `secretspec-gives-each-stage-its-keys-from-its-vault` to every drive |
+| `agents-run-as-two-users-of-their-own` | decision | boomdrive, flume | On a host the cloud serves, agents run as two system users apart from the person's: one for operation, one for the other phases. | supersedes `every-agent-on-a-host-runs-as-its-persons-user` there |
+
+**After the first slice**
+
+| Claim | Kind | Binds | What it says |
+|---|---|---|---|
+| `vendor-sign-ins-live-in-the-drives-gateway` | decision | boomdrive-cloud | Each drive's vendor sign-ins live in its gateway, made once by a person in the browser; an agent reaches a vendor only through the gateway, by its own identity. |
+| `the-gateway-runs-agents-code-in-code-mode` | decision | boomdrive-cloud | The gateway serves one `codemode` tool; an agent's code runs with no network and no keys and reaches only its phase's connectors; a manual environment's act pauses the run until a window opens. |
+| `an-agents-identity-names-its-drive-phase-and-place` | invariant | boomdrive-cloud, flume | The cloud issues each agent a short-lived identity naming its drive, phase and place, which the host gives only to an agent that runs as that phase's user. |
+
+**Waiting on your answer**
+
+| Claim | Waits on |
+|---|---|
+| `a-persons-own-mac-with-no-cloud-runs-agents-as-the-person` | your look at section 5's proposal |
+| who keeps the list (section 6) | your look at the mockup |
+
+The first slice is work for the plan, not a claim.
+
+## Where I read it, 2026-12-14
+
+- Boom: `every-agent-on-a-host-runs-as-its-persons-user`,
+  `a-person-signs-each-act-with-the-key-itself`,
+  `an-mcp-server-reaches-only-the-labels-it-names`,
+  `the-control-plane-keeps-no-customers-credential`,
+  `secretspec-gives-each-stage-its-keys-from-its-vault`,
+  `each-stages-vault-holds-the-keys-that-pick-its-vendor-accounts`,
+  `how-timber-applies-an-environment`,
+  `leave-a-managed-hosts-machine-to-its-manager-and-send-it-policy-controls-and-what-the-cloud-issues`.
+- flume's statement in this repository: its settings layers, accounts
+  and pools, the MCP server clause, and its managed and local layers.
+- flume main: the guard still leaves `gh` open.
+- Claude Code 2.1.327 on this Mac: an MCP server's `headersHelper` gives
+  the headers of each connection.
+- Cloudflare: [MCP server portals](https://developers.cloudflare.com/cloudflare-one/access-controls/ai-controls/mcp-portals/),
+  [Code Mode](https://blog.cloudflare.com/code-mode/),
+  [Code Mode for the Cloudflare API](https://blog.cloudflare.com/code-mode-mcp/),
+  [how Code Mode works](https://developers.cloudflare.com/agents/tools/codemode/how-it-works/),
+  [MCP tools with Code Mode](https://developers.cloudflare.com/agents/tools/codemode/mcp/),
+  [Dynamic Workers in open beta](https://developers.cloudflare.com/changelog/post/2026-03-24-dynamic-workers-open-beta).
+- Docker's [MCP Gateway profiles](https://docs.docker.com/ai/mcp-catalog-and-toolkit/profiles/):
+  OAuth sign-ins are shared across every profile.
+- AWS: [AssumeRoleWithWebIdentity](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoleWithWebIdentity.html).
