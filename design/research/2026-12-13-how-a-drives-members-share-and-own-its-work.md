@@ -362,6 +362,21 @@ What an agent finds on a piece of work goes to that work's owner as a
 card, whoever's host it ran on. How an agent gets its own keys and
 sign-ins is the talk on agents' tools and credentials.
 
+## 10. The screens
+
+Each screen is drawn on [sharing a drive](2026-12-13-sharing-a-drive.html)
+and cut as an image under `2026-12-13-sharing-a-drive-mockups/`.
+
+| Screen | Where | What it does | Its claim |
+|---|---|---|---|
+| People | the account's settings | invites through WorkOS; an owner changes a role with one touch of their key | `an-accounts-people-page-signs-each-role-change` |
+| Teams, and one team's page | the account's settings | each team's people, drives and the files that name it; an owner signs each change | `the-accounts-teams-page-shows-each-team-and-where-it-is-named` |
+| Access | a drive's settings | the teams and people who can reach the drive, side by side, each with a role | `a-drives-access-page-lists-its-teams-and-people-side-by-side` |
+| New bolts | a drive's settings | who gets new bolts in each repository | `a-drives-new-bolts-page-names-who-gets-each-repositorys-bolts` |
+| An item's owner | the board and the drawer | the owner and where the ownership came from, and a hand-on | `each-item-shows-its-owner-and-where-the-ownership-came-from` |
+| A proposal's card | Pending You | a part for each owner | `a-proposal-takes-a-yes-for-each-owners-part` |
+| The card after someone leaves | Pending You | their open work, to hand out | `a-member-who-leaves-leaves-their-open-work-unowned-on-one-card` |
+
 ## What this leans on
 
 - **The talk on the drive's signed history** keeps people's and
@@ -402,25 +417,37 @@ Asked of the person on 2026-12-13, in the talk.
 
 ## In Boom
 
-One narrative, proposed 2026-12-13, includes the 16 claims that this
+One narrative, proposed 2026-12-13, includes the 24 claims that this
 talk settles. One accept of the narrative accepts each of them.
 
 | Claim | Kind | New or amended |
 |---|---|---|
-| `how-a-drives-members-share-and-own-its-work@47911b186001` | narrative | new |
-| `the-cloud-takes-each-people-feature-that-workos-offers-from-workos@86bee3a380c8` | invariant | new |
-| `a-team-is-a-workos-group-of-the-account@921f536b3c80` | decision | new |
-| `team@6b784d835d21` | term | new |
-| `a-member-reaches-a-drive-only-through-a-grant@f327cbcaa034` | invariant | amended |
-| `every-gate-names-its-approvers-as-members@fd22cdbdca12` | decision | amended |
+| `how-a-drives-members-share-and-own-its-work@e3fac9211ae5` | narrative | new version |
+| `the-ledger-holds-each-grant-and-workos-keeps-a-copy@17be5a0937ba` | decision | replaces an accepted claim |
+| `an-accounts-people-page-signs-each-role-change@caa691ec4452` | decision | replaces an accepted claim |
+| `each-customer-is-one-account-object@2cd07faa88fd` | invariant | amended |
+| `administrative-records-are-plain-tables-in-their-objects@a0aade2eb7b6` | invariant | amended |
+| `the-cloud-takes-each-people-feature-that-workos-offers-from-workos@e3ab7b540458` | invariant | new |
+| `a-team-is-kept-in-the-accounts-ledger@a383fb8bbb2f` | decision | new |
+| `team@b3a499ac2c4d` | term | new |
+| `a-member-reaches-a-drive-only-through-a-grant@82368c19085c` | invariant | amended |
+| `every-gate-names-its-approvers-as-members@807ba36cf18c` | decision | amended |
 | `approver@cc2d904982d0` | term | amended |
 | `a-stores-gate-records-use-the-gates-words@20787b37e249` | decision | amended |
 | `a-gate-counts-an-approval-only-from-its-teams@57c8d11f9248` | invariant | new |
 | `a-repository-can-name-the-team-that-accepts-its-design@2384d23faebc` | decision | new |
-| `a-boom-record-is-accepted-only-by-a-member-who-may-accept-it@4f8696549d18` | invariant | amended |
+| `a-boom-record-is-accepted-only-by-a-member-who-may-accept-it@a0fcc1677a91` | invariant | amended |
 | `who-signed-is-read-from-the-key@8f5b7f6df2db` | invariant | new |
 | `rollway-keeps-the-members-key-in-its-own-settings@4396454e2f57` | decision | amended |
-| `work-takes-the-owner-of-the-intent-it-comes-from@86f48e60a27e` | decision | new |
+| `work-takes-the-owner-of-the-intent-it-comes-from@fd426f46fa1a` | decision | new |
 | `an-item-has-one-owner-or-none@4d6f615e3cc5` | invariant | amended |
 | `a-proposal-takes-a-yes-for-each-owners-part@658ffe7d1b4f` | decision | new |
-| `a-member-who-leaves-leaves-their-open-work-unowned-on-one-card@558b8dfe0dcc` | invariant | new |
+| `a-member-who-leaves-leaves-their-open-work-unowned-on-one-card@81f826a32b63` | invariant | new |
+| `the-accounts-teams-page-shows-each-team-and-where-it-is-named@1df85383f2e3` | decision | new |
+| `a-drives-access-page-lists-its-teams-and-people-side-by-side@0d1c7f23e7e0` | decision | new |
+| `a-drives-new-bolts-page-names-who-gets-each-repositorys-bolts@a7693dd9b508` | decision | new |
+| `each-item-shows-its-owner-and-where-the-ownership-came-from@2164b3255f07` | invariant | new |
+
+```console
+$ boom accept how-a-drives-members-share-and-own-its-work@e3fac9211ae5 --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
+```
