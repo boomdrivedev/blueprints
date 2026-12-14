@@ -40,13 +40,13 @@ Read in boomdrive-cloud `design/stores.html` and in timber's statement,
 | A history's log | each event, your signed yes among them | each tool's history for the drive: on a host in the tool's folder, in the cloud in the history's own object | while the account lives |
 | The tree beside the log | one leaf for each event, and its top, which the cloud signs | beside the log, in the same object; with no cloud, the host builds it | with the log |
 | Tables | what pages and tools read | built from the log, on the page, the host and in the cloud | built again at any time |
-| The archive | old events and their tree, as two files | R2 | question 3 |
+| The archive | the log's oldest events, 10,000 at a time, as two files: the events, and a copy of their part of the tree. The tree itself stays whole beside the log | R2, under the drive | question 3 |
 | The ledger | every key, and each history's signed top | one for each account in the cloud, a copy on each host | while the account lives |
-| The account's records | members, drives and hosts | plain tables in the cloud | while the account lives |
-| A release and its attestations | the release's bytes by digest, and the signed claims attached to it, a copy of each move of a channel among them | timber's OCI registry | your registry's own rules |
+| The account's records | members, drives and hosts | plain tables in the Account's object in the cloud; no host keeps a copy, and they are no history | while the account lives |
+| A release and its attestations | the release's bytes by digest, and the signed claims attached to it, a copy of each move of a channel among them | your OCI registry, which you run or rent and timber publishes into; one registry holds each release and its attestations, and no part of the ledger | your registry's own rules |
 | Files | a file's bytes; the history keeps only its digest | R2 | with the history that names it |
-| The cloud's log | each ledger's signed top | the cloud | question 4 |
-| Rekor | one fingerprint of the cloud's log each hour | Sigstore's public log | as long as Sigstore serves it |
+| The log of ledgers | each account's ledger's signed top: one log, the cloud's, over every account, so Rekor gets one fingerprint for everyone and nothing of any account | the cloud | question 4 |
+| Rekor | one fingerprint of the log of ledgers each hour | Sigstore's public log | as long as Sigstore serves it |
 
 timber's moves of a channel are events of its log for the drive. The
 claims in the OCI registry are copies, written again from the log where
@@ -95,7 +95,7 @@ ledger from the data folder (question 1).
 
 The four questions below touch none of these: they decide where a
 ledger with no cloud lives on disk, how the ledger's old entries move
-to the archive, and the cloud's own log. So the passkey's registration
+to the archive, and the log of ledgers. So the passkey's registration
 in the ledger and timber's Keys page wait on nothing here. One thing is
 built in from the start: the ledger keeps every change to each key, and
 not only the keys that stand now. A check reads what the ledger held
@@ -112,7 +112,7 @@ flowchart LR
   end
   subgraph CL["Boomdrive Cloud"]
     L[("each history")] -->|"every 10,000"| A[("archive")]
-    LG[("the account's<br/>ledger")] --> CP["the cloud's log"]
+    LG[("the account's<br/>ledger")] --> CP["log of ledgers"]
   end
   C <-->|"sync"| L
   LH <-->|"sync"| LG
@@ -139,7 +139,7 @@ repository's statements, and in Boom at entry 4826.
 | Each account has one ledger: every person's and machine's keys, and the newest fingerprint of each history. Every host of the account keeps a copy | decided, accepted 2026-12-12; not built | Boom: `each-account-has-one-ledger-of-its-keys-and-its-stores-heads`, `timbers-ledger-is-one-object-for-each-account`, `each-store-writes-its-signed-head-into-the-ledger` |
 | A drive with no cloud has a ledger of its own, made by `timber init`; the git remote that holds its pinned first entry is its witness | decided, accepted; not built | Boom: `a-local-trust-domain-is-made-by-timber-init-and-joins-by-a-mapping-both-sign` |
 | Your yes is signed by your passkey or security key itself, with a touch | decided, accepted; not built for a yes in the cloud | Boom: `sign-decisions-as-standard-claims-in-a-chained-log` |
-| Each ledger's fingerprint goes to the cloud's own log, whose fingerprint is posted to a public log each hour and at each export, as one fingerprint over every account | decided, accepted; not built | Boom: `the-chain-head-is-anchored-in-a-public-log`; boomdrive-cloud `design/roadmap.md`, 6.7 |
+| Each ledger's fingerprint goes to the cloud's log of ledgers, whose fingerprint is posted to a public log each hour and at each export, as one fingerprint over every account | decided, accepted; not built | Boom: `the-chain-head-is-anchored-in-a-public-log`; boomdrive-cloud `design/roadmap.md`, 6.7 |
 | You export each history of a drive and check it with timber's `verify`, with no call to the cloud | decided, accepted; not built | Boom: `a-customer-exports-and-verifies-their-drive-offline`, `a-drives-export-is-a-folder-of-one-json-document-for-each-store` |
 | No entry is deleted, and a new entry corrects a wrong one; erasing a customer deletes each of their histories whole | decided, accepted | Boom: `no-event-is-deleted`, `an-event-holds-its-text-inline-and-erasing-a-customer-deletes-all-their-stores` |
 | A closed account is offered its export, then deleted after a grace period; only locked pieces that hold no words outlive it, until the lock ends | decided, accepted; not built | Boom: `a-closed-account-is-deleted-after-its-grace-period` |
@@ -317,7 +317,7 @@ answer.
 
 ```mermaid
 sequenceDiagram
-  participant C as the cloud's log
+  participant C as the log of ledgers
   participant R as Rekor
   participant X as your export
   participant V as timber verify
@@ -334,14 +334,14 @@ sequenceDiagram
 | A. Fetch the proof from Rekor when someone checks | nothing at posting time | A check fails once Sigstore turns that log down |
 | **B. Keep Rekor's whole answer when posting** | The cloud keeps each hour's answer, Rekor's entry, its proof and its signed top, in its own log, and each export carries the ones it needs. timber's `verify` checks them with the old log's public key from Sigstore's trusted root. | A few kilobytes an hour, about 9,000 answers a year |
 
-The cloud's own log serves every account at once, so no part of it can
+The log of ledgers serves every account at once, so no part of it can
 be deleted for one account. Each of its entries is a ledger's
 fingerprint alone, naming no account, and the table that says which
 account an entry belongs to is deleted with the account. The cloud's
 own log is then kept for good: once a closed account's ledger is gone,
 its entries there are fingerprints of nothing anyone holds.
 
-**Recommendation: B, with the cloud's own log kept for good.** The
+**Recommendation: B, with the log of ledgers kept for good.** The
 export is meant to be checked with no call to any service, and that
 must hold after Sigstore moves on.
 
@@ -352,7 +352,7 @@ must hold after Sigstore moves on.
 | 1. The host's only copy | it lives in the data folder; a copy the cloud holds stays in state | the design's |
 | 2. A host's copy | after each snapshot, an attached host starts again from it; the ledger is moved the same way | the design's |
 | 3. The lock | `proofs/` apart from `events/`, locked by age, in production | the paths are the design's; the length is yours |
-| 4. The public log | keep Rekor's whole answer; the cloud's own log holds fingerprints alone and is kept for good | the design's |
+| 4. The public log | keep Rekor's whole answer; the log of ledgers holds fingerprints alone and is kept for good | the design's |
 
 ## Outside this talk
 
