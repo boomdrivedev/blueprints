@@ -626,12 +626,12 @@ binds: 14 rules</pre>
 <div class="snap">
   <div class="snap-h">file <span class="k">boomdrive/policies · recommended.toml</span><span class="st tag prop">my proposal</span></div>
 <pre><span class="c"># version 1, released by timber</span>
-[layers]                   <span class="c"># each layer's moon tag, and where it runs</span>
-unit         = { tag = "check-unit",         runs = "host" }
-subcutaneous = { tag = "check-subcutaneous", runs = "host" }
-contract     = { tag = "check-contract",     runs = "remote" }
-end-to-end   = { tag = "check-e2e",          runs = "remote" }
-ui           = { tag = "check-ui",           runs = "remote" }
+[layers]                   <span class="c"># each layer's moon tag, and whether it is heavy</span>
+unit         = { tag = "check-unit",         heavy = false }
+subcutaneous = { tag = "check-subcutaneous", heavy = false }
+contract     = { tag = "check-contract",     heavy = true }
+end-to-end   = { tag = "check-e2e",          heavy = true }
+ui           = { tag = "check-ui",           heavy = true }
 
 [tier.standard.merge]      <span class="c"># the 12-11 gate's own keys</span>
 require = ["static", "unit", "subcutaneous"]
@@ -958,7 +958,7 @@ path = "junit.xml"          <span class="c"># the report the gate reads</span></
   <div class="call"><span class="n">7</span><div><b>Start:</b> build it, then turn it on for timber alone.</div><span class="rec">Recommended: yes</span></div>
 </div>
 <p class="sub" style="margin-top:12px">Held on ops' card, not here: running a private repository's tests on GitHub's runners, and a test run that can write its own pass.</p>
-<p class="sub"><b>Decided in this talk:</b> the person approved this page in its review on 2026-12-13 and asked for the changes in Boom. The narrative <code>a-test-and-release-policy-for-agents@e3c3017abae1</code> holds the design with 17 claims, including how the library changes and how plugins ship policies,, and waits for the person's accept in Boom.</p>
+<p class="sub"><b>Decided in this talk:</b> the person approved this page in its review on 2026-12-13 and asked for the changes in Boom. The narrative <code>a-test-and-release-policy-for-agents@f732a3e0ecde</code> holds the design with 17 claims, including how the library changes and how plugins ship policies,, and waits for the person's accept in Boom.</p>
 </section>
 
 <!-- facts ─────────────────────────────────────────── -->

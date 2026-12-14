@@ -213,12 +213,12 @@ the host or a pool (section 6).
 
 ```toml
 # boomdrive/policies: recommended.toml, version 1, released by timber (my proposal)
-[layers]                   # each layer's moon tag, and where it runs
-unit         = { tag = "check-unit",         runs = "host" }
-subcutaneous = { tag = "check-subcutaneous", runs = "host" }
-contract     = { tag = "check-contract",     runs = "remote" }
-end-to-end   = { tag = "check-e2e",          runs = "remote" }
-ui           = { tag = "check-ui",           runs = "remote" }
+[layers]                   # each layer's moon tag, and whether it is heavy
+unit         = { tag = "check-unit",         heavy = false }
+subcutaneous = { tag = "check-subcutaneous", heavy = false }
+contract     = { tag = "check-contract",     heavy = true }
+end-to-end   = { tag = "check-e2e",          heavy = true }
+ui           = { tag = "check-ui",           heavy = true }
 
 [tier.standard.merge]      # the gate's own keys, accepted 2026-12-11
 require = ["static", "unit", "subcutaneous"]
@@ -245,7 +245,9 @@ approvers = ["release-managers"]
 ```
 
 A repository pins a policy like any dependency. A new version of the
-policy reaches it as a pin bump through its gate.
+policy reaches it as a pin bump through its gate. A policy says which
+layers a tier requires and whether each layer is heavy. It never says
+where a test runs: the branch's sluice settings do (section 6).
 
 ### How the library changes, and plugins that ship policies
 
@@ -269,7 +271,7 @@ policy reaches it as a pin bump through its gate.
 ```toml
 # the acme-accessibility plugin's policy (example)
 [layers]
-accessibility = { tag = "check-accessibility", runs = "remote" }
+accessibility = { tag = "check-accessibility", heavy = true }
 
 [tier.critical.stable]
 require = ["accessibility"]
@@ -449,7 +451,7 @@ tests on GitHub's runners, and a test run that can write its own pass.
 The person approved this page in its review on 2026-12-13, with each
 note resolved, and asked for the changes in Boom: "Now you need to put
 together all of the Boom changes we need for this". The narrative
-`a-test-and-release-policy-for-agents@e3c3017abae1` holds the design,
+`a-test-and-release-policy-for-agents@f732a3e0ecde` holds the design,
 with 17 claims, and waits for the person's accept in Boom. On the
 person's question that day, it also covers how the library changes
 over time and how a Boomdrive plugin ships its policies. Accepting it
