@@ -224,12 +224,7 @@ drive once that drive is in the cloud.
 
 ## Claims for Boom
 
-This talk proposed the claims in Boom as one batch, the narrative
-`drives-on-a-host-and-in-the-cloud@1d9e48337612`, which includes 27
-claims: 8 new, 7 that take the place of claims named for `local`, and
-12 amended. It waits on the person's accept. The claim
-`an-unattached-host-keeps-one-drive-of-its-own-named-local` is
-replaced by `a-host-with-no-account-keeps-each-of-its-drives-on-the-host`.
+This talk proposed the claims in Boom as the narrative `drives-on-a-host-and-in-the-cloud`, which includes 27 claims: 8 new, 7 that take the place of claims named for `local`, and 12 amended. The person accepted its version `1d9e48337612` in Boom's entry 4999, with the 15 new claims. Its version `44f98a05126d` names the 12 amended claims at their drafts, and waits on the person's accept. The claim `an-unattached-host-keeps-one-drive-of-its-own-named-local` is replaced by `a-host-with-no-account-keeps-each-of-its-drives-on-the-host`.
 
 ### New
 
