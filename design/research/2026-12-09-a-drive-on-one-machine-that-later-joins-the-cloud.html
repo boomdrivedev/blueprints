@@ -175,7 +175,7 @@ repositories = ["example/crew", "example/notes"]</pre>
 
 <section id="join">
   <h2>How a drive joins</h2>
-  <p class="ask">Your agent, one drive at a time, whenever you choose. Nothing is renamed or moved.</p>
+  <p class="ask">Your agent, one drive at a time, whenever you choose. Nothing is renamed or moved. Some drives can join while others stay on the host for good: joining one drive never moves another.</p>
   <figure>
     <svg viewBox="0 0 960 160" role="img" aria-label="Finish work, the host's keys join once, the cloud takes the drive's id, sync on">
       <rect class="box" x="16" y="34" width="200" height="90" rx="8"/>
@@ -209,13 +209,15 @@ repositories = ["example/crew", "example/notes"]</pre>
     <div class="tile ok"><b>flume</b><span>places</span></div>
     <div class="tile ok"><b>sluice</b><span>merges</span></div>
     <div class="tile rec"><b>headwater</b><span>stays: the cloud keeps none</span></div>
+    <div class="tile dim"><b>eddy</b><span>keeps no history; its sign-ins stay on the host</span></div>
+    <div class="tile dim"><b>raw material</b><span>stays on the host that took it</span></div>
     <div class="tile dim"><b>bookkeeping</b><span>stays: never a drive's</span></div>
   </div>
 </section>
 
 <section id="keys">
   <h2>The host's list of keys</h2>
-  <p class="ask">Kept whole and frozen at the host's first attach. Each act is checked against the list that held its key.</p>
+  <p class="ask">Kept whole and frozen at the host's first attach. Each act is checked against the list that held its key. A drive that stays on the host signs against the account's list too, and the cloud holds only the fingerprint of its history, never its entries.</p>
   <figure>
     <svg viewBox="0 0 960 180" role="img" aria-label="Before the first attach, acts check against the host's list, then kept frozen; after it, against the account's list">
       <line class="line rec" x1="40" y1="90" x2="470" y2="90"/>
@@ -228,7 +230,7 @@ repositories = ["example/crew", "example/notes"]</pre>
       <rect class="box ok" x="570" y="112" width="270" height="56" rx="8"/>
       <text class="t ok" x="705" y="146" text-anchor="middle">account's list</text>
       <text class="s" x="255" y="70" text-anchor="middle">acts before</text>
-      <text class="s" x="705" y="70" text-anchor="middle">acts after, in every drive</text>
+      <text class="s" x="705" y="70" text-anchor="middle">acts after, in every drive, joined or not</text>
     </svg>
   </figure>
 </section>

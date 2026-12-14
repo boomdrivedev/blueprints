@@ -175,12 +175,22 @@ one drive at a time, whenever the person chooses.
 4. **Sync on.** Each history the cloud keeps for the drive opens with
    the cloud and sends every entry in order: Boom, timber, Rollway,
    millpond, flume and sluice. headwater's stays on the host, since
-   the cloud keeps none. The agent checks that each history's head in
+   the cloud keeps none. eddy keeps no history, and its sign-ins stay
+   in the host's credential store (Boom:
+   `eddy-keeps-no-record-and-runs-no-model`). The raw material millpond
+   banks stays on the host that took it (Boom:
+   `millponds-raw-bank-and-each-adapters-state-stay-on-their-host`).
+   The agent checks that each history's head in
    the cloud is the host's head, and the page shows the drive whole:
    its decisions and rules, releases, plan, inbox, places and merges.
 
-A drive that stays on the host keeps working as before. A host with
-several drives joins them one at a time, or never.
+A host with several drives joins them one at a time, or never: some
+drives can join while others stay on the host for good, and joining
+one drive never moves another. A drive that stays keeps working as
+before, on the host alone. Once the host has attached, its acts are
+signed against the account's list of keys like every other drive's,
+and the cloud holds only the fingerprint of its history, never its
+entries (Boom: `each-store-writes-its-signed-head-into-the-ledger`).
 
 ### The design's own choices
 
