@@ -320,7 +320,7 @@ crew: design accepted by @design (you, Ravi)
 flowchart LR
   L(("Amy leaves")) --> T["Teams:<br/>Amy removed"]
   L --> K["Keys:<br/>revoked"]
-  L --> W["Her work:<br/>no owner"]
+  L --> W["Their work:<br/>no owner"]
   W --> C["One card to<br/>the owners"]
   F["Files"] -.-> N["no change"]
   style N fill:#e8f5e9,stroke:#2e7d32
@@ -375,3 +375,28 @@ Asked of the person on 2026-12-13, in the talk.
 | The team that accepts a repository's design is named in Boom's settings for the repository, which an owner signs | the researcher | Not taken: a file in the repository, which Boom does not read when a person accepts on the cloud's page. |
 
 <!-- vale Blueprints.Hedges = YES -->
+
+## In Boom
+
+One narrative, proposed 2026-12-13, includes the 16 claims that this
+talk settles. One accept of the narrative accepts each of them.
+
+| Claim | Kind | New or amended |
+|---|---|---|
+| `how-a-drives-members-share-and-own-its-work@47911b186001` | narrative | new |
+| `the-cloud-takes-each-people-feature-that-workos-offers-from-workos@86bee3a380c8` | invariant | new |
+| `a-team-is-a-workos-group-of-the-account@921f536b3c80` | decision | new |
+| `team@6b784d835d21` | term | new |
+| `a-member-reaches-a-drive-only-through-a-grant@f327cbcaa034` | invariant | amended |
+| `every-gate-names-its-approvers-as-members@fd22cdbdca12` | decision | amended |
+| `approver@cc2d904982d0` | term | amended |
+| `a-stores-gate-records-use-the-gates-words@20787b37e249` | decision | amended |
+| `a-gate-counts-an-approval-only-from-its-teams@57c8d11f9248` | invariant | new |
+| `a-repository-can-name-the-team-that-accepts-its-design@2384d23faebc` | decision | new |
+| `a-boom-record-is-accepted-only-by-a-member-who-may-accept-it@4f8696549d18` | invariant | amended |
+| `who-signed-is-read-from-the-key@8f5b7f6df2db` | invariant | new |
+| `rollway-keeps-the-members-key-in-its-own-settings@4396454e2f57` | decision | amended |
+| `work-takes-the-owner-of-the-intent-it-comes-from@86f48e60a27e` | decision | new |
+| `an-item-has-one-owner-or-none@4d6f615e3cc5` | invariant | amended |
+| `a-proposal-takes-a-yes-for-each-owners-part@658ffe7d1b4f` | decision | new |
+| `a-member-who-leaves-leaves-their-open-work-unowned-on-one-card@558b8dfe0dcc` | invariant | new |

@@ -1,0 +1,555 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharing a drive</title>
+<style>
+/* Tokens and component styles from the Boomdrive Cloud design system, as 2026-12-12-boomdrive-and-timber-consoles.html beside this file copies them. The page makes no external request. */
+:root, [data-theme="light"] {
+  --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
+  --ap-fg:#0e1116; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
+  --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b; --ap-accent:#7d6110;
+  --page:var(--ap-bg); --ground:var(--ap-bg-2); --card:var(--ap-bg); --raised:var(--ap-bg); --well:var(--ap-bg-3);
+  --control:#80868f; --on-accent:var(--ap-bg); --accent-soft:#f0e7cc; --ok-soft:#e3f1e8; --warn-soft:#f6ead2; --bad-soft:#f7e1de;
+  --blue:#1565c0; --blue-soft:#e3f2fd; --orange:#b35400; --orange-soft:#fff3e0; --green-soft:#e8f5e9;
+  --shadow-float:0 10px 30px rgba(14,17,22,.16); --chrome:#dcd9d0;
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+  --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+  --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412; --bad-soft:#2e1a18;
+  --blue:#7fb3f0; --blue-soft:#14243a; --orange:#f0a35e; --orange-soft:#2e2112; --green-soft:#15291f;
+  --shadow-float:0 10px 30px rgba(0,0,0,.5); --chrome:#07090c;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+    --ap-fg:#f2f1ec; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+    --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+    --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+    --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412; --bad-soft:#2e1a18;
+    --blue:#7fb3f0; --blue-soft:#14243a; --orange:#f0a35e; --orange-soft:#2e2112; --green-soft:#15291f;
+    --shadow-float:0 10px 30px rgba(0,0,0,.5); --chrome:#07090c;
+    color-scheme:dark;
+  }
+}
+:root {
+  --radius-xs:3px; --radius-sm:6px; --radius-md:8px; --radius-lg:12px; --radius-pill:999px;
+  --font-sans:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display:'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing:border-box; }
+html { background:var(--ground); }
+body { margin:0; background:var(--ground); color:var(--ap-fg-2); font:400 13.5px/20px var(--font-sans); -webkit-font-smoothing:antialiased; }
+a { color:var(--ap-accent); }
+code { font:400 12px/18px var(--font-mono); color:var(--ap-fg); }
+button, select { font:inherit; color:inherit; }
+:focus-visible { outline:2px solid var(--ap-accent); outline-offset:2px; }
+
+/* the document around the mockups */
+.doc { max-width:1120px; margin:0 auto; padding:28px 24px 80px; }
+.doc > header h1 { margin:0 0 6px; font:700 30px/36px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.lede { max-width:72ch; margin:0 0 6px; font-size:15px; line-height:23px; color:var(--ap-fg-2); }
+.meta { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); }
+.toc { display:flex; flex-wrap:wrap; gap:6px; margin:16px 0 0; }
+.toc a { display:inline-flex; height:26px; align-items:center; padding:0 10px; border:1px solid var(--ap-line); border-radius:var(--radius-pill); background:var(--card); font-size:12.5px; text-decoration:none; color:var(--ap-fg-2); }
+.toc a:hover { border-color:var(--ap-accent); color:var(--ap-fg); }
+section.s { margin-top:44px; }
+section.s > h2 { margin:0 0 4px; font:700 21px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+section.s > p.sub { max-width:76ch; margin:0 0 16px; color:var(--ap-fg-3); }
+.eyebrow { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.pp { display:inline-flex; align-items:center; height:16px; padding:0 5px; margin-left:6px; font:500 9px/1 var(--font-mono); letter-spacing:.07em; text-transform:uppercase; color:var(--ap-warn); border:1px dashed var(--ap-warn); border-radius:3px; white-space:nowrap; vertical-align:2px; }
+.who { display:inline-flex; align-items:center; height:18px; padding:0 7px; font:500 10.5px/1 var(--font-mono); border-radius:var(--radius-pill); white-space:nowrap; border:1px solid var(--ap-line); color:var(--ap-fg-2); background:var(--well); }
+.who.you { color:var(--ap-accent); border-color:var(--ap-accent); background:var(--accent-soft); }
+.who.res { color:var(--ap-fg-3); }
+
+/* three questions */
+.three { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
+.q { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); padding:16px 16px 14px; }
+.q .ask { font:500 12px/16px var(--font-mono); color:var(--ap-fg-3); }
+.q .ans { margin:6px 0 8px; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.q .where { font-size:12.5px; color:var(--ap-fg-3); }
+.q.a { border-top:4px solid var(--blue); }
+.q.o { border-top:4px solid var(--orange); }
+.q.t { border-top:4px solid var(--ap-ok); }
+.never { margin-top:10px; font-size:13px; color:var(--ap-fg-3); }
+
+/* simple flow diagrams */
+.flows { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.flow { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); padding:14px 16px; }
+.flow h3 { margin:0 0 10px; font:600 14px/20px var(--font-sans); color:var(--ap-fg); }
+.lane { display:flex; align-items:center; gap:8px; margin:8px 0; flex-wrap:wrap; }
+.node { display:inline-flex; align-items:center; height:30px; padding:0 10px; border:1px solid var(--ap-line); border-radius:var(--radius-xs); background:var(--well); font:500 12.5px/1 var(--font-sans); color:var(--ap-fg); }
+.node.p { border-radius:50%; width:44px; height:44px; justify-content:center; padding:0; font:600 12px/1 var(--font-mono); }
+.node.or { background:var(--orange-soft); border-color:var(--orange); }
+.node.bl { background:var(--blue-soft); border-color:var(--blue); }
+.node.gr { background:var(--green-soft); border-color:var(--ap-ok); }
+.arr { color:var(--ap-fg-4); font:400 16px/1 var(--font-mono); }
+.cap { margin-top:8px; font-size:12.5px; color:var(--ap-fg-3); }
+
+/* browser frame and product chrome */
+.frame { margin:14px 0 6px; border:1px solid var(--ap-line); border-radius:10px; overflow:hidden; background:var(--page); box-shadow:0 1px 0 var(--ap-line-soft); }
+.addr { display:flex; align-items:center; gap:10px; height:34px; padding:0 12px; background:var(--chrome); }
+.dots { display:inline-flex; gap:6px; }
+.dots i { width:10px; height:10px; border-radius:50%; background:var(--ap-fg-4); opacity:.5; }
+.url { flex:0 1 560px; min-width:0; display:flex; align-items:center; height:22px; padding:0 12px; border-radius:var(--radius-pill); background:var(--page); font:400 11.5px/1 var(--font-mono); color:var(--ap-fg-3); white-space:nowrap; overflow:hidden; }
+.url b { color:var(--ap-fg); font-weight:500; }
+.bd-top { display:flex; align-items:center; gap:10px; height:46px; padding:0 14px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+.bd-top .mk { width:18px; height:18px; flex:none; border-radius:50%; border:3px solid var(--ap-accent); }
+.bd-top .name { font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-top .acct { font:400 11px/1 var(--font-mono); padding:4px 7px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); color:var(--ap-fg-3); }
+.bd-top .grow { flex:1; }
+.me { display:inline-grid; place-items:center; width:28px; height:28px; border:1px solid var(--control); border-radius:50%; font:600 11px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--card); }
+.shell { display:grid; grid-template-columns:200px 1fr; min-height:360px; }
+.side { border-right:1px solid var(--ap-line); padding:16px 10px; background:var(--page); }
+.side .k { display:block; padding:0 8px 6px; }
+.side a { display:block; padding:6px 8px; border-radius:var(--radius-sm); font-size:13px; color:var(--ap-fg-2); text-decoration:none; }
+.side a.on { background:var(--accent-soft); color:var(--ap-fg); font-weight:600; }
+.main { padding:20px 24px 24px; background:var(--ground); }
+.main h3 { margin:0 0 2px; font:700 19px/26px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.main .hsub { margin:0 0 14px; font-size:13px; color:var(--ap-fg-3); max-width:70ch; }
+.row-h { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.row-h .grow { flex:1; }
+.bd-btn { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); white-space:nowrap; cursor:default; }
+.bd-btn.primary { background:var(--ap-accent); border-color:var(--ap-accent); color:var(--on-accent); }
+.bd-btn.yes { border-color:var(--ap-accent); color:var(--ap-accent); background:var(--accent-soft); }
+.bd-btn.sm { height:24px; padding:0 8px; font-size:12px; }
+.bd-btn.ghost { border-color:transparent; background:transparent; color:var(--ap-fg-3); }
+.search { flex:1; max-width:320px; height:28px; padding:0 10px; display:flex; align-items:center; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--card); font-size:12.5px; color:var(--ap-fg-4); }
+.panel { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); overflow:hidden; }
+.panel + .panel { margin-top:14px; }
+.panel .ph { display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--ap-line); background:var(--well); }
+.panel .ph h4 { margin:0; font:600 13.5px/20px var(--font-sans); color:var(--ap-fg); }
+.panel .ph .grow { flex:1; }
+.panel .ph .n { font:400 11.5px/1 var(--font-mono); color:var(--ap-fg-3); }
+table.t { width:100%; border-collapse:collapse; }
+table.t th { text-align:left; padding:8px 14px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); border-bottom:1px solid var(--ap-line-soft); white-space:nowrap; }
+table.t td { padding:10px 14px; border-bottom:1px solid var(--ap-line-soft); vertical-align:middle; }
+table.t tr:last-child td { border-bottom:0; }
+.tn { font:600 13.5px/20px var(--font-mono); color:var(--ap-fg); }
+.tn .at { color:var(--ap-fg-3); }
+.sm3 { font-size:12px; color:var(--ap-fg-3); }
+.av { display:inline-grid; place-items:center; width:24px; height:24px; margin-right:-6px; border:2px solid var(--card); border-radius:50%; background:var(--ap-bg-2); font:600 9.5px/1 var(--font-mono); color:var(--ap-fg-2); }
+.person { display:flex; align-items:center; gap:10px; }
+.person .av { margin:0; width:28px; height:28px; border-width:1px; border-color:var(--ap-line); font-size:10.5px; }
+.person b { display:block; font-weight:600; color:var(--ap-fg); }
+.person small { display:block; font-size:11.5px; color:var(--ap-fg-3); }
+.teamicon { display:inline-grid; place-items:center; width:28px; height:28px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--well); font:600 13px/1 var(--font-mono); color:var(--ap-fg-3); }
+.chip { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 7px; margin:1px 3px 1px 0; font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-pill); white-space:nowrap; }
+.chip.wait { color:var(--ap-warn); border-color:var(--ap-warn); background:var(--warn-soft); }
+.chip.ok { color:var(--ap-ok); border-color:var(--ap-ok); background:var(--ok-soft); }
+.chip.ch { color:var(--ap-accent); border-color:var(--ap-accent); background:var(--accent-soft); }
+.sel { display:inline-flex; align-items:center; gap:8px; height:26px; padding:0 8px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); font-size:12.5px; color:var(--ap-fg); white-space:nowrap; }
+.sel::after { content:"▾"; font-size:10px; color:var(--ap-fg-3); }
+.note { margin:10px 0 0; padding:10px 12px; border:1px dashed var(--ap-line); border-radius:var(--radius-sm); font-size:12.5px; color:var(--ap-fg-3); background:var(--page); }
+.note b { color:var(--ap-fg-2); }
+.from { font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-3); }
+.why { margin:6px 0 0; font-size:12.5px; color:var(--ap-fg-3); max-width:80ch; }
+
+/* cards in Pending You */
+.rail { max-width:560px; }
+.dc { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); padding:12px 14px; }
+.dc + .dc { margin-top:10px; }
+.dc.focus { border-color:var(--ap-accent); box-shadow:0 0 0 1px var(--ap-accent); }
+.dc .h { display:flex; align-items:baseline; gap:8px; margin-bottom:4px; }
+.dc .n { font:500 12px/1 var(--font-mono); color:var(--ap-fg-3); }
+.dc .kind { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-warn); }
+.dc .title { font:600 14px/20px var(--font-sans); color:var(--ap-fg); }
+.dc .tail { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); }
+.part { margin-top:10px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
+.part .phd { display:flex; align-items:center; gap:8px; padding:7px 10px; border-bottom:1px solid var(--ap-line-soft); }
+.part .phd b { color:var(--ap-fg); font-weight:600; }
+.part .phd .grow { flex:1; }
+.part.mine { border-left:3px solid var(--orange); }
+.part.amy { border-left:3px solid var(--blue); }
+.part.both { border-left:3px solid var(--ap-fg-4); }
+.bolt { display:flex; align-items:center; gap:8px; padding:6px 10px; font:400 12px/18px var(--font-mono); color:var(--ap-fg-2); }
+.bolt + .bolt { border-top:1px solid var(--ap-line-soft); }
+.bolt .repo { min-width:120px; color:var(--ap-fg-3); }
+.bolt .grow { flex:1; }
+.answers { display:flex; gap:6px; margin-top:10px; }
+.hatch { background:repeating-linear-gradient(135deg, var(--warn-soft) 0 6px, transparent 6px 12px); }
+
+/* tables of the document */
+table.doc-t { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); overflow:hidden; }
+table.doc-t th { text-align:left; padding:9px 12px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); background:var(--well); border-bottom:1px solid var(--ap-line); }
+table.doc-t td { padding:9px 12px; border-bottom:1px solid var(--ap-line-soft); vertical-align:top; }
+table.doc-t tr:last-child td { border-bottom:0; }
+pre.cfg { margin:0; padding:12px 14px; background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-md); font:400 12px/18px var(--font-mono); color:var(--ap-fg); overflow-x:auto; }
+pre.cfg .c { color:var(--ap-fg-3); }
+pre.cfg .hl { background:var(--accent-soft); color:var(--ap-fg); }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+/* claims */
+.claims { display:grid; gap:8px; }
+.cl { display:grid; grid-template-columns:96px 1fr; gap:4px 14px; padding:12px 14px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.cl .k { grid-row:span 2; display:flex; flex-direction:column; gap:4px; }
+.cl .k .kind { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.cl .nm { font:500 12px/18px var(--font-mono); color:var(--ap-fg); word-break:break-word; }
+.cl .nm span { color:var(--ap-fg-3); }
+.cl .st { font-size:13px; line-height:20px; color:var(--ap-fg-2); }
+.tag { display:inline-flex; align-items:center; height:16px; padding:0 5px; font:500 9px/1 var(--font-mono); letter-spacing:.07em; text-transform:uppercase; border-radius:3px; width:fit-content; }
+.tag.new { color:var(--ap-ok); border:1px solid var(--ap-ok); }
+.tag.amd { color:var(--ap-accent); border:1px solid var(--ap-accent); }
+.grp { margin:18px 0 8px; }
+.accept { margin-top:16px; padding:14px 16px; background:var(--card); border:1px solid var(--ap-accent); border-radius:var(--radius-md); }
+.accept pre { margin:8px 0 0; padding:10px 12px; background:var(--well); border-radius:var(--radius-sm); font:400 12px/18px var(--font-mono); color:var(--ap-fg); white-space:pre-wrap; word-break:break-all; }
+
+@media (max-width: 860px) {
+  .three, .flows, .two { grid-template-columns:1fr; }
+  .shell { grid-template-columns:1fr; }
+  .side { display:none; }
+  .doc { padding:20px 16px 60px; }
+  .cl { grid-template-columns:1fr; }
+  .cl .k { grid-row:auto; flex-direction:row; }
+  table.t th:nth-child(n+3), table.t td:nth-child(n+3) { display:none; }
+}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<header>
+  <div class="eyebrow">Research talk · 2026-12-13</div>
+  <h1>Sharing a drive</h1>
+  <p class="lede">Who can see a drive, who owns its work, and who must say yes, each kept in one place, so that a change of people changes one team and never a repository's file.</p>
+  <div class="meta">Every screen below is this talk's design <span class="pp">proposed</span>, none of it built. Page: design/research/2026-12-13-how-a-drives-members-share-and-own-its-work.md</div>
+  <nav class="toc" aria-label="Sections">
+    <a href="#three">Three questions</a><a href="#cases">Your two cases</a><a href="#teams">Teams</a><a href="#access">Drive access</a><a href="#owners">Who owns what</a><a href="#proposal">One proposal</a><a href="#leaves">Someone leaves</a><a href="#named">Where a person is named</a><a href="#decided">What was decided</a><a href="#boom">In Boom</a>
+  </nav>
+</header>
+
+<section class="s" id="three">
+  <h2>Three questions, three places</h2>
+  <p class="sub">Each question has one answer, kept in one place.</p>
+  <div class="three">
+    <div class="q a"><div class="ask">Who can see it?</div><div class="ans">Access</div><div class="where">The account: people, roles and teams, given access to each drive.</div></div>
+    <div class="q o"><div class="ask">Who is asked and told?</div><div class="ans">The owner</div><div class="where">The work: one person, or nobody. Anyone with access can still answer.</div></div>
+    <div class="q t"><div class="ask">Who must say yes?</div><div class="ans">A team</div><div class="where">The repository names it: <code>approvers = ["@release"]</code>.</div></div>
+  </div>
+  <p class="never">The three never stand in for each other. Owning a bolt does not let you approve it, and being on a team does not let you see a drive.</p>
+</section>
+
+<section class="s" id="cases">
+  <h2>Your two cases</h2>
+  <p class="sub">Ownership moves down from the intent. The drive can name who gets new bolts in each repository.</p>
+  <div class="flows">
+    <div class="flow">
+      <h3>You design, others build</h3>
+      <div class="lane"><span class="node p or">you</span><span class="arr">→</span><span class="node or">Intent · design</span><span class="arr">→</span><span class="node or">Proposal</span></div>
+      <div class="lane"><span class="node gr">Bolt · crew</span><span class="arr">—</span><span class="node p bl">Amy</span><span class="node gr">Bolt · cloud</span><span class="arr">—</span><span class="node p bl">Sam</span></div>
+      <p class="cap">You answer the proposal. Amy and Sam get the cards about their bolts: failed checks, waits, test results.</p>
+    </div>
+    <div class="flow">
+      <h3>Each owns their own</h3>
+      <div class="lane"><span class="node p or">you</span><span class="arr">→</span><span class="node or">Intent</span><span class="arr">→</span><span class="node or">Bolts</span></div>
+      <div class="lane"><span class="node p bl">Amy</span><span class="arr">→</span><span class="node bl">Intent</span><span class="arr">→</span><span class="node bl">Bolts</span></div>
+      <p class="cap">Where your work and Amy's touch one repository, they share one proposal, with a part for each of you.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="teams">
+  <h2>Teams, in the account's settings</h2>
+  <p class="sub">A team is a WorkOS group of the account. Owners manage teams here, and the page calls WorkOS: the cloud keeps no team list of its own.</p>
+
+  <div class="frame" role="img" aria-label="Mockup: the account's Teams settings">
+    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>madswan</b>/settings/teams</span></div>
+    <div class="bd-top"><span class="mk"></span><span class="name">Boomdrive</span><span class="acct">madswan</span><span class="grow"></span><span class="me">CS</span></div>
+    <div class="shell">
+      <nav class="side" aria-label="Account settings"><span class="k eyebrow">Account</span><a>General</a><a>People</a><a class="on">Teams <span class="pp">new</span></a><a>Drives</a><a>Keys</a><a>Plan</a></nav>
+      <div class="main">
+        <h3>Teams</h3>
+        <p class="hsub">A team names a job. Repositories name a team to say who must say yes, and a drive can give a team access.</p>
+        <div class="row-h"><span class="search">Find a team</span><span class="grow"></span><span class="bd-btn primary">New team</span></div>
+        <div class="panel">
+          <table class="t">
+            <thead><tr><th>Team</th><th>People</th><th>Drives</th><th>Named in</th></tr></thead>
+            <tbody>
+              <tr><td><span class="tn"><span class="at">@</span>release</span><div class="sm3">Says yes to merges and to stable</div></td><td><span class="av">AM</span><span class="av">SR</span> <span class="sm3">&nbsp; 2</span></td><td><span class="chip">boomdrive</span></td><td><span class="chip">crew · sluice</span><span class="chip">crew · timber</span><span class="chip">flume · sluice</span></td></tr>
+              <tr><td><span class="tn"><span class="at">@</span>design</span><div class="sm3">Accepts design in Boom</div></td><td><span class="av">CS</span> <span class="sm3">&nbsp; 1</span></td><td><span class="chip">boomdrive</span></td><td><span class="chip">crew · Boom settings</span><span class="chip">boom · Boom settings</span></td></tr>
+              <tr><td><span class="tn"><span class="at">@</span>cloud</span><div class="sm3">Builds the cloud</div></td><td><span class="av">SR</span><span class="av">RV</span> <span class="sm3">&nbsp; 2</span></td><td><span class="chip">boomdrive</span><span class="chip">cloud-staging</span></td><td><span class="chip">boomdrive-cloud · sluice</span></td></tr>
+              <tr><td><span class="tn"><span class="at">@</span>qa</span><div class="sm3">Tests before stable</div></td><td><span class="sm3">none</span></td><td><span class="sm3">none</span></td><td><span class="chip wait">crew · timber: stops stable</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note"><b>@qa has no one in it.</b> crew's move to stable names @qa, so it waits until someone is on the team. An empty team never lets a release through.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame" role="img" aria-label="Mockup: one team's page">
+    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>madswan</b>/settings/teams/release</span></div>
+    <div class="shell">
+      <nav class="side" aria-label="Account settings"><span class="k eyebrow">Account</span><a>General</a><a>People</a><a class="on">Teams</a><a>Drives</a><a>Keys</a><a>Plan</a></nav>
+      <div class="main">
+        <div class="eyebrow">Teams /</div>
+        <h3>@release</h3>
+        <p class="hsub">Says yes to merges and to stable. Only the account's owners change who is on it, and a change counts at once.</p>
+        <div class="panel">
+          <div class="ph"><h4>People</h4><span class="n">2</span><span class="grow"></span><span class="bd-btn sm">Add someone</span></div>
+          <table class="t"><tbody>
+            <tr><td><div class="person"><span class="av">AM</span><div><b>Amy</b><small>Member · joined the team 2026-12-14</small></div></div></td><td style="text-align:right"><span class="bd-btn sm ghost">Remove</span></td></tr>
+            <tr><td><div class="person"><span class="av">SR</span><div><b>Sam</b><small>Operator · joined the team 2026-12-14</small></div></div></td><td style="text-align:right"><span class="bd-btn sm ghost">Remove</span></td></tr>
+          </tbody></table>
+        </div>
+        <div class="panel">
+          <div class="ph"><h4>Drives this team can reach</h4><span class="grow"></span><span class="bd-btn sm">Give access to a drive</span></div>
+          <table class="t"><tbody>
+            <tr><td><b>boomdrive</b></td><td><span class="sel">Member</span></td></tr>
+          </tbody></table>
+        </div>
+        <div class="panel">
+          <div class="ph"><h4>Named in</h4><span class="n">read from each repository's files</span></div>
+          <table class="t"><tbody>
+            <tr><td><code>crew/.config/sluice.toml</code></td><td class="sm3">main · approvers</td></tr>
+            <tr><td><code>crew/.config/timber.toml</code></td><td class="sm3">stable · approvers</td></tr>
+            <tr><td><code>flume/.config/sluice.toml</code></td><td class="sm3">main · approvers</td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="why">"Named in" shows where a change of this team takes effect. The cloud reads it from the repositories it already knows, and the files never change when the team does.</p>
+</section>
+
+<section class="s" id="access">
+  <h2>Who can reach a drive</h2>
+  <p class="sub">As on GitHub, a drive's access goes to teams and to people side by side. Joining a team gives its drives; leaving takes them away.</p>
+  <div class="frame" role="img" aria-label="Mockup: a drive's access settings">
+    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>madswan</b>/boomdrive/settings/access</span></div>
+    <div class="bd-top"><span class="mk"></span><span class="name">Boomdrive</span><span class="acct">madswan</span><span class="acct">boomdrive</span><span class="grow"></span><span class="me">CS</span></div>
+    <div class="shell">
+      <nav class="side" aria-label="Drive settings"><span class="k eyebrow">Drive</span><a>General</a><a class="on">Access <span class="pp">new</span></a><a>New bolts</a><a>Repositories</a><a>Machines</a></nav>
+      <div class="main">
+        <h3>Access</h3>
+        <p class="hsub">Who can see this drive and what they may do in it. The account's owners always can.</p>
+        <div class="row-h"><span class="search">Find a team or a person</span><span class="grow"></span><span class="bd-btn primary">Add a team or a person</span></div>
+        <div class="panel">
+          <div class="ph"><h4>Teams</h4><span class="n">3</span></div>
+          <table class="t"><tbody>
+            <tr><td><div class="person"><span class="teamicon">@</span><div><b>release</b><small>2 people · Amy, Sam</small></div></div></td><td><span class="sel">Member</span></td><td style="text-align:right"><span class="bd-btn sm ghost">Remove</span></td></tr>
+            <tr><td><div class="person"><span class="teamicon">@</span><div><b>cloud</b><small>2 people · Sam, Ravi</small></div></div></td><td><span class="sel">Operator</span></td><td style="text-align:right"><span class="bd-btn sm ghost">Remove</span></td></tr>
+            <tr><td><div class="person"><span class="teamicon">@</span><div><b>design</b><small>1 person · you</small></div></div></td><td><span class="sel">Reviewer</span></td><td style="text-align:right"><span class="bd-btn sm ghost">Remove</span></td></tr>
+          </tbody></table>
+        </div>
+        <div class="panel">
+          <div class="ph"><h4>People</h4><span class="n">2</span></div>
+          <table class="t"><tbody>
+            <tr><td><div class="person"><span class="av">CS</span><div><b>You</b><small>Owner of the account</small></div></div></td><td><span class="sel">Owner</span></td><td></td></tr>
+            <tr><td><div class="person"><span class="av">JL</span><div><b>Jo, a client</b><small>Sees only what is sent to them</small></div></div></td><td><span class="sel">Answers what is sent to them</span></td><td style="text-align:right"><span class="bd-btn sm ghost">Remove</span></td></tr>
+          </tbody></table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame" role="img" aria-label="Mockup: who gets new bolts in each repository">
+    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>madswan</b>/boomdrive/settings/new-bolts</span></div>
+    <div class="shell">
+      <nav class="side" aria-label="Drive settings"><span class="k eyebrow">Drive</span><a>General</a><a>Access</a><a class="on">New bolts <span class="pp">new</span></a><a>Repositories</a><a>Machines</a></nav>
+      <div class="main">
+        <h3>New bolts go to</h3>
+        <p class="hsub">Who owns a new bolt in each repository. Where no one is named, a bolt goes to whoever owns the intent it came from. Anyone can hand a bolt on.</p>
+        <div class="panel">
+          <table class="t">
+            <thead><tr><th>Repository</th><th>New bolts go to</th></tr></thead>
+            <tbody>
+              <tr><td><code>crew</code></td><td><span class="sel">Amy</span></td></tr>
+              <tr><td><code>boomdrive-cloud</code></td><td><span class="sel">Sam</span></td></tr>
+              <tr><td><code>sluice</code></td><td><span class="sel">The intent's owner</span></td></tr>
+              <tr><td><code>any other</code></td><td><span class="sel">The intent's owner</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="owners">
+  <h2>What owning means</h2>
+  <p class="sub">An owner is asked and told, and never the only one who can answer, so nothing stops while they are away.</p>
+  <table class="doc-t">
+    <thead><tr><th></th><th>The owner</th><th>A team the file names</th><th>Anyone with access</th></tr></thead>
+    <tbody>
+      <tr><td>Gets its cards first</td><td>yes</td><td>the cards that ask for their yes</td><td>no</td></tr>
+      <tr><td>Told when it fails or waits</td><td>yes</td><td>no</td><td>no</td></tr>
+      <tr><td>Can answer its cards</td><td>yes</td><td>yes</td><td>yes</td></tr>
+      <tr><td>Can approve a merge or stable</td><td>only if on the team</td><td>yes</td><td>only if the file names no team</td></tr>
+      <tr><td>Can hand it on</td><td>yes</td><td>no</td><td>yes</td></tr>
+    </tbody>
+  </table>
+  <div class="flows" style="margin-top:12px">
+    <div class="flow">
+      <h3>Ownership moves down</h3>
+      <div class="lane"><span class="node or">Intent: its maker</span><span class="arr">→</span><span class="node or">Design · Proposal</span></div>
+      <div class="lane"><span class="arr">→</span><span class="node gr">Bolt: the drive's pick, or the intent's owner</span><span class="arr">→</span><span class="node gr">Units</span></div>
+    </div>
+    <div class="flow">
+      <h3>Who accepts design</h3>
+      <pre class="cfg">$ boom repo set crew --approvers <span class="hl">@design</span>
+crew: claims accepted by @design</pre>
+      <p class="cap">With no team named, anyone whose role allows accepting accepts, as now. No one accepts their own.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="proposal">
+  <h2>One proposal, a part for each owner</h2>
+  <p class="sub">A repository is in one waiting proposal at most, and new work joins it, so two people's work on one repository never sits in two proposals that conflict. Each owner's part takes its own yes; the plan changes once every part has one.</p>
+  <div class="rail" role="img" aria-label="Mockup: a proposal card with a part for each owner">
+    <div class="dc focus">
+      <div class="h"><span class="n">532</span><span class="kind">Approve</span></div>
+      <div class="title">Teams in settings, and follow releases</div>
+      <div class="tail">4 bolts · 11 units · 2 owners · 1 of 3 parts has a yes</div>
+      <div class="part mine">
+        <div class="phd"><b>Your part</b><span class="from">intent: follow releases</span><span class="grow"></span><span class="chip ok">yes · you</span></div>
+        <div class="bolt"><span class="repo">crew</span><span>a-follow-carries-a-publish</span><span class="grow"></span><span>3 units</span></div>
+        <div class="bolt"><span class="repo">boomdrive-cloud</span><span>followed-releases-page</span><span class="grow"></span><span>2 units</span></div>
+      </div>
+      <div class="part amy hatch">
+        <div class="phd"><b>Amy's part</b><span class="from">intent: teams in settings</span><span class="grow"></span><span class="chip wait">waits on Amy</span></div>
+        <div class="bolt"><span class="repo">boomdrive-cloud</span><span>teams-settings-page</span><span class="grow"></span><span>4 units</span></div>
+      </div>
+      <div class="part both">
+        <div class="phd"><b>Both parts</b><span class="from">a bolt holding units of both intents</span><span class="grow"></span><span class="chip wait">needs both</span></div>
+        <div class="bolt"><span class="repo">boomdrive-cloud</span><span>account-reads-group-events</span><span class="grow"></span><span>1 + 1 units</span></div>
+      </div>
+      <div class="answers"><span class="bd-btn yes">yes to Amy's part</span><span class="bd-btn">send back</span><span class="bd-btn ghost">hand to Amy</span></div>
+    </div>
+  </div>
+  <p class="why">Anyone with access can answer any part, and the card says whose it is, so no one approves another's work unseen and nothing waits while someone is away. A send-back returns the proposal to the planner, and each part it leaves as it was keeps its yes.</p>
+</section>
+
+<section class="s" id="leaves">
+  <h2>When someone leaves</h2>
+  <p class="sub">WorkOS drops them from every team, their keys are revoked, and their open work loses its owner. No file changes. Approvals they already gave still count.</p>
+  <div class="rail" role="img" aria-label="Mockup: the one card after someone leaves">
+    <div class="dc">
+      <div class="h"><span class="n">533</span><span class="kind">Decide</span></div>
+      <div class="title">Amy left the account. 5 pieces of their work have no owner.</div>
+      <div class="tail">sent to the account's owners</div>
+      <div class="part">
+        <div class="bolt"><span class="repo">crew</span><span>bolt · a-follow-carries-a-publish</span><span class="grow"></span><span class="sel">Sam</span></div>
+        <div class="bolt"><span class="repo">boomdrive-cloud</span><span>bolt · teams-settings-page</span><span class="grow"></span><span class="sel">Sam</span></div>
+        <div class="bolt"><span class="repo">boomdrive-cloud</span><span>intent · teams in settings</span><span class="grow"></span><span class="sel">You</span></div>
+        <div class="bolt"><span class="repo">crew</span><span>new bolts go to Amy</span><span class="grow"></span><span class="sel">The intent's owner</span></div>
+        <div class="bolt"><span class="repo">&nbsp;</span><span class="sm3">and 1 more</span></div>
+      </div>
+      <div class="answers"><span class="bd-btn yes">hand them out</span><span class="bd-btn">leave them unowned</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="named">
+  <h2>Where a person is named</h2>
+  <p class="sub">Four places, each naming a person one way. Only the work's owner changes when people do.</p>
+  <table class="doc-t">
+    <thead><tr><th>Place</th><th>How it names a person</th><th>Changes when the person does</th></tr></thead>
+    <tbody>
+      <tr><td>A repository's file</td><td>a team: <code>@release</code></td><td>never</td></tr>
+      <tr><td>A tool's records</td><td>the person's id</td><td>never: the id outlives a login</td></tr>
+      <tr><td>A piece of work</td><td>its owner, shown by name</td><td>when someone hands it on</td></tr>
+      <tr><td>Your settings on a computer</td><td>nothing: your key says who you are</td><td>never</td></tr>
+    </tbody>
+  </table>
+  <div class="two" style="margin-top:12px">
+    <pre class="cfg"><span class="c"># crew/.config/sluice.toml</span>
+[branches.main]
+require   = ["#check-static", "#check-binary"]
+policy    = "manual"
+approvers = [<span class="hl">"@release"</span>]
+
+<span class="c"># crew/.config/timber.toml</span>
+[channels.crew.stable]
+policy    = "manual"
+bound_to  = "beta"
+approvers = [<span class="hl">"@release"</span>]</pre>
+    <pre class="cfg"><span class="c"># ~/.config/rollway/config.toml</span>
+<span class="c"># your key, and nothing about you:</span>
+<span class="c"># the account's ledger says whose key it is</span>
+key = { path = "~/.ssh/id_ecdsa_sk",
+        askpass = "~/.local/state/boom/askpass" }</pre>
+  </div>
+</section>
+
+<section class="s" id="decided">
+  <h2>What was decided</h2>
+  <p class="sub">Your answers in the talk, and the few choices the researcher made from rules you had already set.</p>
+  <table class="doc-t">
+    <thead><tr><th>Decision</th><th>Who</th></tr></thead>
+    <tbody>
+      <tr><td>A file names a team, a WorkOS group of the account, as <code>@release</code>; owners manage teams in account settings, across all drives</td><td><span class="who you">you</span></td></tr>
+      <tr><td>The cloud takes each people feature WorkOS offers from WorkOS, and builds none again</td><td><span class="who you">you</span></td></tr>
+      <tr><td>A change of a team in WorkOS counts at once, for approvals as for access</td><td><span class="who you">you</span></td></tr>
+      <tr><td>A drive's access can go to a team</td><td><span class="who you">you</span></td></tr>
+      <tr><td>Your settings name only your key; the tool reads who you are from it</td><td><span class="who you">you</span></td></tr>
+      <tr><td>Ownership moves down from the intent; the drive can name who gets new bolts per repository</td><td><span class="who you">you</span></td></tr>
+      <tr><td>Someone who leaves: their open work loses its owner, one card lists it for the owners</td><td><span class="who you">you</span></td></tr>
+      <tr><td>A repository can name the team that accepts its design; with none, anyone whose role allows it</td><td><span class="who you">you</span></td></tr>
+      <tr><td>One proposal for a repository, with a part for each owner, each taking its own yes</td><td><span class="who you">you</span></td></tr>
+      <tr><td>Only the account's owners manage teams, following your ruling that only owners manage people</td><td><span class="who res">researcher</span></td></tr>
+      <tr><td>An approval counts only from a team member who can see the drive; an empty or unknown team stops the gate</td><td><span class="who res">researcher</span></td></tr>
+      <tr><td>A send-back keeps the yes of each part the planner leaves as it was</td><td><span class="who res">researcher</span></td></tr>
+      <tr><td>The design team is named in Boom's settings for the repository, signed by an owner, not in a file</td><td><span class="who res">researcher</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="s" id="boom">
+  <h2>In Boom, waiting on you</h2>
+  <p class="sub">One narrative that includes 16 claims: 9 new and 7 new versions of claims you accepted before. One accept of the narrative accepts all of them.</p>
+
+  <div class="claims">
+    <div class="cl"><div class="k"><span class="kind">narrative</span><span class="tag new">new</span></div><div class="nm">how-a-drives-members-share-and-own-its-work<span>@47911b186001</span></div><div class="st">How a drive's members share and own its work: the design above, with its diagrams, binding the whole system.</div></div>
+  </div>
+
+  <div class="grp eyebrow">Teams and WorkOS</div>
+  <div class="claims">
+    <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag new">new</span></div><div class="nm">the-cloud-takes-each-people-feature-that-workos-offers-from-workos<span>@86bee3a380c8</span></div><div class="st">The cloud takes sign-in, members, roles, teams, invitations and drive access from WorkOS, and its copies come only from WorkOS's answers and events.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">a-team-is-a-workos-group-of-the-account<span>@921f536b3c80</span></div><div class="st">A team is a WorkOS group of the account, across all its drives; owners manage teams in its settings, and a drive's access can go to a team.</div></div>
+    <div class="cl"><div class="k"><span class="kind">term</span><span class="tag new">new</span></div><div class="nm">team<span>@6b784d835d21</span></div><div class="st">A WorkOS group of an account's people, which a file names as <code>@name</code> and a drive's access can name.</div></div>
+    <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag amd">amended</span></div><div class="nm">a-member-reaches-a-drive-only-through-a-grant<span>@f327cbcaa034</span></div><div class="st">Access to a drive goes to a person, a role, or now a team they are on.</div></div>
+  </div>
+
+  <div class="grp eyebrow">Who must say yes</div>
+  <div class="claims">
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag amd">amended</span></div><div class="nm">every-gate-names-its-approvers-as-members<span>@fd22cdbdca12</span></div><div class="st">Every gate names its approvers as teams, <code>@name</code>, the same way in sluice's and timber's files; no file names a person or holds a key.</div></div>
+    <div class="cl"><div class="k"><span class="kind">term</span><span class="tag amd">amended</span></div><div class="nm">approver<span>@cc2d904982d0</span></div><div class="st">Someone on a team the gate names, who can see the gate's drive.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag amd">amended</span></div><div class="nm">a-stores-gate-records-use-the-gates-words<span>@20787b37e249</span></div><div class="st">Stores record a gate's approvers as the teams its file names, and each approval with the id of who signed it.</div></div>
+    <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag new">new</span></div><div class="nm">a-gate-counts-an-approval-only-from-its-teams<span>@57c8d11f9248</span></div><div class="st">An approval counts only from someone on the team who can see the drive when they sign; an empty or unknown team stops the gate.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">a-repository-can-name-the-team-that-accepts-its-design<span>@2384d23faebc</span></div><div class="st">Boom's settings for a repository can name the team that accepts its design; with none, anyone whose role allows it.</div></div>
+    <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag amd">amended</span></div><div class="nm">a-boom-record-is-accepted-only-by-a-member-who-may-accept-it<span>@4f8696549d18</span></div><div class="st">Adds: someone on the repository's design team, where it names one.</div></div>
+  </div>
+
+  <div class="grp eyebrow">Your key says who you are</div>
+  <div class="claims">
+    <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag new">new</span></div><div class="nm">who-signed-is-read-from-the-key<span>@8f5b7f6df2db</span></div><div class="st">A tool reads who signed from the key, through the account's ledger; no setting on a computer names a person.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag amd">amended</span></div><div class="nm">rollway-keeps-the-members-key-in-its-own-settings<span>@4396454e2f57</span></div><div class="st">The planning tool's settings name your key only, with no id.</div></div>
+  </div>
+
+  <div class="grp eyebrow">Who owns the work</div>
+  <div class="claims">
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">work-takes-the-owner-of-the-intent-it-comes-from<span>@86f48e60a27e</span></div><div class="st">An intent's owner is its maker; its design and proposals take that owner, a bolt takes the drive's pick or the intent's owner, a unit takes its bolt's owner.</div></div>
+    <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag amd">amended</span></div><div class="nm">an-item-has-one-owner-or-none<span>@4d6f615e3cc5</span></div><div class="st">Adds who sets an owner: its maker and the drive's pick for new bolts; never a team.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">a-proposal-takes-a-yes-for-each-owners-part<span>@658ffe7d1b4f</span></div><div class="st">A proposal holding several owners' work has a part for each; each part takes its own yes, and the plan changes once all have one.</div></div>
+    <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag new">new</span></div><div class="nm">a-member-who-leaves-leaves-their-open-work-unowned-on-one-card<span>@558b8dfe0dcc</span></div><div class="st">Someone who leaves: their open work loses its owner, one card lists it for the owners, and their approvals still count.</div></div>
+  </div>
+
+  <div class="accept">
+    <div class="eyebrow">The one command that accepts all of it</div>
+    <pre>boom accept how-a-drives-members-share-and-own-its-work@47911b186001 --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1</pre>
+    <p class="why">Read it first with <code>boom page how-a-drives-members-share-and-own-its-work --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1</code>, where a note on any paragraph sends it back.</p>
+  </div>
+</section>
+
+</div>
+</body>
+</html>
