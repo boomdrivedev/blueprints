@@ -688,7 +688,7 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
 
 <section class="part" aria-labelledby="p4">
   <h2 id="p4"><span class="no">4</span>Three ways a host runs</h2>
-  <p class="lead">Someone trying Boomdrive keeps Claude Code as it is. The agents' own users come with the cloud. <span class="pp" title="My proposal, waiting on your look">proposed</span></p>
+  <p class="lead">Someone trying Boomdrive keeps Claude Code as it is. The agents' own users come with the cloud.</p>
   <div class="ways">
     <div class="way">
       <h3>Trying it, no cloud</h3>
@@ -748,8 +748,8 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
         <tr><td>The first slice</td><td class="q">“WorkOS, staging + a card”</td><td><span class="st d">decided</span></td></tr>
         <tr><td>How each plan treats the gateway's runs</td><td>kept in the cloud's private pricing pages; the gateway counts each <code>codemode</code> run, and a <code>call</code> is not one</td><td><span class="st d">decided</span></td></tr>
         <tr><td>Which system users agents run as</td><td class="q">Two, “but I want to reserve the right to change my mind”</td><td><span class="st n">for now</span></td></tr>
-        <tr><td>Who keeps the list</td><td>“I think this is good and it's the right idea”; the mockup below, reworked from your notes</td><td><span class="st o">your look</span></td></tr>
-        <tr><td>A person's own Mac, no cloud</td><td>section 4's proposal</td><td><span class="st o">your look</span></td></tr>
+        <tr><td>Who keeps the list</td><td>“I think this is good and it's the right idea”; the reworked mockup, approved in review</td><td><span class="st d">decided</span></td></tr>
+        <tr><td>A person's own Mac, no cloud</td><td>section 4's proposal, approved in review</td><td><span class="st d">decided</span></td></tr>
       </tbody>
     </table>
   </div>
@@ -770,6 +770,8 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
         <tr><td class="nm">a-yes-grants-temporary-access-for-one-task</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>An approver's yes, signed with their passkey, grants one operation agent the acts of one environment for one task, for the time the request names and at most an hour; each act is in the audit log against the request.<span class="rel">rests on <code>every-approval-is-signed-with-its-approvers-passkey</code></span></td></tr>
         <tr><td class="nm">github-and-aws-follow-the-phase-rule</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>The cloud's GitHub token reads for every phase and sluice alone merges; a vendor that trusts the cloud's agent identity, such as AWS, gives a role for each phase and environment; an acting role in a manual environment comes only with temporary access.<span class="rel">amends <code>a-repositorys-forge-tokens-come-from-the-control-plane-of-its-account</code> for agents</span></td></tr>
         <tr><td class="nm">secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>SecretSpec reads the token of a tool that reads meetings or messages, and each MCP server's key on a host with no cloud, by name, when the program that names it runs; each host names where it reads, the drive's 1Password vault by default.<span class="rel">leaves a deploy's key to <code>a-targets-credential-is-a-file-the-host-names</code></span></td></tr>
+        <tr><td class="nm">a-persons-own-mac-with-no-cloud-runs-agents-as-the-person</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>On a person's own computer with no cloud, agents run as the person, as Claude Code does; the agents' two users are a setting the cloud's setup offers, on by default for a host nobody sits at.<span class="rel">limits <code>agents-run-as-two-users-of-their-own</code></span></td></tr>
+        <tr><td class="nm">the-drive-keeps-what-each-phase-gets</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>The drive keeps each phase's default and its exceptions; the cloud sends them to each host with the drive's other work settings, and a host with no cloud writes them in its install.<span class="rel">rests on <code>leave-a-managed-hosts-machine-to-its-manager-and-send-it-policy-controls-and-what-the-cloud-issues</code></span></td></tr>
         <tr><td class="nm">agents-run-as-two-users-of-their-own</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>On a host the cloud serves, agents run as two system users apart from the person's: one for operation, one for the other phases.<span class="rel">supersedes <code>every-agent-on-a-host-runs-as-its-persons-user</code> there</span></td></tr>
       </tbody>
     </table>
@@ -787,15 +789,6 @@ svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
     </table>
   </div>
 
-  <div class="claimgrp">Waiting on your look</div>
-  <div class="panel flush">
-    <table class="bd-table">
-      <tbody>
-        <tr><td class="nm">a-persons-own-mac-with-no-cloud-runs-agents-as-the-person</td><td>section 4's proposal</td></tr>
-        <tr><td class="nm">the-drive-keeps-what-each-phase-gets</td><td>the mockup below: each phase's default and its exceptions, kept by the cloud and sent to each host; a host with no cloud writes it in its install</td></tr>
-      </tbody>
-    </table>
-  </div>
   <p class="note">The first slice is work for the plan, not a claim.</p>
 </section>
 

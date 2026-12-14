@@ -337,7 +337,7 @@ it as the design goes on.
 
 A person who tries Boomdrive on their own Mac with no cloud has Claude
 Code as it is today, with every tool signed in. A second user would need
-each of those set up again. **My proposal:** with no cloud, agents run as
+each of those set up again. With no cloud, agents run as
 the person, as Claude Code does today, and the two users are a setting
 the person turns on. With Boomdrive Cloud the gateway holds the vendor
 sign-ins either way, and the cloud's setup offers the two users, on by
@@ -415,7 +415,7 @@ settles the design.
 |---|---|---|---|
 | How agents are kept from your sign-ins | C, a user of the agents' own, with the note "I think we need to think this through a little more holistically" | you, 2026-12-14 | The question became the whole design of access, sections 2 to 6. |
 | Which agents get which access | "By label" | you, 2026-12-14 | Each MCP server, sign-in and key names the phases that get it; a kind never grants itself any. |
-| Who keeps the list | "I would need to see a more high-fidelity mockup at the end to really be able to grok it"; on the mockup, "I think this is good and it's the right idea", with four notes: hundreds of vendors, a word a user would expect for temporary access, a table that grows with each vendor, and too much on one page | open | The mockup now has five Access pages, a default for each phase with exceptions, and an audit log; section 6 is my proposal. |
+| Who keeps the list | "I would need to see a more high-fidelity mockup at the end to really be able to grok it"; on the mockup, "I think this is good and it's the right idea", with four notes: hundreds of vendors, a word a user would expect for temporary access, a table that grows with each vendor, and too much on one page; then approved the reworked page in its review | you, 2026-12-14 | Section 6: the drive keeps each phase's default and its exceptions; the cloud sends them to each host, and a host with no cloud writes them in its install. The console shows them on five Access pages. |
 | What the other phases may do in vendors | "Read; ask ops to act" | you, 2026-12-14 | Inception and construction read; operation acts. |
 | What a production card approves | "A window for one task" | you, 2026-12-14 | Temporary access for one agent, one environment and one task, up to an hour, each act recorded against the card. |
 | The gateway | "I like this design conceptually"; "if we could do a small spike on this, that would go a long way" | you, 2026-12-14 | A gateway in Boomdrive Cloud on Code Mode, proven by a small slice before its claims are proposed. |
@@ -424,7 +424,7 @@ settles the design.
 | GitHub and AWS | "Yes, same rule" | you, 2026-12-14 | Every phase reads; operation acts; production only with temporary access. |
 | Keys a tool needs on the host | "Yes, for those" | you, 2026-12-14 | SecretSpec reads a meeting or message reader's token and an MCP server's key on a host with no cloud; MCP sign-ins go to the gateway. A deploy's key stays the file that timber's host settings name: you declined SecretSpec for timber on 2026-12-09, and the question of 2026-12-14 listed deploy keys without saying so. |
 | Which system users agents run as | "I could go with your recommendation of two but I want to reserve the right to change my mind" | you, for now | Two users: operation, and the rest. |
-| A person's own Mac with no cloud | "I worry about the multi-user problem being too complex for a user just trying to kick the tires" | open | Section 5's proposal: agents run as the person until the person turns the users on. |
+| A person's own Mac with no cloud | "I worry about the multi-user problem being too complex for a user just trying to kick the tires"; then approved section 5's proposal in the page's review | you, 2026-12-14 | With no cloud, agents run as the person, as Claude Code does today; the two users are a setting, on by default for a host nobody sits at. |
 
 ## Claims for Boom
 
@@ -441,6 +441,8 @@ The design agent proposes these in Boom once you have read them here.
 | `github-and-aws-follow-the-phase-rule` | decision | boomdrive-cloud, sluice | The cloud's GitHub token reads for every phase and sluice alone merges; AWS trusts the cloud's agent identity and gives a role for each phase and environment; an acting role in a manual environment comes only with temporary access. | amends `a-repositorys-forge-tokens-come-from-the-control-plane-of-its-account` for agents |
 | `secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server` | decision | boomdrive, flume, weir | SecretSpec reads the token of a tool that reads meetings or messages, and each MCP server's key on a host with no cloud, by name, when the program that names it runs; each host names where SecretSpec reads, the drive's 1Password vault through a service account by default. | leaves a deploy's key to `a-targets-credential-is-a-file-the-host-names` |
 | `agents-run-as-two-users-of-their-own` | decision | boomdrive, flume | On a host the cloud serves, agents run as two system users apart from the person's: one for operation, one for the other phases. | supersedes `every-agent-on-a-host-runs-as-its-persons-user` there |
+| `a-persons-own-mac-with-no-cloud-runs-agents-as-the-person` | decision | boomdrive, flume | On a person's own computer with no cloud, agents run as the person, as Claude Code does; the agents' two users are a setting that the cloud's setup offers, on by default for a host nobody sits at. | limits `agents-run-as-two-users-of-their-own` |
+| `the-drive-keeps-what-each-phase-gets` | decision | boomdrive-cloud, flume | The drive keeps each phase's default and its exceptions; the cloud sends them to each host with the drive's other work settings, and a host with no cloud writes them in its install. | rests on `leave-a-managed-hosts-machine-to-its-manager-and-send-it-policy-controls-and-what-the-cloud-issues` |
 
 **After the first slice**
 
@@ -449,13 +451,6 @@ The design agent proposes these in Boom once you have read them here.
 | `vendor-sign-ins-live-in-the-drives-gateway` | decision | boomdrive-cloud | Each drive's vendor sign-ins live in its gateway, made once by a person in the browser; an agent reaches a vendor only through the gateway, by its own identity. |
 | `the-gateway-runs-agents-code-in-code-mode` | decision | boomdrive-cloud | The gateway serves `call`, for one connector method, and `codemode`, for code that combines calls; an agent's code runs with no network and no keys and reaches only its phase's connectors; a manual environment's act pauses the run until an approver grants temporary access; the gateway counts each run for the drive. |
 | `an-agents-identity-names-its-drive-phase-and-place` | invariant | boomdrive-cloud, flume | The cloud issues each agent a short-lived identity naming its drive, phase and place, which the host gives only to an agent that runs as that phase's user. |
-
-**Waiting on your answer**
-
-| Claim | Waits on |
-|---|---|
-| `a-persons-own-mac-with-no-cloud-runs-agents-as-the-person` | your look at section 5's proposal |
-| who keeps the list (section 6) | your look at the mockup |
 
 The first slice is work for the plan, not a claim.
 
