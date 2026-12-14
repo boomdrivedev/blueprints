@@ -41,7 +41,7 @@ Read in boomdrive-cloud `design/stores.html` and in timber's statement,
 | The tree beside the log | one leaf for each event, and its top, which the cloud signs | beside the log, in the same object; with no cloud, the host builds it | with the log |
 | Tables | what pages and tools read | built from the log, on the page, the host and in the cloud | built again at any time |
 | The archive | the log's oldest events, 10,000 at a time, as two files: the events, and a copy of their part of the tree. The tree itself stays whole beside the log | R2, under the drive | question 3 |
-| The ledger | every key, and each history's signed top | one for each account in the cloud, a copy on each host | while the account lives |
+| The ledger | every key, and each history's signed top | a LiveStore store, as each history is, but one for each account: one object in the cloud holding its log, the tree beside it and the tables built from it, keys and tops; a copy of the log on each host, which builds the same tables | while the account lives |
 | The account's records | members, drives and hosts | plain tables in the Account's object in the cloud; no host keeps a copy, and they are no history | while the account lives |
 | A release and its attestations | the release's bytes by digest, and the signed claims attached to it, a copy of each move of a channel among them | your OCI registry, which you run or rent and timber publishes into; one registry holds each release and its attestations, and no part of the ledger | your registry's own rules |
 | Files | a file's bytes; the history keeps only its digest | R2 | with the history that names it |
@@ -396,4 +396,11 @@ source with tables and the registry as copies.
 
 ## What the talk settled
 
-Nothing yet.
+- **The registry runs on Cloudflare, our own.** The person, 2026-12-13,
+  in the review of this page's drawings: "I think it's become obvious
+  that we need to run our own registry on Cloudflare, as directly as
+  possible, to get the best pricing." It holds each release with its
+  attestations, and no part of the ledger. Cloudflare's open-source
+  registry, serverless-registry, runs on Workers and R2. It is the
+  design agent's to record against the accepted rule that the store is
+  the owner's registry, which they run or rent.

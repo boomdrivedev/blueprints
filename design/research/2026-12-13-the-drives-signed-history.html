@@ -246,6 +246,83 @@ ol.found b { color:var(--fg); }
 </figure>
 </section>
 
+<!-- ============ The ledger, physically ============ -->
+<section>
+<h2>The ledger, physically</h2>
+<p class="ask">The ledger is a LiveStore store, like each history, with one difference: there is one per account, not one per drive. In the cloud it is one object. Inside it sit LiveStore's log, the tree beside the log, and the tables LiveStore builds from the log. Each host keeps a copy of the log and builds the same tables. A tool's history has the same three parts, in one object per drive.</p>
+<figure>
+<svg viewBox="0 0 960 440" role="img" aria-label="The ledger's object in the cloud holds LiveStore's log of entries, the tree beside it, and two tables built from the log, keys and tops; each host keeps a synced copy of the log and builds the tables; old entries go to the archive">
+  <rect class="zone" x="290" y="30" width="660" height="390" rx="10"/>
+  <text class="lab" x="306" y="54">IN THE CLOUD · ONE OBJECT PER ACCOUNT</text>
+
+  <rect class="box todo" x="310" y="70" width="310" height="330" rx="8"/>
+  <text class="t big" x="326" y="98">log</text>
+  <text class="s" x="604" y="98" text-anchor="end">LiveStore, append-only</text>
+  <g style="font:500 12px 'JetBrains Mono',Menlo,monospace;white-space:pre">
+    <rect x="322" y="116" width="286" height="26" rx="3" style="fill:var(--ok-soft)"/><text x="332" y="134" style="fill:var(--fg)">1 key added   chuck, security key</text>
+    <rect x="322" y="148" width="286" height="26" rx="3" style="fill:var(--ok-soft)"/><text x="332" y="166" style="fill:var(--fg)">2 key added   chuck, passkey</text>
+    <rect x="322" y="180" width="286" height="26" rx="3" style="fill:var(--rec-soft)"/><text x="332" y="198" style="fill:var(--fg)">3 top         boom, drive A: 4550</text>
+    <rect x="322" y="212" width="286" height="26" rx="3" style="fill:var(--ok-soft)"/><text x="332" y="230" style="fill:var(--fg)">4 key added   deneb, machine key</text>
+    <rect x="322" y="244" width="286" height="26" rx="3" style="fill:var(--rec-soft)"/><text x="332" y="262" style="fill:var(--fg)">5 top         sluice, drive A: 9113</text>
+    <rect x="322" y="276" width="286" height="26" rx="3" style="fill:var(--bad-soft)"/><text x="332" y="294" style="fill:var(--fg)">6 key revoked deneb, machine key</text>
+    <text x="332" y="326" style="fill:var(--fg3)">…</text>
+  </g>
+  <text class="s" x="326" y="370">each entry signed by the key that made it,</text>
+  <text class="s" x="326" y="388">or by the history whose top it is</text>
+
+  <rect class="box todo" x="640" y="70" width="290" height="110" rx="8"/>
+  <text class="t" x="656" y="96">tree</text>
+  <text class="s" x="914" y="96" text-anchor="end">beside the log</text>
+  <g style="stroke:var(--fg3);stroke-width:1.5">
+    <line x1="785" y1="116" x2="760" y2="140"/><line x1="785" y1="116" x2="810" y2="140"/>
+    <line x1="760" y1="140" x2="748" y2="164"/><line x1="760" y1="140" x2="772" y2="164"/>
+    <line x1="810" y1="140" x2="798" y2="164"/><line x1="810" y1="140" x2="822" y2="164"/>
+  </g>
+  <circle cx="785" cy="116" r="7" style="fill:var(--rec)"/>
+  <text class="s rec" x="797" y="120">signed top</text>
+  <circle cx="760" cy="140" r="5" style="fill:var(--fg3)"/><circle cx="810" cy="140" r="5" style="fill:var(--fg3)"/>
+  <circle cx="748" cy="164" r="4" style="fill:var(--fg3)"/><circle cx="772" cy="164" r="4" style="fill:var(--fg3)"/>
+  <circle cx="798" cy="164" r="4" style="fill:var(--fg3)"/><circle cx="822" cy="164" r="4" style="fill:var(--fg3)"/>
+
+  <rect class="box todo" x="640" y="195" width="290" height="105" rx="8"/>
+  <text class="t" x="656" y="221">keys</text>
+  <text class="s" x="914" y="221" text-anchor="end">a table, built from the log</text>
+  <g style="font:500 12px 'JetBrains Mono',Menlo,monospace;white-space:pre;fill:var(--fg2)">
+    <text x="656" y="246">chuck  security key</text>
+    <text x="656" y="266">chuck  passkey</text>
+    <text x="656" y="286">deneb  machine key, revoked at 6</text>
+  </g>
+
+  <rect class="box todo" x="640" y="315" width="290" height="85" rx="8"/>
+  <text class="t" x="656" y="341">tops</text>
+  <text class="s" x="914" y="341" text-anchor="end">a table, built from the log</text>
+  <g style="font:500 12px 'JetBrains Mono',Menlo,monospace;white-space:pre;fill:var(--fg2)">
+    <text x="656" y="366">boom, drive A    4550 at 3</text>
+    <text x="656" y="386">sluice, drive A  9113 at 5</text>
+  </g>
+
+  <path class="ar" d="M622,125 H636"/><path class="ar" d="M622,247 H636"/><path class="ar" d="M622,357 H636"/>
+
+  <rect class="zone" x="10" y="30" width="250" height="270" rx="10"/>
+  <text class="lab" x="26" y="54">EACH HOST</text>
+  <rect class="box todo" x="25" y="70" width="220" height="80" rx="8"/>
+  <text class="t" x="135" y="104" text-anchor="middle">log copy</text>
+  <text class="s" x="135" y="124" text-anchor="middle">synced, LiveStore</text>
+  <rect class="box dim" x="25" y="170" width="220" height="80" rx="8"/>
+  <text class="t" x="135" y="204" text-anchor="middle">keys, tops</text>
+  <text class="s" x="135" y="224" text-anchor="middle">built here too</text>
+  <path class="ar" d="M135,152 V166"/>
+  <text class="s" x="135" y="282" text-anchor="middle">in timber's state folder</text>
+  <path class="ar" style="marker-start:url(#arr)" d="M251,110 H306"/>
+  <text class="s" x="278" y="100" text-anchor="middle">sync</text>
+
+  <rect class="box" x="10" y="330" width="250" height="90" rx="8"/>
+  <text class="t" x="135" y="364" text-anchor="middle">archive · R2</text>
+  <text class="s" x="135" y="386" text-anchor="middle">old entries, as for a history</text>
+</svg>
+</figure>
+</section>
+
 <!-- ============ The chain ============ -->
 <section>
 <h2>How one yes is proved</h2>
