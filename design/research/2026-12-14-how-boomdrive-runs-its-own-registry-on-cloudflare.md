@@ -39,7 +39,12 @@ documentation, on 2026-12-14.
 | Each account's keys and grants live in one Durable Object, its ledger | decided, accepted | Boom: `timbers-ledger-is-one-object-for-each-account` |
 | The cloud is one Worker for each stage, with two R2 buckets, made by Alchemy; production answers at app.boomdrive.dev and app.timber.dev | built | boomdrive-cloud `workers/control-plane/alchemy.run.ts`, `stages.ts` |
 | No drive keeps a package on GitHub's registry: all 52 packages of boomdrivedev are left by timber's test runs, and the publish jobs run with no registry set | found, 2026-12-14 | GitHub's package list for boomdrivedev; boomdrive run 49181693378 |
-| A repository's timber settings name its registry, any host and path | built | timber `[store] registry = "<host>/<root>"`, `crates/timber/src/profiles/store/registry/mod.rs` |
+| A host's timber settings name one registry for the whole host, any host and path, and timber writes each repository under it | built | timber `[store] registry = "<host>/<root>"` in `~/.config/timber/config.toml`; `crates/timber/src/profiles/store/mod.rs`, `crates/timber/src/bindings/mod.rs` |
+| timber keeps each drive's records in that drive's own store, by `--drive`, else `TIMBER_DRIVE` | built | timber `crates/timber/src/lib.rs`, `crates/timber/src/bindings/mod.rs` |
+| A drive's publish job names its drive and its registry by the repository's variables `TIMBER_DRIVE` and `TIMBER_REGISTRY` | built | boomdrive `.github/workflows/publish.yml` |
+| Each tool keeps its own store for each drive | decided, accepted | Boom: `each-tool-keeps-its-own-store-for-each-drive` |
+| A person or a machine reaches a drive only through a grant | decided, accepted | Boom: `a-member-reaches-a-drive-only-through-a-grant` |
+| A drive follows another drive's releases, and a private repository's only inside one account | decided, accepted | Boom: `how-a-drive-follows-another-drives-releases`, `a-follow-reads-releases-and-nothing-else-of-the-drive` |
 | The control plane runs on Cloudflare alone, and the open tools are what a customer runs themselves | decided, accepted | Boom: `the-control-plane-runs-on-cloudflare-alone` |
 | The Enterprise plan plans for an install in a customer's own environment | decided by the person, 2026-12-14; what it covers is for a talk of its own | relayed by the design agent, 2026-12-14 |
 
@@ -108,35 +113,84 @@ plain `npm install` with no timber is a later case: it would take a new
 decision on the lockfile's address, and a cloud service that reads
 only.
 
-## 3. One registry, many accounts
+## 3. A registry for each drive
 
-Each account's packages sit under its own name, fixed once the
-registry holds a package (decided by the person), as an owner's is on
-GitHub's registry:
+An account holds many drives, and each drive has a registry of its own,
+with its own grants, its own key and its own count (proposed). The
+person asked for more than one registry in an account, in Crit:
+
+> One thing this makes me realize is that a big organization with an
+> account would be forced to share everything in one registry. We
+> either need to have them create multiple accounts or be able to
+> manage multiple registries
+
+A drive is already what a person or a machine gets a grant on
+(`a-member-reaches-a-drive-only-through-a-grant`, decided), and each
+tool already keeps its own store for each drive
+(`each-tool-keeps-its-own-store-for-each-drive`, decided). So a big
+organization makes a drive for each team. Each team's packages are kept
+apart, under one account, one bill and one sign-in for its people. One
+team uses another's private releases by a follow, which reads releases
+and nothing else (`how-a-drive-follows-another-drives-releases`,
+decided).
+
+```mermaid
+flowchart LR
+  subgraph acme["account acme: one bill, one sign-in"]
+    S["shop<br/>its key, its grants"]
+    P["platform<br/>its key, its grants"]
+    D["data<br/>its key, its grants"]
+  end
+  P -->|"a follow: releases only"| S
+```
+
+Three ways weighed:
+
+| | Many accounts | A registry for each drive | Registries apart from drives |
+|---|---|---|---|
+| One bill and one sign-in for the company's people | no: one for each account | yes | yes |
+| One team uses another team's private releases | no: a private follow stays inside one account (decided) | yes, by a follow | yes, by a grant on the registry |
+| Who reaches the packages | the account's members | the drive's grants, as now | a second list of grants beside the drive's |
+| New things to keep | none | none | registries, kept in step with the drives |
+
+The recommendation is a registry for each drive. The path names the
+account, then the drive. Each name is fixed once the registry holds a
+package: the account's decided by the person, the drive's proposed.
 
 ```
-registry.timber.dev/<account>/<owner>/<name>/…
+registry.timber.dev/<account>/<drive>/<owner>/<name>/…
 ```
+
+How timber reaches a drive's registry:
+
+- **In a job** (built). A drive's publish job names its drive and its
+  registry by the repository's variables, `TIMBER_DRIVE` and
+  `TIMBER_REGISTRY`. The registry becomes
+  `registry.timber.dev/acme/shop`.
+- **On a host that holds more than one drive** (proposed). timber binds
+  the registry of each checkout's drive, as it binds the drive's records
+  now, by `--drive`, else `TIMBER_DRIVE` (built). The host's `[store]`
+  in `~/.config/timber/config.toml` names one registry for the whole
+  host today, and stays the store of a drive kept on one machine.
+- **The drive's registry** (proposed). The cloud keeps it in the drive's
+  settings: `registry.timber.dev/<account>/<drive>` by default, or any
+  standard registry the drive names.
 
 The registry is its own Worker in boomdrive-cloud's Alchemy program,
 with an R2 bucket of its own in each stage. Its code is serverless-
 registry's at a73605d, copied in with its license notice (decided by the
 person). serverless-registry is a Worker, with no library to import. One
-wrapper gives the copy an account's view of the bucket, so that every
-R2 call takes the account's prefix and its key:
+wrapper gives the copy a drive's view of the bucket, so that every R2
+call takes the drive's prefix and its key:
 
 ```
 boomdrive-cloud/
   workers/control-plane/    app.timber.dev, signs the registry's tokens
   workers/registry/         registry.timber.dev
     NOTICE                  serverless-registry a73605d, Apache-2.0
-    src/account-bucket.ts   each R2 call: the account's prefix and key
+    src/drive-bucket.ts     each R2 call: the drive's prefix and key
     src/auth.ts             checks the cloud's token against the path
 ```
-
-So a repository's timber settings read
-`[store] registry = "registry.timber.dev/acme"`, and the path that
-timber already writes under that is unchanged.
 
 ```mermaid
 sequenceDiagram
@@ -144,12 +198,12 @@ sequenceDiagram
   participant R as registry
   participant A as app.timber.dev
   participant L as acme's ledger
-  T->>R: push acme/boomdrivedev/crew
+  T->>R: push acme/shop/acme-inc/checkout
   R-->>T: 401 · sign in at A
   T->>A: the host's computer key
-  A->>L: grant for crew?
+  A->>L: machine in shop? grant for checkout?
   L-->>A: pull, push
-  A-->>T: token: acme/boomdrivedev/crew · pull, push · 5 min
+  A-->>T: token: acme/shop/acme-inc/checkout · pull, push · 5 min
   T->>R: push, with token
   R->>R: token's name = path's name?
 ```
@@ -157,49 +211,51 @@ sequenceDiagram
 Each a change to the copy of serverless-registry:
 
 - **Sign-in** (decided by the person). A host signs in with the
-  computer key that the account's ledger holds for it. A GitHub Actions
-  job signs in with GitHub's own token for its repository, where the
-  repository is the account's. The cloud's Worker checks the grant in
-  the account's ledger and signs a token for five minutes, naming one
-  repository and its actions. The registry checks the signature, and
-  that the token's name matches the request's path. No secret is copied
-  to a host or a job.
+  computer key that the drive's grants name. A GitHub Actions job signs
+  in with GitHub's own token for its repository, where the repository is
+  the drive's. The cloud's Worker checks the grant in the account's
+  ledger and signs a token for five minutes, naming one repository and
+  its actions. The registry checks the signature, and that the token's
+  name matches the request's path. No secret is copied to a host or a
+  job.
 - **Public repositories** (decided by the person). An owner can mark a
   repository public: anyone downloads its packages with no sign-in, and
   only a grant uploads. The family's own tools ship `install.sh` and
   `versions.json` this way. Each download costs one Worker request and
   is never metered.
-- **Storage.** Every R2 key starts with the account's id. No file is
-  shared between accounts, and a copy from another repository works
-  only inside one account.
-- **Counting.** Each file put or deleted changes the account's count of
-  bytes, kept in the account's own Durable Object. Signed records are
-  not counted.
-- **Clean-up.** Runs for one account at a time, and never removes a
-  tag, a package's name or a signed record. serverless-registry's
-  "untagged" clean-up would remove those, so it is never run.
+- **Storage.** Every R2 key starts with the account and the drive. No
+  file is shared between drives, and a copy from another repository
+  works only inside one drive.
+- **Counting.** Each file put or deleted changes its drive's count of
+  bytes, kept in the account's own Durable Object. The account's bill
+  adds its drives. Signed records are not counted.
+- **Clean-up.** Runs for one drive at a time, and never removes a tag, a
+  package's name or a signed record. serverless-registry's "untagged"
+  clean-up would remove those, so it is never run.
 
-## 4. Each account's own key
+## 4. Each drive's own key
 
-Decided by the person: the cloud makes each account's key. R2 encrypts
-every object with a key the caller gives, from a Worker as well as from
-the S3 API (Cloudflare: "Server-Side Encryption with
-Customer-Provided Keys", read 2026-12-14). Cloudflare keeps no copy of
-the key.
+Decided by the person: the cloud makes the key. One key for each drive,
+so that each drive's bytes are apart from every other drive's
+(proposed). R2 encrypts every object with a key the caller gives, from a
+Worker as well as from the S3 API (Cloudflare: "Server-Side Encryption
+with Customer-Provided Keys", read 2026-12-14). Cloudflare keeps no copy
+of the key.
 
 ```mermaid
 flowchart LR
-  M["stage's key<br/>(1Password)"] -->|unlocks| K["acme's key<br/>(acme's ledger)"]
-  K -->|every read and write| R[("R2: acme/…")]
+  M["stage's key<br/>(1Password)"] -->|unlocks| K["shop's key<br/>(acme's ledger)"]
+  K -->|every read and write| R[("R2: acme/shop/…")]
 ```
 
 - The registry checks a file's digest before it writes, since the
   protocol names a file by the digest of its plain bytes.
 - Every read takes the key, so every download passes through the
   Worker. A download costs one Worker request and no R2 egress.
-- The cloud makes an account's key when the account first uses the
-  registry, and locks it with the stage's key.
-- Deleting an account's key makes all of its bytes unreadable at once.
+- The cloud makes a drive's key when the drive first uses the registry,
+  and locks it with the stage's key.
+- Deleting a drive's key makes all of its bytes unreadable at once.
+  Closing an account deletes each of its drives' keys.
 - A buyer's own key, from their own key service, can come later in
   place of the cloud's.
 
@@ -236,11 +292,12 @@ few kilobytes.
 ## 7. Moving the drives from GitHub's registry
 
 The family's drives publish to production, under an account of
-Boomdrive's own, `registry.timber.dev/boomdrive`, like any customer
-(decided by the person). Their public repositories serve each tool's
+Boomdrive's own, like any customer (decided by the person). Each
+drive has its own registry under it, `registry.timber.dev/boomdrive/<drive>`. Their public repositories serve each tool's
 install. No drive keeps a package on GitHub's registry, so nothing is
 copied. The move is the address in each drive's publish job,
-`TIMBER_REGISTRY`, set to `registry.timber.dev/boomdrive`. The 52 packages that timber's
+`TIMBER_REGISTRY`, set to `registry.timber.dev/boomdrive/<drive>`:
+`registry.timber.dev/boomdrive/boomdrive` for the boomdrive drive. The 52 packages that timber's
 tests left under boomdrivedev can be deleted.
 
 ## 8. An install off Cloudflare
@@ -256,14 +313,14 @@ flowchart LR
   T -->|OCI| C[("the customer's registry<br/>zot · Harbor · ECR · …")]
 ```
 
-timber reaches each registry the same way, by the address in the
-repository's settings. That holds now with GitHub's registry and ECR.
+timber reaches each registry the same way, by the address its drive
+names, or its host's settings for a drive kept on one machine. That holds now with GitHub's registry and ECR.
 
 What each option costs an install that runs off Cloudflare:
 
 | Option | Off Cloudflare |
 |---|---|
-| Cloudflare's serverless-registry | Does not run there: it is written for Workers and R2. The install runs another standard registry, and timber reaches it with no change. Boomdrive's additions (the account's path, its key, its byte count) stay in the hosted copy. |
+| Cloudflare's serverless-registry | Does not run there: it is written for Workers and R2. The install runs another standard registry, and timber reaches it with no change. Boomdrive's additions (the drive's path, its key, its byte count) stay in the hosted copy. |
 | Cloudflare's registry for Containers | Nothing goes off Cloudflare. |
 | zot | The same program runs there, on disk or on any S3 store. Lowest cost off Cloudflare. |
 | vojtechmares/registry | Cannot be used anywhere. |
@@ -273,8 +330,8 @@ What each option costs an install that runs off Cloudflare:
 So the recommendation holds, and the install off Cloudflare makes A of
 section 2 stronger. Four rules keep the way open (proposed):
 
-- **timber names no registry.** Each repository's settings name it;
-  `registry.timber.dev` is the hosted cloud's default.
+- **timber names no registry.** Each drive names its own;
+  `registry.timber.dev/<account>/<drive>` is the hosted cloud's default.
 - **timber needs only the standard protocol.** The hosted registry
   speaks it and its standard token sign-in, and anything more stays
   inside the registry, where timber never depends on it.
@@ -325,16 +382,19 @@ Asked of the person on 2026-12-14, in the talk.
 | The registry is built on Cloudflare throughout, at Cloudflare's prices, from serverless-registry | the person | "Now we want to build through and through, Cloudflare cheap, so I think the serverless registry one is the way to go." |
 | A host signs in with its computer key and a GitHub Actions job with GitHub's token; the cloud gives a five-minute token for one repository | the person | chose the recommendation |
 | An owner can mark a repository public, downloaded with no sign-in | the person | chose the recommendation |
-| The cloud makes each account's key, locked by the stage's key and kept in the account's ledger; a buyer's own key can come later | the person | chose the recommendation |
+| The cloud makes the key, locked by the stage's key and kept in the account's ledger; a buyer's own key can come later | the person | chose the recommendation |
 | serverless-registry's code is copied into boomdrive-cloud as a Worker of its own, with its license notice | the person | asked first: "Are we importing as a library or copying the code in here?"; then chose the recommendation, once told it has no library to import |
 | An account's name in the registry's path is fixed once the registry holds a package | the person | chose the recommendation |
 | The family's drives publish to production, under Boomdrive's own account | the person | chose the recommendation |
+| A big organization keeps more than one registry under one account | the person, in Crit | "One thing this makes me realize is that a big organization with an account would be forced to share everything in one registry. We either need to have them create multiple accounts or be able to manage multiple registries" |
+| Each drive has its own registry and its own key, under its account; the drive's name in the path is fixed once it holds a package | the researcher, for the person's note above | Not taken: many accounts, since a private follow stays inside one account; registries apart from drives, a second list of grants |
 | timber sends a file larger than a Worker takes in parts | the researcher | Not taken: a Business zone, which takes 200 MB and still has a limit |
-| The registry's clean-up is Boomdrive's own, one account at a time, and never removes a tag, a name or a signed record; serverless-registry's untagged clean-up never runs | the researcher, from `a-registry-lifecycle-rule-never-expires-an-accepted-versions-attestations` | Not taken: serverless-registry's own clean-up |
+| The registry's clean-up is Boomdrive's own, one drive at a time, and never removes a tag, a name or a signed record; serverless-registry's untagged clean-up never runs | the researcher, from `a-registry-lifecycle-rule-never-expires-an-accepted-versions-attestations` | Not taken: serverless-registry's own clean-up |
 | Staging's registry answers at registry.codecorral.dev | the researcher, beside staging.codecorral.dev | |
 
 <!-- vale Blueprints.Hedges = YES -->
 
 ## Still open
 
-Asked of the person in the next round of the talk.
+- Whether a registry for each drive answers the person's note
+  (section 3): put to the person in Crit, 2026-12-14.
