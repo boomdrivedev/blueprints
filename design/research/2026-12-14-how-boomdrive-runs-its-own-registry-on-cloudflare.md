@@ -110,10 +110,28 @@ only.
 
 ## 3. One registry, many accounts
 
-Each account's packages sit under its own name:
+Each account's packages sit under its own name, fixed once the
+registry holds a package (decided by the person), as an owner's is on
+GitHub's registry:
 
 ```
 registry.timber.dev/<account>/<owner>/<name>/…
+```
+
+The registry is its own Worker in boomdrive-cloud's Alchemy program,
+with an R2 bucket of its own in each stage. Its code is serverless-
+registry's at a73605d, copied in with its license notice (decided by the
+person). serverless-registry is a Worker, with no library to import. One
+wrapper gives the copy an account's view of the bucket, so that every
+R2 call takes the account's prefix and its key:
+
+```
+boomdrive-cloud/
+  workers/control-plane/    app.timber.dev, signs the registry's tokens
+  workers/registry/         registry.timber.dev
+    NOTICE                  serverless-registry a73605d, Apache-2.0
+    src/account-bucket.ts   each R2 call: the account's prefix and key
+    src/auth.ts             checks the cloud's token against the path
 ```
 
 So a repository's timber settings read
@@ -217,9 +235,12 @@ few kilobytes.
 
 ## 7. Moving the drives from GitHub's registry
 
-No drive keeps a package on GitHub's registry, so nothing is copied.
-The move is the address in each drive's publish job, `TIMBER_REGISTRY`,
-set to `registry.timber.dev/<account>`. The 52 packages that timber's
+The family's drives publish to production, under an account of
+Boomdrive's own, `registry.timber.dev/boomdrive`, like any customer
+(decided by the person). Their public repositories serve each tool's
+install. No drive keeps a package on GitHub's registry, so nothing is
+copied. The move is the address in each drive's publish job,
+`TIMBER_REGISTRY`, set to `registry.timber.dev/boomdrive`. The 52 packages that timber's
 tests left under boomdrivedev can be deleted.
 
 ## 8. An install off Cloudflare
@@ -305,6 +326,12 @@ Asked of the person on 2026-12-14, in the talk.
 | A host signs in with its computer key and a GitHub Actions job with GitHub's token; the cloud gives a five-minute token for one repository | the person | chose the recommendation |
 | An owner can mark a repository public, downloaded with no sign-in | the person | chose the recommendation |
 | The cloud makes each account's key, locked by the stage's key and kept in the account's ledger; a buyer's own key can come later | the person | chose the recommendation |
+| serverless-registry's code is copied into boomdrive-cloud as a Worker of its own, with its license notice | the person | asked first: "Are we importing as a library or copying the code in here?"; then chose the recommendation, once told it has no library to import |
+| An account's name in the registry's path is fixed once the registry holds a package | the person | chose the recommendation |
+| The family's drives publish to production, under Boomdrive's own account | the person | chose the recommendation |
+| timber sends a file larger than a Worker takes in parts | the researcher | Not taken: a Business zone, which takes 200 MB and still has a limit |
+| The registry's clean-up is Boomdrive's own, one account at a time, and never removes a tag, a name or a signed record; serverless-registry's untagged clean-up never runs | the researcher, from `a-registry-lifecycle-rule-never-expires-an-accepted-versions-attestations` | Not taken: serverless-registry's own clean-up |
+| Staging's registry answers at registry.codecorral.dev | the researcher, beside staging.codecorral.dev | |
 
 <!-- vale Blueprints.Hedges = YES -->
 
