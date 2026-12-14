@@ -14,8 +14,8 @@ lives in 1Password or on the host.
 
 ## Where things stand
 
-Read on 2026-12-09 at main of each repository named, in Boom, and in
-this agent's own environment on the person's Mac.
+Read on 2026-12-09, and again on 2026-12-13, at main of each repository
+named, in Boom, and in this agent's own environment on the person's Mac.
 
 ### Tools
 
@@ -36,6 +36,8 @@ this agent's own environment on the person's Mac.
 | An agent runs in the host user's login environment, with its Claude account's variables over it | built | flume statement 29 and 144; `crates/flume/src/host/mod.rs`; Boom: `an-agent-gets-only-its-prompts-settings-identity-and-place-in-its-login-environment` |
 | The person signs in each Claude account once; flume never signs in for an agent | built | flume `guides/agent-settings.md` |
 | So every agent holds every sign-in of the person's login. On the Mac: a GitHub sign-in that writes every repository and its workflows and deletes packages, the AWS sign-ins, 1Password's command line, and the SSH key that signs an agent's commits as the person | read | `gh auth status`, `git config`, this agent's environment |
+| Every agent on a host runs as the host user of the person who owns the host, with that user's files and sign-ins | decided by you, 2026-12-11, as how things are | Boom: `every-agent-on-a-host-runs-as-its-persons-user` |
+| So a person signs each act with the passkey or security key itself, with a touch; no key that one touch unlocks for a while signs for a person, since any agent running as the person could use it | decided by you, 2026-12-11 | Boom: `a-person-signs-each-act-with-the-key-itself` |
 | flume stops an agent's own `git push` and `sluice submit`, but not `gh pr create` or `gh api` | built | flume `crates/flume/src/profiles/agent/claude/guard.rs` |
 | A host's tools get a GitHub token for one repository from the cloud, for each call, asked by the host's key. The rule leaves out an agent that uses the person's own sign-in | decided; built in the cloud | Boom: `a-repositorys-forge-tokens-come-from-the-control-plane-of-its-account`; boomdrive-cloud `openspec/specs/host-forge-tokens` |
 | That token carries all of the Boomdrive App's permissions on its one repository | built | boomdrive-cloud `workers/control-plane/src/github/index.ts` |
@@ -59,6 +61,7 @@ this agent's own environment on the person's Mac.
 | No machine holds a key that accepts or promotes a release. Main's CI job signs the moves that the policy makes | decided | timber statement 96; Boom: `mains-ci-job-runs-timber-follow-after-its-publish` |
 | The person deploys Boomdrive Cloud's production from their Mac, its keys read from its 1Password vault as the apply runs | decided by the person, 2026-12-09 | Boom: `the-person-deploys-production-from-their-mac` |
 | A GitHub job deploys each of the cloud's environments with that environment's key alone | decided | Boom: `a-github-job-deploys-each-stage-with-that-stages-key-alone` |
+| Each of the cloud's environments keeps its keys in a 1Password vault of its own. SecretSpec names each key and gives it to the deploy; the job reads the vault by a 1Password service account that reads that vault alone | decided by you, 2026-12-10 | Boom: `secretspec-gives-each-stage-its-keys-from-its-vault`, `each-stages-vault-holds-the-keys-that-pick-its-vendor-accounts` |
 | The cloud keeps no customer's key, and takes a key's name, never its value | decided | Boom: `the-control-plane-keeps-no-customers-credential`, `the-control-plane-takes-a-secrets-name-never-its-value` |
 | A tool that reads meetings or messages for a drive names its keys; nothing says who gives their values | built | weir `openspec/specs/adapter-contract` |
 | A host's one lasting key is made on the host and kept in the macOS keychain or systemd's encrypted credentials | built | weir `openspec/specs/host-key`; Boom: `the-hosts-key-is-kept-only-in-the-hosts-credential-store` |
@@ -183,6 +186,8 @@ credentials = { service_account_token = "keyring" }
 | What an agent can reach | all you can | less, but the keychain is one per user, so `security` can still read your GitHub token | only what Boomdrive gives it |
 | Work | none | small: the Claude account's settings and a few files | larger: herdr opens the agents' panes as that user; the copies of the repositories belong to it and you can read them; each Claude account signs in once under it |
 | On an unattended box | the box's user is already the agents' | the same | the box's user is the agents' user |
+| A Claude account's sign-in | as today | as today | on the Mac, a user that never signs in at the screen has no open keychain, so each Claude account under it signs in by the long-lived token that `claude setup-token` makes, kept in the host's credential store (my reading of Claude Code's guide) |
+| What changes in Boom | nothing | nothing | a new version of the rule that every agent runs as your user |
 
 B's settings, for one Claude account (flume's host file and Claude
 Code's settings):
@@ -226,6 +231,12 @@ say that an agent acts as itself and that no person's key signs an
 agent's commit. C makes them hold on every host; today they hold only
 on hosts the cloud manages.
 
+C changes one rule you accepted on 2026-12-11: that every agent runs as
+your user, with your files and sign-ins. That rule says how things are
+today, and its own words cover the change: when each agent runs as a
+user of its own, the signature with your passkey stays, and its reason
+narrows to proof of who approved. The signing design stands as it is.
+
 ## 5. The question that held the vendor keys
 
 Where a key made for a job lives, and how a host reads it:
@@ -236,6 +247,11 @@ Where a key made for a job lives, and how a host reads it:
 | How a rotated key reaches agents | entered again on each host, then a deploy | at the next start, with no deploy | at the next start |
 | Runs unattended | yes | yes | no: it asks for your Touch ID |
 | Costs | one entry per key per host | a vault and a service account for each drive; its vaults are fixed once made; an agent that starts while 1Password is down starts without the vendor | your presence |
+
+Boomdrive Cloud's own deploys already work as 2: a vault for each
+environment, a service account that reads that vault alone, and
+SecretSpec in front of it, as you chose on 2026-12-10. 2 makes every
+drive's keys for jobs work the same way.
 
 **My recommendation: 2**, read through SecretSpec, so that 1 stays a
 host's own choice of where SecretSpec looks. Boom's rule then says what
