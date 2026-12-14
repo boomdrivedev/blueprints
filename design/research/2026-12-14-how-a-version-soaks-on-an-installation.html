@@ -190,7 +190,7 @@ pre .hl { background:var(--accent-soft); color:var(--accent); border-radius:3px;
   <line x1="980" y1="106" x2="980" y2="186" class="s-line acc" marker-end="url(#ah)"/>
   <text x="992" y="152" class="s-mono">2d</text>
   <rect x="880" y="190" width="200" height="56" rx="10" class="s-box wait"/><text x="980" y="225" text-anchor="middle" class="s-big">beta-co</text>
-  <text x="980" y="276" text-anchor="middle" class="s-sm">the follow · <tspan style="fill:var(--warn);font-weight:600">open</tspan></text>
+  <text x="980" y="276" text-anchor="middle" class="s-sm">the follower's rule</text>
 </svg>
 </section>
 
@@ -232,11 +232,15 @@ canary    = true       <span class="c"># one installation first</span>
 <span class="hl">soak_time</span> = <span class="s">"1h"</span>   <span class="c"># the rest wait this long</span>
 require   = [<span class="s">"#check-smoke"</span>]</pre>
     </div>
-    <div class="snap"><div class="snap-h"><span class="k">beta-co/app: the follow</span><span class="st"><i class="tag open">open</i></span></div>
-<pre><span class="c"># set by one pick and one yes in the console;</span>
-<span class="c"># no file to write. Where it is kept: section 6.</span>
-follow acme/web stable
-  once production has run it for <span class="hl">2 days</span></pre>
+    <div class="snap"><div class="snap-h"><span class="k">beta-co: the drive's weir policy</span><span class="st"><i class="tag prop">my proposal</i></span></div>
+<pre><span class="c"># update once acme's production has run it 2 days</span>
+[[rules]]
+name = <span class="s">"acme-web-after-production"</span>
+when = { all = [
+  { fact = <span class="s">"source"</span>, is = <span class="s">"publish"</span> },
+  { installation = <span class="s">"production"</span>, <span class="hl">soak_time</span> = <span class="s">"2d"</span> },
+] }
+kind = <span class="s">"update"</span></pre>
     </div>
   </div>
 </div>
@@ -374,13 +378,108 @@ follow acme/web stable
 <!-- 6 ─────────────────────────────────────────── -->
 <section id="follow">
 <h2><span class="num">6</span>A following drive</h2>
-<p class="sub"><span class="tag open">open</span> You asked for an investigation of the cloud's timer options, Durable Object alarms and Workers among them, before choosing where this wait lives.</p>
-<div class="pending">The investigation is running. This section fills in with its designs and a recommendation.</div>
+<p class="sub"><span class="tag decided">decided</span> A rule can wait until the publisher has run a version for a time, and reads where and since when as facts. Not built: the cloud's read of a publisher's releases carries no installation yet. <span class="tag prop">my proposal</span> <b>The timer goes where the soak time is written.</b> The follower's rule holds it, so the follower's millpond keeps the row, and nothing waits in the cloud.</p>
+<svg viewBox="0 0 1120 330" role="img" aria-label="First capture: weir answers holds at Wednesday; millpond keeps a row; at Wednesday headwater reads the run again, a new capture, weir takes it and the update starts; if production moved back the row ends">
+  <defs>
+    <marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="s-head"/></marker>
+    <marker id="ah6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="s-head blue"/></marker>
+    <marker id="ah6o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="s-head ok"/></marker>
+  </defs>
+  <text x="14" y="24" class="s-sm" style="font-weight:600;fill:var(--fg-2)">Mon 09:00 · acme publishes 1.4.1, production takes it</text>
+  <rect x="10" y="40" width="170" height="64" rx="10" class="s-box copy"/>
+  <text x="95" y="68" text-anchor="middle" class="s-mid">acme production</text><text x="95" y="88" text-anchor="middle" class="s-sm">report</text>
+  <line x1="182" y1="72" x2="226" y2="72" class="s-line" marker-end="url(#ah6)"/>
+  <rect x="230" y="40" width="170" height="64" rx="10" class="s-box cloud"/>
+  <text x="315" y="68" text-anchor="middle" class="s-mid">Boomdrive Cloud</text><text x="315" y="88" text-anchor="middle" class="s-sm">where · since when</text>
+  <line x1="402" y1="72" x2="446" y2="72" class="s-line" marker-end="url(#ah6)"/>
+  <rect x="450" y="40" width="170" height="64" rx="10" class="s-box"/>
+  <text x="535" y="68" text-anchor="middle" class="s-mid">headwater</text><text x="535" y="88" text-anchor="middle" class="s-sm">capture</text>
+  <line x1="622" y1="72" x2="666" y2="72" class="s-line" marker-end="url(#ah6)"/>
+  <rect x="670" y="40" width="200" height="64" rx="10" class="s-box"/>
+  <text x="770" y="66" text-anchor="middle" class="s-mid">weir reads the rule</text><text x="770" y="88" text-anchor="middle" class="s-mono">holds at Wed 09:00</text>
+  <line x1="872" y1="72" x2="916" y2="72" class="s-line" marker-end="url(#ah6)"/>
+  <rect x="920" y="40" width="180" height="64" rx="10" class="s-box wait"/>
+  <text x="1010" y="68" text-anchor="middle" class="s-mid">millpond</text><text x="1010" y="88" text-anchor="middle" class="s-mono">row: Wed 09:00</text>
+
+  <path d="M1010,106 L1010,150 L560,150 L560,182" class="s-line blue" marker-end="url(#ah6b)"/>
+  <text x="790" y="142" text-anchor="middle" class="s-sm" style="fill:var(--blue);font-weight:600">due: the once-a-minute tick finds it</text>
+
+  <text x="14" y="176" class="s-sm" style="font-weight:600;fill:var(--fg-2)">Wed 09:00</text>
+  <rect x="450" y="186" width="220" height="64" rx="10" class="s-box"/>
+  <text x="560" y="212" text-anchor="middle" class="s-mid">headwater reads the run again</text><text x="560" y="234" text-anchor="middle" class="s-sm">fresh, one version</text>
+  <line x1="672" y1="208" x2="756" y2="208" class="s-line ok" marker-end="url(#ah6o)"/>
+  <rect x="760" y="186" width="340" height="44" rx="10" class="s-box ok"/>
+  <text x="930" y="213" text-anchor="middle" class="s-mid">still runs: new capture → update</text>
+  <line x1="672" y1="236" x2="756" y2="270" class="s-line bad" marker-end="url(#ah6)"/>
+  <rect x="760" y="250" width="340" height="44" rx="10" class="s-box bad"/>
+  <text x="930" y="277" text-anchor="middle" class="s-mid">moved back: no update, the row ends</text>
+  <text x="225" y="222" text-anchor="middle" class="s-sm">nothing waits in the cloud;</text>
+  <text x="225" y="240" text-anchor="middle" class="s-sm">an idle drive costs nothing</text>
+</svg>
+<table style="margin-top:12px">
+  <tr><th>Design</th><th>Keeps the time</th><th>Reads fresh when due</th><th>A wait per rule</th><th>Fits our rules</th></tr>
+  <tr><td><b>Rule answers "holds at" a time, millpond keeps a row</b> <i class="tag prop">my pick</i></td><td>a row in millpond, its tick</td><td>yes</td><td>yes</td><td>yes</td></tr>
+  <tr><td>Wait on the follow, headwater checks on its schedule</td><td>headwater's schedule</td><td>yes</td><td>no</td><td>yes, but changes the accepted follow</td></tr>
+  <tr><td>Cloud row per follow, pushed to the follower</td><td>the cloud's alarm</td><td>yes</td><td>no</td><td>yes, but needs a push path to the host</td></tr>
+  <tr><td>A Cloudflare Workflow per version, sleeping 2 days</td><td>Workflows</td><td>yes</td><td>no</td><td>no: a timer outside the one alarm</td></tr>
+  <tr><td>weir reads the rule again over time</td><td>millpond's tick</td><td>no, the capture is fixed</td><td>yes</td><td>no: a rule is read once, at take; can take a version that moved back</td></tr>
+</table>
+<div class="two" style="margin-top:14px">
+  <div class="snap"><div class="snap-h"><span class="k">a wait per kind of update</span><span class="st">like Dependabot's cooldown</span></div>
+<pre>[[rules]]
+name = <span class="s">"acme-patches"</span>
+when = { all = [
+  { fact = <span class="s">"level"</span>, in = [<span class="s">"patch"</span>, <span class="s">"minor"</span>] },
+  { installation = <span class="s">"production"</span>, <span class="hl">soak_time</span> = <span class="s">"1d"</span> },
+] }
+
+[[rules]]
+name = <span class="s">"acme-majors"</span>
+when = { all = [
+  { fact = <span class="s">"level"</span>, is = <span class="s">"major"</span> },
+  { installation = <span class="s">"production-us"</span>, <span class="hl">soak_time</span> = <span class="s">"7d"</span> },
+  { installation = <span class="s">"production-eu"</span>, <span class="hl">soak_time</span> = <span class="s">"7d"</span> },
+] }</pre>
+  </div>
+  <div>
+    <div class="snap"><div class="snap-h"><span class="k">beta-co · what waits</span><span class="st"><i class="tag prop">my proposal</i></span></div>
+      <div class="ui">
+        <div class="ch"><span class="cn">acme/web</span><span class="ver">1.4.1</span><span class="bd-chip w end">soaking</span>
+          <span class="how">production has run it 1 day 5 hours of 2 days · update about Wed 09:00</span>
+          <span class="meter"><i style="width:60%"></i></span></div>
+        <div class="ch"><span class="cn">acme/web</span><span class="ver">1.4.0</span><span class="bd-chip end">moved back</span>
+          <span class="how">production moved back · waits for a new run</span></div>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:10px">The installation names come from the publisher. A public repository shows its followers only the installations it marks. <span class="tag decided">decided</span></p>
+  </div>
+</div>
+</section>
+
+<!-- 6b ─────────────────────────────────────────── -->
+<section id="busy">
+<h2><span class="num">7</span>When beta moves faster than the soak</h2>
+<p class="sub"><span class="tag open">open</span> A run ends at the next version. A repository that lands every day never gives staging 48 hours on one version, so stable would never move.</p>
+<svg viewBox="0 0 1120 200" role="img" aria-label="Versions land daily; each run on staging lasts one day; none reaches 48 hours">
+  <line x1="40" y1="120" x2="1090" y2="120" class="s-axis"/>
+  <g class="s-sm"><text x="80" y="146" text-anchor="middle">Mon</text><text x="380" y="146" text-anchor="middle">Tue</text><text x="680" y="146" text-anchor="middle">Wed</text><text x="980" y="146" text-anchor="middle">Thu</text></g>
+  <rect x="80" y="80" width="296" height="30" rx="6" class="s-bar"/><text x="94" y="100" class="s-mid" style="fill:var(--bg)">1.4.1 · 24h</text>
+  <rect x="380" y="80" width="296" height="30" rx="6" class="s-bar"/><text x="394" y="100" class="s-mid" style="fill:var(--bg)">1.4.2 · 24h</text>
+  <rect x="680" y="80" width="296" height="30" rx="6" class="s-bar"/><text x="694" y="100" class="s-mid" style="fill:var(--bg)">1.4.3 · 24h</text>
+  <line x1="680" y1="40" x2="680" y2="120" class="s-line acc s-line dash"/>
+  <text x="690" y="50" class="s-mono">48h after 1.4.1</text>
+  <text x="560" y="186" text-anchor="middle" class="s-sm">No run reaches 48h. Kargo's soak time has the same gap.</text>
+</svg>
+<div class="calls" style="margin-top:10px">
+  <div class="call"><span class="n">a</span><div><b>A version soaks when staging ran it, and the versions after it, for the time with nothing undone.</b> Each later version holds the earlier one's code, so its code kept running. Stable moves to the newest version that qualifies. <i class="tag prop">my pick</i></div></div>
+  <div class="call"><span class="n">b</span><div><b>Staging holds a version until its soak ends; newer ones wait.</b> Amazon's pipelines work this way: one change per stage at a time. Staging tests newer versions up to 2 days late.</div></div>
+  <div class="call"><span class="n">c</span><div><b>Leave it.</b> Stable moves only after a quiet stretch with no landing.</div></div>
+</div>
 </section>
 
 <!-- 7 ─────────────────────────────────────────── -->
 <section id="see">
-<h2><span class="num">7</span>Where you see it</h2>
+<h2><span class="num">8</span>Where you see it</h2>
 <p class="sub"><span class="tag built">built</span> Operation's channel drawer: Runs on, Versions, What happened. <span class="tag decided">decided</span>, queued: the list of what a move waits on. <span class="tag prop">my proposal</span> A soak shows its time and when the timer is due.</p>
 <div class="two">
   <div class="snap"><div class="snap-h"><span class="k">Operation · acme/web</span><span class="st">channels</span></div>
@@ -404,12 +503,13 @@ follow acme/web stable
 
 <!-- 8 ─────────────────────────────────────────── -->
 <section id="decisions">
-<h2><span class="num">8</span>Decisions</h2>
+<h2><span class="num">9</span>Decisions</h2>
 <div class="calls">
   <div class="call"><span class="n">1</span><div><b>The cloud wakes the publisher's channel.</b> One row at run start + <code>soak_time</code> starts the repository's timber job. A repository with no cloud runs the job on its own schedule.</div><span class="q">You, 2026-12-14: "Cloud timer"</span></div>
   <div class="call"><span class="n">2</span><div><b>One key, <code>soak_time</code>,</b> in timber's file, the policy library and the follow. Format 1 takes it in place of <code>ran_for</code>.</div><span class="q">You, 2026-12-14: "soak_time"</span></div>
   <div class="call"><span class="n">3</span><div><b><code>canary</code> stays.</b> The rest wait for the first installation's smoke check and, where <code>soak_time</code> is set, until it has run the version that long.</div><span class="q">You, 2026-12-14: "Smoke, plus optional time"</span></div>
-  <div class="call"><span class="n">4</span><div><b>Where a following drive's wait lives.</b></div><span class="q">Open: waits on the investigation</span></div>
+  <div class="call"><span class="n">4</span><div><b>A following drive's wait lives in its rule.</b> weir answers "holds at" a time, millpond keeps one row, and when it is due headwater reads the run again and takes a new capture.</div><span class="q">Open: my pick, section 6</span></div>
+  <div class="call"><span class="n">5</span><div><b>A soak counts the versions after it.</b> A version soaks when staging ran it and the versions after it for the time, with nothing undone.</div><span class="q">Open: my pick, section 7</span></div>
 </div>
 </section>
 

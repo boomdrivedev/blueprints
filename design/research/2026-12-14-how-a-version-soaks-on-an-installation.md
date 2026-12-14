@@ -90,12 +90,67 @@ by the person, not built) or **my proposal**.
 
 ## Open
 
-- **Where a following drive's wait lives.** The person asked for an
-  investigation first: "I want you to have an agent investigate the
-  cloud infrastructure and architecture design options here, outside of
-  our rules, and then see how it might apply back to different designs
-  within our rules. For example I know durable objects and workers have
-  different alarms and timer options that can do things."
+### Where a following drive's wait lives
+
+The person asked for an investigation first: "I want you to have an
+agent investigate the cloud infrastructure and architecture design
+options here, outside of our rules, and then see how it might apply
+back to different designs within our rules. For example I know durable
+objects and workers have different alarms and timer options that can do
+things."
+
+What the investigation found, outside our rules:
+
+- A Durable Object has one alarm, and the cloud already keeps its timed
+  work as rows under it (built). A Cloudflare Workflow can sleep up to
+  365 days. A Queues delay lasts 24 hours at most. Cron Triggers are few
+  for each account.
+- AWS Step Functions, EventBridge Scheduler, Temporal and Google Cloud
+  Tasks all keep one timer for each wait and read the state again when
+  it fires.
+- Argo Rollouts keeps the time a pause started and runs the rollout
+  again once the pause ends: one timer, read fresh. Kargo checks each
+  stage every five minutes. Renovate checks on each of its runs.
+
+The designs, back within our rules:
+
+| Design | Keeps the time | Reads fresh when due | A wait for each rule | Fits our rules |
+|---|---|---|---|---|
+| The rule answers "holds at" a time; millpond keeps a row | a row in millpond, its tick | yes | yes | yes |
+| A wait on the follow; headwater checks on its schedule | headwater's schedule | yes | no | changes the accepted follow |
+| A cloud row for each follow, pushed to the follower | the cloud's alarm | yes | no | needs a push path to the host |
+| A Cloudflare Workflow for each version | Workflows | yes | no | no: a timer outside the one alarm |
+| weir reads the rule again over time | millpond's tick | no | yes | no: a rule is read once |
+
+**My proposal: the timer goes where the soak time is written.** The
+follower's rule holds its soak time, so:
+
+1. When a capture is taken and the soak has not passed, weir answers
+   that the rule holds at a time: the run's start plus the soak time.
+   weir stays pure and writes no move.
+2. millpond keeps one row for that time. Its tick, once a minute, finds
+   the row.
+3. headwater reads that version's run again through the cloud, and the
+   read is a new capture. weir takes it once. If the run still stands,
+   the update starts. If production moved back, the rule does not hold
+   and the row ends.
+
+This keeps the accepted decision that a rule can wait on the
+publisher's run and reads it as facts. It allows a wait for each kind
+of update, as Dependabot's cooldown and Renovate's rules do. The
+rule's form is `{ installation = "production", soak_time = "2d" }`, and
+several installations are written with `all`.
+
+### When beta moves faster than the soak
+
+A run ends at the next version. A repository that lands every day never
+gives staging 48 hours on one version, so stable never moves. Kargo's
+soak time has the same gap. **My proposal:** a version soaks when the
+installation ran it, and the versions after it, for the time with
+nothing undone. Each later version holds the earlier one's code, so its
+code kept running. The other options: staging holds a version until its
+soak ends, as Amazon's pipelines hold one change in each stage; or
+stable moves only after a quiet stretch.
 
 ## Where I read it, 2026-12-14
 
