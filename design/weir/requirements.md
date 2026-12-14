@@ -1131,7 +1131,7 @@ fields:
 | `weir-move/1` | `signal`, `move` (one of the six), `target` (the consequence: a reason, a claim or record, an item, a chore or an ask), `note` (a reason or note given with the move, as read; a drop's reason again), `by` (`rule:<name>` for a rule's move, 128), `at`, `batch`, `replaces` |
 | `weir-batch/1` | `batch`, `proposed_by`, `proposed_at`, `stands` (and who accepted it, when) |
 | `weir-item/1` | `item`, `made_by` (a join, a conclusion, or its window's close (128)), `conclusion`, `named_by`, `named_at`; for a rule's item, `rule`, `priority` (its level's word) and `closed_at` (when its window closed, added then) (128) |
-| `weir-send/1` | `item`, `target` (a repository and kind, a planner, or an inquiry), `brief` (as handed), `sent_at`, `outcome` (a landing, a conclusion, abandoned, or open) |
+| `weir-send/1` | `item`, `target` (a repository and kind, a planner, or an inquiry), `brief` (as handed), `sent_at`, `outcome` (a landing, a conclusion, a report, the page its place ended with, whole, for a kind that lands nothing (the claim `a-digests-page-is-the-outcome-of-its-send`), abandoned, or open) |
 
 Every record of one capture is written in one write (19), and every
 file a write changes passes `recfix` and the checks of A.6 before it
