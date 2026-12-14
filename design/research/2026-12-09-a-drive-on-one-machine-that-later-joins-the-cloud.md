@@ -224,30 +224,37 @@ drive once that drive is in the cloud.
 
 ## Claims for Boom
 
-What the talk settled needs these claims. The design agent proposes
-them, and the person accepts them.
+This talk proposed the claims in Boom as one batch, the narrative
+`drives-on-a-host-and-in-the-cloud@1d9e48337612`, which includes 27
+claims: 8 new, 7 that take the place of claims named for `local`, and
+12 amended. It waits on the person's accept. The claim
+`an-unattached-host-keeps-one-drive-of-its-own-named-local` is
+replaced by `a-host-with-no-account-keeps-each-of-its-drives-on-the-host`.
 
 ### New
 
 | Kind | Name | Statement |
 |---|---|---|
-| decision | `a-drive-is-the-same-with-or-without-the-cloud` | A host keeps any number of drives, each with one id and its own history in each tool, and a drive in the cloud is such a drive with its sync on; no drive is special. |
+| decision | `a-drive-is-the-same-with-or-without-the-cloud` | A host keeps any number of drives, each with one id and its own store in each tool, and a drive in the cloud is such a drive whose sync is on; no drive is special. |
+| decision | `a-host-with-no-account-keeps-each-of-its-drives-on-the-host` | A host keeps each drive that no account holds on the host, with each tool's store of it as <store>_<drive> and no backend, and nothing of the drive leaves the host until the drive joins the cloud. |
 | decision | `a-drive-keeps-the-id-it-was-made-with-for-life` | A drive keeps for life the id it was made with, on a host or in the cloud, and the cloud takes a host's drive under that id where no drive holds it. |
-| decision | `a-drive-joins-the-cloud-by-turning-on-its-sync` | A drive on a host joins the cloud at its owner's choice, once its work under way has finished: the cloud takes its id, and each history the cloud keeps for it syncs whole from its first entry, with nothing renamed, moved or converted. |
-| decision | `a-tool-takes-the-named-drive-else-its-repositorys-else-the-default` | A tool takes its drive from `--drive`, else its drive variable, else the drive that keeps the repository it runs in, else the host's default drive. |
-| decision | `host-toml-lists-every-drive-the-host-keeps` | `host.toml` lists every drive the host keeps, with its id, name and repositories, the account of each drive that syncs, and the default drive. |
-| decision | `a-hosts-own-bookkeeping-stays-apart-from-every-drive` | A tool's facts of the host itself, such as sluice's claim on a working copy and flume's message to a role's address, stay on the host apart from every drive and never sync. |
-| decision | `a-hosts-ledger-joins-once-and-is-kept-whole-and-frozen` | A host's own ledger joins an account once, at the host's first attach; it takes no entry after, the cloud keeps it whole beside the account's ledger, and an act signed before the join is checked against it. |
+| decision | `a-drive-joins-the-cloud-by-turning-on-its-sync` | A drive on a host joins the cloud at its owner's choice, once its work under way has finished: the cloud takes its id, and each store that the cloud keeps for it syncs whole from its first event, with nothing renamed, moved or converted. |
+| decision | `a-tool-takes-the-named-drive-else-its-repositorys-else-the-default` | A tool takes its drive from --drive, else its drive variable, else the drive that keeps the repository it runs in, else the host's default drive. |
+| decision | `host-toml-lists-every-drive-the-host-keeps` | The host's host.toml files list every drive that the host keeps: each account's file lists that account's drives, and the host's own file lists each drive that no account holds and names the default drive. |
+| decision | `a-hosts-own-bookkeeping-stays-apart-from-every-drive` | A tool's facts of the host itself, such as sluice's claim on a worktree and flume's message to a role's address, stay on the host apart from every drive and never sync. |
+| decision | `a-hosts-ledger-joins-once-and-is-kept-whole-and-frozen` | A host's own ledger joins an account once, at the host's earliest attach; it takes no entry after, the cloud keeps it whole beside the account's ledger, and an act signed before the join is checked against it. |
 
 ### Changed
 
 | Claim | What changes |
 |---|---|
-| `a-host-that-is-not-attached-serves-one-drive-named-local`, `an-unattached-host-keeps-one-drive-of-its-own-named-local` | replaced by `a-drive-is-the-same-with-or-without-the-cloud` |
-| `boom-takes-its-drive-from-drive-boom-drive-or-local`, and the same claim of timber, Rollway, millpond and headwater | "else local" becomes the repository's drive, else the default |
+| `a-host-that-is-not-attached-serves-one-drive-named-local` | replaced by `a-drive-is-the-same-with-or-without-the-cloud` |
+| `an-unattached-host-keeps-one-drive-of-its-own-named-local` | replaced by `a-host-with-no-account-keeps-each-of-its-drives-on-the-host` |
+| `boom-takes-its-drive-from-drive-boom-drive-or-local`, and the same claim of timber, Rollway, millpond and headwater | each replaced by `<tool>-takes-the-named-drive-else-its-repositorys-else-the-default` |
+| `a-claim-is-an-event-of-the-local-drives-store` | replaced by `a-claim-is-an-event-of-sluices-store-of-the-host` |
+| `a-message-to-a-roles-address-is-a-delivery-of-the-store-of-local` | replaced by `a-message-to-a-roles-address-is-a-delivery-of-flumes-store-of-the-host` |
 | `a-places-drive-is-the-one-its-launch-names`, `a-launch-goes-to-the-cloud-drive-its-repositorys-drive-names` | a launch that names no drive takes the repository's drive, else the default |
 | `a-submissions-drive-is-the-one-its-caller-names`, `a-previews-drive-is-the-one-its-caller-names`, `a-branchs-records-are-in-the-store-of-the-drive-that-registers-its-repository`, `the-round-that-decides-an-outcome-records-its-delivery` | "the drive local" becomes the default drive |
-| `a-claim-is-an-event-of-the-local-drives-store`, `a-message-to-a-roles-address-is-a-delivery-of-the-store-of-local` | each moves to the host's own bookkeeping |
 | `flume-host-serves-each-drive-an-attachment-or-a-held-place-names`, `flume-host-opens-its-store-before-it-binds-its-socket` | flume host serves every drive `host.toml` lists |
 | `a-store-syncs-with-its-object-while-host-toml-names-its-drive` | a drive syncs while its entry names an account; a tool whose history the cloud does not keep keeps it under the drive, unsynced |
 | `a-history-that-only-its-host-holds-lives-in-the-data-folder` | the only copy is the history of a drive that does not sync, by its id, not `_local` |
