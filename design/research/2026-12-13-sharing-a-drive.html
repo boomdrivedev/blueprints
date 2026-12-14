@@ -551,10 +551,10 @@ key = { path = "~/.ssh/id_ecdsa_sk",
 
 <section class="s" id="boom">
   <h2>In Boom, waiting on you</h2>
-  <p class="sub">One narrative that includes 24 claims: 13 new, 9 new versions of claims you accepted before, and 2 that replace accepted WorkOS decisions. One accept of the narrative accepts all of them.</p>
+  <p class="sub">One narrative that includes 27 claims: 15 new, 10 new versions of claims you accepted before, and 2 that replace accepted WorkOS decisions. One accept of the narrative accepts all of them.</p>
 
   <div class="claims">
-    <div class="cl"><div class="k"><span class="kind">narrative</span><span class="tag amd">new version</span></div><div class="nm">how-a-drives-members-share-and-own-its-work<span>@e3fac9211ae5</span></div><div class="st">How a drive's members share and own its work: the design above, with the seven screens as images, binding the whole system.</div></div>
+    <div class="cl"><div class="k"><span class="kind">narrative</span><span class="tag amd">new version</span></div><div class="nm">how-a-drives-members-share-and-own-its-work<span>@3e41810b3c63</span></div><div class="st">How a drive's members share and own its work: the design above, with the seven screens as images, binding the whole system.</div></div>
   </div>
 
   <div class="grp eyebrow">Who may act: the ledger, with WorkOS as a copy</div>
@@ -571,6 +571,8 @@ key = { path = "~/.ssh/id_ecdsa_sk",
     <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">a-team-is-kept-in-the-accounts-ledger<span>@a383fb8bbb2f</span></div><div class="st">A team is a named group of the account's people, in the ledger, across all drives; owners change it, signed; WorkOS holds a copy.</div></div>
     <div class="cl"><div class="k"><span class="kind">term</span><span class="tag new">new</span></div><div class="nm">team<span>@b3a499ac2c4d</span></div><div class="st">The word, written <code>@name</code> in files.</div></div>
     <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag amd">amended</span></div><div class="nm">a-member-reaches-a-drive-only-through-a-grant<span>@82368c19085c</span></div><div class="st">Access to a drive comes from a person, a role or a team.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">one-list-of-people-and-teams-shows-on-both-consoles<span>@58fa1687269a</span></div><div class="st">One list of people and teams for the account, shown and changed on app.boomdrive.dev and app.timber.dev.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag amd">amended</span></div><div class="nm">timber-dev-is-a-way-into-the-same-cloud<span>@c18b7bdd1711</span></div><div class="st">timber's console adds the account's People and Teams.</div></div>
   </div>
 
   <div class="grp eyebrow">Who must say yes</div>
@@ -579,6 +581,7 @@ key = { path = "~/.ssh/id_ecdsa_sk",
     <div class="cl"><div class="k"><span class="kind">term</span><span class="tag amd">amended</span></div><div class="nm">approver<span>@cc2d904982d0</span></div><div class="st">Someone on the named team who can see the drive.</div></div>
     <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag amd">amended</span></div><div class="nm">a-stores-gate-records-use-the-gates-words<span>@20787b37e249</span></div><div class="st">Records keep the team names, and the id of whoever signed each approval.</div></div>
     <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag new">new</span></div><div class="nm">a-gate-counts-an-approval-only-from-its-teams<span>@57c8d11f9248</span></div><div class="st">An empty or unknown team stops the gate.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">sluice-records-each-branchs-gate-in-its-store<span>@f3fdcd2a533f</span></div><div class="st">sluice records each branch's gate in its store when the policy file changes on main, as timber does for channels; the Teams page reads these, scanning no repository.</div></div>
     <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">a-repository-can-name-the-team-that-accepts-its-design<span>@2384d23faebc</span></div><div class="st">Boom's settings for a repository can name a design team; with none named, as now.</div></div>
     <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag amd">amended</span></div><div class="nm">a-boom-record-is-accepted-only-by-a-member-who-may-accept-it<span>@a0fcc1677a91</span></div><div class="st">An accept needs that design team, where one is named.</div></div>
   </div>
@@ -599,15 +602,15 @@ key = { path = "~/.ssh/id_ecdsa_sk",
 
   <div class="grp eyebrow">The screens to build</div>
   <div class="claims">
-    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">the-accounts-teams-page-shows-each-team-and-where-it-is-named<span>@1df85383f2e3</span></div><div class="st">Account settings: Teams, and a page for each team with its people, drives and the files that name it.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">the-accounts-teams-page-shows-each-team-and-where-it-is-named<span>@e521c6e2a936</span></div><div class="st">Account settings, on both sites: Teams in GitHub's list form, and a page for each team with tabs for its members, drives and the gates that name it.</div></div>
     <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">a-drives-access-page-lists-its-teams-and-people-side-by-side<span>@0d1c7f23e7e0</span></div><div class="st">Drive settings: Access, teams and people side by side, each with a role.</div></div>
-    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">a-drives-new-bolts-page-names-who-gets-each-repositorys-bolts<span>@a7693dd9b508</span></div><div class="st">Drive settings: Defaults, with the owner of new bolts for each repository.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">a-drives-defaults-page-sets-the-owner-of-each-repositorys-new-bolts<span>@93d265d1f173</span></div><div class="st">Drive settings: Defaults, with the owner of new bolts for each repository.</div></div>
     <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag new">new</span></div><div class="nm">each-item-shows-its-owner-and-where-the-ownership-came-from<span>@2164b3255f07</span></div><div class="st">Every intent, bolt and unit shows its owner and why; the drawer offers a hand-on; Pending You filters Mine or All.</div></div>
   </div>
 
   <div class="accept">
     <div class="eyebrow">The one command that accepts all of it</div>
-    <pre>boom accept how-a-drives-members-share-and-own-its-work@e3fac9211ae5 --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1</pre>
+    <pre>boom accept how-a-drives-members-share-and-own-its-work@3e41810b3c63 --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1</pre>
     <p class="why">Read it first with <code>boom page how-a-drives-members-share-and-own-its-work --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1</code>, where a note on any paragraph sends it back.</p>
   </div>
 </section>

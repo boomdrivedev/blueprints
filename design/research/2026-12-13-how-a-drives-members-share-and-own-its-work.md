@@ -427,12 +427,12 @@ Asked of the person on 2026-12-13, in the talk.
 
 ## In Boom
 
-One narrative, proposed 2026-12-13, includes the 24 claims that this
+One narrative, proposed 2026-12-13, includes the 27 claims that this
 talk settles. One accept of the narrative accepts each of them.
 
 | Claim | Kind | New or amended |
 |---|---|---|
-| `how-a-drives-members-share-and-own-its-work@e3fac9211ae5` | narrative | new version |
+| `how-a-drives-members-share-and-own-its-work@3e41810b3c63` | narrative | new version |
 | `the-ledger-holds-each-grant-and-workos-keeps-a-copy@17be5a0937ba` | decision | replaces an accepted claim |
 | `an-accounts-people-page-signs-each-role-change@caa691ec4452` | decision | replaces an accepted claim |
 | `each-customer-is-one-account-object@2cd07faa88fd` | invariant | amended |
@@ -453,11 +453,14 @@ talk settles. One accept of the narrative accepts each of them.
 | `an-item-has-one-owner-or-none@4d6f615e3cc5` | invariant | amended |
 | `a-proposal-takes-a-yes-for-each-owners-part@658ffe7d1b4f` | decision | new |
 | `a-member-who-leaves-leaves-their-open-work-unowned-on-one-card@81f826a32b63` | invariant | new |
-| `the-accounts-teams-page-shows-each-team-and-where-it-is-named@1df85383f2e3` | decision | new |
+| `the-accounts-teams-page-shows-each-team-and-where-it-is-named@e521c6e2a936` | decision | new |
 | `a-drives-access-page-lists-its-teams-and-people-side-by-side@0d1c7f23e7e0` | decision | new |
-| `a-drives-new-bolts-page-names-who-gets-each-repositorys-bolts@a7693dd9b508` | decision | new |
+| `a-drives-defaults-page-sets-the-owner-of-each-repositorys-new-bolts@93d265d1f173` | decision | new |
+| `one-list-of-people-and-teams-shows-on-both-consoles@58fa1687269a` | decision | new |
+| `timber-dev-is-a-way-into-the-same-cloud@c18b7bdd1711` | decision | amended |
+| `sluice-records-each-branchs-gate-in-its-store@f3fdcd2a533f` | decision | new |
 | `each-item-shows-its-owner-and-where-the-ownership-came-from@2164b3255f07` | invariant | new |
 
 ```console
-$ boom accept how-a-drives-members-share-and-own-its-work@e3fac9211ae5 --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
+$ boom accept how-a-drives-members-share-and-own-its-work@3e41810b3c63 --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
 ```
