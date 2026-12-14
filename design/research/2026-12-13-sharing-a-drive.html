@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sharing a drive</title>
+<style>
+/* Tokens and component styles from the Boomdrive Cloud design system, as 2026-12-12-boomdrive-and-timber-consoles.html beside this file copies them. The page makes no external request. */
+:root, [data-theme="light"] {
+  --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
+  --ap-fg:#0e1116; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
+  --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b; --ap-accent:#7d6110;
+  --page:var(--ap-bg); --ground:var(--ap-bg-2); --card:var(--ap-bg); --raised:var(--ap-bg); --well:var(--ap-bg-3);
+  --control:#80868f; --on-accent:var(--ap-bg); --accent-soft:#f0e7cc; --ok-soft:#e3f1e8; --warn-soft:#f6ead2; --bad-soft:#f7e1de;
+  --blue:#1565c0; --blue-soft:#e3f2fd; --orange:#b35400; --orange-soft:#fff3e0; --green-soft:#e8f5e9;
+  --shadow-float:0 10px 30px rgba(14,17,22,.16); --chrome:#dcd9d0;
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+  --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+  --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412; --bad-soft:#2e1a18;
+  --blue:#7fb3f0; --blue-soft:#14243a; --orange:#f0a35e; --orange-soft:#2e2112; --green-soft:#15291f;
+  --shadow-float:0 10px 30px rgba(0,0,0,.5); --chrome:#07090c;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+    --ap-fg:#f2f1ec; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+    --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+    --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+    --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412; --bad-soft:#2e1a18;
+    --blue:#7fb3f0; --blue-soft:#14243a; --orange:#f0a35e; --orange-soft:#2e2112; --green-soft:#15291f;
+    --shadow-float:0 10px 30px rgba(0,0,0,.5); --chrome:#07090c;
+    color-scheme:dark;
+  }
+}
+:root {
+  --radius-xs:3px; --radius-sm:6px; --radius-md:8px; --radius-lg:12px; --radius-pill:999px;
+  --font-sans:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display:'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing:border-box; }
+html { background:var(--ground); }
+body { margin:0; background:var(--ground); color:var(--ap-fg-2); font:400 13.5px/20px var(--font-sans); -webkit-font-smoothing:antialiased; }
+a { color:var(--ap-accent); }
+code { font:400 12px/18px var(--font-mono); color:var(--ap-fg); }
+button, select { font:inherit; color:inherit; }
+:focus-visible { outline:2px solid var(--ap-accent); outline-offset:2px; }
+
+/* the document around the mockups */
+.doc { max-width:1120px; margin:0 auto; padding:28px 24px 80px; }
+.doc > header h1 { margin:0 0 6px; font:700 30px/36px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.lede { max-width:72ch; margin:0 0 6px; font-size:15px; line-height:23px; color:var(--ap-fg-2); }
+.meta { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); }
+.toc { display:flex; flex-wrap:wrap; gap:6px; margin:16px 0 0; }
+.toc a { display:inline-flex; height:26px; align-items:center; padding:0 10px; border:1px solid var(--ap-line); border-radius:var(--radius-pill); background:var(--card); font-size:12.5px; text-decoration:none; color:var(--ap-fg-2); }
+.toc a:hover { border-color:var(--ap-accent); color:var(--ap-fg); }
+section.s { margin-top:44px; }
+section.s > h2 { margin:0 0 4px; font:700 21px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+section.s > p.sub { max-width:76ch; margin:0 0 16px; color:var(--ap-fg-3); }
+.eyebrow { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.pp { display:inline-flex; align-items:center; height:16px; padding:0 5px; margin-left:6px; font:500 9px/1 var(--font-mono); letter-spacing:.07em; text-transform:uppercase; color:var(--ap-warn); border:1px dashed var(--ap-warn); border-radius:3px; white-space:nowrap; vertical-align:2px; }
+.who { display:inline-flex; align-items:center; height:18px; padding:0 7px; font:500 10.5px/1 var(--font-mono); border-radius:var(--radius-pill); white-space:nowrap; border:1px solid var(--ap-line); color:var(--ap-fg-2); background:var(--well); }
+.who.you { color:var(--ap-accent); border-color:var(--ap-accent); background:var(--accent-soft); }
+.who.res { color:var(--ap-fg-3); }
+
+/* three questions */
+.three { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
+.q { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); padding:16px 16px 14px; }
+.q .ask { font:500 12px/16px var(--font-mono); color:var(--ap-fg-3); }
+.q .ans { margin:6px 0 8px; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.q .where { font-size:12.5px; color:var(--ap-fg-3); }
+.q.a { border-top:4px solid var(--blue); }
+.q.o { border-top:4px solid var(--orange); }
+.q.t { border-top:4px solid var(--ap-ok); }
+.never { margin-top:10px; font-size:13px; color:var(--ap-fg-3); }
+
+/* simple flow diagrams */
+.flows { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.flow { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); padding:14px 16px; }
+.flow h3 { margin:0 0 10px; font:600 14px/20px var(--font-sans); color:var(--ap-fg); }
+.lane { display:flex; align-items:center; gap:8px; margin:8px 0; flex-wrap:wrap; }
+.node { display:inline-flex; align-items:center; height:30px; padding:0 10px; border:1px solid var(--ap-line); border-radius:var(--radius-xs); background:var(--well); font:500 12.5px/1 var(--font-sans); color:var(--ap-fg); }
+.node.p { border-radius:50%; width:44px; height:44px; justify-content:center; padding:0; font:600 12px/1 var(--font-mono); }
+.node.or { background:var(--orange-soft); border-color:var(--orange); }
+.node.bl { background:var(--blue-soft); border-color:var(--blue); }
+.node.gr { background:var(--green-soft); border-color:var(--ap-ok); }
+.arr { color:var(--ap-fg-4); font:400 16px/1 var(--font-mono); }
+.cap { margin-top:8px; font-size:12.5px; color:var(--ap-fg-3); }
+
+/* browser frame and product chrome */
+.frame { margin:14px 0 6px; border:1px solid var(--ap-line); border-radius:10px; overflow:hidden; background:var(--page); box-shadow:0 1px 0 var(--ap-line-soft); }
+.addr { display:flex; align-items:center; gap:10px; height:34px; padding:0 12px; background:var(--chrome); }
+.dots { display:inline-flex; gap:6px; }
+.dots i { width:10px; height:10px; border-radius:50%; background:var(--ap-fg-4); opacity:.5; }
+.url { flex:0 1 560px; min-width:0; display:flex; align-items:center; height:22px; padding:0 12px; border-radius:var(--radius-pill); background:var(--page); font:400 11.5px/1 var(--font-mono); color:var(--ap-fg-3); white-space:nowrap; overflow:hidden; }
+.url b { color:var(--ap-fg); font-weight:500; }
+.bd-top { display:flex; align-items:center; gap:10px; height:46px; padding:0 14px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+.bd-top .mk { width:18px; height:18px; flex:none; border-radius:50%; border:3px solid var(--ap-accent); }
+.bd-top .name { font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-top .acct { font:400 11px/1 var(--font-mono); padding:4px 7px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); color:var(--ap-fg-3); }
+.bd-top .grow { flex:1; }
+.me { display:inline-grid; place-items:center; width:28px; height:28px; border:1px solid var(--control); border-radius:50%; font:600 11px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--card); }
+.shell { display:grid; grid-template-columns:200px 1fr; min-height:360px; }
+.side { border-right:1px solid var(--ap-line); padding:16px 10px; background:var(--page); }
+.side .k { display:block; padding:0 8px 6px; }
+.side a { display:block; padding:6px 8px; border-radius:var(--radius-sm); font-size:13px; color:var(--ap-fg-2); text-decoration:none; }
+.side a.on { background:var(--accent-soft); color:var(--ap-fg); font-weight:600; }
+.main { padding:20px 24px 24px; background:var(--ground); }
+.main h3 { margin:0 0 2px; font:700 19px/26px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.main .hsub { margin:0 0 14px; font-size:13px; color:var(--ap-fg-3); max-width:70ch; }
+.row-h { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.row-h .grow { flex:1; }
+.bd-btn { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); white-space:nowrap; cursor:default; }
+.bd-btn.primary { background:var(--ap-accent); border-color:var(--ap-accent); color:var(--on-accent); }
+.bd-btn.yes { border-color:var(--ap-accent); color:var(--ap-accent); background:var(--accent-soft); }
+.bd-btn.sm { height:24px; padding:0 8px; font-size:12px; }
+.bd-btn.ghost { border-color:transparent; background:transparent; color:var(--ap-fg-3); }
+.search { flex:1; max-width:320px; height:28px; padding:0 10px; display:flex; align-items:center; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--card); font-size:12.5px; color:var(--ap-fg-4); }
+.panel { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); overflow:hidden; }
+.panel + .panel { margin-top:14px; }
+.panel .ph { display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--ap-line); background:var(--well); }
+.panel .ph h4 { margin:0; font:600 13.5px/20px var(--font-sans); color:var(--ap-fg); }
+.panel .ph .grow { flex:1; }
+.panel .ph .n { font:400 11.5px/1 var(--font-mono); color:var(--ap-fg-3); }
+table.t { width:100%; border-collapse:collapse; }
+table.t th { text-align:left; padding:8px 14px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); border-bottom:1px solid var(--ap-line-soft); white-space:nowrap; }
+table.t td { padding:10px 14px; border-bottom:1px solid var(--ap-line-soft); vertical-align:middle; }
+table.t tr:last-child td { border-bottom:0; }
+.tn { font:600 13.5px/20px var(--font-mono); color:var(--ap-fg); }
+.tn .at { color:var(--ap-fg-3); }
+.sm3 { font-size:12px; color:var(--ap-fg-3); }
+.av { display:inline-grid; place-items:center; width:24px; height:24px; margin-right:-6px; border:2px solid var(--card); border-radius:50%; background:var(--ap-bg-2); font:600 9.5px/1 var(--font-mono); color:var(--ap-fg-2); }
+.person { display:flex; align-items:center; gap:10px; }
+.person .av { margin:0; width:28px; height:28px; border-width:1px; border-color:var(--ap-line); font-size:10.5px; }
+.person b { display:block; font-weight:600; color:var(--ap-fg); }
+.person small { display:block; font-size:11.5px; color:var(--ap-fg-3); }
+.teamicon { display:inline-grid; place-items:center; width:28px; height:28px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--well); font:600 13px/1 var(--font-mono); color:var(--ap-fg-3); }
+.chip { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 7px; margin:1px 3px 1px 0; font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-pill); white-space:nowrap; }
+.chip.wait { color:var(--ap-warn); border-color:var(--ap-warn); background:var(--warn-soft); }
+.chip.ok { color:var(--ap-ok); border-color:var(--ap-ok); background:var(--ok-soft); }
+.chip.ch { color:var(--ap-accent); border-color:var(--ap-accent); background:var(--accent-soft); }
+.sel { display:inline-flex; align-items:center; gap:8px; height:26px; padding:0 8px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); font-size:12.5px; color:var(--ap-fg); white-space:nowrap; }
+.sel::after { content:"▾"; font-size:10px; color:var(--ap-fg-3); }
+.note { margin:10px 0 0; padding:10px 12px; border:1px dashed var(--ap-line); border-radius:var(--radius-sm); font-size:12.5px; color:var(--ap-fg-3); background:var(--page); }
+.note b { color:var(--ap-fg-2); }
+.from { font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-3); }
+.why { margin:6px 0 0; font-size:12.5px; color:var(--ap-fg-3); max-width:80ch; }
+
+/* cards in Pending You */
+.rail { max-width:560px; }
+.dc { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); padding:12px 14px; }
+.dc + .dc { margin-top:10px; }
+.dc.focus { border-color:var(--ap-accent); box-shadow:0 0 0 1px var(--ap-accent); }
+.dc .h { display:flex; align-items:baseline; gap:8px; margin-bottom:4px; }
+.dc .n { font:500 12px/1 var(--font-mono); color:var(--ap-fg-3); }
+.dc .kind { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-warn); }
+.dc .title { font:600 14px/20px var(--font-sans); color:var(--ap-fg); }
+.dc .tail { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); }
+.part { margin-top:10px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
+.part .phd { display:flex; align-items:center; gap:8px; padding:7px 10px; border-bottom:1px solid var(--ap-line-soft); }
+.part .phd b { color:var(--ap-fg); font-weight:600; }
+.part .phd .grow { flex:1; }
+.part.mine { border-left:3px solid var(--orange); }
+.part.amy { border-left:3px solid var(--blue); }
+.part.both { border-left:3px solid var(--ap-fg-4); }
+.bolt { display:flex; align-items:center; gap:8px; padding:6px 10px; font:400 12px/18px var(--font-mono); color:var(--ap-fg-2); }
+.bolt + .bolt { border-top:1px solid var(--ap-line-soft); }
+.bolt .repo { min-width:120px; color:var(--ap-fg-3); }
+.bolt .grow { flex:1; }
+.answers { display:flex; gap:6px; margin-top:10px; }
+.hatch { background:repeating-linear-gradient(135deg, var(--warn-soft) 0 6px, transparent 6px 12px); }
+
+/* tables of the document */
+table.doc-t { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); overflow:hidden; }
+table.doc-t th { text-align:left; padding:9px 12px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); background:var(--well); border-bottom:1px solid var(--ap-line); }
+table.doc-t td { padding:9px 12px; border-bottom:1px solid var(--ap-line-soft); vertical-align:top; }
+table.doc-t tr:last-child td { border-bottom:0; }
+pre.cfg { margin:0; padding:12px 14px; background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-md); font:400 12px/18px var(--font-mono); color:var(--ap-fg); overflow-x:auto; }
+pre.cfg .c { color:var(--ap-fg-3); }
+pre.cfg .hl { background:var(--accent-soft); color:var(--ap-fg); }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+/* claims */
+.claims { display:grid; gap:8px; }
+.cl { display:grid; grid-template-columns:96px 1fr; gap:4px 14px; padding:12px 14px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.cl .k { grid-row:span 2; display:flex; flex-direction:column; gap:4px; }
+.cl .k .kind { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.cl .nm { font:500 12px/18px var(--font-mono); color:var(--ap-fg); word-break:break-word; }
+.cl .nm span { color:var(--ap-fg-3); }
+.cl .st { font-size:13px; line-height:20px; color:var(--ap-fg-2); }
+.tag { display:inline-flex; align-items:center; height:16px; padding:0 5px; font:500 9px/1 var(--font-mono); letter-spacing:.07em; text-transform:uppercase; border-radius:3px; width:fit-content; }
+.tag.new { color:var(--ap-ok); border:1px solid var(--ap-ok); }
+.tag.amd { color:var(--ap-accent); border:1px solid var(--ap-accent); }
+.grp { margin:18px 0 8px; }
+.accept { margin-top:16px; padding:14px 16px; background:var(--card); border:1px solid var(--ap-accent); border-radius:var(--radius-md); }
+.accept pre { margin:8px 0 0; padding:10px 12px; background:var(--well); border-radius:var(--radius-sm); font:400 12px/18px var(--font-mono); color:var(--ap-fg); white-space:pre-wrap; word-break:break-all; }
+
+@media (max-width: 860px) {
+  .three, .flows, .two { grid-template-columns:1fr; }
+  .shell { grid-template-columns:1fr; }
+  .side { display:none; }
+  .doc { padding:20px 16px 60px; }
+  .cl { grid-template-columns:1fr; }
+  .cl .k { grid-row:auto; flex-direction:row; }
+  table.t th:nth-child(n+3), table.t td:nth-child(n+3) { display:none; }
+}
+
+/* lists in GitHub's form: a box, a header with the count and filters, and one row for each item */
+.gh-box { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); overflow:hidden; }
+.gh-box + .gh-box { margin-top:14px; }
+.gh-hd { display:flex; align-items:center; gap:12px; min-height:48px; padding:8px 16px; background:var(--well); border-bottom:1px solid var(--ap-line); font-size:13.5px; color:var(--ap-fg); }
+.gh-hd .grow, .gh-row .grow, .team-h .grow { flex:1; }
+.gh-row { display:flex; align-items:center; gap:12px; min-height:60px; padding:10px 16px; border-top:1px solid var(--ap-line-soft); }
+.gh-hd + .gh-row { border-top:0; }
+.gh-row.waiting { background:repeating-linear-gradient(135deg, var(--warn-soft) 0 6px, transparent 6px 12px); }
+.gh-row.muted .gh-ttl { color:var(--ap-fg-2); }
+.gh-main { flex:1; min-width:0; }
+.gh-ttl { font:600 14px/20px var(--font-sans); color:var(--ap-fg); }
+.gh-desc { font-size:12.5px; line-height:18px; color:var(--ap-fg-3); }
+.gh-meta { font-size:12.5px; color:var(--ap-fg-3); white-space:nowrap; }
+.gh-av { display:inline-grid; place-items:center; flex:none; width:32px; height:32px; border-radius:50%; background:var(--ap-bg-2); border:1px solid var(--ap-line); font:600 11px/1 var(--font-mono); color:var(--ap-fg-2); }
+.gh-av.sq { border-radius:var(--radius-sm); background:var(--accent-soft); border-color:var(--ap-accent); color:var(--ap-accent); font:700 14px/1 var(--font-display); }
+.gh-av.sq.tool { background:var(--well); border-color:var(--ap-line); color:var(--ap-fg-3); font:600 12px/1 var(--font-mono); }
+.gh-av.lg { width:48px; height:48px; font-size:20px; }
+.gh-av.xs { width:22px; height:22px; font-size:8.5px; margin-left:-6px; border:2px solid var(--card); }
+.stack { display:inline-flex; padding-left:6px; }
+.gh-role { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); font:600 12.5px/1 var(--font-sans); color:var(--ap-fg); white-space:nowrap; }
+.gh-role::after { content:"▾"; font-size:10px; color:var(--ap-fg-3); }
+.gh-filter { display:inline-flex; align-items:center; gap:4px; font-size:12.5px; color:var(--ap-fg-2); white-space:nowrap; }
+.gh-filter::after { content:"▾"; font-size:10px; color:var(--ap-fg-3); }
+.gh-label { display:inline-flex; align-items:center; height:20px; padding:0 8px; border:1px solid var(--ap-line); border-radius:var(--radius-pill); font:500 11.5px/1 var(--font-sans); color:var(--ap-fg-2); white-space:nowrap; }
+.gh-label.bad { color:var(--ap-bad); border-color:var(--ap-bad); }
+.cb { flex:none; width:14px; height:14px; border:1px solid var(--control); border-radius:3px; background:var(--card); }
+.cb.off { visibility:hidden; }
+.kebab, .trash { display:inline-grid; place-items:center; flex:none; width:28px; height:28px; border-radius:var(--radius-sm); color:var(--ap-fg-3); font:700 14px/1 var(--font-sans); }
+.trash { color:var(--ap-bad); }
+.search.sm { height:26px; max-width:220px; font-size:12px; }
+.team-h { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+.tabs-u { display:flex; gap:4px; margin:0 0 12px; border-bottom:1px solid var(--ap-line); }
+.tabs-u span { display:inline-flex; align-items:center; gap:6px; padding:8px 12px; font-size:13.5px; color:var(--ap-fg-3); border-bottom:2px solid transparent; margin-bottom:-1px; }
+.tabs-u span.on { color:var(--ap-fg); font-weight:600; border-bottom-color:var(--ap-accent); }
+.tabs-u i { font:500 11px/1 var(--font-mono); font-style:normal; padding:3px 6px; border-radius:var(--radius-pill); background:var(--ap-bg-2); color:var(--ap-fg-2); }
+.bd-top .mk.t { border-radius:3px; border-width:2px; background:repeating-linear-gradient(0deg, var(--ap-accent) 0 2px, transparent 2px 5px); }
+@media (max-width: 860px) { .gh-meta, .stack { display:none; } }
+</style>
+</head>
+<body>
+<div class="doc">
+
+<header>
+  <div class="eyebrow">Research talk · 2026-12-13</div>
+  <h1>Sharing a drive</h1>
+  <p class="lede">Who can see a drive, who owns its work, and who must say yes, each kept in one place, so that a change of people changes one team and never a repository's file.</p>
+  <div class="meta">Every screen below is this talk's design <span class="pp">proposed</span>, none of it built. Page: design/research/2026-12-13-how-a-drives-members-share-and-own-its-work.md</div>
+  <nav class="toc" aria-label="Sections">
+    <a href="#three">Three questions</a><a href="#cases">Your two cases</a><a href="#teams">Teams</a><a href="#access">Drive access</a><a href="#owners">Who owns what</a><a href="#proposal">One proposal</a><a href="#leaves">Someone leaves</a><a href="#named">Where a person is named</a><a href="#decided">What was decided</a><a href="#boom">In Boom</a>
+  </nav>
+</header>
+
+<section class="s" id="three">
+  <h2>Three questions, three places</h2>
+  <p class="sub">Each question has one answer, kept in one place.</p>
+  <div class="three">
+    <div class="q a"><div class="ask">Who can see it?</div><div class="ans">Access</div><div class="where">The account's signed ledger: people, roles and teams, given access to each drive.</div></div>
+    <div class="q o"><div class="ask">Who is asked and told?</div><div class="ans">The owner</div><div class="where">The work: one person, or nobody. Anyone with access can still answer.</div></div>
+    <div class="q t"><div class="ask">Who must say yes?</div><div class="ans">A team</div><div class="where">The repository names it: <code>approvers = ["@release"]</code>.</div></div>
+  </div>
+  <p class="never">The three never stand in for each other. Owning a bolt does not let you approve it, and being on a team does not let you see a drive.</p>
+</section>
+
+<section class="s" id="cases">
+  <h2>Your two cases</h2>
+  <p class="sub">Ownership moves down from the intent. The drive can name who gets new bolts in each repository.</p>
+  <div class="flows">
+    <div class="flow">
+      <h3>You design, others build</h3>
+      <div class="lane"><span class="node p or">you</span><span class="arr">→</span><span class="node or">Intent · design</span><span class="arr">→</span><span class="node or">Proposal</span></div>
+      <div class="lane"><span class="node gr">Bolt · crew</span><span class="arr">—</span><span class="node p bl">Amy</span><span class="node gr">Bolt · cloud</span><span class="arr">—</span><span class="node p bl">Sam</span></div>
+      <p class="cap">You answer the proposal. Amy and Sam get the cards about their bolts: failed checks, waits, test results.</p>
+    </div>
+    <div class="flow">
+      <h3>Each owns their own</h3>
+      <div class="lane"><span class="node p or">you</span><span class="arr">→</span><span class="node or">Intent</span><span class="arr">→</span><span class="node or">Bolts</span></div>
+      <div class="lane"><span class="node p bl">Amy</span><span class="arr">→</span><span class="node bl">Intent</span><span class="arr">→</span><span class="node bl">Bolts</span></div>
+      <p class="cap">Where your work and Amy's touch one repository, they share one proposal, with a part for each of you.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="teams">
+  <h2>People and teams, in the account's settings</h2>
+  <p class="sub">One list of people and teams for the account, kept in its signed ledger and shown on both app.boomdrive.dev and app.timber.dev. An owner changes it on either site with one touch of their key, and the cloud copies each change into WorkOS. The lists follow GitHub's: an organization's People and Teams, and a team's page with tabs.</p>
+
+  <div class="frame" role="img" aria-label="Mockup: the account's People page">
+    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>madswan</b>/settings/people</span></div>
+    <div class="bd-top"><span class="mk"></span><span class="name">Boomdrive</span><span class="acct">madswan</span><span class="grow"></span><span class="me">CS</span></div>
+    <div class="shell">
+      <nav class="side" aria-label="Account settings"><span class="k eyebrow">Account</span><a>General</a><a class="on">People <span class="pp">changed</span></a><a>Teams <span class="pp">new</span></a><a>Drives</a><a>Keys</a><a>Plan</a></nav>
+      <div class="main">
+        <h3>People</h3>
+        <p class="hsub">Everyone in the account. Invitations go through WorkOS; a role changes only when an owner signs it.</p>
+        <div class="row-h"><span class="search">Find a person…</span><span class="grow"></span><span class="bd-btn primary">Invite people</span></div>
+        <div class="gh-box">
+          <div class="gh-hd"><span class="cb"></span><b>3 people</b><span class="grow"></span><span class="gh-filter">Role</span><span class="gh-filter">Team</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av">CS</span><div class="gh-main"><div class="gh-ttl">You</div><div class="gh-desc">owner since 2026-10-31</div></div><span class="gh-meta">1 team</span><span class="gh-role">Role: Owner</span><span class="kebab">⋯</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av">AM</span><div class="gh-main"><div class="gh-ttl">Amy</div><div class="gh-desc">joined 2026-12-11</div></div><span class="gh-meta">1 team</span><span class="gh-role">Role: Member</span><span class="kebab">⋯</span></div>
+          <div class="gh-row waiting"><span class="cb"></span><span class="gh-av">SR</span><div class="gh-main"><div class="gh-ttl">Sam</div><div class="gh-desc">Member → Operator · waits for your key</div></div><span class="gh-meta">2 teams</span><span class="bd-btn sm yes">Sign</span><span class="kebab">⋯</span></div>
+        </div>
+        <p class="note"><b>Changed in WorkOS alone?</b> A role or a group changed on WorkOS's dashboard counts for nothing. The cloud puts WorkOS back from the ledger and sends the owners one card that names the change.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame" role="img" aria-label="Mockup: the account's Teams list">
+    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.timber.dev/<b>madswan</b>/settings/teams</span></div>
+    <div class="bd-top"><span class="mk t"></span><span class="name">timber</span><span class="acct">madswan</span><span class="grow"></span><span class="me">CS</span></div>
+    <div class="shell">
+      <nav class="side" aria-label="Account settings"><span class="k eyebrow">Account</span><a>General</a><a>People</a><a class="on">Teams <span class="pp">new</span></a><a>Keys</a><a>Plan</a></nav>
+      <div class="main">
+        <h3>Teams</h3>
+        <p class="hsub">A team names a job. A gate names a team to say who must say yes, and a drive can give a team access. The same list shows on app.boomdrive.dev, with the drives each team reaches.</p>
+        <div class="row-h"><span class="search">Find a team…</span><span class="grow"></span><span class="bd-btn primary">New team</span></div>
+        <div class="gh-box">
+          <div class="gh-hd"><span class="cb"></span><b>4 teams</b><span class="grow"></span><span class="gh-filter">Members</span><span class="gh-filter">Named in</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av sq">R</span><div class="gh-main"><div class="gh-ttl">@release</div><div class="gh-desc">Says yes to merges and to stable</div></div><span class="stack"><span class="gh-av xs">AM</span><span class="gh-av xs">SR</span></span><span class="gh-meta">2 members</span><span class="gh-meta">3 gates</span><span class="kebab">⋯</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av sq">D</span><div class="gh-main"><div class="gh-ttl">@design</div><div class="gh-desc">Accepts design in Boom</div></div><span class="stack"><span class="gh-av xs">CS</span></span><span class="gh-meta">1 member</span><span class="gh-meta">2 gates</span><span class="kebab">⋯</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av sq">C</span><div class="gh-main"><div class="gh-ttl">@cloud</div><div class="gh-desc">Builds the cloud</div></div><span class="stack"><span class="gh-av xs">SR</span><span class="gh-av xs">RV</span></span><span class="gh-meta">2 members</span><span class="gh-meta">1 gate</span><span class="kebab">⋯</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av sq">Q</span><div class="gh-main"><div class="gh-ttl">@qa</div><div class="gh-desc">Tests before stable</div></div><span class="gh-label bad">No members · stops 1 gate</span><span class="gh-meta">1 gate</span><span class="kebab">⋯</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame" role="img" aria-label="Mockup: one team's page, with tabs">
+    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>madswan</b>/settings/teams/<b>release</b></span></div>
+    <div class="shell">
+      <nav class="side" aria-label="Account settings"><span class="k eyebrow">Account</span><a>General</a><a>People</a><a class="on">Teams</a><a>Drives</a><a>Keys</a><a>Plan</a></nav>
+      <div class="main">
+        <div class="team-h"><span class="gh-av sq lg">R</span><div><div class="eyebrow">madswan / teams</div><h3>@release</h3><p class="hsub" style="margin:0">Says yes to merges and to stable. Only owners change it; each change is signed and counts at once.</p></div><span class="grow"></span><span class="bd-btn">Edit</span></div>
+        <div class="tabs-u"><span class="on">Members <i>2</i></span><span>Drives <i>1</i></span><span>Named in <i>3</i></span></div>
+        <div class="gh-box">
+          <div class="gh-hd"><span class="cb"></span><b>2 members</b><span class="grow"></span><span class="bd-btn sm">Add a member</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av">AM</span><div class="gh-main"><div class="gh-ttl">Amy</div><div class="gh-desc">on the team since 2026-12-14 · added by you</div></div><span class="kebab">⋯</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av">SR</span><div class="gh-main"><div class="gh-ttl">Sam</div><div class="gh-desc">on the team since 2026-12-14 · added by you</div></div><span class="kebab">⋯</span></div>
+        </div>
+        <div class="tabs-u" style="margin-top:18px"><span>Members <i>2</i></span><span>Drives <i>1</i></span><span class="on">Named in <i>3</i></span></div>
+        <div class="gh-box">
+          <div class="gh-hd"><b>3 gates name @release</b><span class="grow"></span><span class="gh-desc">from the gate each tool records in its store</span></div>
+          <div class="gh-row"><span class="gh-av sq tool">S</span><div class="gh-main"><div class="gh-ttl">crew · branch main</div><div class="gh-desc">sluice · manual · 1 approval · recorded when crew's sluice file last changed</div></div><span class="gh-label">merge</span></div>
+          <div class="gh-row"><span class="gh-av sq tool">T</span><div class="gh-main"><div class="gh-ttl">crew · channel stable</div><div class="gh-desc">timber · manual · 1 approval · from timber's channel record</div></div><span class="gh-label">stable</span></div>
+          <div class="gh-row"><span class="gh-av sq tool">S</span><div class="gh-main"><div class="gh-ttl">flume · branch main</div><div class="gh-desc">sluice · manual · 1 approval</div></div><span class="gh-label">merge</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="why">"Named in" needs no scan of repositories. sluice and timber each record a gate in their own store whenever a repository's policy file changes on main, in the gate's words, team names and all. Those stores already sync to the cloud, so the page reads the records and counts them.</p>
+</section>
+
+<section class="s" id="access">
+  <h2>Who can reach a drive</h2>
+  <p class="sub">GitHub's "Manage access", for a drive: teams and people side by side, each with a role. Joining a team gives its drives; leaving takes them away. Each change is an owner's signed entry.</p>
+  <div class="frame" role="img" aria-label="Mockup: a drive's access settings">
+    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>madswan</b>/boomdrive/settings/access</span></div>
+    <div class="bd-top"><span class="mk"></span><span class="name">Boomdrive</span><span class="acct">madswan</span><span class="acct">boomdrive</span><span class="grow"></span><span class="me">CS</span></div>
+    <div class="shell">
+      <nav class="side" aria-label="Drive settings"><span class="k eyebrow">Drive</span><a>General</a><a class="on">Access <span class="pp">new</span></a><a>Defaults <span class="pp">new</span></a><a>Repositories</a><a>Machines</a></nav>
+      <div class="main">
+        <h3>Access</h3>
+        <p class="hsub">Who can see this drive and what they may do in it. The account's owners always can.</p>
+        <div class="row-h"><span class="grow"></span><span class="bd-btn">Add people</span><span class="bd-btn primary">Add teams</span></div>
+        <div class="gh-box">
+          <div class="gh-hd"><span class="cb"></span><b>Manage access</b><span class="gh-filter">Type</span><span class="grow"></span><span class="search sm">Find a team or person…</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av sq">R</span><div class="gh-main"><div class="gh-ttl">@release</div><div class="gh-desc">Team · 2 members</div></div><span class="gh-role">Role: Member</span><span class="trash" aria-label="Remove"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6 1.75A.75.75 0 0 1 6.75 1h2.5a.75.75 0 0 1 .75.75V3h3.25a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5H6V1.75ZM4.5 6.25a.75.75 0 0 1 1.5 0v6a.25.25 0 0 0 .25.25h3.5a.25.25 0 0 0 .25-.25v-6a.75.75 0 0 1 1.5 0v6A1.75 1.75 0 0 1 9.75 14h-3.5A1.75 1.75 0 0 1 4.5 12.25v-6Z"/></svg></span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av sq">C</span><div class="gh-main"><div class="gh-ttl">@cloud</div><div class="gh-desc">Team · 2 members</div></div><span class="gh-role">Role: Operator</span><span class="trash" aria-label="Remove"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6 1.75A.75.75 0 0 1 6.75 1h2.5a.75.75 0 0 1 .75.75V3h3.25a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5H6V1.75ZM4.5 6.25a.75.75 0 0 1 1.5 0v6a.25.25 0 0 0 .25.25h3.5a.25.25 0 0 0 .25-.25v-6a.75.75 0 0 1 1.5 0v6A1.75 1.75 0 0 1 9.75 14h-3.5A1.75 1.75 0 0 1 4.5 12.25v-6Z"/></svg></span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av sq">D</span><div class="gh-main"><div class="gh-ttl">@design</div><div class="gh-desc">Team · 1 member</div></div><span class="gh-role">Role: Reviewer</span><span class="trash" aria-label="Remove"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6 1.75A.75.75 0 0 1 6.75 1h2.5a.75.75 0 0 1 .75.75V3h3.25a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5H6V1.75ZM4.5 6.25a.75.75 0 0 1 1.5 0v6a.25.25 0 0 0 .25.25h3.5a.25.25 0 0 0 .25-.25v-6a.75.75 0 0 1 1.5 0v6A1.75 1.75 0 0 1 9.75 14h-3.5A1.75 1.75 0 0 1 4.5 12.25v-6Z"/></svg></span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av">JL</span><div class="gh-main"><div class="gh-ttl">Jo</div><div class="gh-desc">Person · a client</div></div><span class="gh-role">Role: Answers what is sent to them</span><span class="trash" aria-label="Remove"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6 1.75A.75.75 0 0 1 6.75 1h2.5a.75.75 0 0 1 .75.75V3h3.25a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5H6V1.75ZM4.5 6.25a.75.75 0 0 1 1.5 0v6a.25.25 0 0 0 .25.25h3.5a.25.25 0 0 0 .25-.25v-6a.75.75 0 0 1 1.5 0v6A1.75 1.75 0 0 1 9.75 14h-3.5A1.75 1.75 0 0 1 4.5 12.25v-6Z"/></svg></span></div>
+          <div class="gh-row muted"><span class="cb off"></span><span class="gh-av">CS</span><div class="gh-main"><div class="gh-ttl">You</div><div class="gh-desc">Owner of the account · reaches every drive</div></div><span class="gh-meta">Owner</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="frame" role="img" aria-label="Mockup: the drive's Defaults page">
+    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>madswan</b>/boomdrive/settings/defaults</span></div>
+    <div class="shell">
+      <nav class="side" aria-label="Drive settings"><span class="k eyebrow">Drive</span><a>General</a><a>Access</a><a class="on">Defaults <span class="pp">new</span></a><a>Repositories</a><a>Machines</a></nav>
+      <div class="main">
+        <h3>Defaults</h3>
+        <p class="hsub">What the drive sets when no one says otherwise.</p>
+        <div class="gh-box">
+          <div class="gh-hd"><b>Owner of new bolts</b><span class="grow"></span><span class="gh-desc">where no one is named, a bolt goes to the owner of the intent it came from</span></div>
+          <div class="gh-row"><span class="gh-av sq tool">▤</span><div class="gh-main"><div class="gh-ttl">crew</div></div><span class="gh-role">Owner: Amy</span></div>
+          <div class="gh-row"><span class="gh-av sq tool">▤</span><div class="gh-main"><div class="gh-ttl">boomdrive-cloud</div></div><span class="gh-role">Owner: Sam</span></div>
+          <div class="gh-row"><span class="gh-av sq tool">▤</span><div class="gh-main"><div class="gh-ttl">sluice</div></div><span class="gh-role">Owner: the intent's owner</span></div>
+          <div class="gh-row muted"><span class="gh-av sq tool">+</span><div class="gh-main"><div class="gh-ttl">Any repository added later</div></div><span class="gh-role">Owner: the intent's owner</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="s" id="owners">
+  <h2>What owning means</h2>
+  <p class="sub">An owner is asked and told, and never the only one who can answer, so nothing stops while they are away.</p>
+  <table class="doc-t">
+    <thead><tr><th></th><th>The owner</th><th>A team the file names</th><th>Anyone with access</th></tr></thead>
+    <tbody>
+      <tr><td>Gets its cards first</td><td>yes</td><td>the cards that ask for their yes</td><td>no</td></tr>
+      <tr><td>Told when it fails or waits</td><td>yes</td><td>no</td><td>no</td></tr>
+      <tr><td>Can answer its cards</td><td>yes</td><td>yes</td><td>yes</td></tr>
+      <tr><td>Can approve a merge or stable</td><td>only if on the team</td><td>yes</td><td>only if the file names no team</td></tr>
+      <tr><td>Can hand it on</td><td>yes</td><td>no</td><td>if their role allows assigning</td></tr>
+    </tbody>
+  </table>
+  <div class="flows" style="margin-top:12px">
+    <div class="flow">
+      <h3>Ownership moves down</h3>
+      <div class="lane"><span class="node or">Intent: its maker</span><span class="arr">→</span><span class="node or">Design · Proposal</span></div>
+      <div class="lane"><span class="arr">→</span><span class="node gr">Bolt: the drive's pick, or the intent's owner</span><span class="arr">→</span><span class="node gr">Units</span></div>
+    </div>
+    <div class="flow">
+      <h3>Who owns it, on the work itself</h3>
+      <div class="dc" role="img" aria-label="Mockup: a bolt's owner and its hand-on control in the drawer" style="margin-bottom:8px">
+        <div class="h"><span class="n">bolt</span><span class="kind" style="color:var(--ap-fg-3)">construction</span></div>
+        <div class="title">teams-settings-page</div>
+        <div class="tail">boomdrive-cloud · 2 of 4 units merged</div>
+        <div class="answers" style="align-items:center"><span class="person"><span class="av">AM</span><div><b>Amy</b><small>owner · from the drive's pick for boomdrive-cloud</small></div></span><span class="grow" style="flex:1"></span><span class="bd-btn sm">Hand on</span></div>
+      </div>
+      <p class="cap">Every intent, bolt and unit shows its owner and where the owner came from. Pending You filters by <b>Mine</b> or <b>All</b>.</p>
+    </div>
+    <div class="flow">
+      <h3>Who accepts design</h3>
+      <pre class="cfg">$ boom repo set crew --approvers <span class="hl">@design</span>
+crew: claims accepted by @design</pre>
+      <p class="cap">With no team named, anyone whose role allows accepting accepts, as now. No one accepts their own.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="proposal">
+  <h2>One proposal, a part for each owner</h2>
+  <p class="sub">A repository is in one waiting proposal at most, and new work joins it, so two people's work on one repository never sits in two proposals that conflict. Each owner's part takes its own yes; the plan changes once every part has one.</p>
+  <div class="rail" role="img" aria-label="Mockup: a proposal card with a part for each owner">
+    <div class="dc focus">
+      <div class="h"><span class="n">532</span><span class="kind">Approve</span></div>
+      <div class="title">Teams in settings, and follow releases</div>
+      <div class="tail">4 bolts · 11 units · 2 owners · 1 of 3 parts has a yes</div>
+      <div class="part mine">
+        <div class="phd"><b>Your part</b><span class="from">intent: follow releases</span><span class="grow"></span><span class="chip ok">yes · you</span></div>
+        <div class="bolt"><span class="repo">crew</span><span>a-follow-carries-a-publish</span><span class="grow"></span><span>3 units</span></div>
+        <div class="bolt"><span class="repo">boomdrive-cloud</span><span>followed-releases-page</span><span class="grow"></span><span>2 units</span></div>
+      </div>
+      <div class="part amy hatch">
+        <div class="phd"><b>Amy's part</b><span class="from">intent: teams in settings</span><span class="grow"></span><span class="chip wait">waits on Amy</span></div>
+        <div class="bolt"><span class="repo">boomdrive-cloud</span><span>teams-settings-page</span><span class="grow"></span><span>4 units</span></div>
+      </div>
+      <div class="part both">
+        <div class="phd"><b>Both parts</b><span class="from">a bolt holding units of both intents</span><span class="grow"></span><span class="chip wait">needs both</span></div>
+        <div class="bolt"><span class="repo">boomdrive-cloud</span><span>account-reads-group-events</span><span class="grow"></span><span>1 + 1 units</span></div>
+      </div>
+      <div class="answers"><span class="bd-btn yes">yes to Amy's part</span><span class="bd-btn">send back</span><span class="bd-btn ghost">hand to Amy</span></div>
+    </div>
+  </div>
+  <p class="why">Anyone with access can answer any part, and the card says whose it is, so no one approves another's work unseen and nothing waits while someone is away. A send-back returns the proposal to the planner, and each part it leaves as it was keeps its yes.</p>
+</section>
+
+<section class="s" id="leaves">
+  <h2>When someone leaves</h2>
+  <p class="sub">An owner's signed removal ends their roles and teams, their keys are revoked, and their open work loses its owner. No file changes. Approvals they already gave still count.</p>
+  <div class="rail" role="img" aria-label="Mockup: the one card after someone leaves">
+    <div class="dc">
+      <div class="h"><span class="n">533</span><span class="kind">Decide</span></div>
+      <div class="title">Amy left the account. 5 pieces of their work have no owner.</div>
+      <div class="tail">sent to the account's owners</div>
+      <div class="part">
+        <div class="bolt"><span class="repo">crew</span><span>bolt · a-follow-carries-a-publish</span><span class="grow"></span><span class="sel">Sam</span></div>
+        <div class="bolt"><span class="repo">boomdrive-cloud</span><span>bolt · teams-settings-page</span><span class="grow"></span><span class="sel">Sam</span></div>
+        <div class="bolt"><span class="repo">boomdrive-cloud</span><span>intent · teams in settings</span><span class="grow"></span><span class="sel">You</span></div>
+        <div class="bolt"><span class="repo">crew</span><span>new bolts go to Amy</span><span class="grow"></span><span class="sel">The intent's owner</span></div>
+        <div class="bolt"><span class="repo">&nbsp;</span><span class="sm3">and 1 more</span></div>
+      </div>
+      <div class="answers"><span class="bd-btn yes">hand them out</span><span class="bd-btn">leave them unowned</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="named">
+  <h2>Where a person is named</h2>
+  <p class="sub">Four places, each naming a person one way. Only the work's owner changes when people do.</p>
+  <table class="doc-t">
+    <thead><tr><th>Place</th><th>How it names a person</th><th>Changes when the person does</th></tr></thead>
+    <tbody>
+      <tr><td>A repository's file</td><td>a team: <code>@release</code></td><td>never</td></tr>
+      <tr><td>A tool's records</td><td>the person's id</td><td>never: the id outlives a login</td></tr>
+      <tr><td>A piece of work</td><td>its owner, shown by name</td><td>when someone hands it on</td></tr>
+      <tr><td>Your settings on a computer</td><td>nothing: your key says who you are</td><td>never</td></tr>
+    </tbody>
+  </table>
+  <div class="two" style="margin-top:12px">
+    <pre class="cfg"><span class="c"># crew/.config/sluice.toml</span>
+[branches.main]
+require   = ["#check-static", "#check-binary"]
+policy    = "manual"
+approvers = [<span class="hl">"@release"</span>]
+
+<span class="c"># crew/.config/timber.toml</span>
+[channels.crew.stable]
+policy    = "manual"
+bound_to  = "beta"
+approvers = [<span class="hl">"@release"</span>]</pre>
+    <pre class="cfg"><span class="c"># ~/.config/rollway/config.toml</span>
+<span class="c"># your key, and nothing about you:</span>
+<span class="c"># the account's ledger says whose key it is</span>
+key = { path = "~/.ssh/id_ecdsa_sk",
+        askpass = "~/.local/state/boom/askpass" }</pre>
+  </div>
+</section>
+
+<section class="s" id="decided">
+  <h2>What was decided</h2>
+  <p class="sub">Your answers in the talk, and the few choices the researcher made from rules you had already set.</p>
+  <table class="doc-t">
+    <thead><tr><th>Decision</th><th>Who</th></tr></thead>
+    <tbody>
+      <tr><td>A file names a team as <code>@release</code>; owners manage teams in account settings, across all drives</td><td><span class="who you">you</span></td></tr>
+      <tr><td>The ledger decides each role, each team and each drive's access, signed by an owner's key; every check reads it; WorkOS keeps a copy the cloud writes</td><td><span class="who you">you</span></td></tr>
+      <tr><td>Teams follow the same answer as roles</td><td><span class="who you">you</span></td></tr>
+      <tr><td>The cloud takes sign-in, invitations and profiles from WorkOS and builds none again; who may act is the ledger's</td><td><span class="who you">you</span></td></tr>
+      <tr><td>An owner's team change counts at once, since they sign it as they make it</td><td><span class="who you">you</span></td></tr>
+      <tr><td>A drive's access can go to a team</td><td><span class="who you">you</span></td></tr>
+      <tr><td>Your settings name only your key; the tool reads who you are from it</td><td><span class="who you">you</span></td></tr>
+      <tr><td>Ownership moves down from the intent; the drive can name who gets new bolts per repository</td><td><span class="who you">you</span></td></tr>
+      <tr><td>Someone who leaves: their open work loses its owner, one card lists it for the owners</td><td><span class="who you">you</span></td></tr>
+      <tr><td>A repository can name the team that accepts its design; with none, anyone whose role allows it</td><td><span class="who you">you</span></td></tr>
+      <tr><td>One proposal for a repository, with a part for each owner, each taking its own yes</td><td><span class="who you">you</span></td></tr>
+      <tr><td>Only the account's owners manage teams, following your ruling that only owners manage people</td><td><span class="who res">researcher</span></td></tr>
+      <tr><td>An approval counts only from a team member who can see the drive; an empty or unknown team stops the gate</td><td><span class="who res">researcher</span></td></tr>
+      <tr><td>A send-back keeps the yes of each part the planner leaves as it was</td><td><span class="who res">researcher</span></td></tr>
+      <tr><td>The design team is named in Boom's settings for the repository, signed by an owner, not in a file</td><td><span class="who res">researcher</span></td></tr>
+      <tr><td>A role or group changed in WorkOS alone counts for nothing; the cloud puts WorkOS back and sends the owners one card</td><td><span class="who res">researcher</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="s" id="boom">
+  <h2>In Boom, accepted</h2>
+  <p class="sub">One narrative that includes 27 claims: 15 new, 10 new versions of claims you accepted before, and 2 that replace accepted WorkOS decisions. You accepted the narrative and all of them on 2026-12-13, in Boom entry 4952.</p>
+
+  <div class="claims">
+    <div class="cl"><div class="k"><span class="kind">narrative</span><span class="tag amd">new version</span></div><div class="nm">how-a-drives-members-share-and-own-its-work<span>@3e41810b3c63</span></div><div class="st">How a drive's members share and own its work: the design above, with the seven screens as images, binding the whole system.</div></div>
+  </div>
+
+  <div class="grp eyebrow">Who may act: the ledger, with WorkOS as a copy</div>
+  <div class="claims">
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag amd">replaces</span></div><div class="nm">the-ledger-holds-each-grant-and-workos-keeps-a-copy<span>@17be5a0937ba</span></div><div class="st">Each role, team and drive's access is an owner's signed ledger entry; every check reads the ledger; WorkOS gets a copy. Replaces <code>hold-grants-in-workos-fga-…</code> once you accept.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag amd">replaces</span></div><div class="nm">an-accounts-people-page-signs-each-role-change<span>@caa691ec4452</span></div><div class="st">The People page is the cloud's own: invites go through WorkOS, and each role change takes an owner's key. Replaces <code>an-accounts-people-page-embeds-workoss-user-management</code>.</div></div>
+    <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag amd">amended</span></div><div class="nm">each-customer-is-one-account-object<span>@2cd07faa88fd</span></div><div class="st">The Account reads roles, teams and grants from the ledger, and keeps none.</div></div>
+    <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag amd">amended</span></div><div class="nm">administrative-records-are-plain-tables-in-their-objects<span>@a0aade2eb7b6</span></div><div class="st">Adds a team's change and a drive's access to the signed entries.</div></div>
+    <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag new">new</span></div><div class="nm">the-cloud-takes-each-people-feature-that-workos-offers-from-workos<span>@e3ab7b540458</span></div><div class="st">Sign-in, invitations and profiles come from WorkOS, never rebuilt; who may act is the ledger's.</div></div>
+  </div>
+
+  <div class="grp eyebrow">Teams</div>
+  <div class="claims">
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">a-team-is-kept-in-the-accounts-ledger<span>@a383fb8bbb2f</span></div><div class="st">A team is a named group of the account's people, in the ledger, across all drives; owners change it, signed; WorkOS holds a copy.</div></div>
+    <div class="cl"><div class="k"><span class="kind">term</span><span class="tag new">new</span></div><div class="nm">team<span>@b3a499ac2c4d</span></div><div class="st">The word, written <code>@name</code> in files.</div></div>
+    <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag amd">amended</span></div><div class="nm">a-member-reaches-a-drive-only-through-a-grant<span>@82368c19085c</span></div><div class="st">Access to a drive comes from a person, a role or a team.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">one-list-of-people-and-teams-shows-on-both-consoles<span>@58fa1687269a</span></div><div class="st">One list of people and teams for the account, shown and changed on app.boomdrive.dev and app.timber.dev.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag amd">amended</span></div><div class="nm">timber-dev-is-a-way-into-the-same-cloud<span>@c18b7bdd1711</span></div><div class="st">timber's console adds the account's People and Teams.</div></div>
+  </div>
+
+  <div class="grp eyebrow">Who must say yes</div>
+  <div class="claims">
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag amd">amended</span></div><div class="nm">every-gate-names-its-approvers-as-members<span>@807ba36cf18c</span></div><div class="st">sluice's and timber's files name teams, never a person or a key.</div></div>
+    <div class="cl"><div class="k"><span class="kind">term</span><span class="tag amd">amended</span></div><div class="nm">approver<span>@cc2d904982d0</span></div><div class="st">Someone on the named team who can see the drive.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag amd">amended</span></div><div class="nm">a-stores-gate-records-use-the-gates-words<span>@20787b37e249</span></div><div class="st">Records keep the team names, and the id of whoever signed each approval.</div></div>
+    <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag new">new</span></div><div class="nm">a-gate-counts-an-approval-only-from-its-teams<span>@57c8d11f9248</span></div><div class="st">An empty or unknown team stops the gate.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">sluice-records-each-branchs-gate-in-its-store<span>@f3fdcd2a533f</span></div><div class="st">sluice records each branch's gate in its store when the policy file changes on main, as timber does for channels; the Teams page reads these, scanning no repository.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">a-repository-can-name-the-team-that-accepts-its-design<span>@2384d23faebc</span></div><div class="st">Boom's settings for a repository can name a design team; with none named, as now.</div></div>
+    <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag amd">amended</span></div><div class="nm">a-boom-record-is-accepted-only-by-a-member-who-may-accept-it<span>@a0fcc1677a91</span></div><div class="st">An accept needs that design team, where one is named.</div></div>
+  </div>
+
+  <div class="grp eyebrow">Your key says who you are</div>
+  <div class="claims">
+    <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag new">new</span></div><div class="nm">who-signed-is-read-from-the-key<span>@8f5b7f6df2db</span></div><div class="st">No setting on a computer names a person.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag amd">amended</span></div><div class="nm">rollway-keeps-the-members-key-in-its-own-settings<span>@4396454e2f57</span></div><div class="st">The planning tool's settings drop your id.</div></div>
+  </div>
+
+  <div class="grp eyebrow">Who owns the work</div>
+  <div class="claims">
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">work-takes-the-owner-of-the-intent-it-comes-from<span>@fd426f46fa1a</span></div><div class="st">Ownership moves down from the intent; the drive can name who gets new bolts per repository.</div></div>
+    <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag amd">amended</span></div><div class="nm">an-item-has-one-owner-or-none<span>@4d6f615e3cc5</span></div><div class="st">Adds the intent's maker and the drive's pick as ways an owner is set.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">a-proposal-takes-a-yes-for-each-owners-part<span>@658ffe7d1b4f</span></div><div class="st">One proposal, a part for each owner, each with its own yes.</div></div>
+    <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag new">new</span></div><div class="nm">a-member-who-leaves-leaves-their-open-work-unowned-on-one-card<span>@81f826a32b63</span></div><div class="st">A leaver's open work goes unowned, listed on one card; their approvals still count.</div></div>
+  </div>
+
+  <div class="grp eyebrow">The screens to build</div>
+  <div class="claims">
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">the-accounts-teams-page-shows-each-team-and-where-it-is-named<span>@e521c6e2a936</span></div><div class="st">Account settings, on both sites: Teams in GitHub's list form, and a page for each team with tabs for its members, drives and the gates that name it.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">a-drives-access-page-lists-its-teams-and-people-side-by-side<span>@0d1c7f23e7e0</span></div><div class="st">Drive settings: Access, teams and people side by side, each with a role.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">a-drives-defaults-page-sets-the-owner-of-each-repositorys-new-bolts<span>@93d265d1f173</span></div><div class="st">Drive settings: Defaults, with the owner of new bolts for each repository.</div></div>
+    <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag new">new</span></div><div class="nm">each-item-shows-its-owner-and-where-the-ownership-came-from<span>@2164b3255f07</span></div><div class="st">Every intent, bolt and unit shows its owner and why; the drawer offers a hand-on; Pending You filters Mine or All.</div></div>
+  </div>
+
+  <div class="accept">
+    <div class="eyebrow">The command that accepted all of it, entry 4952</div>
+    <pre>boom accept how-a-drives-members-share-and-own-its-work@3e41810b3c63 --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1</pre>
+    <p class="why">Read it first with <code>boom page how-a-drives-members-share-and-own-its-work --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1</code>, where a note on any paragraph sends it back.</p>
+  </div>
+</section>
+
+</div>
+</body>
+</html>
