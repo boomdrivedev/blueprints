@@ -445,13 +445,16 @@ tests on GitHub's runners, and a test run that can write its own pass.
 
 The person approved this page in its review on 2026-12-13, with each
 note resolved, and asked for the changes in Boom: "Now you need to put
-together all of the Boom changes we need for this". The narrative
-`a-test-and-release-policy-for-agents@b28575f14e4e` holds the design,
-with 17 claims, and waits for the person's accept in Boom. On the
-person's question that day, it also covers how the library changes
-over time and how a Boomdrive plugin ships its policies. Accepting it
-supersedes `a-bolts-gate-runs-the-unit-and-seam-tiers-and-mains-gate-adds-the-binary-tier`
-and amends `logic-is-tested-as-units-and-few-tests-run-the-binary`.
+together all of the Boom changes we need for this". On their questions
+that day, the design gained how the library changes over time and how
+a Boomdrive plugin ships its policies, and it dropped the `runs` and
+`heavy` settings: "putting a check at a certain sluice gate is what
+makes it heavy".
+
+The person accepted the narrative `a-test-and-release-policy-for-agents@b28575f14e4e`
+with its 17 claims in Boom's entry 4941 on 2026-12-13. The accept
+superseded `a-bolts-gate-runs-the-unit-and-seam-tiers-and-mains-gate-adds-the-binary-tier`
+and amended `logic-is-tested-as-units-and-few-tests-run-the-binary`.
 
 ## Where I read it, 2026-12-13
 
