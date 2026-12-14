@@ -429,7 +429,7 @@ settles the design.
 
 ## Claims for Boom
 
-The design agent proposes these in Boom once you have read them here.
+They wait in Boom in one batch, the narrative `how-each-agent-gets-its-access@f5f80de98e7f`, which includes the nine claims below; one accept of the narrative accepts them all. `agents-run-as-two-users-of-their-own` supersedes `every-agent-on-a-host-runs-as-its-persons-user`.
 
 **From your decisions**
 
