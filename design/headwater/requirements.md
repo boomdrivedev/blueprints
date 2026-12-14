@@ -539,7 +539,7 @@ The move a brief names (66):
 | **GitHub releases** | `pkg:github/*`, and any dependency whose upstream repository is on GitHub | the repository's releases through GraphQL, fifty repositories a query, with the asker's own `gh` sign-in (38); order by Semantic Versioning where the tags parse, by the declaration's tag scheme otherwise |
 | **ecosyste.ms** | GitHub Actions, container images, Homebrew, nixpkgs and the other registries it indexes | its packages API by Package URL |
 | **timber** | the identities the binding names for it (C.7), each a component its upstream repository publishes through timber | the head of the channel the binding names for the identity, the one accepted version it names (timber 31, 40), as timber answers on the asker's host with the asker's own sign-in (38); dated by the promotion that moved the channel to it, and linked to the version's tag; order and level as for GitHub tags |
-| **another drive's publish** | a component another Boomdrive drive publishes, by the Package URL a declaration of the watching repository names | the version the publishing drive publishes, with the facts its publisher states (72); what carries it from one drive to the other is open (section 10) |
+| **another drive's publish** | a component another Boomdrive drive publishes, by the Package URL a declaration of the watching repository names | the version the publishing drive publishes, with the facts its publisher states (72), each environment that runs it and since when, read from the publishing drive's timber store through the cloud under a follow of the watching drive, and only for the packages the follow names; the timber lookup asks timber on the host only for the host's own checkouts (Boom: `a-drive-reads-another-drives-publishes-through-headwater`, `a-follow-reads-releases-and-nothing-else-of-the-drive`, `a-follow-carries-where-the-publisher-runs-each-version`) |
 
 The package manager runs in the repository's own shell, so it sees the
 registries the repository is configured for, private ones among them.
@@ -740,11 +740,7 @@ The rest of the stack, which a model builds on unless it says why not:
 
 These are not requirements.
 
-- What carries a version one drive publishes to a repository of another
-  drive that declares it (72, C.3)? Two carriers stand open: timber's
-  channel read by the timber lookup, and the control plane's
-  subscriptions, which the Boomdrive context pack has push-based and
-  paid (the update-ladder talk, 2026-11-12).
+None stand open.
 
 <!-- ANCHOR_END: questions -->
 <!-- ANCHOR: scenarios -->
