@@ -492,7 +492,11 @@ redefine these.
     is their passkey's signature over the move of the channel that
     environment follows, which nothing countersigns; the ledger records it
     like every promotion, and an environment never converges on a yes
-    the ledger does not hold.
+    the ledger does not hold. Where the gate asks for more than one
+    approval, each earlier yes is an approval claim on the version, one
+    from each approver, and the yes that completes the number is the
+    move (Boom: `a-manual-gate-asks-for-a-number-of-approvals-one-unless-set`,
+    `stable-moves-once-every-requirement-of-its-policy-holds`).
 42. Converging an environment changes nothing in the store and nothing
     about the version: a reconciler reads the version's bytes by digest
     and verifies the claims it is told to require before it applies
@@ -1168,7 +1172,14 @@ writes `approvers` on the environment or on the channel it means, never
 on a channel the core made for an environment; the made channel takes
 its environment's. `approvers` on an environment whose policy is `auto`
 names no one who could be asked, and the file refuses it naming the
-field. The fragment marks the givens it holds off with a
+field. `approvers` names members, written as sluice's file writes them,
+and the gate finds each approver's key in the ledger; `[signers]` names
+only CI jobs and hosts, and the file refuses an entry that names a
+person. A gate asks for one approval unless it sets a number, never
+more than the members its `approvers` names, and the file refuses a
+number on an environment whose policy is `auto` (Boom:
+`every-gate-names-its-approvers-as-members`,
+`a-manual-gate-asks-for-a-number-of-approvals-one-unless-set`). The fragment marks the givens it holds off with a
 mark of its own, which a repository's file never carries and the file
 profile refuses. An environment names its channel, and two
 words make the rest: `policy`, `auto` unless written, where `manual`
