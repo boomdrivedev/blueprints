@@ -141,16 +141,34 @@ of update, as Dependabot's cooldown and Renovate's rules do. The
 rule's form is `{ installation = "production", soak_time = "2d" }`, and
 several installations are written with `all`.
 
-### When beta moves faster than the soak
+**From the row to the work.** The row only makes headwater due once
+more, for one version. millpond's tick, which runs each minute on the
+follower's host (built), runs headwater for that version. Its capture
+goes the way every release goes (built): weir's rule moves, millpond's
+item gathers it and is sent at the rule's window, and the send is a
+`flume launch` of the rule's kind, such as `update`, in the follower's
+repository. An agent in that place changes the pin, and sluice lands
+it. A host that slept runs the row once when it wakes. The publisher's
+channel goes another way: the cloud's row starts a GitHub workflow,
+which runs `timber follow`.
+
+The person, 2026-12-14: "I think I'm okay with the Mill Pond
+recommendation although I'm not sure I understand how that row turns
+into a dispatch (some actual execution that gets dispatched)".
+
+## Decided: a soak counts the versions after it
 
 A run ends at the next version. A repository that lands every day never
 gives staging 48 hours on one version, so stable never moves. Kargo's
-soak time has the same gap. **My proposal:** a version soaks when the
-installation ran it, and the versions after it, for the time with
-nothing undone. Each later version holds the earlier one's code, so its
-code kept running. The other options: staging holds a version until its
-soak ends, as Amazon's pipelines hold one change in each stage; or
-stable moves only after a quiet stretch.
+soak time has the same gap. A version soaks when the installation ran
+it, and the versions after it, for the time with nothing undone. Each
+later version holds the earlier one's code, so its code kept running.
+Stable moves to the newest version that qualifies. Not taken: staging
+holds a version until its soak ends, as Amazon's pipelines hold one
+change in each stage; or stable moves only after a quiet stretch.
+
+The person, 2026-12-14: "I'm happy with your recommendation for
+Section 7."
 
 ## Where I read it, 2026-12-14
 

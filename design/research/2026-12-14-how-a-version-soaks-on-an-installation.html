@@ -416,6 +416,40 @@ kind = <span class="s">"update"</span></pre>
   <text x="225" y="222" text-anchor="middle" class="s-sm">nothing waits in the cloud;</text>
   <text x="225" y="240" text-anchor="middle" class="s-sm">an idle drive costs nothing</text>
 </svg>
+<h3 style="margin-top:16px">From the row to the work</h3>
+<p class="sub">The row only makes headwater due once more, for one version. From there the path is the one every release already takes: the capture's rule makes an item, and the item's send is a <code>flume launch</code> of an update place in the follower's repository.</p>
+<svg viewBox="0 0 1120 250" role="img" aria-label="Row due, tick runs headwater for one version, capture, weir's rule moves, millpond's item, send: flume launch update, an agent updates the pin and sluice lands it">
+  <defs><marker id="ah7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="s-head"/></marker></defs>
+  <rect x="10" y="40" width="140" height="70" rx="10" class="s-box wait"/>
+  <text x="80" y="70" text-anchor="middle" class="s-mid">row due</text><text x="80" y="92" text-anchor="middle" class="s-mono">Wed 09:00</text>
+  <line x1="152" y1="75" x2="176" y2="75" class="s-line" marker-end="url(#ah7)"/>
+  <rect x="180" y="40" width="150" height="70" rx="10" class="s-box"/>
+  <text x="255" y="70" text-anchor="middle" class="s-mid">tick</text><text x="255" y="92" text-anchor="middle" class="s-sm">runs headwater</text>
+  <line x1="332" y1="75" x2="356" y2="75" class="s-line" marker-end="url(#ah7)"/>
+  <rect x="360" y="40" width="150" height="70" rx="10" class="s-box"/>
+  <text x="435" y="70" text-anchor="middle" class="s-mid">capture</text><text x="435" y="92" text-anchor="middle" class="s-sm">1.4.1, run fresh</text>
+  <line x1="512" y1="75" x2="536" y2="75" class="s-line" marker-end="url(#ah7)"/>
+  <rect x="540" y="40" width="150" height="70" rx="10" class="s-box"/>
+  <text x="615" y="70" text-anchor="middle" class="s-mid">weir</text><text x="615" y="92" text-anchor="middle" class="s-sm">rule moves</text>
+  <line x1="692" y1="75" x2="716" y2="75" class="s-line" marker-end="url(#ah7)"/>
+  <rect x="720" y="40" width="150" height="70" rx="10" class="s-box"/>
+  <text x="795" y="70" text-anchor="middle" class="s-mid">millpond item</text><text x="795" y="92" text-anchor="middle" class="s-sm">sent at its window</text>
+  <line x1="872" y1="75" x2="896" y2="75" class="s-line ok" marker-end="url(#ah7)"/>
+  <rect x="900" y="30" width="210" height="90" rx="10" class="s-box ok"/>
+  <text x="1005" y="58" text-anchor="middle" class="s-mono teal">flume launch update</text>
+  <text x="1005" y="80" text-anchor="middle" class="s-sm">an agent bumps the pin</text>
+  <text x="1005" y="100" text-anchor="middle" class="s-sm">sluice lands it</text>
+  <text x="80" y="138" text-anchor="middle" class="s-sm" style="fill:var(--accent);font-weight:600">my proposal</text>
+  <text x="255" y="138" text-anchor="middle" class="s-sm" style="fill:var(--fg-2);font-weight:600">built</text>
+  <text x="435" y="138" text-anchor="middle" class="s-sm" style="fill:var(--accent);font-weight:600">one-version read: proposal</text>
+  <text x="615" y="138" text-anchor="middle" class="s-sm" style="fill:var(--fg-2);font-weight:600">built</text>
+  <text x="795" y="138" text-anchor="middle" class="s-sm" style="fill:var(--fg-2);font-weight:600">built</text>
+  <text x="1005" y="146" text-anchor="middle" class="s-sm" style="fill:var(--fg-2);font-weight:600">built</text>
+  <rect x="10" y="176" width="500" height="56" rx="10" class="s-box cloud"/>
+  <text x="260" y="200" text-anchor="middle" class="s-mid">publisher's channel, for comparison</text>
+  <text x="260" y="220" text-anchor="middle" class="s-sm">cloud row due → GitHub workflow dispatch → timber follow</text>
+  <text x="560" y="210" class="s-sm">The tick runs on the follower's host each minute. A host that slept runs the row once when it wakes.</text>
+</svg>
 <table style="margin-top:12px">
   <tr><th>Design</th><th>Keeps the time</th><th>Reads fresh when due</th><th>A wait per rule</th><th>Fits our rules</th></tr>
   <tr><td><b>Rule answers "holds at" a time, millpond keeps a row</b> <i class="tag prop">my pick</i></td><td>a row in millpond, its tick</td><td>yes</td><td>yes</td><td>yes</td></tr>
@@ -459,7 +493,7 @@ when = { all = [
 <!-- 6b ─────────────────────────────────────────── -->
 <section id="busy">
 <h2><span class="num">7</span>When beta moves faster than the soak</h2>
-<p class="sub"><span class="tag open">open</span> A run ends at the next version. A repository that lands every day never gives staging 48 hours on one version, so stable would never move.</p>
+<p class="sub"><span class="tag person">you chose</span> option a. A run ends at the next version. A repository that lands every day never gives staging 48 hours on one version, so stable would never move.</p>
 <svg viewBox="0 0 1120 200" role="img" aria-label="Versions land daily; each run on staging lasts one day; none reaches 48 hours">
   <line x1="40" y1="120" x2="1090" y2="120" class="s-axis"/>
   <g class="s-sm"><text x="80" y="146" text-anchor="middle">Mon</text><text x="380" y="146" text-anchor="middle">Tue</text><text x="680" y="146" text-anchor="middle">Wed</text><text x="980" y="146" text-anchor="middle">Thu</text></g>
@@ -471,7 +505,7 @@ when = { all = [
   <text x="560" y="186" text-anchor="middle" class="s-sm">No run reaches 48h. Kargo's soak time has the same gap.</text>
 </svg>
 <div class="calls" style="margin-top:10px">
-  <div class="call"><span class="n">a</span><div><b>A version soaks when staging ran it, and the versions after it, for the time with nothing undone.</b> Each later version holds the earlier one's code, so its code kept running. Stable moves to the newest version that qualifies. <i class="tag prop">my pick</i></div></div>
+  <div class="call"><span class="n">a</span><div><b>A version soaks when staging ran it, and the versions after it, for the time with nothing undone.</b> Each later version holds the earlier one's code, so its code kept running. Stable moves to the newest version that qualifies. <i class="tag person">you chose</i></div></div>
   <div class="call"><span class="n">b</span><div><b>Staging holds a version until its soak ends; newer ones wait.</b> Amazon's pipelines work this way: one change per stage at a time. Staging tests newer versions up to 2 days late.</div></div>
   <div class="call"><span class="n">c</span><div><b>Leave it.</b> Stable moves only after a quiet stretch with no landing.</div></div>
 </div>
@@ -508,8 +542,8 @@ when = { all = [
   <div class="call"><span class="n">1</span><div><b>The cloud wakes the publisher's channel.</b> One row at run start + <code>soak_time</code> starts the repository's timber job. A repository with no cloud runs the job on its own schedule.</div><span class="q">You, 2026-12-14: "Cloud timer"</span></div>
   <div class="call"><span class="n">2</span><div><b>One key, <code>soak_time</code>,</b> in timber's file, the policy library and the follow. Format 1 takes it in place of <code>ran_for</code>.</div><span class="q">You, 2026-12-14: "soak_time"</span></div>
   <div class="call"><span class="n">3</span><div><b><code>canary</code> stays.</b> The rest wait for the first installation's smoke check and, where <code>soak_time</code> is set, until it has run the version that long.</div><span class="q">You, 2026-12-14: "Smoke, plus optional time"</span></div>
-  <div class="call"><span class="n">4</span><div><b>A following drive's wait lives in its rule.</b> weir answers "holds at" a time, millpond keeps one row, and when it is due headwater reads the run again and takes a new capture.</div><span class="q">Open: my pick, section 6</span></div>
-  <div class="call"><span class="n">5</span><div><b>A soak counts the versions after it.</b> A version soaks when staging ran it and the versions after it for the time, with nothing undone.</div><span class="q">Open: my pick, section 7</span></div>
+  <div class="call"><span class="n">4</span><div><b>A following drive's wait lives in its rule.</b> weir answers "holds at" a time, millpond keeps one row, and when it is due headwater reads the run again and takes a new capture.</div><span class="q">You, 2026-12-14: "I think I'm okay with the Mill Pond recommendation", asking how the row becomes work: section 6, "From the row to the work"</span></div>
+  <div class="call"><span class="n">5</span><div><b>A soak counts the versions after it.</b> A version soaks when staging ran it and the versions after it for the time, with nothing undone.</div><span class="q">You, 2026-12-14: "I'm happy with your recommendation for Section 7"</span></div>
 </div>
 </section>
 
