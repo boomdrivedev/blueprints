@@ -541,23 +541,29 @@ window = "*/10 * * * *"</pre>
   </table>
   </div>
 
-  <p>The policy, in the publishing repository's timber file, in the one gate every promotion passes: required checks, a policy of <code>auto</code> or <code>manual</code>, and approvers (decided, accepted: <code>every-tools-policy-spells-a-gate-with-require-policy-and-approvers</code>). Once every requirement holds, the policy moves stable and names each claim as the cause. Where the last requirement is a person's yes, their passkey signs the move. The keys are a sketch: the person settles them on the draft documentation.</p>
+  <p>The policy, in the publishing repository's timber file, in the one gate every promotion passes: required checks, a policy of <code>auto</code> or <code>manual</code>, and approvers (decided, accepted: <code>every-tools-policy-spells-a-gate-with-require-policy-and-approvers</code>). Once every requirement holds, the policy moves stable and names each claim as the cause. Where the last requirement is a person's yes, their passkey signs the move. The keys are a sketch: the person settles them on the draft documentation. Every key below is built on timber's main except the lines marked new.</p>
 <pre class="cfg"><span class="c"># crew/.config/timber.toml</span>
 [signers.qa]                     <span class="c"># the job that runs the regression suites on staging</span>
-kms   = "arn:aws:kms:us-east-1:&lt;account&gt;:key/&lt;id&gt;"
-kinds = ["test"]
+workflow = "https://github.com/boomdrivedev/crew/.github/workflows/staging-suites.yml@refs/heads/main"
+kinds    = ["test"]
 
-[environments.staging]
+[signers.staging]                <span class="c"># the host that applies crew to staging and reports what runs</span>
+ssh   = "ssh-ed25519 AAAA… staging"
+kinds = ["report"]
+
+[installations.crew.staging]
 channel = "beta"                 <span class="c"># deploys each new version to staging's test drives</span>
 
 [channels.crew.stable]
-policy    = "manual"             <span class="c"># waits for the approvers' yes</span>
+policy    = "manual"
+bound_to  = "beta"
 approvers = ["chuck", "amy", "sam"]
-<span class="new">approvals = 2</span>                    <span class="c"># how many of them: one unless set (my proposal, below)</span>
-<span class="new">require   = [
-  { kind = "test", suite = "regression", environment = "staging", signers = ["qa"] },
-  { kind = "ran", environment = "staging", time = "48h" },   # two days with nothing back
-]</span></pre>
+<span class="new">approvals = 2</span>                    <span class="c"># new: how many of them (below)</span>
+require   = [
+  { kind = "test", check = "regression", installation = "staging", signers = ["qa"] },
+  { kind = "report", installation = "staging", signers = ["staging"] },
+]
+<span class="c"># new: the 48 hours with nothing back has no key yet</span></pre>
 
   <div class="mocks">
     <div class="mock">
@@ -599,7 +605,45 @@ approvers = ["chuck", "amy", "sam"]
     </tbody>
   </table>
   </div>
-  <p><b>My proposal: on every gate, one unless set.</b> It keeps the gate one shape, which the person asked for on 2026-12-11, and costs sluice one count it already makes for one approval.</p>
+  <p>Today one approval from any of <code>approvers</code> passes either gate. Each file below is built on its tool's main; the highlighted lines are new.</p>
+  <div class="mocks">
+<pre class="cfg"><span class="c"># on every gate, one unless set</span>
+<span class="c"># crew/.config/timber.toml</span>
+[channels.crew.stable]
+policy    = "manual"
+bound_to  = "beta"
+approvers = ["chuck", "amy", "sam"]
+<span class="new">approvals = 2</span>
+
+<span class="c"># crew/.config/sluice.toml</span>
+[branches.main]
+require   = ["#check-static", "#check-binary"]
+policy    = "manual"
+approvers = ["member-7f3a", "member-91c2", "member-c044"]
+<span class="new">approvals = 2</span>
+
+[branches.main.pull_requests]
+reviews = 1   <span class="c"># built: GitHub's approving reviews</span></pre>
+<pre class="cfg"><span class="c"># on a channel only</span>
+<span class="c"># crew/.config/timber.toml</span>
+[channels.crew.stable]
+policy    = "manual"
+bound_to  = "beta"
+approvers = ["chuck", "amy", "sam"]
+<span class="new">approvals = 2</span>
+
+<span class="c"># crew/.config/sluice.toml</span>
+[branches.main]
+require   = ["#check-static", "#check-binary"]
+policy    = "manual"
+approvers = ["member-7f3a", "member-91c2", "member-c044"]
+<span class="c"># approvals refused: two people's yes</span>
+<span class="c"># only through GitHub reviews,</span>
+<span class="c"># on a branch that takes pull requests</span>
+[branches.main.pull_requests]
+reviews = 2</pre>
+  </div>
+  <p><b>My proposal: on every gate, one unless set.</b> It keeps the gate one shape, which the person asked for on 2026-12-11, and costs sluice one count it already makes for one approval. sluice's <code>reviews</code> stays: it counts GitHub's reviews, and <code>approvals</code> counts the drive's own.</p>
 </section>
 
 <section class="part" id="reports">
@@ -841,6 +885,81 @@ timber verify crew@0.70.0 \
       <tr class="rec"><td><b>follower</b></td><td>one repository pinning the publisher's, and the rule that updates each pinning repository</td><td>the pin moves to the new stable, and moves back when stable does</td></tr>
       <tr><td>later: busy</td><td>many repositories, bolts in flight, a full rail</td><td>the console and the rail under load</td></tr>
       <tr><td>later: broken</td><td>a failed deploy and a moved-back channel</td><td>what a rule and a report do with a failure</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>The pair's settings</h3>
+  <p>Each key is built on its tool's main unless marked new; the repository names and the folder are mine. The publisher's repository publishes through timber like crew, and the suite itself says yes to stable. The follower's repository pins it on stable, and the follower drive's rule updates the pin.</p>
+  <div class="mocks">
+<pre class="cfg"><span class="c"># staging-lib/.config/timber.toml</span>
+[[component]]
+name    = "staging-lib"
+outputs = []
+paths   = ["src/**"]
+prefix  = "v"
+
+[signers.main]
+workflow = "https://github.com/boomdrivedev/staging-lib/.github/workflows/release.yml@refs/heads/main"
+kinds    = ["provenance", "promotion"]
+
+[acceptance]
+require = [{ kind = "provenance", signers = ["main"] }]
+
+[signers.suite]   <span class="c"># the suite's own member on staging</span>
+passkey = "mbr_suite@boomdrive-staging"
+kinds   = ["promotion"]
+
+[channels.staging-lib.stable]
+policy    = "manual"
+bound_to  = "beta"
+approvers = ["suite"]</pre>
+<pre class="cfg"><span class="c"># staging-app/.config/headwater.toml</span>
+[[timber]]
+identities = ["pkg:github/boomdrivedev/staging-lib"]
+channel    = "stable"
+
+<span class="c"># test-drives/follower/millpond.toml, in boomdrive-cloud</span>
+[adapters.releases]
+host     = "deneb"
+schedule = "*/5 * * * *"
+<span class="new">follows  = { drive = "publisher", channel = "stable" }</span>
+
+[[rules]]
+name       = "staging-lib"
+when       = { fact = "identity", is = "pkg:github/boomdrivedev/staging-lib" }
+kind       = "boomdrive-update"
+repository = "boomdrivedev/staging-app"
+priority   = "normal"</pre>
+  </div>
+  <p>The cloud's own policy, where the suite's result gates the cloud's stable:</p>
+<pre class="cfg"><span class="c"># boomdrive-cloud/.config/timber.toml</span>
+[installations.control-plane.staging]   <span class="c"># built</span>
+channel = "beta"
+
+<span class="new">[signers.suites]
+workflow = "https://github.com/boomdrivedev/boomdrive-cloud/.github/workflows/staging-suites.yml@refs/heads/main"
+kinds    = ["test"]
+
+[channels.control-plane.stable]
+require = [
+  { kind = "test", check = "follow", installation = "staging", signers = ["suites"] },
+]</span></pre>
+  <ol>
+    <li>Set both test drives back to their files, and both repositories back to their first commit.</li>
+    <li>Merge a fix on <code>staging-lib</code>; timber publishes <code>v0.2.0</code> and beta moves.</li>
+    <li>The suite says yes; stable moves to <code>v0.2.0</code>.</li>
+    <li>Within ten minutes, <code>staging-app</code>'s main pins <code>v0.2.0</code>.</li>
+    <li>Move stable back to <code>v0.1.0</code>; <code>staging-app</code>'s main pins <code>v0.1.0</code>.</li>
+    <li>Sign a <code>test</code> claim, <code>follow</code>, on the cloud's version.</li>
+  </ol>
+  <div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>What the pair costs</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>Two small repositories under boomdrivedev</td><td>made once</td></tr>
+      <tr><td>A runner on deneb for staging's two drives</td><td>runs beside production's</td></tr>
+      <tr><td>A test member on staging, whose key the suite's job holds</td><td>staging only: no person's key sits in a job</td></tr>
     </tbody>
   </table>
   </div>

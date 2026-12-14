@@ -213,23 +213,31 @@ stable and names each claim as the cause; where the last requirement
 is a person's yes, their passkey signs the move. The keys are a sketch:
 the person settles them on the draft documentation.
 
+Every key below is built on timber's main except the two marked new:
+
 ```toml
 # crew/.config/timber.toml
 [signers.qa]                     # the job that runs the regression suites on staging
-kms   = "arn:aws:kms:us-east-1:<account>:key/<id>"
-kinds = ["test"]
+workflow = "https://github.com/boomdrivedev/crew/.github/workflows/staging-suites.yml@refs/heads/main"
+kinds    = ["test"]
 
-[environments.staging]
+[signers.staging]                # the host that applies crew to staging and reports what runs
+ssh   = "ssh-ed25519 AAAA… staging"
+kinds = ["report"]
+
+[installations.crew.staging]
 channel = "beta"                 # deploys each new version to staging's test drives
 
 [channels.crew.stable]
-policy    = "manual"             # waits for the approvers' yes
+policy    = "manual"
+bound_to  = "beta"
 approvers = ["chuck", "amy", "sam"]
-approvals = 2                    # how many of them: one unless set (my proposal, below)
+approvals = 2                    # new: how many of them (part 6, below)
 require   = [
-  { kind = "test", suite = "regression", environment = "staging", signers = ["qa"] },
-  { kind = "ran", environment = "staging", time = "48h" },   # two days with nothing back
+  { kind = "test", check = "regression", installation = "staging", signers = ["qa"] },
+  { kind = "report", installation = "staging", signers = ["staging"] },
 ]
+# new: the 48 hours with nothing back has no key yet
 ```
 
 ### How many approvers say yes
@@ -244,9 +252,39 @@ as stable.
 | **On every gate, one unless set** | One setting reads the same in sluice and timber. sluice counts approvals as timber does. |
 | On a channel only | sluice stays as it is. A branch that wants two reviewers has no way to ask. |
 
+Today one approval from any of `approvers` passes either gate.
+Each file below is built on its tool's main; the `+` lines are new.
+
+**On every gate, one unless set:**
+
+```diff
+ # crew/.config/timber.toml
+ [channels.crew.stable]
+ policy    = "manual"
+ bound_to  = "beta"
+ approvers = ["chuck", "amy", "sam"]
++approvals = 2
+
+ # crew/.config/sluice.toml
+ [branches.main]
+ require   = ["#check-static", "#check-binary"]
+ policy    = "manual"
+ approvers = ["member-7f3a", "member-91c2", "member-c044"]
++approvals = 2
+
+ [branches.main.pull_requests]
+ reviews = 1          # built: GitHub's approving reviews on a pull request
+```
+
+**On a channel only:** the same timber lines, and sluice refuses
+`approvals`. A branch that wants two people's yes has only
+`pull_requests.reviews`, which counts GitHub's reviews and so works
+only on a branch that takes pull requests.
+
 **My proposal: on every gate, one unless set.** It keeps the gate one
 shape, which the person asked for on 2026-12-11, and costs sluice one
-count it already makes for one approval.
+count it already makes for one approval. sluice's `reviews` stays: it
+counts GitHub's reviews, and `approvals` counts the drive's own.
 
 The card on the publishing drive's rail lists each requirement, met or
 waiting: "regression passed on staging, ran 48 h, chuck said yes; one
@@ -423,6 +461,100 @@ flowchart LR
 **My recommendation: the pair first.** It proves the follow from one
 end to the other, the first time it exists. Each later drive comes
 when a suite needs its data.
+
+The settings of the pair. Each key is built on its tool's main unless
+marked new; the repository names and the folder are mine.
+
+The publisher's repository, `boomdrivedev/staging-lib`, publishes
+through timber like crew, and the suite itself says yes to stable:
+
+```toml
+# staging-lib/.config/timber.toml
+[[component]]
+name    = "staging-lib"
+outputs = []
+paths   = ["src/**"]
+prefix  = "v"
+
+[signers.main]
+workflow = "https://github.com/boomdrivedev/staging-lib/.github/workflows/release.yml@refs/heads/main"
+kinds    = ["provenance", "promotion"]
+
+[acceptance]
+require = [{ kind = "provenance", signers = ["main"] }]
+
+[signers.suite]                  # the suite's own member on staging
+passkey = "mbr_suite@boomdrive-staging"
+kinds   = ["promotion"]
+
+[channels.staging-lib.stable]
+policy    = "manual"
+bound_to  = "beta"
+approvers = ["suite"]
+```
+
+The follower's repository, `boomdrivedev/staging-app`, pins it on
+stable:
+
+```toml
+# staging-app/.config/headwater.toml
+[[timber]]
+identities = ["pkg:github/boomdrivedev/staging-lib"]
+channel    = "stable"
+```
+
+The follower drive's settings: the follow and the rule that updates
+the pin.
+
+```toml
+# test-drives/follower/millpond.toml, in boomdrive-cloud
+[adapters.releases]
+host     = "deneb"
+schedule = "*/5 * * * *"
+follows  = { drive = "publisher", channel = "stable" }   # new
+
+[[rules]]
+name       = "staging-lib"
+when       = { fact = "identity", is = "pkg:github/boomdrivedev/staging-lib" }
+kind       = "boomdrive-update"
+repository = "boomdrivedev/staging-app"
+priority   = "normal"
+```
+
+The cloud's own policy, where the suite's result gates the cloud's
+stable:
+
+```toml
+# boomdrive-cloud/.config/timber.toml
+[installations.control-plane.staging]      # built
+channel = "beta"
+
+[signers.suites]                           # new: the job that runs the suites
+workflow = "https://github.com/boomdrivedev/boomdrive-cloud/.github/workflows/staging-suites.yml@refs/heads/main"
+kinds    = ["test"]
+
+[channels.control-plane.stable]            # new lines
+require = [
+  { kind = "test", check = "follow", installation = "staging", signers = ["suites"] },
+]
+```
+
+The suite, on each deploy of beta to staging:
+
+1. Set both test drives back to their files, and both repositories
+   back to their first commit.
+2. Merge a fix on `staging-lib`; timber publishes `v0.2.0` and beta
+   moves.
+3. The suite says yes; stable moves to `v0.2.0`.
+4. Within ten minutes, `staging-app`'s main pins `v0.2.0`.
+5. Move stable back to `v0.1.0`; `staging-app`'s main pins `v0.1.0`.
+6. Sign a `test` claim, `follow`, on the cloud's version.
+
+| What the pair costs | |
+|---|---|
+| Two small repositories under boomdrivedev | made once |
+| A runner on deneb for staging's two drives | runs beside production's |
+| A test member on staging, whose key the suite's job holds | staging only: no person's key sits in a job |
 - The card that moves the cloud's production sits on the boomdrive
   drive's page, now on production. When production is down, you move it
   from your Mac with `timber promote` and `gh workflow run`, as the talk
