@@ -128,7 +128,7 @@ sequenceDiagram
   participant L as acme's ledger
   T->>R: push acme/boomdrivedev/crew
   R-->>T: 401 · sign in at A
-  T->>A: the host's key
+  T->>A: the host's computer key
   A->>L: grant for crew?
   L-->>A: pull, push
   A-->>T: token: acme/boomdrivedev/crew · pull, push · 5 min
@@ -136,14 +136,21 @@ sequenceDiagram
   R->>R: token's name = path's name?
 ```
 
-Proposed, each a change to the copy of serverless-registry:
+Each a change to the copy of serverless-registry:
 
-- **Sign-in.** The registry asks for a standard token. The cloud's
-  Worker makes it from the account's ledger, naming one repository and
-  its actions, and signs it. The registry checks the signature and that
-  the token's name matches the request's path. A GitHub Actions job can
-  sign in with GitHub's own token for its repository, where the
-  repository is the account's.
+- **Sign-in** (decided by the person). A host signs in with the
+  computer key that the account's ledger holds for it. A GitHub Actions
+  job signs in with GitHub's own token for its repository, where the
+  repository is the account's. The cloud's Worker checks the grant in
+  the account's ledger and signs a token for five minutes, naming one
+  repository and its actions. The registry checks the signature, and
+  that the token's name matches the request's path. No secret is copied
+  to a host or a job.
+- **Public repositories** (decided by the person). An owner can mark a
+  repository public: anyone downloads its packages with no sign-in, and
+  only a grant uploads. The family's own tools ship `install.sh` and
+  `versions.json` this way. Each download costs one Worker request and
+  is never metered.
 - **Storage.** Every R2 key starts with the account's id. No file is
   shared between accounts, and a copy from another repository works
   only inside one account.
@@ -156,8 +163,9 @@ Proposed, each a change to the copy of serverless-registry:
 
 ## 4. Each account's own key
 
-R2 encrypts every object with a key the caller gives, from a Worker as
-well as from the S3 API (Cloudflare: "Server-Side Encryption with
+Decided by the person: the cloud makes each account's key. R2 encrypts
+every object with a key the caller gives, from a Worker as well as from
+the S3 API (Cloudflare: "Server-Side Encryption with
 Customer-Provided Keys", read 2026-12-14). Cloudflare keeps no copy of
 the key.
 
@@ -171,8 +179,11 @@ flowchart LR
   protocol names a file by the digest of its plain bytes.
 - Every read takes the key, so every download passes through the
   Worker. A download costs one Worker request and no R2 egress.
+- The cloud makes an account's key when the account first uses the
+  registry, and locks it with the stage's key.
 - Deleting an account's key makes all of its bytes unreadable at once.
-- A buyer who brings their own key gives it in place of the cloud's.
+- A buyer's own key, from their own key service, can come later in
+  place of the cloud's.
 
 ## 5. Instances
 
@@ -291,6 +302,9 @@ Asked of the person on 2026-12-14, in the talk.
 | The cloud speaks only the registry protocol; timber on each host speaks npm, Cargo and Docker | the person | "I agree with A." |
 | More than one instance means installs off the hosted cloud; Cloudflare's own code reaching other clouds keeps that open | the person | "I've mentioned multi-instance thinking about on-prem. I'm not worried about on-prem and Cloudflare. I believe Cloudflare is working to make their durable object pattern universal so that it can run on Amazon. There's a project called CellD. Cloudflare is the primary sponsor behind it and there's also a Rivet service out there, another one that lets you run durable objects on AWS." |
 | The registry is built on Cloudflare throughout, at Cloudflare's prices, from serverless-registry | the person | "Now we want to build through and through, Cloudflare cheap, so I think the serverless registry one is the way to go." |
+| A host signs in with its computer key and a GitHub Actions job with GitHub's token; the cloud gives a five-minute token for one repository | the person | chose the recommendation |
+| An owner can mark a repository public, downloaded with no sign-in | the person | chose the recommendation |
+| The cloud makes each account's key, locked by the stage's key and kept in the account's ledger; a buyer's own key can come later | the person | chose the recommendation |
 
 <!-- vale Blueprints.Hedges = YES -->
 
