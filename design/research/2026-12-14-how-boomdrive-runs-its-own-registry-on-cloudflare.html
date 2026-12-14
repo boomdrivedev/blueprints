@@ -238,7 +238,6 @@ q { font-style:italic; color:var(--ap-fg-1); }
     <text class="big" x="817" y="160" text-anchor="middle">acme's ledger</text>
     <text class="sm dim" x="817" y="182" text-anchor="middle">grants · computer keys</text>
     <text class="sm dim" x="817" y="202" text-anchor="middle">each drive's key, locked</text>
-    <text class="sm dim" x="817" y="222" text-anchor="middle">each drive's bytes held</text>
     <!-- R2 -->
     <path class="box" d="M690,282 a127,14 0 0 0 254,0 v100 a127,14 0 0 1 -254,0 z"/>
     <ellipse class="box" cx="817" cy="282" rx="127" ry="14"/>
@@ -256,7 +255,7 @@ q { font-style:italic; color:var(--ap-fg-1); }
     <path class="ln a" d="M602,222 H645 V349 H704" marker-end="url(#aa)"/>
     <text class="sm t-acc" x="636" y="300" text-anchor="end">acme/shop + shop's key</text>
     <path class="ln" d="M602,184 H690" marker-end="url(#ah)"/>
-    <text class="xs dim" x="646" y="176" text-anchor="middle">bytes ±</text>
+    <text class="xs dim" x="646" y="176" text-anchor="middle">shop's key</text>
   </svg>
   </div>
   <p class="note">timber's serving process on the host <span class="chip built">built</span> · the registry Worker, the token and each drive's key <span class="chip proposed">proposed</span> · the ledger holding keys and grants <span class="chip decided">decided</span> (<code>timbers-ledger-is-one-object-for-each-account</code>)</p>
@@ -439,7 +438,7 @@ q { font-style:italic; color:var(--ap-fg-1); }
 <!-- 5 -->
 <section id="drives">
   <h2><span class="n">5</span>A registry for each drive</h2>
-  <p class="sub">The person's note: a big organization must not share one registry. An account holds many drives, and each drive has a registry of its own, with its own grants, its own key and its own count <span class="chip proposed">proposed</span>. A drive is already what a person or a machine gets a grant on (<code>a-member-reaches-a-drive-only-through-a-grant</code> <span class="chip decided">decided</span>), and each tool already keeps its own store for each drive (<code>each-tool-keeps-its-own-store-for-each-drive</code> <span class="chip decided">decided</span>).</p>
+  <p class="sub">The person's note: a big organization must not share one registry. An account holds many drives, and each drive has a registry of its own, with its own grants, its own key and its own count <span class="chip proposed">proposed</span>. A drive is already what a person or a machine gets a grant on (<code>a-member-reaches-a-drive-only-through-a-grant</code> <span class="chip decided">decided</span>).</p>
   <div class="fig">
   <svg viewBox="0 0 900 296" role="img" aria-label="Account acme holds three drives, shop, platform and data, each with its own key, grants and bytes held, walled from each other. A follow lets shop read platform's releases and nothing else.">
     <rect class="group" x="16" y="14" width="868" height="272" rx="14"/>
@@ -555,7 +554,7 @@ notes      <span class="c">local</span>            →  [store] in ~/.config/tim
 
   <div class="two" style="margin-top:14px">
     <div class="pane"><h4>Counting <span class="chip proposed">proposed</span></h4>
-      <ul><li>each file put or deleted changes its drive's bytes held, in the account's ledger</li><li>signed records are never counted</li><li>the account's bill adds its drives; Stripe meters what passes a plan's allowance</li></ul></div>
+      <ul><li>each file put or deleted changes its drive's bytes held, in the Account object, beside its plan</li><li>signed records are never counted</li><li>the account's bill adds its drives; Stripe meters what passes a plan's allowance</li></ul></div>
     <div class="pane"><h4>Clean-up <span class="chip proposed">proposed</span></h4>
       <ul><li>Boomdrive's own, one drive at a time</li><li>never removes a tag, a name or a signed record (<code>a-registry-lifecycle-rule-never-expires-an-accepted-versions-attestations</code>)</li><li>serverless-registry's "untagged" clean-up never runs</li></ul></div>
   </div>

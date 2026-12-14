@@ -42,7 +42,6 @@ documentation, on 2026-12-14.
 | A host's timber settings name one registry for the whole host, any host and path, and timber writes each repository under it | built | timber `[store] registry = "<host>/<root>"` in `~/.config/timber/config.toml`; `crates/timber/src/profiles/store/mod.rs`, `crates/timber/src/bindings/mod.rs` |
 | timber keeps each drive's records in that drive's own store, by `--drive`, else `TIMBER_DRIVE` | built | timber `crates/timber/src/lib.rs`, `crates/timber/src/bindings/mod.rs` |
 | A drive's publish job names its drive and its registry by the repository's variables `TIMBER_DRIVE` and `TIMBER_REGISTRY` | built | boomdrive `.github/workflows/publish.yml` |
-| Each tool keeps its own store for each drive | decided, accepted | Boom: `each-tool-keeps-its-own-store-for-each-drive` |
 | A person or a machine reaches a drive only through a grant | decided, accepted | Boom: `a-member-reaches-a-drive-only-through-a-grant` |
 | A drive follows another drive's releases, and a private repository's only inside one account | decided, accepted | Boom: `how-a-drive-follows-another-drives-releases`, `a-follow-reads-releases-and-nothing-else-of-the-drive` |
 | The control plane runs on Cloudflare alone, and the open tools are what a customer runs themselves | decided, accepted | Boom: `the-control-plane-runs-on-cloudflare-alone` |
@@ -125,9 +124,7 @@ person asked for more than one registry in an account, in Crit:
 > manage multiple registries
 
 A drive is already what a person or a machine gets a grant on
-(`a-member-reaches-a-drive-only-through-a-grant`, decided), and each
-tool already keeps its own store for each drive
-(`each-tool-keeps-its-own-store-for-each-drive`, decided). So a big
+(`a-member-reaches-a-drive-only-through-a-grant`, decided). So a big
 organization makes a drive for each team. Each team's packages are kept
 apart, under one account, one bill and one sign-in for its people.
 
@@ -233,7 +230,7 @@ Each a change to the copy of serverless-registry:
   file is shared between drives, and a copy from another repository
   works only inside one drive.
 - **Counting.** Each file put or deleted changes its drive's count of
-  bytes, kept in the account's ledger. The account's bill
+  bytes, kept in the Account object beside the plan. The account's bill
   adds its drives. Signed records are not counted.
 - **Clean-up.** Runs for one drive at a time, and never removes a tag, a
   package's name or a signed record. serverless-registry's "untagged"
@@ -400,7 +397,28 @@ Asked of the person on 2026-12-14, in the talk.
 
 <!-- vale Blueprints.Hedges = YES -->
 
-## Still open
+## In Boom
 
-- Whether a registry for each drive answers the person's note
-  (section 3): put to the person in Crit, 2026-12-14.
+The person approved this page in Crit on 2026-12-14. The talk proposed
+two narratives and the claims that each includes, for the person to
+accept.
+
+- `how-boomdrive-runs-its-own-registry-on-cloudflare@b508c840ea03`, for
+  boomdrive-cloud, with
+  `boomdrive-runs-its-own-registry-on-cloudflare@8ee81e6a619f`,
+  `the-cloud-registry-speaks-only-the-registry-protocol@a25c286d4d29`,
+  `each-drive-has-a-registry-of-its-own@3e0a90f57fe3`,
+  `a-registry-path-keeps-its-account-and-drive-names@084ba76feece`,
+  `a-host-signs-in-to-the-registry-with-its-key-and-a-job-with-githubs-token@9eb29a4551c0`,
+  `the-registry-answers-a-private-repository-only-under-a-token-that-names-it@3301becd7424`,
+  `an-owner-can-mark-a-repository-public-on-the-registry@e1071517b333`,
+  `the-cloud-makes-each-drives-key-for-its-packages@0bd8418b5900`,
+  `every-byte-the-registry-writes-to-r2-is-under-its-drives-key@33246d2db583`,
+  `files-go-to-r2-by-presigned-url-and-logs-stay-on-the-host@3f89c973774e`,
+  `only-the-registrys-worker-reads-its-bucket@f87814d1ecb2`,
+  `the-registry-counts-each-drives-bytes-at-each-put-and-delete@529386a61301`
+  and `the-registrys-clean-up-removes-only-blobs-that-no-manifest-names@b1e103e90364`.
+- `how-timber-reaches-the-clouds-registry@cf021100c9d3`, for timber,
+  with `timber-binds-the-registry-of-the-checkouts-drive@b2db7f0175fa`,
+  `docker-credential-timber-signs-in-to-the-clouds-registry@da1acf6367b7`
+  and `timber-sends-a-file-over-64-mib-to-a-registry-in-parts@ad3807fcd735`.
