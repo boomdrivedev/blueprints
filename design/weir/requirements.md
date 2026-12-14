@@ -409,7 +409,8 @@ redefine these.
 
 34. An item's signals are exactly those whose standing move names it,
     or it is made from the work an accepted conclusion proposed and
-    names that conclusion. An item's weight is read from its signals,
+    names that conclusion, or it is a rule's item made at its window's
+    close with none (128). An item's weight is read from its signals,
     never recorded apart from them.
 35. An item's name is one no item of its inbox has ever had, and nests
     under no other item's name.
@@ -417,7 +418,8 @@ redefine these.
     never by a host, but for a rule's item: its host writes that brief
     when the window closes, of its signals' excerpts as they stand, in
     the order of their event times, and adds no word of its own (128;
-    the update-ladder talk, 2026-11-12). An item holds every send made
+    the update-ladder talk, 2026-11-12). The brief of a rule's item
+    with no signal holds no excerpt. An item holds every send made
     of it with what became of each. A send keeps the brief as it was
     handed, whatever the item's brief becomes later.
 
@@ -828,7 +830,7 @@ redefine these.
      (131); a person's turn; or a drop, with its reason. A rule that
      launches or gives a person's turn may be aimed at persons (131). A rule that launches or gives a person's
      turn has a priority, one of the five levels, and may have a window
-     (129). A policy is checked whole, and one that breaks this clause
+     (129); a rule with a window may be marked to send if empty (128). A policy is checked whole, and one that breaks this clause
      or 123 is refused, naming the field (the update-ladder talk,
      2026-11-12).
 123. A rule's match combines, by all, any and not, a fact compared with
@@ -876,13 +878,19 @@ redefine these.
      made of the rule's and its window's close, or its making where the
      rule has no window (35), and records when its window closed, after
      which it takes no more of its rule's joins (the update-ladder talk,
-     2026-11-12).
+     2026-11-12). A rule marked to send if empty that has no current
+     item when its window comes makes its item then, made by that
+     close, and closes it in the same write, so a window that gathered
+     nothing still sends (the claim
+     `a-marked-rule-makes-its-item-at-a-window-that-gathered-nothing`).
 129. A rule's window is a schedule. The rule's current item is due to
      close when a time its window names has come since the item was
      made, and the item of a rule with no window is due at once.
      Cadence reads a window as it reads any schedule, with the item's
      making in place of a last run (59), so a window missed while a
-     machine slept closes once (60) (the update-ladder talk,
+     machine slept closes once (60). A rule marked to send if empty
+     that has no current item reads the close of its newest item in
+     place of a last run, and one that has made none has never run (the update-ladder talk,
      2026-11-12).
 130. The settings hold projects beside the people list. A project has a
      name, its managers, persons of the people list, the orgs it is for,
@@ -971,7 +979,8 @@ redefine these.
 83. **now**: the present time on the machine.
 84. **last-run**: given a thing with a schedule, when it last ran, or
     that it never has; for a rule's window, when its current item was
-    made (129).
+    made, or, for a rule marked to send if empty that has none, when its
+    newest item closed (129).
 85. The guarantee: cadence asks the clock for these two and nothing
     else (59).
 
@@ -1121,7 +1130,7 @@ fields:
 | `weir-signal/1` | `signal` (`<key>#<n>`), `kind` (the nature; left out of an own signal a rule made, 127), `asserted_by`, `assertion`, `subjects`, `argues_with`, `excerpt`, `position` (`title` for an own signal a rule made), `cut` (the lines and bytes left out, where cut), `fact` (each read fact taken, C.9) |
 | `weir-move/1` | `signal`, `move` (one of the six), `target` (the consequence: a reason, a claim or record, an item, a chore or an ask), `note` (a reason or note given with the move, as read; a drop's reason again), `by` (`rule:<name>` for a rule's move, 128), `at`, `batch`, `replaces` |
 | `weir-batch/1` | `batch`, `proposed_by`, `proposed_at`, `stands` (and who accepted it, when) |
-| `weir-item/1` | `item`, `made_by` (a join, or a conclusion), `conclusion`, `named_by`, `named_at`; for a rule's item, `rule`, `priority` (its level's word) and `closed_at` (when its window closed, added then) (128) |
+| `weir-item/1` | `item`, `made_by` (a join, a conclusion, or its window's close (128)), `conclusion`, `named_by`, `named_at`; for a rule's item, `rule`, `priority` (its level's word) and `closed_at` (when its window closed, added then) (128) |
 | `weir-send/1` | `item`, `target` (a repository and kind, a planner, or an inquiry), `brief` (as handed), `sent_at`, `outcome` (a landing, a conclusion, abandoned, or open) |
 
 Every record of one capture is written in one write (19), and every
@@ -1390,7 +1399,8 @@ cadence says due when a time it names has come since the last run, or
 there was none (59). A run missed while the machine slept is caught up
 once (60). The clock is the machine's (83). A rule's window is
 five-field cron read the same way, the time its current item was made
-standing for the last run (129).
+standing for the last run, or, for a rule marked to send if empty that
+has none, the time its newest item closed (129).
 
 ### C.6 The built-in adapters
 
@@ -1598,7 +1608,9 @@ person's turn and what it waits on them for; and `drop`, a reason.
 `repository`, or `repositories = "pinning"` for each repository that
 pins a release (131), goes with `kind`; `to`, a joined fact whose values
 are persons (131), goes with `kind` or `person`; `priority` goes with
-`kind` or `person`, and `window` may go with either (principle 13). A
+`kind` or `person`, and `window` may go with either (principle 13);
+`send_if_empty = true` goes only with a `window`, and makes the rule's
+item at each close of its window that gathered nothing (128). A
 `[[project]]` holds `name`, and may hold `managers`, `orgs`, `teams`,
 `repositories` and `titles`; a `[[person]]` may hold `projects`. Each
 manager, org and project they name is an entry of the settings (130). A
@@ -1606,8 +1618,9 @@ rule's `name` is lowercase letters, digits and `-`. A policy that
 breaks any of these, names a rule twice, or holds a rule with a field
 this profile does not name, is refused naming the field (122). A
 rule's item is named `<rule>-<time>`, the time its window next names
-after the item was made, or for a rule with no window the time it was
-made, in UTC as `YYYYMMDDTHHMMSSZ`, so no two of a rule's items share a
+after the item was made, or for an item made at its window's close the
+newest time its window names at or before that close, or the close
+where it names none, or for a rule with no window the time it was made, in UTC as `YYYYMMDDTHHMMSSZ`, so no two of a rule's items share a
 name and none nests under another (35, 128).
 
 <!-- ANCHOR_END: part-c -->

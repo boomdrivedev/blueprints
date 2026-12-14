@@ -608,10 +608,18 @@ redefine these.
      releases, as 134 gives it. One for a person's turn stays proposed, for a person
      to send. A closed item takes no more of its rule's joins, so the
      rule's next match makes its next item (37, 115) (the update-ladder
-     talk, 2026-11-12).
+     talk, 2026-11-12). A rule its keeper marks to send if empty that
+     has no current item when its window comes has its item made and
+     closed then, with no signal, and sent as any closed item, so a
+     report still says that nothing moved (the claims
+     `a-rules-window-can-send-when-nothing-matched` and, in weir,
+     `a-marked-rule-makes-its-item-at-a-window-that-gathered-nothing`).
+     A rule not so marked sends nothing for a window that gathered
+     nothing.
 131. A rule's item's brief is its signals' excerpts as they stand, in
      the order of their event times, which millpond writes as the item
-     closes and adds no word to (47). Each of its sends names the rule as
+     closes and adds no word to (47); an item with no signal has a brief
+     with no excerpt. Each of its sends names the rule as
      who asked for it (51), and carries the rule's priority as the number
      the settings give its level, by which the starter orders the
      place among those waiting to start. millpond lists a rule's item
@@ -922,8 +930,9 @@ runs flume's settle. A host with no runner runs it on a timer of its
 own, one per inbox (agentplot/boomdrive record 0033).
 
 A rule's window is five-field cron as well, read with the same
-cadence, the time its current item was made standing for the last run
-(weir 129). The first tick on the policy's host after a time the window
+cadence, the time its current item was made standing for the last run,
+or, for a rule marked to send if empty that has none, the time its
+newest item closed (weir 129). The first tick on the policy's host after a time the window
 names closes the item, so a window is never shorter than the pace of
 the runner's pass or the timer that runs the tick (130). Three clocks
 stand apart: an adapter's schedule says how soon an event is captured,
