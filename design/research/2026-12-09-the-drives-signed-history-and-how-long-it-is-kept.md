@@ -27,6 +27,30 @@ a grace period. Four things are open, and this page designs them:
 4. How a proof stays checkable after the public log it was posted to
    is retired.
 
+## What signing in the cloud's page needs from the ledger
+
+You open a waiting batch in the cloud's page and sign it with your
+passkey. Boom's history holds no key of yours: your passkey reaches
+Boom only through the account's ledger. Signing needs the ledger's keys
+alone, and each part of them is decided.
+
+| Signing needs | State | Where it was read |
+|---|---|---|
+| The account's ledger in the cloud, holding each key's registration and removal | decided, accepted | Boom: `timbers-ledger-is-one-object-for-each-account` |
+| Your first key written at your first sign-in, and the passkey of app.boomdrive.dev made in place on your first run | decided, accepted | Boom: `the-cloud-writes-a-first-key-only-at-a-sign-in`, `a-members-signing-passkey-is-registered-in-each-accounts-key-log` |
+| Each host's copy of the ledger, synced while `host.toml` names the account | decided, accepted | Boom: `a-store-syncs-with-its-object-while-host-toml-names-its-drive` |
+| Boom checks your signature against the host's copy, and the yes counts there at once | decided, accepted | Boom: `an-act-counts-for-good-once-its-head-is-in-the-ledger-before-any-revocation` |
+| Each history's fingerprint written into the ledger after each signed act, so the yes counts for good | decided, accepted; signing works before it | Boom: `each-store-writes-its-signed-head-into-the-ledger` |
+
+The four questions below touch none of these: they decide where a
+ledger with no cloud lives on disk, how the ledger's old entries move
+to the archive, and the cloud's own log. So the passkey's registration
+in the ledger and timber's Keys page wait on nothing here. One thing is
+built in from the start: the ledger keeps every change to each key, and
+not only the keys that stand now. A check reads what the ledger held
+when the act was signed, and question 2's snapshot of the ledger needs
+the same.
+
 ## The history in one picture
 
 ```mermaid
