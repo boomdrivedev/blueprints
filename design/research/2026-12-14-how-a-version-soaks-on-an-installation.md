@@ -185,7 +185,13 @@ Section 7."
 ## The review
 
 The person approved the companion page in Crit on 2026-12-14, with no
-comments.
+comments. The same day, the person accepted in Boom the narrative
+`how-a-version-soaks-on-an-installation` and the ten claims that it
+includes: the term `soak`, a soak's names in timber and weir, the
+requirements that move stable, a soak that counts the versions after
+it, the cloud's row for each soak, the canary's wait, a tier's least
+soak time, a rule's wait as a row in millpond, millpond's term `due`,
+and the endurance run that replaces the cloud's load-test soak.
 
 ## Where I read it, 2026-12-14
 
