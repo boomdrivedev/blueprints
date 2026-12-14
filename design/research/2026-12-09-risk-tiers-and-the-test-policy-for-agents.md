@@ -18,8 +18,9 @@ for any team and any repository:
   wins.
 - **Which test a change needs** comes from its tier and its kind: a
   fix, a refactor, a new command, a new outside service.
-- **Agents run the narrow tests of their work.** Each heavy suite runs
-  once for each merge onto main, on the host or a pool.
+- **Agents run the narrow tests of their work.** Each check runs at the
+  gates that require it, so main's checks run once for each merge onto
+  main, on the host or a pool.
 - A **flaky test is quarantined** by the gate, and a fix is planned.
 - **Decisions reach the rail**, **results show in the Operation
   column**, and the **context map** shows each context's policy live.
@@ -37,7 +38,6 @@ sample repository, `acme/orders`.
 | **Gate** | What a promotion requires: required checks, a policy `auto` or `manual`, approvers (accepted 2026-12-11) |
 | **Test layer** | What a test touches: static, unit, subcutaneous, contract, end-to-end, UI, smoke |
 | **Subcutaneous test** | A whole command run through the app's own entry point, in process, with fakes for outside services |
-| **Heavy layer** | A layer whose tests start the real program, its real tools, a browser or a real service |
 | **Quarantine** | A flaky test leaves the required checks, keeps running, and returns once its fix holds |
 | **Canary** | One installation takes a version before the rest |
 | **Soak** | A version runs on an environment for a time with nothing sent back |
@@ -181,7 +181,7 @@ which test to touch. Many changes need no new test.
 |---|---|---|
 | The file's globs | a path's tier | my proposal |
 | Boom's contexts | a named part's tier | built: contexts |
-| moon's project and its layer tags | which tests exist, and which are heavy | built |
+| moon's project and its layer tags | which tests exist, and their layer | built |
 | The unit's kind: fix, chore or work | the kind, before the first edit | built in planning |
 | The commit's type: `fix`, `feat`, `refactor`, `perf`, `chore` | the kind, at submit | built: conventional commits |
 | What the diff touches: a new public command, a new adapter, a schema | a kind the commit did not name | my proposal |
@@ -208,28 +208,22 @@ Boom crates/payments/src/refund.rs is critical (path glob · boomdrive/recommend
 | Deploy | `auto` | `auto` | canary, then smoke tests |
 | A flaky test | reported | quarantined | quarantined on an approval |
 
-Each heavy layer in the grid runs once for each merge onto main, on
-the host or a pool (section 6).
+A check that only main's gate or stable requires runs once for each
+merge onto main, on the host or a pool (section 6). The gate that
+requires a check decides when it runs, so no setting of a layer says it.
 
 ```toml
 # boomdrive/policies: recommended.toml, version 1, released by timber (my proposal)
-[layers]                   # each layer's moon tag, and whether it is heavy
-unit         = { tag = "check-unit",         heavy = false }
-subcutaneous = { tag = "check-subcutaneous", heavy = false }
-contract     = { tag = "check-contract",     heavy = true }
-end-to-end   = { tag = "check-e2e",          heavy = true }
-ui           = { tag = "check-ui",           heavy = true }
-
 [tier.standard.merge]      # the gate's own keys, accepted 2026-12-11
-require = ["static", "unit", "subcutaneous"]
+require = ["#check-static", "#check-unit", "#check-subcutaneous"]
 policy  = "auto"
 
 [tier.standard.stable]
-require = ["contract", "end-to-end"]
+require = ["#check-contract", "#check-e2e"]
 policy  = "auto"
 
 [tier.critical.stable]
-require   = ["ui"]         # and a soak, in timber's own requirement
+require   = ["#check-ui"]  # and a soak, in timber's own requirement
 policy    = "manual"
 approvers = ["owners"]
 ```
@@ -239,15 +233,16 @@ approvers = ["owners"]
 extends = "boomdrive/recommended@1"
 
 [tier.standard.stable]
-require   = ["contract", "end-to-end"]
+require   = ["#check-contract", "#check-e2e"]
 policy    = "manual"
 approvers = ["release-managers"]
 ```
 
 A repository pins a policy like any dependency. A new version of the
 policy reaches it as a pin bump through its gate. A policy says which
-layers a tier requires and whether each layer is heavy. It never says
-where a test runs: the branch's sluice settings do (section 6).
+checks each gate requires, by their moon tags, as sluice's own
+`required` does. It never says where a test runs: the branch's sluice
+settings do (section 6).
 
 ### How the library changes, and plugins that ship policies
 
@@ -270,23 +265,21 @@ where a test runs: the branch's sluice settings do (section 6).
 
 ```toml
 # the acme-accessibility plugin's policy (example)
-[layers]
-accessibility = { tag = "check-accessibility", heavy = true }
-
 [tier.critical.stable]
-require = ["accessibility"]
+require = ["#check-accessibility"]
 ```
 
 ## 6. Who runs which tests, and how often
 
-The load comes from how often a heavy suite runs, not from where it
-runs. So nothing balances load between the host and remote runners.
+The load comes from how often a suite runs, not from where it runs.
+The gate that requires a check decides when the check runs and how
+often. So nothing balances load between the host and remote runners.
 
 | When | Who | What | How often | Where |
 |---|---|---|---|---|
 | While working | the agent | one project's tests, or one test | many times, seconds each | the agents' host |
-| Before submit | the agent | the gate's checks: the tier's cheap layers | once; the gate counts its pass | the agents' host |
-| Each merge onto main | the gate, or main's CI | the heavy layers | once; bolts merged together share it | the host, or a pool |
+| Before submit | the agent | what a bolt's gate requires | once; the gate counts its pass | the agents' host |
+| Each merge onto main | main's gate, or main's CI | what only main's gate or stable requires | once; bolts merged together share it | the host, or a pool |
 
 This works the same with one host and no remote runner.
 
@@ -297,7 +290,7 @@ This works the same with one host and no remote runner.
 | A run whose inputs already passed on this host, in any worktree, replays from the shared cache | built: moon's cache |
 | A pass that the host signs counts at the gate; a signer with `systems = []` counts for nothing, so it is never used | built: Boom `a-signer-with-no-systems-claims-no-run` |
 | A gate's run goes to a pool only when no host has room | built: Boom `a-pool-gets-a-run-only-when-no-live-host-has-room` |
-| A heavy layer is one that starts the real program, its real tools, a browser or a real service; its moon tag says so, and nobody measures it | decided: layers by what a test touches |
+| The gate that requires a check decides when it runs and how often; no setting of a layer says it | my proposal |
 | The gate's checks are the tier's merge layers, so `sluice exec <base>` runs the right ones for each path | my proposal |
 | Boom's hook gives the exact commands for the file's project, so no agent works them out from prose | my proposal |
 
@@ -400,8 +393,9 @@ An agent changes the refund command of `acme/orders`, in
    `sluice exec main -- moon run payments:test` while it works, and
    `sluice exec main` once before it submits (built). The unit layer
    replays from the run before, since its inputs are the same.
-3. **The merge gate counts those passes** (built). The one heavy
-   layer that a `critical` bolt needs runs once, on the host or a pool.
+3. **The merge gate counts those passes** (built). The contract
+   suite that a `critical` bolt's gate requires runs once, on the host
+   or a pool.
 4. **Merged, on beta; stable waits.** The Operation column shows
    "UI passed · soak on beta 18h of 24h · then your approval" (decided:
    beta and stable).
@@ -436,8 +430,9 @@ down first.
    hold, live.
 3. Which test a change needs: from its tier and its kind.
 4. Who runs tests: agents run one project or test while working, and
-   the gate's checks once before submit; each heavy suite runs once for
-   each merge onto main, on the host or a pool.
+   the gate's checks once before submit; each check runs at the gates
+   that require it, so main's checks run once for each merge onto main,
+   on the host or a pool.
 5. Quarantine in the gate: automatic at `standard`, on an approval at
    `critical`, with a fix planned each time.
 6. The portfolio and the grid: sections 1 and 5.
@@ -451,7 +446,7 @@ tests on GitHub's runners, and a test run that can write its own pass.
 The person approved this page in its review on 2026-12-13, with each
 note resolved, and asked for the changes in Boom: "Now you need to put
 together all of the Boom changes we need for this". The narrative
-`a-test-and-release-policy-for-agents@f732a3e0ecde` holds the design,
+`a-test-and-release-policy-for-agents@b28575f14e4e` holds the design,
 with 17 claims, and waits for the person's accept in Boom. On the
 person's question that day, it also covers how the library changes
 over time and how a Boomdrive plugin ships its policies. Accepting it

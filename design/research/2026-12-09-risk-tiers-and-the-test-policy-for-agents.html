@@ -191,7 +191,7 @@ pre .s { color:var(--l-sub); }
 <main>
 
 <h1>A test and release policy for agents</h1>
-<p class="lede">A <b>policy library</b> says what each risk tier requires. Each repository's file picks a policy and gives each path a tier. Agents run the narrow tests of their work, and each heavy suite runs once for each merge onto main, on the host or a pool. A flaky test is quarantined and fixed automatically. Decisions reach the rail, and results show in the Operation column.</p>
+<p class="lede">A <b>policy library</b> says what each risk tier requires. Each repository's file picks a policy and gives each path a tier. Agents run the narrow tests of their work, and each check runs at the gates that require it, so main's checks run once for each merge onto main, on the host or a pool. A flaky test is quarantined and fixed automatically. Decisions reach the rail, and results show in the Operation column.</p>
 <p class="cite">Research talk, opened 2026-12-09, continued 2026-12-13. Examples use a sample repository, acme/orders. Each part is marked built, decided or my proposal. The full text: 2026-12-09-risk-tiers-and-the-test-policy-for-agents.md</p>
 
 <!-- 0 ──────────────────────────────────────────────── -->
@@ -513,7 +513,7 @@ binds: 14 rules</pre>
 <tr><th>Signal</th><th>Gives</th><th>State</th></tr>
 <tr><td>The file's globs</td><td>a path's tier</td><td><span class="tag prop">proposal</span></td></tr>
 <tr><td>Boom's contexts</td><td>a named part's tier</td><td><span class="tag built">built</span> contexts</td></tr>
-<tr><td>moon's project and its layer tags</td><td>which tests exist, and which are heavy</td><td><span class="tag built">built</span></td></tr>
+<tr><td>moon's project and its layer tags</td><td>which tests exist, and their layer</td><td><span class="tag built">built</span></td></tr>
 <tr><td>The unit's kind: fix, chore or work</td><td>the kind, before the first edit</td><td><span class="tag built">built</span> in planning</td></tr>
 <tr><td>The commit's type: <code>fix</code>, <code>feat</code>, <code>refactor</code>, <code>perf</code>, <code>chore</code></td><td>the kind, at submit</td><td><span class="tag built">built</span> conventional commits</td></tr>
 <tr><td>What the diff touches: a new public command, a new adapter, a schema</td><td>a kind the commit did not name</td><td><span class="tag prop">proposal</span></td></tr>
@@ -536,7 +536,7 @@ binds: 14 rules</pre>
 <!-- 5 ──────────────────────────────────────────────── -->
 <section id="library">
 <h2><span class="num">5</span>The library: what each tier requires at each gate</h2>
-<p class="sub">One policy fills the gate you approved on 2026-12-11 (required checks, a policy <code>auto</code> or <code>manual</code>, approvers) at every step. Dashed chips are heavy: each runs once for each merge onto main, on the host or a pool (section 6). <span class="tag prop">my proposal</span></p>
+<p class="sub">One policy fills the gate you approved on 2026-12-11 (required checks, a policy <code>auto</code> or <code>manual</code>, approvers) at every step. Dashed chips are checks that only main's gate, stable or a deploy requires: each runs once for each merge onto main, on the host or a pool (section 6). <span class="tag prop">my proposal</span></p>
 
 <svg viewBox="0 0 1120 650" role="img" aria-label="Grid of three tiers by six gates with the test layers each requires; dashed chips run remotely">
   <defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg-4)"/></marker></defs>
@@ -619,30 +619,23 @@ binds: 14 rules</pre>
   <span><i class="chip c-unit">unit</i></span><span><i class="chip c-sub">subcutaneous</i></span>
   <span><i class="chip c-contract remote">contract</i></span><span><i class="chip c-e2e remote">end-to-end</i></span>
   <span><i class="chip c-ui remote">UI</i></span><span><i class="chip c-smoke remote">smoke</i></span>
-  <span>dashed: heavy, once for each merge</span>
+  <span>dashed: once for each merge onto main</span>
 </div>
 
 <div class="two" style="margin-top:14px">
 <div class="snap">
   <div class="snap-h">file <span class="k">boomdrive/policies · recommended.toml</span><span class="st tag prop">my proposal</span></div>
 <pre><span class="c"># version 1, released by timber</span>
-[layers]                   <span class="c"># each layer's moon tag, and whether it is heavy</span>
-unit         = { tag = "check-unit",         heavy = false }
-subcutaneous = { tag = "check-subcutaneous", heavy = false }
-contract     = { tag = "check-contract",     heavy = true }
-end-to-end   = { tag = "check-e2e",          heavy = true }
-ui           = { tag = "check-ui",           heavy = true }
-
 [tier.standard.merge]      <span class="c"># the 12-11 gate's own keys</span>
-require = ["static", "unit", "subcutaneous"]
+require = ["#check-static", "#check-unit", "#check-subcutaneous"]
 policy  = "auto"
 
 [tier.standard.stable]
-require = ["contract", "end-to-end"]
+require = ["#check-contract", "#check-e2e"]
 policy  = "auto"
 
 [tier.critical.stable]
-require   = ["ui"]         <span class="c"># and a soak, in timber's own requirement</span>
+require   = ["#check-ui"]  <span class="c"># and a soak, in timber's own requirement</span>
 policy    = "manual"
 approvers = ["owners"]</pre>
 </div>
@@ -653,7 +646,7 @@ approvers = ["owners"]</pre>
 extends = "boomdrive/recommended@1"
 
 [tier.standard.stable]
-require   = ["contract", "end-to-end"]
+require   = ["#check-contract", "#check-e2e"]
 policy    = "manual"
 approvers = ["release-managers"]</pre>
 <p class="sub" style="margin:0;padding:0 14px 12px">A policy is a file in a released package: the library, a team's package or a Boomdrive plugin. A released version never changes. A repository takes a new one only by a pin bump through its gate, and a bump that requires less waits for an approval. A plugin's policy only adds its own check at the tiers it names. Each policy names its format version, and every released format stays readable.</p>
@@ -664,16 +657,16 @@ approvers = ["release-managers"]</pre>
 <!-- 6 ──────────────────────────────────────────────── -->
 <section id="where">
 <h2><span class="num">6</span>Who runs which tests, and how often</h2>
-<p class="sub">The load comes from how often a heavy suite runs, not from where it runs. So nothing balances load between the host and remote runners. Agents run the narrow tests of their work, many times. They run the cheap required checks once, before they submit. Each heavy suite runs once for each merge onto main, wherever the branch says. With one host and no remote runner, this works the same way.</p>
+<p class="sub">The load comes from how often a suite runs, not from where it runs. The gate that requires a check decides when it runs and how often, so nothing balances load between the host and remote runners. Agents run the narrow tests of their work, many times. They run what a bolt's gate requires once, before they submit. A check that only main's gate or stable requires runs once for each merge onto main, wherever the branch says. With one host and no remote runner, this works the same way.</p>
 
-<svg viewBox="0 0 1120 300" role="img" aria-label="Three moments: while working, an agent runs one project or test many times; before submit, the cheap required checks once; for each merge onto main, the heavy suites once, on the host or a pool">
+<svg viewBox="0 0 1120 300" role="img" aria-label="Three moments: while working, an agent runs one project or test many times; before submit, the cheap required checks once; for each merge onto main, main's checks once, on the host or a pool">
   <g font-family="var(--display)" font-size="18" font-weight="700" style="fill:var(--fg)">
     <text x="20" y="54">while working</text><text x="20" y="144">before submit</text><text x="20" y="234">each merge onto main</text>
   </g>
   <g font-size="13.5" style="fill:var(--fg-3)">
     <text x="20" y="76">the agent · one project or one test</text>
     <text x="20" y="166">the agent · the gate's checks</text>
-    <text x="20" y="256">the gate or main's CI · the heavy layers</text>
+    <text x="20" y="256">main's gate or CI · main's checks</text>
   </g>
   <!-- many small runs -->
   <g style="fill:var(--l-unit-s);stroke:var(--l-unit)">
@@ -684,7 +677,7 @@ approvers = ["release-managers"]</pre>
   <rect x="300" y="122" width="130" height="34" rx="6" style="fill:var(--l-sub-s);stroke:var(--l-sub)"/>
   <text x="365" y="144" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--l-sub)">static · unit · sub</text>
   <text x="446" y="144" font-size="14" style="fill:var(--fg-3)">once · the gate counts its pass</text>
-  <!-- once per merge, heavy -->
+  <!-- once per merge -->
   <rect x="300" y="208" width="260" height="44" rx="6" style="fill:var(--l-e2e-s);stroke:var(--l-e2e);stroke-dasharray:5 3"/>
   <text x="430" y="235" text-anchor="middle" font-size="15" font-weight="600" style="fill:var(--l-e2e)">contract · end-to-end · UI</text>
   <text x="576" y="235" font-size="14" style="fill:var(--fg-3)">once · bolts merged together share it</text>
@@ -705,7 +698,7 @@ approvers = ["release-managers"]</pre>
 <tr><td>A run whose inputs already passed on this host, in any worktree, replays from the shared cache</td><td><span class="tag built">built</span> moon's cache</td></tr>
 <tr><td>A pass that the host signs counts at the gate. A signer with <code>systems = []</code> counts for nothing, so it is never used.</td><td><span class="tag built">built</span> <code>a-signer-with-no-systems-claims-no-run</code></td></tr>
 <tr><td>A gate's run goes to a pool only when no host has room</td><td><span class="tag built">built</span> <code>a-pool-gets-a-run-only-when-no-live-host-has-room</code></td></tr>
-<tr><td>A heavy layer is one that starts the real program, its real tools, a browser or a real service. Its moon tag says so, and nobody measures it.</td><td><span class="tag decided">decided</span> layers by what a test touches</td></tr>
+<tr><td>The gate that requires a check decides when it runs and how often; no setting of a layer says it</td><td><span class="tag prop">my proposal</span></td></tr>
 <tr><td>The gate's checks are the tier's merge layers, so <code>sluice exec &lt;base&gt;</code> runs the right ones for each path</td><td><span class="tag prop">my proposal</span></td></tr>
 <tr><td>Boom's hook gives the exact commands for the file's project, so no agent works them out from prose</td><td><span class="tag prop">my proposal</span></td></tr>
 </table>
@@ -875,7 +868,7 @@ path = "junit.xml"          <span class="c"># the report the gate reads</span></
   </div>
 
   <div class="step">
-    <div><div class="sn">3</div><div class="st-t">The merge gate counts those passes</div><div class="st-d">The agent's passes count, so they do not run again. The one heavy layer a critical bolt needs runs once, on the host or a pool.</div><div class="where"><span class="tag built">built</span> a signed pass counts; the pool</div></div>
+    <div><div class="sn">3</div><div class="st-t">The merge gate counts those passes</div><div class="st-d">The agent's passes count, so they do not run again. The contract suite that a critical bolt's gate requires runs once, on the host or a pool.</div><div class="where"><span class="tag built">built</span> a signed pass counts; the pool</div></div>
     <div class="snap"><div class="snap-h">Construction <span class="k">bolt refund-limits</span></div>
       <div class="ui">
         <div class="vrow"><span class="t">#check-static</span><span class="bd-chip run">passed</span><span class="w">the agent's run</span></div>
@@ -952,13 +945,13 @@ path = "junit.xml"          <span class="c"># the report the gate reads</span></
   <div class="call"><span class="n">1</span><div><b>Where a tier lives:</b> the file holds the repository's default and its paths, and Boom holds each context's tier. Boom merges the two, and the higher tier wins. An area's tier changes in Boom if the area is a context, and in the file if it is only a path.</div><span class="rec">Recommended: yes</span></div>
   <div class="call"><span class="n">2</span><div><b>The context map overlay:</b> each context's tier and whether its gates hold, live.</div><span class="rec">Recommended: yes</span></div>
   <div class="call"><span class="n">3</span><div><b>Which test a change needs:</b> from its tier and its kind, so a small fix corrects or adds one test and a refactor changes none.</div><span class="rec">Recommended: yes</span></div>
-  <div class="call"><span class="n">4</span><div><b>Who runs tests:</b> agents run one project or test while working, and the gate's checks once before submit. Each heavy suite runs once for each merge onto main, on the host or a pool. There is no load balancing.</div><span class="rec">Recommended: yes</span></div>
+  <div class="call"><span class="n">4</span><div><b>Who runs tests:</b> agents run one project or test while working, and the gate's checks once before submit. Each check runs at the gates that require it, so main's checks run once for each merge, on the host or a pool. There is no load balancing.</div><span class="rec">Recommended: yes</span></div>
   <div class="call"><span class="n">5</span><div><b>Quarantine in the gate,</b> automatic at standard and on an approval at critical, with a fix planned each time.</div><span class="rec">Recommended: yes</span></div>
   <div class="call"><span class="n">6</span><div><b>The portfolio and the grid:</b> sections 1 and 5.</div><span class="rec">Recommended: yes, as drawn</span></div>
   <div class="call"><span class="n">7</span><div><b>Start:</b> build it, then turn it on for timber alone.</div><span class="rec">Recommended: yes</span></div>
 </div>
 <p class="sub" style="margin-top:12px">Held on ops' card, not here: running a private repository's tests on GitHub's runners, and a test run that can write its own pass.</p>
-<p class="sub"><b>Decided in this talk:</b> the person approved this page in its review on 2026-12-13 and asked for the changes in Boom. The narrative <code>a-test-and-release-policy-for-agents@f732a3e0ecde</code> holds the design with 17 claims, including how the library changes and how plugins ship policies,, and waits for the person's accept in Boom.</p>
+<p class="sub"><b>Decided in this talk:</b> the person approved this page in its review on 2026-12-13 and asked for the changes in Boom. The narrative <code>a-test-and-release-policy-for-agents@b28575f14e4e</code> holds the design with 17 claims, including how the library changes and how plugins ship policies,, and waits for the person's accept in Boom.</p>
 </section>
 
 <!-- facts ─────────────────────────────────────────── -->
