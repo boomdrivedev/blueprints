@@ -191,7 +191,7 @@ pre .s { color:var(--l-sub); }
 <main>
 
 <h1>A test and release policy for agents</h1>
-<p class="lede">A <b>policy library</b> says what each risk tier requires. Each repository's file picks a policy and gives each path a tier. Cheap tests run where the agents work, and expensive ones go to remote runners. A flaky test is quarantined and fixed automatically. Decisions reach the rail, and results show in the Operation column.</p>
+<p class="lede">A <b>policy library</b> says what each risk tier requires. Each repository's file picks a policy and gives each path a tier. Agents run the narrow tests of their work, and each heavy suite runs once for each merge onto main, on the host or a pool. A flaky test is quarantined and fixed automatically. Decisions reach the rail, and results show in the Operation column.</p>
 <p class="cite">Research talk, opened 2026-12-09, continued 2026-12-13. Examples use a sample repository, acme/orders. Each part is marked built, decided or my proposal. The full text: 2026-12-09-risk-tiers-and-the-test-policy-for-agents.md</p>
 
 <!-- 0 ──────────────────────────────────────────────── -->
@@ -317,35 +317,61 @@ fn a_refund_over_the_charge_is_refused() {
 
 <!-- 2 ──────────────────────────────────────────────── -->
 <section id="tiers">
-<h2><span class="num">2</span>Each path gets one tier, from the repository's file</h2>
-<p class="sub">The repository's file names its default tier and a tier for any glob. A part of the system defined in Boom can carry a tier too. A change that lowers a tier needs an owner's approval on the rail. Boom reads the file, gives agents the tier, and judges the gates against it. <span class="tag prop">my proposal</span></p>
+<h2><span class="num">2</span>Where a tier lives: in the file and in Boom, each for its own part</h2>
+<p class="sub">Both, with no copying. The repository's file holds its default tier and a tier for any path. Boom holds the tier of each context, since contexts live only in Boom. Boom puts the two together, the higher tier wins, and everyone sees one result: agents at the first edit, the judge, and the context map. <span class="tag rec">my recommendation</span></p>
+
 <div class="two">
-<div>
-<svg viewBox="0 0 560 300" role="img" aria-label="A repository's paths colored by tier: payments and ledger-store critical, orders-core and cli standard, site and docs low">
-  <rect x="0" y="0" width="560" height="300" rx="12" style="fill:var(--bg-3)"/>
-  <text x="14" y="26" font-family="var(--mono)" font-size="14" style="fill:var(--fg-3)">acme/orders</text>
-  <g font-size="16" font-weight="700">
-    <rect x="14" y="40" width="250" height="110" rx="8" style="fill:var(--t-crit-s);stroke:var(--t-crit);stroke-width:2"/>
-    <text x="28" y="68" style="fill:var(--t-crit)">payments</text><text x="28" y="88" font-size="13" font-weight="400" style="fill:var(--fg-3)">critical · by glob</text>
-    <rect x="272" y="40" width="274" height="110" rx="8" style="fill:var(--t-crit-s);stroke:var(--t-crit);stroke-width:2"/>
-    <text x="286" y="68" style="fill:var(--t-crit)">ledger-store</text><text x="286" y="88" font-size="13" font-weight="400" style="fill:var(--fg-3)">critical · its part in Boom</text>
-    <rect x="14" y="158" width="340" height="80" rx="8" style="fill:var(--t-std-s);stroke:var(--t-std)"/>
-    <text x="28" y="186" style="fill:var(--t-std)">orders-core</text><text x="28" y="206" font-size="13" font-weight="400" style="fill:var(--fg-3)">standard · the default</text>
-    <rect x="362" y="158" width="184" height="80" rx="8" style="fill:var(--t-std-s);stroke:var(--t-std)"/>
-    <text x="376" y="186" style="fill:var(--t-std)">cli</text>
-    <rect x="14" y="246" width="260" height="44" rx="8" style="fill:var(--t-low-s);stroke:var(--t-low)"/>
-    <text x="28" y="274" style="fill:var(--fg-3)">site · low</text>
-    <rect x="282" y="246" width="264" height="44" rx="8" style="fill:var(--t-low-s);stroke:var(--t-low)"/>
-    <text x="296" y="274" style="fill:var(--fg-3)">docs · low</text>
+<svg viewBox="0 0 560 330" role="img" aria-label="The file's paths and Boom's contexts both feed Boom, which merges them, higher wins, and serves the hook, the judge and the map">
+  <defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg-3)"/></marker></defs>
+  <rect x="10" y="30" width="200" height="110" rx="12" style="fill:var(--bg);stroke:var(--fg-3);stroke-width:1.5"/>
+  <text x="110" y="62" text-anchor="middle" font-size="18" font-weight="700" style="fill:var(--fg)">the file</text>
+  <text x="110" y="86" text-anchor="middle" font-size="14" style="fill:var(--fg-3)">default · paths</text>
+  <text x="110" y="112" text-anchor="middle" font-family="var(--mono)" font-size="12.5" style="fill:var(--fg-3)">.config/policy.toml</text>
+  <rect x="10" y="190" width="200" height="110" rx="12" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+  <text x="110" y="222" text-anchor="middle" font-size="18" font-weight="700" style="fill:var(--accent)">Boom</text>
+  <text x="110" y="246" text-anchor="middle" font-size="14" style="fill:var(--fg-3)">each context's tier</text>
+  <text x="110" y="270" text-anchor="middle" font-size="13" style="fill:var(--fg-3)">accepted by a person</text>
+  <circle cx="320" cy="165" r="52" style="fill:var(--bg);stroke:var(--fg);stroke-width:2"/>
+  <text x="320" y="160" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--fg)">higher</text>
+  <text x="320" y="180" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--fg)">wins</text>
+  <g text-anchor="middle" font-size="15" font-weight="600">
+    <rect x="420" y="50" width="130" height="44" rx="22" style="fill:var(--host-s);stroke:var(--host)"/><text x="485" y="77" style="fill:var(--fg)">agent's hook</text>
+    <rect x="420" y="143" width="130" height="44" rx="22" style="fill:var(--bg-3);stroke:var(--fg-3)"/><text x="485" y="170" style="fill:var(--fg)">the judge</text>
+    <rect x="420" y="236" width="130" height="44" rx="22" style="fill:var(--accent-soft);stroke:var(--accent)"/><text x="485" y="263" style="fill:var(--accent)">context map</text>
   </g>
+  <g style="stroke:var(--fg-3);stroke-width:1.8;fill:none" marker-end="url(#m2)">
+    <path d="M212 85 C 250 85, 260 140, 268 150"/>
+    <path d="M212 245 C 250 245, 260 190, 268 180"/>
+    <line x1="372" y1="150" x2="416" y2="80"/>
+    <line x1="372" y1="165" x2="416" y2="165"/>
+    <line x1="372" y1="180" x2="416" y2="250"/>
+  </g>
+  <text x="240" y="62" font-size="12.5" style="fill:var(--fg-3)">read at each merge</text>
 </svg>
-<p class="sub" style="margin:10px 0 0">A file in no glob takes the default. A file in two takes the higher tier.</p>
+
+<table>
+<tr><th>To change the tier of</th><th>It is</th><th>A lower tier needs</th></tr>
+<tr><td><b>The repository's default, or a path</b></td><td>a change to the file, in a bolt</td><td>an owner's approval of the merge</td></tr>
+<tr><td><b>A context</b> (a named part in Boom)</td><td>a new version of the context in Boom, at once, with no merge</td><td>a person's accept, as for every version in Boom</td></tr>
+</table>
+<p class="sub" style="margin-top:10px">So when an agent asks on the rail for a tier on an area, the area decides the route. If the area is a context, the request is a Boom proposal. If it is only a path, the request is a change to the file.</p>
+<details>
+<summary>The other ways to keep the two</summary>
+<table style="margin-top:6px">
+<tr><th>Option</th><th>Cost</th></tr>
+<tr><td><b>A. Each holds its own part, and Boom merges them</b> <span class="tag rec">my recommendation</span></td><td>nothing is copied, so nothing drifts</td></tr>
+<tr><td><b>B. The file holds every tier, and Boom copies it at each merge</b></td><td>the file must repeat each context's globs, which Boom already holds</td></tr>
+<tr><td><b>C. Boom holds every tier, and the file is written from Boom</b></td><td>a tool writes another tool's file, and a developer cannot change a default in a commit</td></tr>
+</table>
+</details>
 </div>
+</div>
+
+<div class="two" style="margin-top:14px">
 <div>
 <div class="snap">
   <div class="snap-h">file <span class="k">acme/orders/.config/policy.toml</span><span class="st tag prop">my proposal</span></div>
-<pre><span class="c"># read by Boom, sluice and timber</span>
-extends = "boomdrive/recommended@1"   <span class="c"># the library's policy</span>
+<pre>extends = "boomdrive/recommended@1"   <span class="c"># the library's policy</span>
 tier    = "standard"                  <span class="c"># every path not named below</span>
 
 [[paths]]
@@ -356,15 +382,39 @@ tier  = "critical"
 match = ["site/**", "docs/**"]
 tier  = "low"</pre>
 </div>
+<div class="snap term">
+  <div class="snap-h">terminal <span class="k">a context in Boom</span><span class="st tag prop">my proposal: the tier line</span></div>
+<pre><span class="d">$</span> boom show ledger-store
+context ledger-store, <span class="ok">accepted</span>: 3f1c09a2e7b4
+owns: acme/orders:crates/ledger-store/**
+<span class="a">tier: critical</span>
+binds: 14 rules</pre>
+</div>
+</div>
+<div>
 <div class="snap">
-  <div class="snap-h">rail <span class="k">a change lowers a tier</span></div>
+  <div class="snap-h">rail <span class="k">an agent asks for a tier on a context</span><span class="st tag prop">my proposal</span></div>
   <div class="ui">
     <div class="bd-dc next">
-      <div class="nx"><span class="bd-eyebrow">next</span><span class="bd-eyebrow">1 of 1 · approve</span></div>
+      <div class="nx"><span class="bd-eyebrow">next</span><span class="bd-eyebrow">1 of 2 · accept</span></div>
+      <div class="h"><span class="n">739</span><span class="kind">context</span><span class="end"><span class="bd-tag">Boom</span></span></div>
+      <div class="title">Make ledger-store critical?</div>
+      <div class="tail">acme/orders · ledger-store keeps every balance · today standard, from the file's default</div>
+      <div class="tail" style="margin-top:6px"><b>Accept:</b> from the next change, ledger-store needs contract tests at merge, end-to-end on main, and your approval of stable. Boom finds 1 gap today, and planning proposes its fix.</div>
+      <div class="acts"><span class="bd-btn yes">Accept in Boom <span class="bd-key">y</span></span><span class="bd-btn">Later <span class="bd-key">l</span></span></div>
+    </div>
+  </div>
+</div>
+<div class="snap">
+  <div class="snap-h">rail <span class="k">a change to the file lowers a tier</span><span class="st tag prop">my proposal</span></div>
+  <div class="ui">
+    <div class="bd-dc next">
+      <div class="nx"><span class="bd-eyebrow">next</span><span class="bd-eyebrow">2 of 2 · approve</span></div>
       <div class="h"><span class="n">741</span><span class="kind">merge</span><span class="end"><span class="bd-tag bad">lowers a tier</span></span></div>
-      <div class="title">Merge with crates/payments at standard?</div>
-      <div class="tail">acme/orders · bolt refund-limits · moves payments/** from critical to standard · its UI test and your approval of stable go</div>
-      <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><span class="bd-btn">no <span class="bd-key">n</span></span></div>
+      <div class="title">Lower crates/payments to standard?</div>
+      <div class="tail">acme/orders · bolt refund-limits changes .config/policy.toml</div>
+      <div class="tail" style="margin-top:6px"><b>Merge:</b> payments stops needing a UI test and your approval of stable. <b>Send back:</b> the bolt waits, and its agent is told why.</div>
+      <div class="acts"><span class="bd-btn yes">Merge it <span class="bd-key">y</span></span><span class="bd-btn">Send back <span class="bd-key">n</span></span></div>
     </div>
   </div>
 </div>
@@ -373,9 +423,120 @@ tier  = "low"</pre>
 </section>
 
 <!-- 3 ──────────────────────────────────────────────── -->
+<section id="map">
+<h2><span class="num">3</span>The context map shows each context's policy, as it changes</h2>
+<p class="sub">An overlay on the design book's map, beside the narrative's path and the work in flight. Each context shows its tier and whether its gates hold. It moves with Boom's log, so an accept or a merge shows within a second. <span class="tag prop">my proposal</span>, on the <span class="tag decided">decided</span> map</p>
+<div class="snap">
+  <div class="snap-h">book · map <span class="k">overlay: test policy</span></div>
+  <div class="ui">
+<svg viewBox="0 0 1100 380" role="img" aria-label="The context map with a test-policy overlay: contexts colored by tier, each with whether its gates hold">
+  <g font-size="13" font-weight="500">
+    <text x="10" y="22" font-family="var(--mono)" font-size="11" style="fill:var(--fg-3)">OVERLAY</text>
+    <rect x="80" y="6" width="56" height="26" rx="13" style="fill:var(--bg);stroke:var(--line)"/><text x="108" y="24" text-anchor="middle" style="fill:var(--fg-2)">None</text>
+    <rect x="144" y="6" width="150" height="26" rx="13" style="fill:var(--bg);stroke:var(--line)"/><text x="219" y="24" text-anchor="middle" style="fill:var(--fg-2)">A narrative's path</text>
+    <rect x="302" y="6" width="190" height="26" rx="13" style="fill:var(--bg);stroke:var(--line)"/><text x="397" y="24" text-anchor="middle" style="fill:var(--fg-2)">Work in flight, from the Board</text>
+    <rect x="500" y="6" width="110" height="26" rx="13" style="fill:var(--fg)"/><text x="555" y="24" text-anchor="middle" style="fill:var(--bg)">Test policy</text>
+    <text x="1090" y="24" text-anchor="end" font-family="var(--mono)" font-size="11.5" style="fill:var(--ok)">● live · Boom's log at entry 4871</text>
+  </g>
+  <rect x="10" y="50" width="700" height="310" rx="10" style="fill:var(--bg-3);stroke:var(--line);stroke-dasharray:4 3"/>
+  <text x="24" y="72" font-family="var(--mono)" font-size="11.5" style="fill:var(--fg-3)">ACME/ORDERS · 5 CONTEXTS</text>
+  <g font-family="var(--mono)">
+    <rect x="30" y="90" width="200" height="80" rx="8" style="fill:var(--bg);stroke:var(--t-crit);stroke-width:2"/>
+    <rect x="30" y="90" width="8" height="80" rx="3" style="fill:var(--t-crit)"/>
+    <text x="50" y="118" font-size="15" style="fill:var(--fg)">payments</text>
+    <text x="50" y="140" font-size="12" style="fill:var(--t-crit)">critical</text>
+    <text x="50" y="158" font-size="12" style="fill:var(--ok)">● holds</text>
+    <rect x="260" y="90" width="200" height="80" rx="8" style="fill:var(--bg);stroke:var(--t-crit);stroke-width:2"/>
+    <rect x="260" y="90" width="8" height="80" rx="3" style="fill:var(--t-crit)"/>
+    <text x="280" y="118" font-size="15" style="fill:var(--fg)">ledger-store</text>
+    <text x="280" y="140" font-size="12" style="fill:var(--t-crit)">critical</text>
+    <text x="280" y="158" font-size="12" style="fill:var(--bad)">● 1 gap · end-to-end on main</text>
+    <rect x="490" y="90" width="200" height="80" rx="8" style="fill:var(--bg);stroke:var(--t-std);stroke-width:2"/>
+    <rect x="490" y="90" width="8" height="80" rx="3" style="fill:var(--t-std)"/>
+    <text x="510" y="118" font-size="15" style="fill:var(--fg)">orders-core</text>
+    <text x="510" y="140" font-size="12" style="fill:var(--t-std)">standard</text>
+    <text x="510" y="158" font-size="12" style="fill:var(--ok)">● holds</text>
+    <rect x="145" y="230" width="200" height="80" rx="8" style="fill:var(--bg);stroke:var(--t-std);stroke-width:2"/>
+    <rect x="145" y="230" width="8" height="80" rx="3" style="fill:var(--t-std)"/>
+    <text x="165" y="258" font-size="15" style="fill:var(--fg)">notifications</text>
+    <text x="165" y="280" font-size="12" style="fill:var(--t-std)">standard</text>
+    <text x="165" y="298" font-size="12" style="fill:var(--accent)">● 1 quarantined</text>
+    <rect x="375" y="230" width="200" height="80" rx="8" style="fill:var(--bg);stroke:var(--t-low);stroke-width:2"/>
+    <rect x="375" y="230" width="8" height="80" rx="3" style="fill:var(--t-low)"/>
+    <text x="395" y="258" font-size="15" style="fill:var(--fg)">site</text>
+    <text x="395" y="280" font-size="12" style="fill:var(--fg-3)">low</text>
+    <text x="395" y="298" font-size="12" style="fill:var(--ok)">● holds</text>
+  </g>
+  <g style="stroke:var(--fg-4);stroke-width:1.5;fill:none">
+    <line x1="230" y1="130" x2="260" y2="130"/><line x1="460" y1="130" x2="490" y2="130"/><line x1="245" y1="230" x2="245" y2="170"/><line x1="590" y1="170" x2="520" y2="230"/>
+  </g>
+  <rect x="730" y="50" width="360" height="310" rx="10" style="fill:var(--bg);stroke:var(--line)"/>
+  <text x="748" y="80" font-size="16" font-weight="700" style="fill:var(--fg)">ledger-store</text>
+  <text x="748" y="102" font-size="13" style="fill:var(--t-crit)">critical · from its context in Boom</text>
+  <g font-size="13" style="fill:var(--fg-2)">
+    <text x="748" y="136">merge · bolt</text><text x="1072" y="136" text-anchor="end" style="fill:var(--ok)">holds</text>
+    <text x="748" y="162">merge · main</text><text x="1072" y="162" text-anchor="end" style="fill:var(--bad)">no end-to-end</text>
+    <text x="748" y="188">stable</text><text x="1072" y="188" text-anchor="end" style="fill:var(--ok)">manual · holds</text>
+    <text x="748" y="214">quarantined</text><text x="1072" y="214" text-anchor="end">none</text>
+    <text x="748" y="240">rules with a test</text><text x="1072" y="240" text-anchor="end">12 of 14</text>
+  </g>
+  <line x1="748" y1="262" x2="1072" y2="262" style="stroke:var(--line-soft)"/>
+  <text x="748" y="290" font-size="13" style="fill:var(--accent)">proposal 755 waits on the rail</text>
+  <text x="748" y="314" font-size="13" style="fill:var(--fg-3)">since entry 4866 · Boom accepted the tier</text>
+</svg>
+  </div>
+</div>
+</section>
+
+<!-- 4 ──────────────────────────────────────────────── -->
+<section id="kind">
+<h2><span class="num">4</span>Which test a change needs: its tier, and its kind</h2>
+<p class="sub">The tier says how much protection applies. The kind of change says which test to touch. Many changes need no new test: a small fix often only corrects a test that was wrong, or adds a row to a table. <span class="tag prop">my proposal</span></p>
+
+<div class="two wide-left">
+<table>
+<tr><th>Kind of change</th><th>What to do with tests</th><th>From</th></tr>
+<tr><td><b>Fix</b></td><td>one regression test that fails before the fix, at the lowest layer that shows the bug. If a test was wrong, correct it and say why in the commit.</td><td>all tiers</td></tr>
+<tr><td><b>Changed behavior</b></td><td>change the rows of the test that holds the old behavior; add none</td><td>all</td></tr>
+<tr><td><b>Refactor</b></td><td>no test changes. A test that has to change shows that it was not a refactor.</td><td>all</td></tr>
+<tr><td><b>New rule</b></td><td>a <i class="chip c-unit">unit</i> test; property-based if it holds for every input</td><td>all</td></tr>
+<tr><td><b>New or changed command</b></td><td>rows in its <i class="chip c-sub">subcutaneous</i> table; a new command also gets one <i class="chip c-e2e">end-to-end</i> test of its main path</td><td>standard</td></tr>
+<tr><td><b>New outside service</b></td><td>a fake in the kit, and its <i class="chip c-contract">contract</i> suite</td><td>standard</td></tr>
+<tr><td><b>Stored data or a schema</b></td><td>a test that the data the release before wrote still reads</td><td>standard</td></tr>
+<tr><td><b>A failure under load</b></td><td>a test that forces the order of events the load made</td><td>all</td></tr>
+<tr><td><b>New journey in a page</b></td><td>one <i class="chip c-ui">UI</i> test</td><td>critical</td></tr>
+<tr><td><b>Chore, dependency, text</b></td><td>none</td><td>all</td></tr>
+</table>
+<div>
+<h3>How the tier and the kind are known</h3>
+<table>
+<tr><th>Signal</th><th>Gives</th><th>State</th></tr>
+<tr><td>The file's globs</td><td>a path's tier</td><td><span class="tag prop">proposal</span></td></tr>
+<tr><td>Boom's contexts</td><td>a named part's tier</td><td><span class="tag built">built</span> contexts</td></tr>
+<tr><td>moon's project and its layer tags</td><td>which tests exist, and which are heavy</td><td><span class="tag built">built</span></td></tr>
+<tr><td>The unit's kind: fix, chore or work</td><td>the kind, before the first edit</td><td><span class="tag built">built</span> in planning</td></tr>
+<tr><td>The commit's type: <code>fix</code>, <code>feat</code>, <code>refactor</code>, <code>perf</code>, <code>chore</code></td><td>the kind, at submit</td><td><span class="tag built">built</span> conventional commits</td></tr>
+<tr><td>What the diff touches: a new public command, a new adapter, a schema</td><td>a kind the commit did not name</td><td><span class="tag prop">proposal</span></td></tr>
+</table>
+</div>
+</div>
+
+<div class="snap term" style="margin-top:14px">
+  <div class="snap-h">terminal <span class="k">Boom's hook, at the first edit of a fix</span><span class="st tag prop">my proposal</span></div>
+<pre><span class="a">Boom</span> crates/payments/src/refund.rs is <span class="b">critical</span> <span class="d">(path glob · acme/orders · boomdrive/recommended@1)</span>
+  This unit is a <span class="u">fix</span>. A fix needs one regression test that fails before the fix,
+  at the lowest layer that shows the bug. If an existing test was wrong, correct it
+  and say why in the commit; add no test of another layer.
+  While you work:  <span class="ok">sluice exec main -- moon run payments:test</span>
+  One test:        <span class="ok">sluice exec main -- moon run payments:test-files -- --test refunds over_the_charge</span>
+  Before submit:   <span class="ok">sluice exec main</span>  <span class="d">(the gate's checks, once)</span></pre>
+</div>
+</section>
+
+<!-- 5 ──────────────────────────────────────────────── -->
 <section id="library">
-<h2><span class="num">3</span>The library: what each tier requires at each gate</h2>
-<p class="sub">One policy fills the gate you approved on 2026-12-11 (required checks, a policy <code>auto</code> or <code>manual</code>, approvers) at every step. Dashed chips run on remote runners. <span class="tag prop">my proposal</span></p>
+<h2><span class="num">5</span>The library: what each tier requires at each gate</h2>
+<p class="sub">One policy fills the gate you approved on 2026-12-11 (required checks, a policy <code>auto</code> or <code>manual</code>, approvers) at every step. Dashed chips are heavy: each runs once for each merge onto main, on the host or a pool (section 6). <span class="tag prop">my proposal</span></p>
 
 <svg viewBox="0 0 1120 650" role="img" aria-label="Grid of three tiers by six gates with the test layers each requires; dashed chips run remotely">
   <defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg-4)"/></marker></defs>
@@ -442,7 +603,7 @@ tier  = "low"</pre>
   </g>
   <g font-size="15" text-anchor="middle" style="fill:var(--fg-3)">
     <text x="719" y="152">auto</text><text x="877" y="152">auto</text><text x="1035" y="152">auto</text>
-    <text x="719" y="320">auto</text><text x="877" y="330">auto</text><text x="1035" y="320">auto</text>
+    <text x="719" y="320">auto</text><text x="877" y="330">auto</text><text x="877" y="366" font-size="12.5">after the merge, in CI</text><text x="877" y="384" font-size="12.5">one host: in main's gate</text><text x="1035" y="320">auto</text>
     <text x="719" y="530">auto</text><text x="1035" y="520">auto</text>
   </g>
   <rect x="812" y="506" width="130" height="32" rx="8" style="fill:var(--t-crit)"/>
@@ -458,7 +619,7 @@ tier  = "low"</pre>
   <span><i class="chip c-unit">unit</i></span><span><i class="chip c-sub">subcutaneous</i></span>
   <span><i class="chip c-contract remote">contract</i></span><span><i class="chip c-e2e remote">end-to-end</i></span>
   <span><i class="chip c-ui remote">UI</i></span><span><i class="chip c-smoke remote">smoke</i></span>
-  <span>dashed: remote runners</span>
+  <span>dashed: heavy, once for each merge</span>
 </div>
 
 <div class="two" style="margin-top:14px">
@@ -500,104 +661,87 @@ approvers = ["release-managers"]</pre>
 </div>
 </section>
 
-<!-- 4 ──────────────────────────────────────────────── -->
+<!-- 6 ──────────────────────────────────────────────── -->
 <section id="where">
-<h2><span class="num">4</span>Where a test runs: the agents' host first, remote when it is full</h2>
-<p class="sub">Run as many tests as possible where the agents work, without one suite filling the host's CPU once for each agent. Cheap layers always run locally. A run whose inputs already passed replays. A heavy run takes one of the host's heavy slots, and goes to a remote runner when none is free.</p>
+<h2><span class="num">6</span>Who runs which tests, and how often</h2>
+<p class="sub">The load comes from how often a heavy suite runs, not from where it runs. So nothing balances load between the host and remote runners. Agents run the narrow tests of their work, many times. They run the cheap required checks once, before they submit. Each heavy suite runs once for each merge onto main, wherever the branch says. With one host and no remote runner, this works the same way.</p>
 
-<div class="two">
-<svg viewBox="0 0 560 330" role="img" aria-label="Today: ten agents each run the whole suite and the host's CPU is far past full. With the policy: cheap tests and replays stay under the line, and heavy runs past the slots go remote">
-  <text x="20" y="26" font-size="16" font-weight="700" style="fill:var(--fg)">today</text>
-  <text x="300" y="26" font-size="16" font-weight="700" style="fill:var(--fg)">with the policy</text>
-  <line x1="10" y1="120" x2="550" y2="120" style="stroke:var(--bad);stroke-width:2;stroke-dasharray:6 4"/>
-  <text x="546" y="112" text-anchor="end" font-size="13" style="fill:var(--bad)">the host's CPU</text>
-  <!-- today: 10 whole-suite blocks stacked past the line -->
-  <g style="fill:var(--bad-soft);stroke:var(--bad)">
-    <rect x="40" y="290" width="180" height="22" rx="4"/><rect x="40" y="264" width="180" height="22" rx="4"/><rect x="40" y="238" width="180" height="22" rx="4"/><rect x="40" y="212" width="180" height="22" rx="4"/><rect x="40" y="186" width="180" height="22" rx="4"/>
-    <rect x="40" y="160" width="180" height="22" rx="4"/><rect x="40" y="134" width="180" height="22" rx="4"/><rect x="40" y="108" width="180" height="22" rx="4"/><rect x="40" y="82" width="180" height="22" rx="4"/><rect x="40" y="56" width="180" height="22" rx="4"/>
+<svg viewBox="0 0 1120 300" role="img" aria-label="Three moments: while working, an agent runs one project or test many times; before submit, the cheap required checks once; for each merge onto main, the heavy suites once, on the host or a pool">
+  <g font-family="var(--display)" font-size="18" font-weight="700" style="fill:var(--fg)">
+    <text x="20" y="54">while working</text><text x="20" y="144">before submit</text><text x="20" y="234">each merge onto main</text>
   </g>
-  <text x="130" y="48" text-anchor="middle" font-size="14" style="fill:var(--bad)">10 agents × the whole suite</text>
-  <!-- policy: small blocks under line -->
-  <g>
-    <rect x="300" y="290" width="70" height="22" rx="4" style="fill:var(--l-unit-s);stroke:var(--l-unit)"/>
-    <rect x="374" y="290" width="70" height="22" rx="4" style="fill:var(--l-sub-s);stroke:var(--l-sub)"/>
-    <rect x="300" y="264" width="70" height="22" rx="4" style="fill:var(--l-unit-s);stroke:var(--l-unit)"/>
-    <rect x="374" y="264" width="70" height="22" rx="4" style="fill:var(--l-sub-s);stroke:var(--l-sub)"/>
-    <rect x="300" y="238" width="144" height="22" rx="4" style="fill:none;stroke:var(--ok);stroke-dasharray:4 3"/>
-    <text x="372" y="254" text-anchor="middle" font-size="12.5" style="fill:var(--ok)">replayed · 0 CPU</text>
-    <rect x="300" y="196" width="144" height="38" rx="4" style="fill:var(--l-e2e-s);stroke:var(--l-e2e)"/>
-    <text x="372" y="220" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--l-e2e)">heavy slot 1</text>
-    <rect x="300" y="154" width="144" height="38" rx="4" style="fill:var(--l-e2e-s);stroke:var(--l-e2e)"/>
-    <text x="372" y="178" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--l-e2e)">heavy slot 2</text>
+  <g font-size="13.5" style="fill:var(--fg-3)">
+    <text x="20" y="76">the agent · one project or one test</text>
+    <text x="20" y="166">the agent · the gate's checks</text>
+    <text x="20" y="256">the gate or main's CI · the heavy layers</text>
   </g>
-  <rect x="460" y="150" width="90" height="120" rx="10" style="fill:var(--remote-s);stroke:var(--remote);stroke-dasharray:5 3"/>
-  <text x="505" y="200" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--remote)">remote</text>
-  <text x="505" y="220" text-anchor="middle" font-size="13" style="fill:var(--fg-3)">runners</text>
-  <text x="372" y="326" text-anchor="middle" font-size="13" style="fill:var(--fg-3)">unit · subcutaneous of each agent's change</text>
+  <!-- many small runs -->
+  <g style="fill:var(--l-unit-s);stroke:var(--l-unit)">
+    <rect x="300" y="36" width="26" height="26" rx="5"/><rect x="334" y="36" width="26" height="26" rx="5"/><rect x="368" y="36" width="26" height="26" rx="5"/><rect x="402" y="36" width="26" height="26" rx="5"/><rect x="436" y="36" width="26" height="26" rx="5"/><rect x="470" y="36" width="26" height="26" rx="5"/><rect x="504" y="36" width="26" height="26" rx="5"/><rect x="538" y="36" width="26" height="26" rx="5"/>
+  </g>
+  <text x="580" y="55" font-size="14" style="fill:var(--fg-3)">many times · seconds each</text>
+  <!-- once, cheap -->
+  <rect x="300" y="122" width="130" height="34" rx="6" style="fill:var(--l-sub-s);stroke:var(--l-sub)"/>
+  <text x="365" y="144" text-anchor="middle" font-size="14" font-weight="600" style="fill:var(--l-sub)">static · unit · sub</text>
+  <text x="446" y="144" font-size="14" style="fill:var(--fg-3)">once · the gate counts its pass</text>
+  <!-- once per merge, heavy -->
+  <rect x="300" y="208" width="260" height="44" rx="6" style="fill:var(--l-e2e-s);stroke:var(--l-e2e);stroke-dasharray:5 3"/>
+  <text x="430" y="235" text-anchor="middle" font-size="15" font-weight="600" style="fill:var(--l-e2e)">contract · end-to-end · UI</text>
+  <text x="576" y="235" font-size="14" style="fill:var(--fg-3)">once · bolts merged together share it</text>
+  <!-- where -->
+  <rect x="860" y="22" width="240" height="140" rx="12" style="fill:var(--host-s);stroke:var(--host);stroke-width:1.5"/>
+  <text x="980" y="96" text-anchor="middle" font-size="18" font-weight="700" style="fill:var(--fg)">the agents' host</text>
+  <rect x="860" y="196" width="112" height="70" rx="12" style="fill:var(--host-s);stroke:var(--host);stroke-width:1.5"/>
+  <text x="916" y="236" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--fg)">host</text>
+  <text x="986" y="236" text-anchor="middle" font-size="14" style="fill:var(--fg-3)">or</text>
+  <rect x="1000" y="196" width="100" height="70" rx="12" style="fill:var(--remote-s);stroke:var(--remote);stroke-width:1.5;stroke-dasharray:5 3"/>
+  <text x="1050" y="236" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--remote)">a pool</text>
 </svg>
 
-<svg viewBox="0 0 560 330" role="img" aria-label="Each test run goes one of three ways: replay, this host, or a remote runner">
-  <defs><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg-3)"/></marker></defs>
-  <rect x="10" y="130" width="150" height="70" rx="12" style="fill:var(--bg);stroke:var(--fg-3);stroke-width:1.5"/>
-  <text x="85" y="160" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--fg)">a test run</text>
-  <text x="85" y="182" text-anchor="middle" font-size="13" style="fill:var(--fg-3)">sluice exec</text>
-  <g style="stroke:var(--fg-3);stroke-width:1.8;fill:none" marker-end="url(#m4)">
-    <path d="M160 150 C 240 150, 260 60, 356 60"/>
-    <line x1="160" y1="165" x2="356" y2="165"/>
-    <path d="M160 180 C 240 180, 260 270, 356 270"/>
-  </g>
-  <text x="210" y="80" font-size="13.5" style="fill:var(--fg-3)">already passed</text>
-  <text x="200" y="157" font-size="13.5" style="fill:var(--fg-3)">cheap, or a slot</text>
-  <text x="210" y="252" font-size="13.5" style="fill:var(--fg-3)">heavy, no slot</text>
-  <rect x="360" y="30" width="190" height="60" rx="30" style="fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5"/>
-  <text x="455" y="66" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--ok)">replay</text>
-  <rect x="360" y="135" width="190" height="60" rx="12" style="fill:var(--host-s);stroke:var(--host);stroke-width:1.5"/>
-  <text x="455" y="171" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--fg)">this host</text>
-  <rect x="360" y="240" width="190" height="60" rx="12" style="fill:var(--remote-s);stroke:var(--remote);stroke-width:1.5;stroke-dasharray:5 3"/>
-  <text x="455" y="276" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--remote)">remote runner</text>
-</svg>
-</div>
-
-<table style="margin-top:12px">
+<table style="margin-top:6px">
 <tr><th>Piece</th><th>State</th></tr>
-<tr><td>A run whose inputs already passed on this host, in any worktree, replays from the shared cache</td><td><span class="tag built">built</span> moon's output cache, shared by worktrees</td></tr>
-<tr><td>One count of runs on a host, shared by the gate and the agents' <code>sluice exec</code>; a session waits for room</td><td><span class="tag built">built</span> <code>a-candidates-run-starts-first-and-takes-turns-with-sessions-runs</code></td></tr>
-<tr><td>A gate's run goes to a remote pool only when no host has room</td><td><span class="tag built">built</span> <code>a-pool-gets-a-run-only-when-no-live-host-has-room</code></td></tr>
-<tr><td>A pass the host signs counts at the gate. A signer with <code>systems = []</code> counts for nothing, so never set it</td><td><span class="tag built">built</span> <code>a-signer-with-no-systems-claims-no-run</code></td></tr>
-<tr><td>Heavy slots: a heavy layer takes one of a few slots; cheap layers do not count against them</td><td><span class="tag prop">my proposal</span></td></tr>
-<tr><td>An agent's heavy run with no slot goes to the remote pool, as a gate's run does</td><td><span class="tag prop">my proposal</span></td></tr>
-<tr><td>Agents run tests only through <code>sluice exec</code>, so the host decides every run</td><td><span class="tag prop">my proposal</span>, given at the first edit</td></tr>
+<tr><td>Agents run tests through <code>sluice exec &lt;base&gt; -- &lt;command&gt;</code>, under the host's one count of runs, which the gate shares</td><td><span class="tag built">built</span> <code>a-candidates-run-starts-first-and-takes-turns-with-sessions-runs</code></td></tr>
+<tr><td><code>sluice exec &lt;base&gt;</code> runs the gate's required checks for what the worktree's change touches, once, before submit</td><td><span class="tag built">built</span></td></tr>
+<tr><td>A run whose inputs already passed on this host, in any worktree, replays from the shared cache</td><td><span class="tag built">built</span> moon's cache</td></tr>
+<tr><td>A pass that the host signs counts at the gate. A signer with <code>systems = []</code> counts for nothing, so it is never used.</td><td><span class="tag built">built</span> <code>a-signer-with-no-systems-claims-no-run</code></td></tr>
+<tr><td>A gate's run goes to a pool only when no host has room</td><td><span class="tag built">built</span> <code>a-pool-gets-a-run-only-when-no-live-host-has-room</code></td></tr>
+<tr><td>A heavy layer is one that starts the real program, its real tools, a browser or a real service. Its moon tag says so, and nobody measures it.</td><td><span class="tag decided">decided</span> layers by what a test touches</td></tr>
+<tr><td>The gate's checks are the tier's merge layers, so <code>sluice exec &lt;base&gt;</code> runs the right ones for each path</td><td><span class="tag prop">my proposal</span></td></tr>
+<tr><td>Boom's hook gives the exact commands for the file's project, so no agent works them out from prose</td><td><span class="tag prop">my proposal</span></td></tr>
 </table>
+<p class="sub" style="margin-top:10px">Rust tests that are slow because of compiling are a setup cost, not a test layer: one test binary for each crate (<span class="tag decided">decided</span>), and a compile cache that worktrees share. The kit sets both up, and timber's measurements show a slow task to planning.</p>
 
 <div class="two" style="margin-top:12px">
-<div class="snap term">
-  <div class="snap-h">terminal <span class="k">an agent's own checks</span><span class="st tag prop">my proposal</span></div>
-<pre><span class="d">$</span> sluice exec main
-  #check-static         <span class="ok">pass</span>     3s   <span class="d">this host</span>
-  #check-unit           <span class="ok">replay</span>        <span class="d">passed in another worktree</span>
-  #check-subcutaneous   <span class="ok">pass</span>     8s   <span class="d">this host</span>
-  #check-e2e            <span class="u">remote</span>        <span class="d">heavy slots 2 of 2 busy</span>
-                        <span class="ok">pass</span>  3m12s   <span class="d">github · ubuntu-24.04</span>
-<span class="ok">every check passed</span> <span class="d">· signed by this host · counts at the gate</span></pre>
+<div class="snap">
+  <div class="snap-h">file <span class="k">.config/sluice.toml · one host, no pool</span><span class="st tag built">built keys</span></div>
+<pre>[branches."bolt/*"]
+required = ["#check-static", "#check-unit", "#check-subcutaneous"]
+trust    = ["sessions"]          <span class="c"># the host's own passes count</span>
+
+[branches.main]
+required = ["#check-static", "#check-unit", "#check-subcutaneous",
+            "#check-contract", "#check-e2e"]
+batch    = true                  <span class="c"># bolts that wait merge in one run</span>
+trust    = ["sessions"]</pre>
 </div>
 <div class="snap">
-  <div class="snap-h">file <span class="k">the host's sluice configuration</span><span class="st tag prop">my proposal</span></div>
-<pre><span class="c"># how many heavy runs this host takes at once; the rest go remote</span>
-[host]
-heavy_runs_at_once = 2
-
-[pools.forge]              <span class="c"># built: sluice init actions writes it</span>
+  <div class="snap-h">file <span class="k">.config/sluice.toml · with a pool</span><span class="st tag built">built keys</span></div>
+<pre><span class="c"># the same branches; a run with no room on a host goes to the pool</span>
+[pools.forge]
 github  = { workflow = ".github/workflows/sluice.yml" }
 signer  = "forge"
-runners = { linux-x64 = "ubuntu-24.04" }</pre>
+runners = { linux-x64 = "ubuntu-24.04" }
+
+[branches.main]
+trust = ["sessions", "forge"]</pre>
 </div>
 </div>
 </section>
 
-<!-- 5 ──────────────────────────────────────────────── -->
+<!-- 7 ──────────────────────────────────────────────── -->
 <section id="flaky">
-<h2><span class="num">5</span>A flaky test: quarantined automatically, fixed, released</h2>
-<p class="sub">The test keeps running while it is quarantined. Its failure no longer fails a required check, and its results keep coming, so you can see whether the fix worked. This is how Datadog, Buildkite and Trunk run quarantine. <span class="tag prop">my proposal</span></p>
+<h2><span class="num">7</span>A flaky test: quarantined automatically, fixed, released</h2>
+<p class="sub">The test keeps running while it is quarantined. Its failure no longer fails a required check, and its results keep coming, so you can see whether the fix worked. Three test products run quarantine this way; the table below says how each does it. <span class="tag prop">my proposal</span></p>
 
 <div class="two wide-left">
 <svg viewBox="0 0 620 440" role="img" aria-label="A ring: passing, flaky, quarantined, fixed, back to passing; the test keeps running throughout">
@@ -646,16 +790,26 @@ runners = { linux-x64 = "ubuntu-24.04" }</pre>
 </div>
 </div>
 
+<h3 style="margin-top:16px">How three products run quarantine</h3>
+<table>
+<tr><th>Product</th><th>How a test is quarantined</th><th>What a quarantined test does</th><th>How a fix is proven</th></tr>
+<tr><td><b>Datadog</b><br><span class="cite">Test Optimization</span></td><td>A rule moves a test to Quarantined on its own, by its failure rate over seven days, by branch, or by time. A person can also move it.</td><td>It still runs. Its failures no longer break the pipeline, and each run is marked as quarantined. A second state, Disabled, skips it.</td><td>"Attempt to Fix": the fix's commit names the test, and Datadog runs that test many times on the commit.</td></tr>
+<tr><td><b>Buildkite</b><br><span class="cite">Test Engine</span></td><td>Its client, bktec, fetches each test's state at run time. A workflow can change a state on its own (Enterprise plan), or a person changes it by hand or through the API.</td><td>Muted: it runs, and its failure does not fail the build. Skipped: it does not run, so nothing shows when it is reliable again.</td><td>Its results keep coming while it is muted, so a person can enable it again.</td></tr>
+<tr><td><b>Trunk</b><br><span class="cite">Flaky Tests</span></td><td>Its CLI wraps the test command and uploads the JUnit report. The service detects flaky tests and quarantines them on its own or on a person's word.</td><td>After the run, the CLI asks the service which failures are quarantined. When every failure is, it changes the exit code to 0. If the service cannot be reached, the real exit code stands.</td><td>Its results keep coming, and the test leaves quarantine once it is stable.</td></tr>
+</table>
+<p class="sub" style="margin-top:8px">This design takes the same parts. The test still runs and reports. The list lives outside the repository, in the drive's store. Quarantine follows the flaky rate on its own, and a fix is proven by runs. If the list cannot be read, the real result stands. Read 2026-12-13: <a href="https://docs.datadoghq.com/tests/flaky_management/">Datadog</a>, <a href="https://buildkite.com/docs/test-engine/quarantine">Buildkite</a>, <a href="https://docs.trunk.io/flaky-tests/quarantining">Trunk</a>.</p>
+
 <div class="two" style="margin-top:14px">
 <div>
 <div class="snap term">
-  <div class="snap-h">terminal <span class="k">the runner marks it</span><span class="st tag built">built</span></div>
+  <div class="snap-h">terminal <span class="k">cargo-nextest marks it</span><span class="st tag built">built</span></div>
 <pre>  <span class="w">FLAKY</span> 2/3 [ 0.412s] ledger-store lease::expires_once
   <span class="ok">PASS</span>      [ 0.006s] ledger-store lease::renews_before_expiry
 <span class="d">Summary [ 1.204s] 214 tests run: 214 passed (</span><span class="w">1 flaky</span><span class="d">)</span></pre>
 </div>
 <div class="snap">
   <div class="snap-h">file <span class="k">.config/nextest.toml</span><span class="st tag built">built keys</span></div>
+<p class="sub" style="margin:8px 14px 0">cargo-nextest is the Rust test runner. sluice already runs its crates' tests with it. Playwright's <code>retries</code> and Vitest's <code>retry</code> do the same for pages and TypeScript.</p>
 <pre>[profile.gate]
 retries = 2                 <span class="c"># a test that fails, then passes, is flaky</span>
 
@@ -671,8 +825,9 @@ path = "junit.xml"          <span class="c"># the report the gate reads</span></
       <div class="nx"><span class="bd-eyebrow">next</span><span class="bd-eyebrow">1 of 2 · approve</span></div>
       <div class="h"><span class="n">748</span><span class="kind">quarantine</span><span class="end"><span class="bd-tag">operation</span></span></div>
       <div class="title">Quarantine lease::expires_once?</div>
-      <div class="tail">acme/orders · crates/ledger-store is critical · flaky in 3 of 40 runs on main this week · a fix is planned</div>
-      <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><span class="bd-btn">later <span class="bd-key">l</span></span></div>
+      <div class="tail">acme/orders · ledger-store is critical · flaky in 3 of 40 runs on main this week</div>
+      <div class="tail" style="margin-top:6px"><b>Quarantine:</b> the test still runs every time, but its failure stops blocking merges into ledger-store. A fix of the code is planned as a bolt. The test is required again after 20 clean runs on main. <b>Later:</b> the gate keeps reading its flaky result as a failure, so merges into ledger-store can be refused.</div>
+      <div class="acts"><span class="bd-btn yes">Quarantine it <span class="bd-key">y</span></span><span class="bd-btn">Later <span class="bd-key">l</span></span></div>
     </div>
   </div>
 </div>
@@ -688,46 +843,50 @@ path = "junit.xml"          <span class="c"># the report the gate reads</span></
 </div>
 </section>
 
-<!-- 6 ──────────────────────────────────────────────── -->
+<!-- 8 ──────────────────────────────────────────────── -->
 <section id="walk">
-<h2><span class="num">6</span>One change, step by step</h2>
+<h2><span class="num">8</span>One change, step by step</h2>
 <p class="sub">An agent changes the refund rules in acme/orders, in <code>crates/payments</code>, which is critical. Each step shows what the agent or you see. <span class="tag prop">my proposal</span>, on <span class="tag built">built</span> parts where marked</p>
 
 <div class="steps">
   <div class="step">
-    <div><div class="sn">1</div><div class="st-t">The agent opens the file</div><div class="st-d">Boom gives the tier and what the change needs, before the first edit.</div><div class="where"><span class="tag built">built</span> the hook <span class="tag prop">my proposal</span> the tier</div></div>
+    <div><div class="sn">1</div><div class="st-t">The agent opens the file</div><div class="st-d">Boom gives the tier, the tests that this kind of change needs, and the exact commands.</div><div class="where"><span class="tag built">built</span> the hook <span class="tag prop">my proposal</span> the tier</div></div>
     <div class="snap term"><div class="snap-h">terminal <span class="k">Boom's hook, first edit</span></div>
-<pre><span class="a">Boom</span> crates/payments/src/refund.rs is <span class="b">critical</span> <span class="d">(acme/orders · boomdrive/recommended@1)</span>
-  A change here needs:
-  · a <span class="u">unit</span> test for each rule it adds
-  · a <span class="a">subcutaneous</span> test of each command it changes, through RefundService,
-    with fakes from payments-testkit
-  · a <span class="u">contract</span> test if it adds an outside service
-  Run with <span class="ok">sluice exec main</span>; never run a whole heavy suite by hand.</pre></div>
+<pre><span class="a">Boom</span> crates/payments/src/refund.rs is <span class="b">critical</span> <span class="d">(path glob · boomdrive/recommended@1)</span>
+  This unit is <span class="u">work</span> that changes the refund command. It needs new rows in
+  the command's <span class="a">subcutaneous</span> table, through RefundService with the kit's fakes,
+  and a <span class="u">unit</span> test for each new rule.
+  While you work:  <span class="ok">sluice exec main -- moon run payments:test</span>
+  Before submit:   <span class="ok">sluice exec main</span></pre></div>
   </div>
 
   <div class="step">
-    <div><div class="sn">2</div><div class="st-t">The agent runs its own checks</div><div class="st-d">Cheap layers here; the heavy one goes remote when the host is full.</div></div>
-    <div class="snap term"><div class="snap-h">terminal <span class="k">sluice exec main</span></div>
-<pre>  #check-static         <span class="ok">pass</span>     3s   <span class="d">this host</span>
-  #check-unit           <span class="ok">pass</span>     4s   <span class="d">this host</span>
-  #check-subcutaneous   <span class="ok">pass</span>     9s   <span class="d">this host</span>
-  #check-contract       <span class="u">remote</span>  1m40s   <span class="d">github · heavy slots full</span>  <span class="ok">pass</span></pre></div>
+    <div><div class="sn">2</div><div class="st-t">The agent works, then checks once</div><div class="st-d">One project's tests, many times, while it works. The gate's checks once, before it submits. Both wait their turn under the host's count.</div><div class="where"><span class="tag built">built</span> both commands; output illustrative</div></div>
+    <div class="snap term"><div class="snap-h">terminal <span class="k">the agent's runs</span></div>
+<pre><span class="d">$</span> sluice exec main -- moon run payments:test
+  payments:test         <span class="b">fail</span>     4s   <span class="d">1 of 212 · refunds::over_the_charge</span>
+<span class="d">$</span> sluice exec main -- moon run payments:test
+  payments:test         <span class="ok">pass</span>     4s
+<span class="d">$</span> sluice exec main
+  #check-static         <span class="ok">pass</span>     3s
+  #check-unit           <span class="ok">pass</span>          <span class="d">replayed: the run above had the same inputs</span>
+  #check-subcutaneous   <span class="ok">pass</span>     9s
+<span class="ok">the gate's checks passed</span> <span class="d">· signed by this host</span></pre></div>
   </div>
 
   <div class="step">
-    <div><div class="sn">3</div><div class="st-t">The merge gate counts those passes</div><div class="st-d">Same inputs, so nothing runs again.</div><div class="where"><span class="tag built">built</span> a signed pass counts</div></div>
+    <div><div class="sn">3</div><div class="st-t">The merge gate counts those passes</div><div class="st-d">The agent's passes count, so they do not run again. The one heavy layer a critical bolt needs runs once, on the host or a pool.</div><div class="where"><span class="tag built">built</span> a signed pass counts; the pool</div></div>
     <div class="snap"><div class="snap-h">Construction <span class="k">bolt refund-limits</span></div>
       <div class="ui">
         <div class="vrow"><span class="t">#check-static</span><span class="bd-chip run">passed</span><span class="w">the agent's run</span></div>
         <div class="vrow"><span class="t">#check-unit</span><span class="bd-chip run">passed</span><span class="w">the agent's run</span></div>
         <div class="vrow"><span class="t">#check-subcutaneous</span><span class="bd-chip run">passed</span><span class="w">the agent's run</span></div>
-        <div class="vrow"><span class="t">#check-contract</span><span class="bd-chip run">passed</span><span class="w">remote · github</span></div>
+        <div class="vrow"><span class="t">#check-contract</span><span class="bd-chip run">passed</span><span class="w">ran once · the pool, no room on the host</span></div>
       </div></div>
   </div>
 
   <div class="step">
-    <div><div class="sn">4</div><div class="st-t">Merged, on beta; the slow suites run remotely</div><div class="st-d">beta takes each merge. stable waits for its required checks.</div><div class="where"><span class="tag decided">decided</span> beta and stable</div></div>
+    <div><div class="sn">4</div><div class="st-t">Merged, on beta; stable waits</div><div class="st-d">beta takes each merge. stable waits for its required checks.</div><div class="where"><span class="tag decided">decided</span> beta and stable</div></div>
     <div class="snap"><div class="snap-h">Operation <span class="k">acme/orders</span></div>
       <div class="ui">
         <div class="ch"><span class="cn">stable</span><span class="ver">1.4.2</span><span class="env"><span class="bd-chip run">production · 6d</span></span></div>
@@ -744,7 +903,8 @@ path = "junit.xml"          <span class="c"># the report the gate reads</span></
         <div class="h"><span class="n">752</span><span class="kind">stable</span><span class="end"><span class="bd-tag">operation</span></span></div>
         <div class="title">Move acme/orders stable to 1.5.0?</div>
         <div class="tail">from 1.4.2 · changes a critical path · UI passed · end-to-end passed · beta ran 24h with nothing back</div>
-        <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><span class="bd-btn">later <span class="bd-key">l</span></span></div>
+        <div class="tail" style="margin-top:6px"><b>Move:</b> stable becomes 1.5.0, and production follows. <b>Later:</b> stable stays on 1.4.2.</div>
+        <div class="acts"><span class="bd-btn yes">Move stable to 1.5.0 <span class="bd-key">y</span></span><span class="bd-btn">Later <span class="bd-key">l</span></span></div>
       </div></div></div>
   </div>
 
@@ -760,9 +920,9 @@ path = "junit.xml"          <span class="c"># the report the gate reads</span></
 </div>
 </section>
 
-<!-- 7 ──────────────────────────────────────────────── -->
+<!-- 9 ──────────────────────────────────────────────── -->
 <section id="start">
-<h2><span class="num">7</span>How it starts</h2>
+<h2><span class="num">9</span>How it starts</h2>
 <p class="sub">Build the policy once, then turn it on for one repository. Its tests are rebuilt to the portfolio, its gates are set, and its numbers are read for two weeks before the next repository follows. For Boomdrive's own repositories I recommend timber first, since its tests were cut down first.</p>
 <svg viewBox="0 0 1120 150" role="img" aria-label="Four steps: build the policy, turn it on for one repository, read its numbers, then the next repository">
   <defs><marker id="m7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg-3)"/></marker></defs>
@@ -789,12 +949,13 @@ path = "junit.xml"          <span class="c"># the report the gate reads</span></
 <h2>Your calls</h2>
 <p class="sub">Answer by number in the pane or in a note here.</p>
 <div class="calls">
-  <div class="call"><span class="n">1</span><div><b>Tiers by path in the repository's file</b>, which extends a policy from the library. A part in Boom can carry a tier. Lowering a tier needs an owner's approval. Boom reads the file.</div><span class="rec">Recommended: yes</span></div>
-  <div class="call"><span class="n">2</span><div><b>The portfolio:</b> unit and subcutaneous tests with fakes in bulk; one end-to-end test per command; one UI test per journey.</div><span class="rec">Recommended: yes</span></div>
-  <div class="call"><span class="n">3</span><div><b>Where tests run:</b> the agents' host first, with replays and a few heavy slots; remote runners when the slots are full.</div><span class="rec">Recommended: yes</span></div>
-  <div class="call"><span class="n">4</span><div><b>Quarantine in the gate,</b> automatic at standard and on your approval at critical, with a fix planned each time.</div><span class="rec">Recommended: yes</span></div>
-  <div class="call"><span class="n">5</span><div><b>The grid in 3:</b> what each tier requires at each gate.</div><span class="rec">Recommended: yes, as drawn</span></div>
-  <div class="call"><span class="n">6</span><div><b>Start:</b> build it, then turn it on for timber alone.</div><span class="rec">Recommended: yes</span></div>
+  <div class="call"><span class="n">1</span><div><b>Where a tier lives:</b> the file holds the repository's default and its paths, and Boom holds each context's tier. Boom merges the two, and the higher tier wins. An area's tier changes in Boom if the area is a context, and in the file if it is only a path.</div><span class="rec">Recommended: yes</span></div>
+  <div class="call"><span class="n">2</span><div><b>The context map overlay:</b> each context's tier and whether its gates hold, live.</div><span class="rec">Recommended: yes</span></div>
+  <div class="call"><span class="n">3</span><div><b>Which test a change needs:</b> from its tier and its kind, so a small fix corrects or adds one test and a refactor changes none.</div><span class="rec">Recommended: yes</span></div>
+  <div class="call"><span class="n">4</span><div><b>Who runs tests:</b> agents run one project or test while working, and the gate's checks once before submit. Each heavy suite runs once for each merge onto main, on the host or a pool. There is no load balancing.</div><span class="rec">Recommended: yes</span></div>
+  <div class="call"><span class="n">5</span><div><b>Quarantine in the gate,</b> automatic at standard and on an approval at critical, with a fix planned each time.</div><span class="rec">Recommended: yes</span></div>
+  <div class="call"><span class="n">6</span><div><b>The portfolio and the grid:</b> sections 1 and 5.</div><span class="rec">Recommended: yes, as drawn</span></div>
+  <div class="call"><span class="n">7</span><div><b>Start:</b> build it, then turn it on for timber alone.</div><span class="rec">Recommended: yes</span></div>
 </div>
 <p class="sub" style="margin-top:12px">Held on ops' card, not here: running a private repository's tests on GitHub's runners, and a test run that can write its own pass.</p>
 <p class="sub"><b>Decided in this talk:</b> nothing yet.</p>
@@ -822,7 +983,7 @@ path = "junit.xml"          <span class="c"># the report the gate reads</span></
 <tr><td>A flaky result reads as the branch's policy says</td><td><span class="tag built">built</span></td><td class="cite">sluice flaky = "fail"</td></tr>
 <tr><td>A run with the same inputs replays from a cache that worktrees share</td><td><span class="tag built">built</span></td><td class="cite">.moon/workspace.yml of Boomdrive's repositories</td></tr>
 <tr><td>Boomdrive's own repositories run static checks alone at merge, by your word of 2026-12-03</td><td><span class="tag built">built</span></td><td class="cite">.config/sluice.toml on their main</td></tr>
-<tr><td>The policy library, tiers by path, heavy slots, quarantine in the gate</td><td><span class="tag prop">my proposal</span></td><td class="cite">this page</td></tr>
+<tr><td>The policy library, tiers by path and context, tests by kind of change, quarantine in the gate</td><td><span class="tag prop">my proposal</span></td><td class="cite">this page</td></tr>
 </table>
 </details>
 </section>

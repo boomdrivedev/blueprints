@@ -12,15 +12,17 @@ for any team and any repository:
 
 - A **policy library** says what each risk tier requires at each gate.
   A team uses a policy as it is, or extends it.
-- Each **repository's file** picks a policy, names its default tier,
-  and gives a tier to any glob. A part of the system defined in Boom
-  can carry a tier too.
-- **Cheap tests run where the agents work.** Expensive tests take one
-  of the host's few heavy slots, or go to a remote runner.
+- A tier comes from **two places, each for its own part**: the
+  repository's file holds its default and a tier for any path, and Boom
+  holds the tier of each context. Boom merges them, and the higher tier
+  wins.
+- **Which test a change needs** comes from its tier and its kind: a
+  fix, a refactor, a new command, a new outside service.
+- **Agents run the narrow tests of their work.** Each heavy suite runs
+  once for each merge onto main, on the host or a pool.
 - A **flaky test is quarantined** by the gate, and a fix is planned.
-- **Decisions reach the rail**, and **results show in the Operation
-  column**. Boom judges each repository against its policy, and
-  planning proposes what is missing.
+- **Decisions reach the rail**, **results show in the Operation
+  column**, and the **context map** shows each context's policy live.
 
 Each part is marked **built**, **decided** (accepted in Boom or ruled
 by the person, not built) or **my proposal**. The examples use a
@@ -30,12 +32,12 @@ sample repository, `acme/orders`.
 
 | Term | Meaning |
 |---|---|
-| **Risk tier** | How much harm a fault in a path can do: `low`, `standard`, `critical` |
+| **Risk tier** | How much harm a fault in a path or a context can do: `low`, `standard`, `critical` |
 | **Policy** | What each tier requires at each gate; a released, versioned file |
 | **Gate** | What a promotion requires: required checks, a policy `auto` or `manual`, approvers (accepted 2026-12-11) |
 | **Test layer** | What a test touches: static, unit, subcutaneous, contract, end-to-end, UI, smoke |
 | **Subcutaneous test** | A whole command run through the app's own entry point, in process, with fakes for outside services |
-| **Heavy slot** | One of the few runs of a heavy layer that a host takes at once |
+| **Heavy layer** | A layer whose tests start the real program, its real tools, a browser or a real service |
 | **Quarantine** | A flaky test leaves the required checks, keeps running, and returns once its fix holds |
 | **Canary** | One installation takes a version before the rest |
 | **Soak** | A version runs on an environment for a time with nothing sent back |
@@ -45,10 +47,10 @@ sample repository, `acme/orders`.
 ```mermaid
 flowchart LR
   lib["library<br/>policies"] --> file["repository<br/>policy.toml"]
-  file --> tools["agent's checks · merge gate · release gate"]
-  tools --> ui["rail · Operation"]
-  file --> judge["Boom judges"]
-  judge --> ui
+  file --> boom["Boom<br/>+ contexts' tiers"]
+  boom --> tools["agent's runs · merge gate · release gate"]
+  tools --> ui["rail · Operation · map"]
+  boom --> ui
 ```
 
 ## 1. The test portfolio
@@ -98,7 +100,28 @@ fn a_refund_over_the_charge_is_refused() {
 }
 ```
 
-## 2. Each path gets one tier
+## 2. Where a tier lives: in the file and in Boom
+
+My recommendation is both, each for its own part, with no copying:
+
+```mermaid
+flowchart LR
+  file["the file<br/>default · paths"] --> merge(("higher<br/>wins"))
+  boom["Boom<br/>each context's tier"] --> merge
+  merge --> hook["agent's hook"]
+  merge --> judge["the judge"]
+  merge --> map["context map"]
+```
+
+| To change the tier of | It is | A lower tier needs |
+|---|---|---|
+| The repository's default, or a path | a change to the file, in a bolt | an owner's approval of the merge |
+| A context, a named part in Boom | a new version of the context in Boom, at once, with no merge | a person's accept, as for every version in Boom |
+
+Boom reads the file at each merge onto main. When an agent asks on
+the rail for a tier on an area, the area decides the route. If the
+area is a context, the request is a Boom proposal. If it is only a
+path, the request is a change to the file.
 
 ```toml
 # acme/orders/.config/policy.toml: read by Boom, sluice and timber (my proposal)
@@ -114,31 +137,79 @@ match = ["site/**", "docs/**"]
 tier  = "low"
 ```
 
-- A file in no glob takes the default.
-- A part of the system defined in Boom can carry a tier.
-- A file in two globs or parts takes the higher tier.
-- A change that lowers a tier merges only with an owner's approval,
-  asked on the rail: "Merge with crates/payments at standard?"
-- Boom reads the file. It gives an agent the tier at the first edit,
-  and it judges the gates against the tier.
+```console
+$ boom show ledger-store
+context ledger-store, accepted: 3f1c09a2e7b4
+owns: acme/orders:crates/ledger-store/**
+tier: critical                       # my proposal: the tier line
+binds: 14 rules
+```
 
 | Option | Cost |
 |---|---|
-| **A. The repository's file, protected by an approval (my recommendation)** | a reader sees the tier beside the code; lowering it waits for an owner |
-| B. Boom alone | the tier is a decision in Boom, but a developer cannot see it in the repository |
-| C. The file with no approval | an agent can lower a tier in a commit, and nothing notices |
+| **A. Each holds its own part, and Boom merges them (my recommendation)** | nothing is copied, so nothing drifts |
+| B. The file holds every tier, and Boom copies it at each merge | the file must repeat each context's globs, which Boom already holds |
+| C. Boom holds every tier, and the file is written from Boom | a tool writes another tool's file, and a developer cannot change a default in a commit |
 
-## 3. The library: what each tier requires at each gate
+## 3. The context map shows each context's policy
+
+An overlay on the design book's map, beside the narrative's path and
+the work in flight (the map is decided). Each context shows its tier
+and whether its gates hold, with the rules that have a test and its
+quarantined tests. It moves with Boom's log, so an accept or a merge
+shows at once (my proposal).
+
+## 4. Which test a change needs: its tier, and its kind
+
+The tier says how much protection applies. The change's kind says
+which test to touch. Many changes need no new test.
+
+| The change's kind | What to do with tests | From |
+|---|---|---|
+| Fix | one regression test that fails before the fix, at the lowest layer that shows the bug; if a test was wrong, correct it and say why in the commit | all tiers |
+| Changed behavior | change the rows of the test that holds the old behavior; add none | all |
+| Refactor | no test changes; a test that has to change shows that it was not a refactor | all |
+| New rule | a unit test; property-based if it holds for every input | all |
+| New or changed command | rows in its subcutaneous table; a new command also gets one end-to-end test of its main path | `standard` |
+| New outside service | a fake in the kit, and its contract suite | `standard` |
+| Stored data or a schema | a test that the data the release before wrote still reads | `standard` |
+| A failure under load | a test that forces the order of events the load made | all |
+| New journey in a page | one UI test | `critical` |
+| Chore, dependency, text | none | all |
+
+| Signal | Gives | State |
+|---|---|---|
+| The file's globs | a path's tier | my proposal |
+| Boom's contexts | a named part's tier | built: contexts |
+| moon's project and its layer tags | which tests exist, and which are heavy | built |
+| The unit's kind: fix, chore or work | the kind, before the first edit | built in planning |
+| The commit's type: `fix`, `feat`, `refactor`, `perf`, `chore` | the kind, at submit | built: conventional commits |
+| What the diff touches: a new public command, a new adapter, a schema | a kind the commit did not name | my proposal |
+
+```console
+Boom crates/payments/src/refund.rs is critical (path glob · boomdrive/recommended@1)
+  This unit is a fix. A fix needs one regression test that fails before the fix,
+  at the lowest layer that shows the bug. If an existing test was wrong, correct it
+  and say why in the commit; add no test of another layer.
+  While you work:  sluice exec main -- moon run payments:test
+  One test:        sluice exec main -- moon run payments:test-files -- --test refunds over_the_charge
+  Before submit:   sluice exec main   (the gate's checks, once)
+```
+
+## 5. The library: what each tier requires at each gate
 
 | Gate | `low` | `standard` | `critical` |
 |---|---|---|---|
-| Before submit, on the agents' host | static, unit | static, unit, subcutaneous | the same |
-| Merge into a bolt | static | static, unit, subcutaneous | + contract, remote |
-| Merge onto main | static | the same | + end-to-end, remote |
+| Before submit, by the agent | static, unit | static, unit, subcutaneous | the same |
+| Merge into a bolt | static | static, unit, subcutaneous | + contract |
+| Merge onto main | static | the same | + end-to-end |
 | beta | `auto` | `auto` | `auto` |
-| stable | `auto` | `auto` once contract and end-to-end pass in main's CI, remote | `manual`: approval, once UI passes, remote, and beta has soaked |
+| stable | `auto` | `auto`, once contract and end-to-end pass after the merge in CI; on one host, they run in main's gate | `manual`: approval, once UI passes and beta has soaked |
 | Deploy | `auto` | `auto` | canary, then smoke tests |
 | A flaky test | reported | quarantined | quarantined on an approval |
+
+Each heavy layer in the grid runs once for each merge onto main, on
+the host or a pool (section 6).
 
 ```toml
 # boomdrive/policies: recommended.toml, version 1, released by timber (my proposal)
@@ -176,55 +247,64 @@ approvers = ["release-managers"]
 A repository pins a policy like any dependency. A new version of the
 policy reaches it as a pin bump through its gate.
 
-## 4. Where a test runs
+## 6. Who runs which tests, and how often
 
-The aim is to run as many tests as possible where the agents work,
-without one suite filling the host's CPU once for each agent.
+The load comes from how often a heavy suite runs, not from where it
+runs. So nothing balances load between the host and remote runners.
 
-```mermaid
-flowchart LR
-  run["a test run<br/>sluice exec"] -->|"already passed"| replay["replay"]
-  run -->|"cheap, or a slot"| host["this host"]
-  run -->|"heavy, no slot"| remote["remote runner"]
-```
+| When | Who | What | How often | Where |
+|---|---|---|---|---|
+| While working | the agent | one project's tests, or one test | many times, seconds each | the agents' host |
+| Before submit | the agent | the gate's checks: the tier's cheap layers | once; the gate counts its pass | the agents' host |
+| Each merge onto main | the gate, or main's CI | the heavy layers | once; bolts merged together share it | the host, or a pool |
+
+This works the same with one host and no remote runner.
 
 | Piece | State |
 |---|---|
-| A run whose inputs already passed on this host, in any worktree, replays from the shared cache | built: moon's output cache, which worktrees share |
-| One count of runs on a host, shared by the gate and the agents' `sluice exec`; a session's run waits for room | built: Boom `a-candidates-run-starts-first-and-takes-turns-with-sessions-runs` |
-| A gate's run goes to a remote pool only when no host has room | built: Boom `a-pool-gets-a-run-only-when-no-live-host-has-room` |
-| A pass that the host signs counts at the gate; a signer with `systems = []` counts for nothing, so that setting is never used | built: Boom `a-signer-with-no-systems-claims-no-run` |
-| A heavy layer takes one of a few slots; cheap layers do not count against them | my proposal |
-| An agent's heavy run with no free slot goes to the remote pool, as a gate's run does | my proposal |
-| Agents run tests only through `sluice exec`, so the host decides every run | my proposal, given at the first edit |
+| Agents run tests through `sluice exec <base> -- <command>`, under the host's one count of runs, which the gate shares | built: Boom `a-candidates-run-starts-first-and-takes-turns-with-sessions-runs` |
+| `sluice exec <base>` runs the gate's required checks for what the worktree's change touches, once, before submit | built |
+| A run whose inputs already passed on this host, in any worktree, replays from the shared cache | built: moon's cache |
+| A pass that the host signs counts at the gate; a signer with `systems = []` counts for nothing, so it is never used | built: Boom `a-signer-with-no-systems-claims-no-run` |
+| A gate's run goes to a pool only when no host has room | built: Boom `a-pool-gets-a-run-only-when-no-live-host-has-room` |
+| A heavy layer is one that starts the real program, its real tools, a browser or a real service; its moon tag says so, and nobody measures it | decided: layers by what a test touches |
+| The gate's checks are the tier's merge layers, so `sluice exec <base>` runs the right ones for each path | my proposal |
+| Boom's hook gives the exact commands for the file's project, so no agent works them out from prose | my proposal |
 
-```console
-$ sluice exec main                                   # my proposal: the output
-  #check-static         pass     3s   this host
-  #check-unit           replay        passed in another worktree
-  #check-subcutaneous   pass     8s   this host
-  #check-e2e            remote        heavy slots 2 of 2 busy
-                        pass  3m12s   github · ubuntu-24.04
-every check passed · signed by this host · counts at the gate
+Rust tests that are slow because of compiling are a setup cost, not a
+test layer: one test binary for each crate (decided), and a compile
+cache that worktrees share. The kit sets both up, and timber's
+measurements show a slow task to planning.
+
+```toml
+# .config/sluice.toml, one host and no pool: built keys
+[branches."bolt/*"]
+required = ["#check-static", "#check-unit", "#check-subcutaneous"]
+trust    = ["sessions"]          # the host's own passes count
+
+[branches.main]
+required = ["#check-static", "#check-unit", "#check-subcutaneous",
+            "#check-contract", "#check-e2e"]
+batch    = true                  # bolts that wait merge in one run
+trust    = ["sessions"]
 ```
 
 ```toml
-# the host's sluice configuration
-[host]
-heavy_runs_at_once = 2     # my proposal: the rest go remote
-
-[pools.forge]              # built: sluice init actions writes it
+# .config/sluice.toml with a pool: built keys; a run with no room on a host goes to the pool
+[pools.forge]
 github  = { workflow = ".github/workflows/sluice.yml" }
 signer  = "forge"
 runners = { linux-x64 = "ubuntu-24.04" }
+
+[branches.main]
+trust = ["sessions", "forge"]
 ```
 
-## 5. A flaky test
+## 7. A flaky test
 
 The test keeps running while it is quarantined. Its failure no longer
 fails a required check, and its results keep coming, so a reader sees
-whether the fix worked. Datadog, Buildkite and Trunk run quarantine
-the same way.
+whether the fix worked.
 
 ```mermaid
 flowchart LR
@@ -236,14 +316,30 @@ flowchart LR
 
 | Step | Who | State |
 |---|---|---|
-| **Detect.** The test runner tries a failed test again, marks it flaky, and writes a JUnit report | nextest, Playwright, Vitest | built in the runners |
+| **Detect.** The test runner tries a failed test again, marks it flaky, and writes a JUnit report | cargo-nextest, Playwright, Vitest | built in the runners |
 | **Record.** The gate reads each task's report and records each flaky test, signed, in the drive's store | sluice | my proposal |
 | **Quarantine.** A promotion through the one gate: `auto` at `standard`, `manual` at `critical` | sluice, the rail | decided gate, my proposal for its use |
 | **Plan the fix.** A flaky test in a required check is a rule that does not hold, so planning plans a fix of the code, with a test that forces the order | Boom, planning | decided: `planning-plans-each-repository-from-what-does-not-hold-there`, `code-behaves-correctly-under-load` |
 | **Release.** Once the fix merges and the test passes the policy's number of runs on main, the entry closes by itself | sluice | my proposal |
 
+How three products run quarantine, read 2026-12-13:
+
+| Product | How a test is quarantined | What a quarantined test does | How a fix is proven |
+|---|---|---|---|
+| Datadog Test Optimization | a rule moves a test to Quarantined on its own, by its failure rate over seven days, by branch or by time; a person can also move it | it still runs; its failures no longer break the pipeline; a second state, Disabled, skips it | "Attempt to Fix": the fix's commit names the test, and Datadog runs it many times on that commit |
+| Buildkite Test Engine | its client, bktec, fetches each test's state at run time; a workflow changes a state on its own on the Enterprise plan, or a person does | Muted: it runs, and its failure does not fail the build; Skipped: it does not run, so nothing shows when it is reliable again | its results keep coming while it is muted |
+| Trunk Flaky Tests | its CLI wraps the test command and uploads the JUnit report; the service quarantines on its own or on a person's word | after the run, the CLI asks which failures are quarantined, and sets the exit code to 0 when all are; if the service cannot be reached, the real exit code stands | its results keep coming until it is stable |
+
+This design takes the same parts: the test still runs and reports, the
+list lives outside the repository, quarantine follows the flaky rate,
+a fix is proven by runs, and the real result stands if the list cannot
+be read. Sources:
+<https://docs.datadoghq.com/tests/flaky_management/>,
+<https://buildkite.com/docs/test-engine/quarantine>,
+<https://docs.trunk.io/flaky-tests/quarantining>.
+
 ```toml
-# .config/nextest.toml: built keys of nextest
+# .config/nextest.toml: built keys of cargo-nextest, the Rust test runner sluice uses
 [profile.gate]
 retries = 2                 # a test that fails, then passes, is flaky
 
@@ -251,36 +347,41 @@ retries = 2                 # a test that fails, then passes, is flaky
 path = "junit.xml"          # the report the gate reads
 ```
 
+The rail card at `critical` says what each answer does. Quarantine:
+the test still runs every time, but its failure stops blocking merges,
+a fix is planned as a bolt, and the test is required again after 20
+clean runs on main. Later: the gate keeps reading its flaky result as
+a failure.
+
 | Option | Cost |
 |---|---|
 | **A. Quarantine in the gate (my recommendation)** | sluice reads JUnit reports and keeps a list; no commit is needed, and the test keeps reporting |
 | B. `#[ignore]` or `test.fixme`, added by a chore | nothing new to build; each quarantine and each release is a commit, and the test stops reporting |
 
-## 6. One change, step by step
+## 8. One change, step by step
 
-An agent changes the refund rules of `acme/orders`, in
+An agent changes the refund command of `acme/orders`, in
 `crates/payments`, which is `critical`.
 
-1. **The agent opens the file.** Boom's hook (built) gives the tier
-   and the tests that the change needs (my proposal), before the
-   first edit.
-2. **The agent runs its own checks** with `sluice exec main`. The
-   cheap layers run on the host, and the contract suite goes remote
-   when the heavy slots are full.
-3. **The merge gate counts those passes** (built), so nothing runs
-   again.
-4. **Merged, on beta.** The slow suites run in main's CI on remote
-   runners. The Operation column shows stable waiting: "UI passed ·
-   soak on beta 18h of 24h · then your approval" (decided: beta and
-   stable).
-5. **The owner approves stable** on the rail: "Move acme/orders stable
-   to 1.5.0?". The card lists every requirement, met or waiting
-   (decided).
-6. **A gap becomes a proposal.** Boom finds that `crates/ledger-store`
-   is `critical`, but main's gate does not require its end-to-end tests.
-   Planning proposes one bolt (decided).
+1. **The agent opens the file.** Boom's hook (built) gives the tier,
+   the tests that a change of its kind needs, and the exact commands (my
+   proposal).
+2. **The agent works, then checks once.** It runs
+   `sluice exec main -- moon run payments:test` while it works, and
+   `sluice exec main` once before it submits (built). The unit layer
+   replays from the run before, since its inputs are the same.
+3. **The merge gate counts those passes** (built). The one heavy
+   layer that a `critical` bolt needs runs once, on the host or a pool.
+4. **Merged, on beta; stable waits.** The Operation column shows
+   "UI passed · soak on beta 18h of 24h · then your approval" (decided:
+   beta and stable).
+5. **The owner approves stable** on the rail. The card lists every
+   requirement and what each answer does (decided).
+6. **A gap becomes a proposal.** Boom finds that `ledger-store` is
+   `critical`, but main's gate does not require its end-to-end tests,
+   and planning proposes one bolt (decided).
 
-## 7. How it starts
+## 9. How it starts
 
 ```mermaid
 flowchart LR
@@ -297,17 +398,20 @@ down first.
 
 ## The person's calls
 
-1. Tiers by path in the repository's file, which extends a policy from
-   the library. A part in Boom can carry a tier. Lowering a tier needs
-   an owner's approval. Boom reads the file.
-2. The portfolio: unit and subcutaneous tests with fakes in bulk, one
-   end-to-end test for each command, one UI test for each journey.
-3. Where tests run: the agents' host first, with replays and a few
-   heavy slots, and remote runners when the slots are full.
-4. Quarantine in the gate: automatic at `standard`, on an approval at
+1. Where a tier lives: the file holds the repository's default and its
+   paths, and Boom holds each context's tier. Boom merges the two, and
+   the higher tier wins. An area's tier changes in Boom if the area is
+   a context, and in the file if it is only a path.
+2. The context map overlay: each context's tier and whether its gates
+   hold, live.
+3. Which test a change needs: from its tier and its kind.
+4. Who runs tests: agents run one project or test while working, and
+   the gate's checks once before submit; each heavy suite runs once for
+   each merge onto main, on the host or a pool.
+5. Quarantine in the gate: automatic at `standard`, on an approval at
    `critical`, with a fix planned each time.
-5. The grid in section 3.
-6. Start: build it, then turn it on for timber alone.
+6. The portfolio and the grid: sections 1 and 5.
+7. Start: build it, then turn it on for timber alone.
 
 Held on ops' card, not in this talk: running a private repository's
 tests on GitHub's runners, and a test run that can write its own pass.
@@ -320,12 +424,16 @@ Nothing yet.
 
 - Boom, the drive's store: each claim named above, with `boom show` and
   `boom search --all`.
-- `.config/sluice.toml` and `.moon/workspace.yml` on main of sluice,
-  timber, flume, boom, weir, headwater and boomdrive-cloud.
+- `.config/sluice.toml`, `.moon/workspace.yml` and `CLAUDE.md` on main
+  of sluice, timber, flume, boom, weir, headwater and boomdrive-cloud;
+  sluice's `.config/nextest.toml`.
+- `sluice exec --help`.
 - sluice main: `crates/sluice-core/src/policy.rs`, `may_claim`.
 - ops' review of sluice's Actions pool, with ops' notes, 2026-12-13:
   `~/Code/boomdrive/trackers/actions-pool-design-review.md`.
 - blueprints main: the release-gating page of 2026-12-11 and its
-  examples.
+  examples, and the design book's map mockup of 2026-12-12.
 - The Operation column and rail mockups of 2026-12-07, for the example
   screens.
+- Datadog, Buildkite and Trunk's documentation on quarantine, at the
+  addresses in section 7.
