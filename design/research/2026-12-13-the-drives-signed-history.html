@@ -285,6 +285,56 @@ code { font:13px "JetBrains Mono",Menlo,monospace; }
 <p class="ask" style="margin-top:10px">A release in the OCI registry stays as long as your registry's own rules keep it; timber removes none.</p>
 </section>
 
+<!-- ============ Lineage ============ -->
+<section>
+<h2>A version's lineage, from merge to where it runs</h2>
+<p class="ask">timber.dev gives these to read and to follow. Each one is an event in sluice's or timber's history, with a copy in the OCI registry. The ledger proves them and holds none of them, so they are kept as their history is.</p>
+<figure>
+<svg viewBox="0 0 960 390" role="img" aria-label="Merged in sluice's history; published, claims, promoted and runs in timber's history; a copy of each on the version's digest in the OCI registry; the ledger proves them; timber.dev gives read, subscribe and verify">
+  <rect class="zone" x="10" y="30" width="180" height="120" rx="10"/>
+  <text class="lab" x="24" y="52">SLUICE</text>
+  <rect class="box" x="25" y="66" width="150" height="66" rx="8"/>
+  <text class="t" x="100" y="96" text-anchor="middle">merged</text>
+  <text class="s" x="100" y="116" text-anchor="middle">the landing</text>
+
+  <rect class="zone" x="210" y="30" width="740" height="120" rx="10"/>
+  <text class="lab" x="224" y="52">TIMBER</text>
+  <rect class="box" x="225" y="66" width="160" height="66" rx="8"/>
+  <text class="t" x="305" y="96" text-anchor="middle">published</text>
+  <text class="s" x="305" y="116" text-anchor="middle">a version</text>
+  <rect class="box" x="405" y="66" width="160" height="66" rx="8"/>
+  <text class="t" x="485" y="96" text-anchor="middle">claims</text>
+  <text class="s" x="485" y="116" text-anchor="middle">build, checks</text>
+  <rect class="box" x="585" y="66" width="160" height="66" rx="8"/>
+  <text class="t" x="665" y="96" text-anchor="middle">promoted</text>
+  <text class="s" x="665" y="116" text-anchor="middle">beta, stable</text>
+  <rect class="box" x="765" y="66" width="160" height="66" rx="8"/>
+  <text class="t" x="845" y="96" text-anchor="middle">runs</text>
+  <text class="s" x="845" y="116" text-anchor="middle">where it's installed</text>
+  <path class="ar" d="M177,99 H221"/><path class="ar" d="M387,99 H401"/><path class="ar" d="M567,99 H581"/><path class="ar" d="M747,99 H761"/>
+
+  <rect class="box" x="225" y="175" width="700" height="40" rx="6"/>
+  <text class="t" x="575" y="201" text-anchor="middle">OCI registry: a copy of each, on the version's digest</text>
+  <path class="ar dot" d="M305,134 V171"/><path class="ar dot" d="M485,134 V171"/><path class="ar dot" d="M665,134 V171"/><path class="ar dot" d="M845,134 V171"/>
+
+  <rect class="box rec todo" x="10" y="245" width="940" height="40" rx="6"/>
+  <text class="t" x="480" y="271" text-anchor="middle">ledger: each history's signed top proves every event above</text>
+  <path class="ar" d="M100,152 V241"/><path class="ar" d="M937,152 V241"/>
+
+  <text class="lab" x="20" y="346">TIMBER.DEV GIVES</text>
+  <rect class="box todo" x="225" y="315" width="230" height="62" rx="8"/>
+  <text class="t" x="340" y="342" text-anchor="middle">read</text>
+  <text class="s" x="340" y="362" text-anchor="middle">by digest, version, channel</text>
+  <rect class="box todo" x="475" y="315" width="230" height="62" rx="8"/>
+  <text class="t" x="590" y="342" text-anchor="middle">follow</text>
+  <text class="s" x="590" y="362" text-anchor="middle">a stream or a web address</text>
+  <rect class="box" x="725" y="315" width="200" height="62" rx="8"/>
+  <text class="t" x="825" y="342" text-anchor="middle">timber verify</text>
+  <text class="s" x="825" y="362" text-anchor="middle">checks each, offline</text>
+</svg>
+</figure>
+</section>
+
 <section>
 <h2>The four questions</h2>
 <div class="tiles">
@@ -299,7 +349,7 @@ code { font:13px "JetBrains Mono",Menlo,monospace; }
 <!-- ============ Signing ============ -->
 <section>
 <h2>What signing in the cloud's page needs</h2>
-<p class="ask"><span class="tag ok">not blocked</span>Only the ledger's keys. The four questions below sit outside that path.</p>
+<p class="ask"><span class="tag ok">not blocked</span>Only the ledger's keys. A gate finds an approver's key the same way, in the host's copy of the ledger. The four questions sit outside that path.</p>
 <figure>
 <svg viewBox="0 0 960 300" role="img" aria-label="Your passkey goes into the keys half of the ledger; the host's copy lets Boom check your yes">
   <rect class="box ok" x="10" y="95" width="150" height="76" rx="8"/>

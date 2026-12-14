@@ -52,12 +52,38 @@ timber's moves of a channel are events of its log for the drive. The
 claims in the OCI registry are copies, written again from the log where
 the two differ.
 
+### A version's lineage, from merge to where it runs
+
+timber.dev gives the signed claims of each version, from its merge to
+where it runs, to read by a digest, a version or a channel, and to
+follow as events (Boom: `timber-gives-each-versions-claims-to-read-and-to-subscribe`,
+decided, accepted; not built). Each claim is already an event of a
+history: the merge is sluice's, and the publish, each claim attached,
+each move of a channel and each report of where it runs are timber's,
+with a copy in the OCI registry on the version's digest. The ledger
+proves each of them through its history's signed top, and holds none
+of them, as the accepted ledger holds no release and names no
+repository.
+
+So the read is a table built from timber's history, with sluice's
+merge read through sluice's own read. A follower is a reader that keeps
+its place in timber's history: a stream reader saves its own place, and
+for a web address timber.dev keeps the place and moves it on each event
+the address takes. The claims are kept as timber's history is: a
+follower far behind reads through the archive, which answers such a
+read today.
+
 ## What signing in the cloud's page needs from the ledger
 
 You open a waiting batch in the cloud's page and sign it with your
 passkey. Boom's history holds no key of yours: your passkey reaches
 Boom only through the account's ledger. Signing needs the ledger's keys
-alone, and each part of them is decided.
+alone, and each part of them is decided. A gate finds an approver's key
+the same way, in the host's copy of the ledger
+(`every-approval-is-signed-with-its-approvers-passkey`), and this page
+changes nothing of that lookup: a host attached to an account reads its
+copy from the state folder, and a drive with no cloud reads its own
+ledger from the data folder (question 1).
 
 | Signing needs | State | Where it was read |
 |---|---|---|
