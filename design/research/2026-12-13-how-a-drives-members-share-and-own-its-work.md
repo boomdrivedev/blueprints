@@ -428,7 +428,8 @@ Asked of the person on 2026-12-13, in the talk.
 ## In Boom
 
 One narrative, proposed 2026-12-13, includes the 27 claims that this
-talk settles. One accept of the narrative accepts each of them.
+talk settles. The person accepted the narrative and each claim on
+2026-12-13, in Boom entry 4952.
 
 | Claim | Kind | New or amended |
 |---|---|---|
