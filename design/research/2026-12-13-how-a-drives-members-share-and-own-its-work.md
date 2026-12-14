@@ -311,3 +311,17 @@ sign-ins is the talk on agents' tools and credentials.
    people of its own who run it, as GitHub's team maintainers do?
 6. Who accepts a repository's design in Boom: anyone whose role allows
    it, as now, or a team the repository names, as with merges?
+
+## What was decided
+
+Asked of the person on 2026-12-13, in the talk, one question at a time.
+
+| Question | The person's answer |
+|---|---|
+| How a file names who may approve | A team, which is a WorkOS group of the account, named in files as `@release`. The person: "We would need to be able to manage this from the account settings. I guess the question is whether it's account-level, so it applies across drives, although I do think we might need some clarity in the rules around drives." On the first form of the question: "Make sure we have an invariant, or something that ensures we don't reinvent the wheel when building teams, if we can leverage functionality that already exists in WorkOS." |
+| Whether your settings hold your id | No: the tool reads who you are from your key. |
+| Who owns the bolts from an intent | The intent's owner, or the person the drive names for new bolts in that repository. |
+| A person who leaves | Their open work loses its owner, and one card lists it for the drive's owners. |
+| When a change of a WorkOS group counts for approvals | At once, as access does. |
+| Who accepts a repository's design in Boom | A team the repository names; where it names none, anyone whose role allows it. |
+| How the planner proposes two people's work | Open. The person: "People should be able to work on their intents and elaborations themselves. We can't have two different proposals, though, that are completely different and conflict with each other." and "if it was just me, I already had an accepted Bolt plan, and then I did a new intent, had a new proposal, or had another proposal that wasn't yet approved, the planner should be amending that." |
