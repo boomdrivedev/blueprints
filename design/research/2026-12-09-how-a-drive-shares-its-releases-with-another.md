@@ -599,6 +599,11 @@ agent folds each into its statement, and the planner into units:
    with. My recommendation: the publisher and follower pair (part 9).
 2. Where a gate's number of approvals lives. My proposal: on every
    gate, one unless set (part 6).
+3. How a gate names an approver. sluice's `approvers` lists member ids;
+   timber's lists names of its own `[signers]` entries, each of which
+   names a member's key. One person is written two ways in one
+   repository's two files. Found on 2026-12-13 and told to the design
+   agent, at the person's ask.
 
 ## What was decided
 
