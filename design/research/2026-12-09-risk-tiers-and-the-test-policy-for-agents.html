@@ -3,15 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Risk tiers</title>
+<title>Test policy library</title>
 <style>
-/* Tokens from the Boomdrive Cloud design system. The page makes no external request. */
+/* Tokens and the console's components from the Boomdrive Cloud design system. The page makes no external request. */
 :root, [data-theme="light"] {
   --bg:#f7f6f2; --bg-2:#e9e7e0; --bg-3:#f2f1ec; --line:#c9c7bf; --line-soft:#dedbd2;
-  --fg:#0e1116; --fg-2:#2f343d; --fg-3:#5d6370; --fg-4:#8c92a0;
-  --ok:#1f8a4c; --ok-soft:#e3f1e8; --bad:#c0392b; --bad-soft:#f8e3e0; --accent:#7d6110; --accent-soft:#f0e7cc;
+  --fg:#0e1116; --fg-2:#2f343d; --fg-3:#5d6370; --fg-4:#8c92a0; --control:#80868f;
+  --ok:#1f8a4c; --ok-soft:#e3f1e8; --bad:#c0392b; --bad-soft:#f8e3e0; --warn:#8a5a00; --warn-soft:#f6ead2;
+  --accent:#7d6110; --accent-soft:#f0e7cc;
+  --term:#14181f; --term-fg:#d8dce3; --term-dim:#7d8594; --term-ok:#5fcf8c; --term-warn:#e9b44c; --term-bad:#f08a7e; --term-acc:#c9a227; --term-blue:#8ab4f8;
   --l-static:#6b717c; --l-static-s:#e7e8ea;
   --l-unit:#3d5ea6;   --l-unit-s:#e2e8f4;
+  --l-sub:#7d6110;    --l-sub-s:#f3ecd6;
   --l-contract:#0d7686; --l-contract-s:#dcf0f2;
   --l-e2e:#6a4cc0;    --l-e2e-s:#ebe5f8;
   --l-ui:#ad375f;     --l-ui-s:#f6e1e8;
@@ -19,16 +22,19 @@
   --t-low:#8c92a0; --t-low-s:#eceae4;
   --t-std:#7d6110; --t-std-s:#f3ecd6;
   --t-crit:#c0392b; --t-crit-s:#f7e4e1;
-  --deneb:#6b5d4f; --deneb-s:#efe9e1;
-  --gh:#1f6fa8; --gh-s:#e1edf6;
+  --host:#6b5d4f; --host-s:#efe9e1;
+  --remote:#1f6fa8; --remote-s:#e1edf6;
   color-scheme:light;
 }
 [data-theme="dark"] {
   --bg:#0e1116; --bg-2:#161a21; --bg-3:#1b2029; --line:#2a2f38; --line-soft:#20252d;
-  --fg:#f2f1ec; --fg-2:#c9cbd2; --fg-3:#8c92a0; --fg-4:#5d6370;
-  --ok:#45c27a; --ok-soft:#15291f; --bad:#f08a7e; --bad-soft:#331a17; --accent:#c9a227; --accent-soft:#2a2415;
+  --fg:#f2f1ec; --fg-2:#c9cbd2; --fg-3:#8c92a0; --fg-4:#5d6370; --control:#646b78;
+  --ok:#45c27a; --ok-soft:#15291f; --bad:#f08a7e; --bad-soft:#331a17; --warn:#e9b44c; --warn-soft:#2c2412;
+  --accent:#c9a227; --accent-soft:#2a2415;
+  --term:#0a0d12;
   --l-static:#a3a9b4; --l-static-s:#23272e;
   --l-unit:#8aa6e6;   --l-unit-s:#1a2336;
+  --l-sub:#c9a227;    --l-sub-s:#29230f;
   --l-contract:#4fc3d2; --l-contract-s:#122a2e;
   --l-e2e:#a891ee;    --l-e2e-s:#221c38;
   --l-ui:#e57fa3;     --l-ui-s:#33192a;
@@ -36,17 +42,20 @@
   --t-low:#8c92a0; --t-low-s:#1b1f26;
   --t-std:#c9a227; --t-std-s:#29230f;
   --t-crit:#f08a7e; --t-crit-s:#2e1916;
-  --deneb:#c2ad96; --deneb-s:#231f1a;
-  --gh:#6cb2e6; --gh-s:#132433;
+  --host:#c2ad96; --host-s:#231f1a;
+  --remote:#6cb2e6; --remote-s:#132433;
   color-scheme:dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg:#0e1116; --bg-2:#161a21; --bg-3:#1b2029; --line:#2a2f38; --line-soft:#20252d;
-    --fg:#f2f1ec; --fg-2:#c9cbd2; --fg-3:#8c92a0; --fg-4:#5d6370;
-    --ok:#45c27a; --ok-soft:#15291f; --bad:#f08a7e; --bad-soft:#331a17; --accent:#c9a227; --accent-soft:#2a2415;
+    --fg:#f2f1ec; --fg-2:#c9cbd2; --fg-3:#8c92a0; --fg-4:#5d6370; --control:#646b78;
+    --ok:#45c27a; --ok-soft:#15291f; --bad:#f08a7e; --bad-soft:#331a17; --warn:#e9b44c; --warn-soft:#2c2412;
+    --accent:#c9a227; --accent-soft:#2a2415;
+    --term:#0a0d12;
     --l-static:#a3a9b4; --l-static-s:#23272e;
     --l-unit:#8aa6e6;   --l-unit-s:#1a2336;
+    --l-sub:#c9a227;    --l-sub-s:#29230f;
     --l-contract:#4fc3d2; --l-contract-s:#122a2e;
     --l-e2e:#a891ee;    --l-e2e-s:#221c38;
     --l-ui:#e57fa3;     --l-ui-s:#33192a;
@@ -54,8 +63,8 @@
     --t-low:#8c92a0; --t-low-s:#1b1f26;
     --t-std:#c9a227; --t-std-s:#29230f;
     --t-crit:#f08a7e; --t-crit-s:#2e1916;
-    --deneb:#c2ad96; --deneb-s:#231f1a;
-    --gh:#6cb2e6; --gh-s:#132433;
+    --host:#c2ad96; --host-s:#231f1a;
+    --remote:#6cb2e6; --remote-s:#132433;
     color-scheme:dark;
   }
 }
@@ -70,458 +79,750 @@ body { margin:0; color:var(--fg-2); font:400 15px/23px var(--sans); -webkit-font
 main { max-width:1180px; margin:0 auto; padding:24px 16px 64px; }
 h1 { margin:0 0 6px; font:700 30px/36px var(--display); letter-spacing:-.02em; color:var(--fg); }
 h2 { margin:0 0 4px; font:700 21px/28px var(--display); letter-spacing:-.01em; color:var(--fg); }
-.lede { margin:0; max-width:72ch; font-size:17px; line-height:26px; color:var(--fg-2); }
-.sub { margin:0 0 14px; max-width:78ch; color:var(--fg-3); }
+h3 { margin:0 0 6px; font:700 16px/22px var(--display); color:var(--fg); }
+.lede { margin:0; max-width:76ch; font-size:17px; line-height:26px; }
+.sub { margin:0 0 14px; max-width:80ch; color:var(--fg-3); }
 section { margin-top:22px; padding:20px; background:var(--bg); border:1px solid var(--line); border-radius:12px; }
 .num { display:inline-grid; place-items:center; width:26px; height:26px; margin-right:8px; border-radius:50%; background:var(--fg); color:var(--bg); font:700 14px/1 var(--display); vertical-align:2px; }
 svg { display:block; width:100%; height:auto; }
 svg text { font-family:var(--sans); }
-.two { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
-.panel { border:1px solid var(--line-soft); border-radius:10px; padding:12px; background:var(--bg-3); }
-.panel h3 { margin:0 0 6px; font:700 16px/22px var(--display); color:var(--fg); }
-.tag { display:inline-block; padding:1px 8px; border-radius:999px; font:600 11.5px/18px var(--mono); letter-spacing:.02em; vertical-align:2px; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+.two.wide-left { grid-template-columns:1.25fr 1fr; }
+.tag { display:inline-block; padding:1px 8px; border-radius:999px; font:600 11.5px/18px var(--mono); vertical-align:2px; white-space:nowrap; }
 .tag.rec { background:var(--ok-soft); color:var(--ok); }
 .tag.no { background:var(--bad-soft); color:var(--bad); }
 .tag.built { background:var(--l-static-s); color:var(--fg-2); }
-.tag.decided { background:var(--gh-s); color:var(--gh); }
+.tag.decided { background:var(--remote-s); color:var(--remote); }
 .tag.prop { background:var(--accent-soft); color:var(--accent); }
 .legend { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:12px; font-size:13.5px; color:var(--fg-3); }
 .legend span { display:inline-flex; align-items:center; gap:6px; }
-.chip { display:inline-block; padding:1px 10px; border-radius:999px; border:1.5px solid; font:600 13px/20px var(--sans); }
+.chip { display:inline-block; padding:0 9px; border-radius:999px; border:1.5px solid; font:600 13px/20px var(--sans); font-style:normal; white-space:nowrap; }
 .c-static { color:var(--l-static); background:var(--l-static-s); }
 .c-unit { color:var(--l-unit); background:var(--l-unit-s); }
+.c-sub { color:var(--l-sub); background:var(--l-sub-s); }
 .c-contract { color:var(--l-contract); background:var(--l-contract-s); }
 .c-e2e { color:var(--l-e2e); background:var(--l-e2e-s); }
 .c-ui { color:var(--l-ui); background:var(--l-ui-s); }
 .c-smoke { color:var(--l-smoke); background:var(--l-smoke-s); }
+.chip.remote { border-style:dashed; }
 table { width:100%; border-collapse:collapse; font-size:14px; line-height:20px; }
 th, td { text-align:left; vertical-align:top; padding:7px 10px; border-bottom:1px solid var(--line-soft); }
 th { font:600 12px/16px var(--mono); letter-spacing:.04em; text-transform:uppercase; color:var(--fg-3); }
 td b { color:var(--fg); }
 code { font:500 13px/18px var(--mono); }
-pre { margin:8px 0 0; padding:12px 14px; overflow-x:auto; background:var(--bg-3); border:1px solid var(--line-soft); border-radius:8px; font:400 12.5px/19px var(--mono); color:var(--fg-2); }
-pre .c { color:var(--fg-4); }
 details { margin-top:12px; }
 summary { cursor:pointer; font:600 14px/22px var(--sans); color:var(--accent); }
+
+/* snaps: what a person or an agent sees */
+.snap { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--bg-3); }
+.snap + .snap { margin-top:12px; }
+.snap-h { display:flex; align-items:center; gap:8px; padding:6px 10px; border-bottom:1px solid var(--line-soft); font:600 11px/16px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--fg-3); }
+.snap-h .k { padding:0 6px; border-radius:4px; background:var(--bg-2); color:var(--fg-2); letter-spacing:.02em; text-transform:none; }
+.snap-h .st { margin-left:auto; }
+pre { margin:0; padding:12px 14px; overflow-x:auto; font:400 12.5px/19px var(--mono); color:var(--fg-2); }
+pre .c { color:var(--fg-4); }
+pre .k { color:var(--l-contract); }
+pre .s { color:var(--l-sub); }
+.term pre { background:var(--term); color:var(--term-fg); }
+.term .d { color:var(--term-dim); } .term .ok { color:var(--term-ok); } .term .w { color:var(--term-warn); } .term .b { color:var(--term-bad); } .term .a { color:var(--term-acc); } .term .u { color:var(--term-blue); }
+.ui { padding:12px; background:var(--bg); }
+.bd-eyebrow { font:500 10px/14px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--fg-3); }
+.bd-dc { padding:9px 10px 9px 11px; background:var(--bg); border:1px solid var(--line); border-radius:6px; }
+.bd-dc + .bd-dc { margin-top:6px; }
+.bd-dc.next { padding:10px 12px 12px; border:2px solid var(--accent); }
+.bd-dc .nx { display:flex; gap:8px; margin-bottom:6px; }
+.bd-dc .nx .bd-eyebrow:first-child { color:var(--accent); }
+.bd-dc .h { display:flex; align-items:center; gap:7px; margin-bottom:2px; }
+.bd-dc .n { font:500 13px/18px var(--mono); color:var(--fg); }
+.bd-dc .kind { font-size:12px; color:var(--fg-3); }
+.bd-dc .end { margin-left:auto; }
+.bd-dc .title { font:600 13.5px/19px var(--sans); color:var(--fg); }
+.bd-dc.next .title { font:700 16px/22px var(--display); letter-spacing:-.015em; }
+.bd-dc .tail { font-size:12.5px; line-height:18px; color:var(--fg-2); margin-top:2px; }
+.bd-dc .acts { display:flex; gap:6px; margin-top:9px; }
+.bd-tag { display:inline-flex; align-items:center; height:16px; padding:0 5px; font:500 10px/1 var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--accent); border:1px solid var(--accent); border-radius:3px; }
+.bd-tag.bad { color:var(--bad); border-color:var(--bad); }
+.bd-btn { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 9px; border:1px solid var(--control); border-radius:6px; background:var(--bg); color:var(--fg-2); font:600 12.5px/1 var(--sans); }
+.bd-btn.yes { border-color:var(--accent); color:var(--accent); background:var(--accent-soft); }
+.bd-key { display:inline-flex; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 3px; font:500 10px/1 var(--mono); color:var(--fg-3); background:var(--bg-3); border:1px solid var(--line); border-bottom-width:2px; border-radius:3px; }
+.op-repo { display:flex; align-items:baseline; gap:8px; margin:0 0 6px; font:600 13px/18px var(--mono); color:var(--fg); }
+.op-repo .r { margin-left:auto; font:400 11px/16px var(--mono); color:var(--fg-3); }
+.ch { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; padding:7px 9px; background:var(--bg); border:1px solid var(--line); border-radius:6px; }
+.ch + .ch, .wait + .ch, .ch + .wait { margin-top:6px; }
+.ch .cn { font:700 14px/18px var(--display); color:var(--fg); min-width:48px; }
+.ch .ver { font:500 13px/18px var(--mono); color:var(--fg); }
+.ch .env { margin-left:auto; }
+.ch .how { flex-basis:100%; font-size:11.5px; line-height:16px; color:var(--fg-3); }
+.wait { display:flex; align-items:center; gap:8px; font-size:12.5px; color:var(--fg-2); }
+.bd-chip { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 7px; font:400 10.5px/1 var(--mono); color:var(--fg-2); background:var(--bg-3); border:1px solid var(--line); border-radius:999px; white-space:nowrap; }
+.bd-chip.run { color:var(--ok); border-color:var(--ok); background:var(--ok-soft); }
+.bd-chip.w { color:var(--warn); border-color:var(--warn); background:var(--warn-soft); }
+.bd-chip.q { color:var(--accent); border-color:var(--accent); background:var(--accent-soft); }
+.vrow { display:flex; align-items:center; gap:8px; padding:5px 2px; border-bottom:1px solid var(--line-soft); font:400 12px/17px var(--mono); }
+.vrow:last-child { border-bottom:0; }
+.vrow .t { min-width:160px; color:var(--fg); }
+.vrow .w { margin-left:auto; color:var(--fg-3); font-size:11px; }
+.qrow { padding:7px 4px; border-bottom:1px solid var(--line-soft); }
+.qrow:last-child { border-bottom:0; }
+.qrow .nm { font:500 12px/17px var(--mono); color:var(--fg); }
+.qrow .m { font:400 11px/16px var(--mono); color:var(--fg-3); }
+
+/* the walk-through */
+.steps { display:grid; gap:14px; }
+.step { display:grid; grid-template-columns:200px minmax(0,1fr); gap:16px; padding:14px; border:1px solid var(--line-soft); border-radius:10px; background:var(--bg-3); }
+.step .sn { font:700 34px/36px var(--display); color:var(--fg-4); }
+.step .st-t { margin:4px 0 4px; font:700 16px/22px var(--display); color:var(--fg); }
+.step .st-d { font-size:13.5px; line-height:20px; color:var(--fg-3); }
+.step .where { margin-top:8px; }
 .calls { display:grid; gap:10px; }
 .call { display:grid; grid-template-columns:34px 1fr; gap:4px 10px; padding:12px 14px; border:1px solid var(--line-soft); border-radius:10px; background:var(--bg-3); }
 .call .n { font:700 22px/26px var(--display); color:var(--fg-4); }
 .call b { color:var(--fg); }
 .call .rec { grid-column:2; color:var(--ok); font-weight:600; }
 .cite { font:400 12px/18px var(--mono); color:var(--fg-3); overflow-wrap:anywhere; }
-@media (max-width:820px) { .two { grid-template-columns:1fr; } h1 { font-size:24px; line-height:30px; } section { padding:14px; } }
+@media (max-width:860px) {
+  .two, .two.wide-left { grid-template-columns:1fr; }
+  .step { grid-template-columns:1fr; }
+  h1 { font-size:24px; line-height:30px; } section { padding:14px; }
+}
 </style>
 </head>
 <body>
 <main>
 
-<h1>Risk tiers and the test policy</h1>
-<p class="lede">One setting per repository, <b>low</b>, <b>standard</b> or <b>critical</b>, fills in every gate you approved on 2026-12-11. Merges stay fast. The slow tests leave deneb. Gaps become proposals.</p>
-<p class="cite">Research talk, opened 2026-12-09, continued 2026-12-13 · facts read 2026-12-13 · the full text: 2026-12-09-risk-tiers-and-the-test-policy-for-agents.md</p>
+<h1>A test and release policy for agents</h1>
+<p class="lede">A <b>policy library</b> says what each risk tier requires. Each repository's file picks a policy and gives each path a tier. Cheap tests run where the agents work, and expensive ones go to remote runners. A flaky test is quarantined and fixed automatically. Decisions reach the rail, and results show in the Operation column.</p>
+<p class="cite">Research talk, opened 2026-12-09, continued 2026-12-13. Examples use a sample repository, acme/orders. Each part is marked built, decided or my proposal. The full text: 2026-12-09-risk-tiers-and-the-test-policy-for-agents.md</p>
 
-<!-- 1 ─────────────────────────────────────────────── -->
-<section id="grid">
-<h2><span class="num">1</span>A tier fills in every gate</h2>
-<p class="sub">Read across: what each gate requires. Read down: more protection, mostly added after the merge, not at it. Each row is a setup you already decided. <span class="tag prop">my proposal</span></p>
+<!-- 0 ──────────────────────────────────────────────── -->
+<section id="frame">
+<h2>The framework in one picture</h2>
+<svg viewBox="0 0 1120 330" role="img" aria-label="A policy library feeds each repository's file; the tools enforce it; Boomdrive shows decisions and results; Boom judges gaps into proposals">
+  <defs><marker id="m0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg-3)"/></marker></defs>
+  <g font-family="var(--display)" font-size="19" font-weight="700" style="fill:var(--fg)">
+    <text x="20" y="30">Library</text><text x="300" y="30">Repository</text><text x="590" y="30">Tools</text><text x="880" y="30">Boomdrive</text>
+  </g>
+  <!-- library: stacked presets -->
+  <rect x="44" y="74" width="190" height="52" rx="10" style="fill:var(--bg-3);stroke:var(--line)"/>
+  <rect x="32" y="62" width="190" height="52" rx="10" style="fill:var(--bg-3);stroke:var(--line)"/>
+  <rect x="20" y="50" width="190" height="52" rx="10" style="fill:var(--bg);stroke:var(--fg-3);stroke-width:1.5"/>
+  <text x="115" y="82" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--fg)">recommended</text>
+  <text x="115" y="150" text-anchor="middle" font-size="14" style="fill:var(--fg-3)">+ regulated, your own</text>
+  <text x="115" y="172" text-anchor="middle" font-size="14" style="fill:var(--fg-3)">versioned, extended</text>
+  <!-- repository file -->
+  <rect x="300" y="50" width="220" height="150" rx="10" style="fill:var(--bg);stroke:var(--fg-3);stroke-width:1.5"/>
+  <text x="314" y="74" font-family="var(--mono)" font-size="13" style="fill:var(--fg-3)">.config/policy.toml</text>
+  <rect x="314" y="88" width="192" height="28" rx="6" style="fill:var(--t-std-s)"/><text x="324" y="107" font-size="15" font-weight="600" style="fill:var(--t-std)">default · standard</text>
+  <rect x="314" y="122" width="192" height="28" rx="6" style="fill:var(--t-crit-s)"/><text x="324" y="141" font-size="15" font-weight="600" style="fill:var(--t-crit)">payments/** · critical</text>
+  <rect x="314" y="156" width="192" height="28" rx="6" style="fill:var(--t-low-s)"/><text x="324" y="175" font-size="15" font-weight="600" style="fill:var(--fg-3)">site/** · low</text>
+  <!-- tools -->
+  <g text-anchor="middle" font-size="16" font-weight="600">
+    <rect x="590" y="50" width="220" height="40" rx="20" style="fill:var(--host-s);stroke:var(--host)"/><text x="700" y="76" style="fill:var(--fg)">agent's own checks</text>
+    <rect x="590" y="104" width="220" height="40" rx="20" style="fill:var(--bg-3);stroke:var(--fg-3)"/><text x="700" y="130" style="fill:var(--fg)">merge gate</text>
+    <rect x="590" y="158" width="220" height="40" rx="20" style="fill:var(--remote-s);stroke:var(--remote)"/><text x="700" y="184" style="fill:var(--fg)">release gate</text>
+  </g>
+  <!-- boomdrive -->
+  <rect x="880" y="50" width="220" height="66" rx="10" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.5"/>
+  <text x="990" y="78" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--accent)">rail</text>
+  <text x="990" y="100" text-anchor="middle" font-size="14" style="fill:var(--fg-3)">decisions</text>
+  <rect x="880" y="132" width="220" height="66" rx="10" style="fill:var(--bg);stroke:var(--fg-3);stroke-width:1.5"/>
+  <text x="990" y="160" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--fg)">Operation</text>
+  <text x="990" y="182" text-anchor="middle" font-size="14" style="fill:var(--fg-3)">results</text>
+  <!-- judge -->
+  <rect x="590" y="250" width="220" height="56" rx="28" style="fill:var(--bg);stroke:var(--accent);stroke-width:1.5;stroke-dasharray:5 4"/>
+  <text x="700" y="284" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--fg)">Boom judges</text>
+  <g style="stroke:var(--fg-3);stroke-width:1.8;fill:none" marker-end="url(#m0)">
+    <line x1="212" y1="80" x2="296" y2="110"/>
+    <line x1="522" y1="125" x2="586" y2="125"/>
+    <line x1="812" y1="124" x2="876" y2="160"/>
+    <line x1="812" y1="70" x2="876" y2="80"/>
+    <line x1="410" y1="202" x2="590" y2="270"/>
+    <path d="M812 278 C 1080 278, 1116 200, 1103 92"/>
+  </g>
+  <text x="880" y="306" font-size="14" style="fill:var(--accent)">a gap: a proposal on the rail</text>
+</svg>
+</section>
 
-<svg viewBox="0 0 1120 600" role="img" aria-label="Grid of three risk tiers by six gates, showing the test layers each gate requires">
-  <defs>
-    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg-4)"/></marker>
-  </defs>
-  <!-- gate headers -->
-  <g font-size="16" font-weight="700" style="fill:var(--fg)">
-    <rect x="172" y="8" width="146" height="58" rx="10" style="fill:var(--deneb-s);stroke:var(--deneb)"/>
-    <rect x="330" y="8" width="146" height="58" rx="10" style="fill:var(--deneb-s);stroke:var(--deneb)"/>
-    <rect x="488" y="8" width="146" height="58" rx="10" style="fill:var(--deneb-s);stroke:var(--deneb)"/>
-    <rect x="646" y="8" width="146" height="58" rx="10" style="fill:var(--bg-3);stroke:var(--line)"/>
-    <rect x="804" y="8" width="146" height="58" rx="10" style="fill:var(--gh-s);stroke:var(--gh)"/>
-    <rect x="962" y="8" width="146" height="58" rx="10" style="fill:var(--bg-3);stroke:var(--line)"/>
-    <text x="245" y="33" text-anchor="middle">before submit</text>
-    <text x="403" y="33" text-anchor="middle">merge · bolt</text>
-    <text x="561" y="33" text-anchor="middle">merge · main</text>
-    <text x="719" y="33" text-anchor="middle">beta</text>
-    <text x="877" y="33" text-anchor="middle">stable</text>
-    <text x="1035" y="33" text-anchor="middle">deploy</text>
+<!-- 1 ──────────────────────────────────────────────── -->
+<section id="portfolio">
+<h2><span class="num">1</span>The test portfolio: cheap tests in bulk, few expensive ones</h2>
+<p class="sub">From xUnit Test Patterns: test through fakes so that most tests stay fast and stable. The best value per cost is the <b>subcutaneous</b> test: a whole command, run through the app's own entry point, in process, with fakes for each outside service. The expensive layers keep one test per path a person relies on. <span class="tag prop">my proposal</span>, on <span class="tag decided">decided</span> test layers</p>
+<div class="two wide-left">
+<svg viewBox="0 0 640 430" role="img" aria-label="A pyramid of test layers: unit and subcutaneous wide at the base, then contract, end-to-end, UI and smoke narrowing to the top">
+  <defs><marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg-3)"/></marker></defs>
+  <g text-anchor="middle">
+    <rect x="235" y="10" width="110" height="50" rx="8" style="fill:var(--l-smoke-s);stroke:var(--l-smoke)"/>
+    <text x="290" y="41" font-size="16" font-weight="700" style="fill:var(--l-smoke)">smoke</text>
+    <rect x="195" y="68" width="190" height="50" rx="8" style="fill:var(--l-ui-s);stroke:var(--l-ui)"/>
+    <text x="290" y="99" font-size="16" font-weight="700" style="fill:var(--l-ui)">UI</text>
+    <rect x="150" y="126" width="280" height="50" rx="8" style="fill:var(--l-e2e-s);stroke:var(--l-e2e)"/>
+    <text x="290" y="157" font-size="16" font-weight="700" style="fill:var(--l-e2e)">end-to-end</text>
+    <rect x="100" y="184" width="380" height="50" rx="8" style="fill:var(--l-contract-s);stroke:var(--l-contract)"/>
+    <text x="290" y="215" font-size="16" font-weight="700" style="fill:var(--l-contract)">contract</text>
+    <rect x="40" y="242" width="500" height="80" rx="10" style="fill:var(--l-sub-s);stroke:var(--l-sub);stroke-width:3"/>
+    <text x="290" y="278" font-size="20" font-weight="700" style="fill:var(--l-sub)">subcutaneous</text>
+    <text x="290" y="302" font-size="14" style="fill:var(--fg-3)">a whole command · in process · fakes</text>
+    <rect x="10" y="330" width="560" height="64" rx="10" style="fill:var(--l-unit-s);stroke:var(--l-unit);stroke-width:2"/>
+    <text x="290" y="362" font-size="19" font-weight="700" style="fill:var(--l-unit)">unit</text>
+    <text x="290" y="384" font-size="14" style="fill:var(--fg-3)">one rule · milliseconds</text>
   </g>
-  <g font-size="13" style="fill:var(--fg-3)">
-    <text x="245" y="54" text-anchor="middle">deneb</text>
-    <text x="403" y="54" text-anchor="middle">deneb</text>
-    <text x="561" y="54" text-anchor="middle">deneb</text>
-    <text x="719" y="54" text-anchor="middle">each merge</text>
-    <text x="877" y="54" text-anchor="middle">GitHub's runners</text>
-    <text x="1035" y="54" text-anchor="middle">installations</text>
+  <rect x="404" y="252" width="126" height="26" rx="13" style="fill:var(--l-sub)"/>
+  <text x="467" y="270" text-anchor="middle" font-size="13" font-weight="700" style="fill:var(--bg)">biggest bang</text>
+  <line x1="610" y1="390" x2="610" y2="20" style="stroke:var(--fg-3);stroke-width:2" marker-end="url(#m1)"/>
+  <text x="598" y="410" text-anchor="end" font-size="13.5" style="fill:var(--ok)">fast · cheap · stable</text>
+  <text x="598" y="14" text-anchor="end" font-size="13.5" style="fill:var(--bad)">slow · costly · brittle</text>
+</svg>
+<div>
+<table>
+<tr><th>Layer</th><th>How many</th></tr>
+<tr><td><i class="chip c-unit">unit</i></td><td>one for each rule a piece of logic keeps</td></tr>
+<tr><td><i class="chip c-sub">subcutaneous</i></td><td>one for each command's cases, as rows of a table</td></tr>
+<tr><td><i class="chip c-contract">contract</i></td><td>one suite for each fake, run on the fake and the real service</td></tr>
+<tr><td><i class="chip c-e2e">end-to-end</i></td><td>one for each command's main path, on the real program</td></tr>
+<tr><td><i class="chip c-ui">UI</i></td><td>one for each journey a person relies on</td></tr>
+<tr><td><i class="chip c-smoke">smoke</i></td><td>a few, against each deployed copy</td></tr>
+</table>
+<h3 style="margin-top:14px">The test kit agents call</h3>
+<table>
+<tr><th>xUnit pattern</th><th>In each repository's kit</th></tr>
+<tr><td><b>Test Double: Fake</b></td><td>an in-memory store, gateway or forge, proved by its contract suite</td></tr>
+<tr><td><b>Creation Method</b></td><td><code>app.given().paid_order(…)</code>: one line of setup</td></tr>
+<tr><td><b>Fresh Fixture</b></td><td>each test builds its own app; nothing is shared</td></tr>
+<tr><td><b>Humble Object</b></td><td>logic out of the shells that do I/O, so the logic is unit-tested</td></tr>
+<tr><td><b>Four-Phase Test</b></td><td>set up, act, verify, tear down, in that order</td></tr>
+</table>
+<p class="sub" style="margin-top:8px">It removes the smells the book names: Slow Tests, Erratic Test, Fragile Test, Obscure Test. The kit is code, not a check, as Boom's <code>a-pattern-lives-in-code-that-agents-call</code> decides.</p>
+</div>
+</div>
+<div class="snap" style="margin-top:14px">
+  <div class="snap-h">file <span class="k">crates/payments/tests/refunds.rs</span><span class="st tag prop">example</span></div>
+<pre><span class="c">// A subcutaneous test: the real RefundService, in process, with fakes. It runs in milliseconds.</span>
+#[test]
+fn a_refund_over_the_charge_is_refused() {
+    <span class="c">// set up</span>
+    let app = TestApp::new()
+        .with_gateway(FakeGateway::default())        <span class="c">// proved by the gateway's contract suite</span>
+        .with_clock(PausedClock::at("2026-12-13T10:00Z"));
+    let order = app.given().paid_order(usd!(40.00));    <span class="c">// a creation method</span>
+
+    <span class="c">// act</span>
+    let result = app.refunds().request(order.id, usd!(50.00));
+
+    <span class="c">// verify</span>
+    assert_eq!(result, Err(RefundError::OverCharge));
+    assert!(app.gateway().refunds().is_empty());
+}</pre>
+</div>
+</section>
+
+<!-- 2 ──────────────────────────────────────────────── -->
+<section id="tiers">
+<h2><span class="num">2</span>Each path gets one tier, from the repository's file</h2>
+<p class="sub">The repository's file names its default tier and a tier for any glob. A part of the system defined in Boom can carry a tier too. A change that lowers a tier needs an owner's approval on the rail. Boom reads the file, gives agents the tier, and judges the gates against it. <span class="tag prop">my proposal</span></p>
+<div class="two">
+<div>
+<svg viewBox="0 0 560 300" role="img" aria-label="A repository's paths colored by tier: payments and ledger-store critical, orders-core and cli standard, site and docs low">
+  <rect x="0" y="0" width="560" height="300" rx="12" style="fill:var(--bg-3)"/>
+  <text x="14" y="26" font-family="var(--mono)" font-size="14" style="fill:var(--fg-3)">acme/orders</text>
+  <g font-size="16" font-weight="700">
+    <rect x="14" y="40" width="250" height="110" rx="8" style="fill:var(--t-crit-s);stroke:var(--t-crit);stroke-width:2"/>
+    <text x="28" y="68" style="fill:var(--t-crit)">payments</text><text x="28" y="88" font-size="13" font-weight="400" style="fill:var(--fg-3)">critical · by glob</text>
+    <rect x="272" y="40" width="274" height="110" rx="8" style="fill:var(--t-crit-s);stroke:var(--t-crit);stroke-width:2"/>
+    <text x="286" y="68" style="fill:var(--t-crit)">ledger-store</text><text x="286" y="88" font-size="13" font-weight="400" style="fill:var(--fg-3)">critical · its part in Boom</text>
+    <rect x="14" y="158" width="340" height="80" rx="8" style="fill:var(--t-std-s);stroke:var(--t-std)"/>
+    <text x="28" y="186" style="fill:var(--t-std)">orders-core</text><text x="28" y="206" font-size="13" font-weight="400" style="fill:var(--fg-3)">standard · the default</text>
+    <rect x="362" y="158" width="184" height="80" rx="8" style="fill:var(--t-std-s);stroke:var(--t-std)"/>
+    <text x="376" y="186" style="fill:var(--t-std)">cli</text>
+    <rect x="14" y="246" width="260" height="44" rx="8" style="fill:var(--t-low-s);stroke:var(--t-low)"/>
+    <text x="28" y="274" style="fill:var(--fg-3)">site · low</text>
+    <rect x="282" y="246" width="264" height="44" rx="8" style="fill:var(--t-low-s);stroke:var(--t-low)"/>
+    <text x="296" y="274" style="fill:var(--fg-3)">docs · low</text>
   </g>
-  <g style="stroke:var(--fg-4);stroke-width:1.5" marker-end="url(#ar)">
+</svg>
+<p class="sub" style="margin:10px 0 0">A file in no glob takes the default. A file in two takes the higher tier.</p>
+</div>
+<div>
+<div class="snap">
+  <div class="snap-h">file <span class="k">acme/orders/.config/policy.toml</span><span class="st tag prop">my proposal</span></div>
+<pre><span class="c"># read by Boom, sluice and timber</span>
+extends = "boomdrive/recommended@1"   <span class="c"># the library's policy</span>
+tier    = "standard"                  <span class="c"># every path not named below</span>
+
+[[paths]]
+match = ["crates/payments/**"]
+tier  = "critical"
+
+[[paths]]
+match = ["site/**", "docs/**"]
+tier  = "low"</pre>
+</div>
+<div class="snap">
+  <div class="snap-h">rail <span class="k">a change lowers a tier</span></div>
+  <div class="ui">
+    <div class="bd-dc next">
+      <div class="nx"><span class="bd-eyebrow">next</span><span class="bd-eyebrow">1 of 1 · approve</span></div>
+      <div class="h"><span class="n">741</span><span class="kind">merge</span><span class="end"><span class="bd-tag bad">lowers a tier</span></span></div>
+      <div class="title">Merge with crates/payments at standard?</div>
+      <div class="tail">acme/orders · bolt refund-limits · moves payments/** from critical to standard · its UI test and your approval of stable go</div>
+      <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><span class="bd-btn">no <span class="bd-key">n</span></span></div>
+    </div>
+  </div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 3 ──────────────────────────────────────────────── -->
+<section id="library">
+<h2><span class="num">3</span>The library: what each tier requires at each gate</h2>
+<p class="sub">One policy fills the gate you approved on 2026-12-11 (required checks, a policy <code>auto</code> or <code>manual</code>, approvers) at every step. Dashed chips run on remote runners. <span class="tag prop">my proposal</span></p>
+
+<svg viewBox="0 0 1120 650" role="img" aria-label="Grid of three tiers by six gates with the test layers each requires; dashed chips run remotely">
+  <defs><marker id="m3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg-4)"/></marker></defs>
+  <g font-size="16" font-weight="700" text-anchor="middle" style="fill:var(--fg)">
+    <rect x="172" y="8" width="146" height="58" rx="10" style="fill:var(--host-s);stroke:var(--host)"/><text x="245" y="33">before submit</text>
+    <rect x="330" y="8" width="146" height="58" rx="10" style="fill:var(--bg-3);stroke:var(--fg-3)"/><text x="403" y="33">merge · bolt</text>
+    <rect x="488" y="8" width="146" height="58" rx="10" style="fill:var(--bg-3);stroke:var(--fg-3)"/><text x="561" y="33">merge · main</text>
+    <rect x="646" y="8" width="146" height="58" rx="10" style="fill:var(--bg-3);stroke:var(--line)"/><text x="719" y="33">beta</text>
+    <rect x="804" y="8" width="146" height="58" rx="10" style="fill:var(--remote-s);stroke:var(--remote)"/><text x="877" y="33">stable</text>
+    <rect x="962" y="8" width="146" height="58" rx="10" style="fill:var(--bg-3);stroke:var(--line)"/><text x="1035" y="33">deploy</text>
+  </g>
+  <g font-size="13" text-anchor="middle" style="fill:var(--fg-3)">
+    <text x="245" y="54">agents' host</text><text x="403" y="54">the gate</text><text x="561" y="54">the gate</text><text x="719" y="54">each merge</text><text x="877" y="54">main's CI</text><text x="1035" y="54">installations</text>
+  </g>
+  <g style="stroke:var(--fg-4);stroke-width:1.5" marker-end="url(#m3)">
     <line x1="318" y1="37" x2="329" y2="37"/><line x1="476" y1="37" x2="487" y2="37"/><line x1="634" y1="37" x2="645" y2="37"/><line x1="792" y1="37" x2="803" y2="37"/><line x1="950" y1="37" x2="961" y2="37"/>
   </g>
-
-  <!-- tier rows -->
-  <rect x="4" y="82" width="1112" height="150" rx="12" style="fill:var(--t-low-s)"/>
-  <rect x="4" y="82" width="7" height="150" rx="3" style="fill:var(--t-low)"/>
-  <rect x="4" y="242" width="1112" height="160" rx="12" style="fill:var(--t-std-s)"/>
-  <rect x="4" y="242" width="7" height="160" rx="3" style="fill:var(--t-std)"/>
-  <rect x="4" y="412" width="1112" height="182" rx="12" style="fill:var(--t-crit-s)"/>
-  <rect x="4" y="412" width="7" height="182" rx="3" style="fill:var(--t-crit)"/>
+  <rect x="4" y="82" width="1112" height="132" rx="12" style="fill:var(--t-low-s)"/><rect x="4" y="82" width="7" height="132" rx="3" style="fill:var(--t-low)"/>
+  <rect x="4" y="224" width="1112" height="180" rx="12" style="fill:var(--t-std-s)"/><rect x="4" y="224" width="7" height="180" rx="3" style="fill:var(--t-std)"/>
+  <rect x="4" y="414" width="1112" height="230" rx="12" style="fill:var(--t-crit-s)"/><rect x="4" y="414" width="7" height="230" rx="3" style="fill:var(--t-crit)"/>
   <g font-family="var(--display)" font-size="24" font-weight="700">
-    <text x="24" y="126" style="fill:var(--t-low)">low</text>
-    <text x="24" y="286" style="fill:var(--t-std)">standard</text>
-    <text x="24" y="456" style="fill:var(--t-crit)">critical</text>
+    <text x="24" y="124" style="fill:var(--t-low)">low</text><text x="24" y="266" style="fill:var(--t-std)">standard</text><text x="24" y="456" style="fill:var(--t-crit)">critical</text>
   </g>
   <g font-size="13.5" style="fill:var(--fg-3)">
-    <text x="24" y="150">today's rule</text><text x="24" y="168">of 2026-12-03</text>
-    <text x="24" y="310">the 12-11 release</text><text x="24" y="328">path, unit at merge</text>
-    <text x="24" y="480">the full test</text><text x="24" y="498">design of 12-03</text>
+    <text x="24" y="148">a site, docs,</text><text x="24" y="166">a prototype</text>
+    <text x="24" y="290">most code</text>
+    <text x="24" y="480">money, data,</text><text x="24" y="498">security, signing</text>
   </g>
-
-  <!-- chip helper: rect 130x28 rx14 + text -->
   <g font-size="15" font-weight="600" text-anchor="middle">
     <!-- low -->
     <rect x="180" y="96" width="130" height="28" rx="14" style="fill:var(--l-static-s);stroke:var(--l-static)"/><text x="245" y="115" style="fill:var(--l-static)">static</text>
     <rect x="180" y="130" width="130" height="28" rx="14" style="fill:var(--l-unit-s);stroke:var(--l-unit)"/><text x="245" y="149" style="fill:var(--l-unit)">unit</text>
     <rect x="338" y="96" width="130" height="28" rx="14" style="fill:var(--l-static-s);stroke:var(--l-static)"/><text x="403" y="115" style="fill:var(--l-static)">static</text>
     <rect x="496" y="96" width="130" height="28" rx="14" style="fill:var(--l-static-s);stroke:var(--l-static)"/><text x="561" y="115" style="fill:var(--l-static)">static</text>
-
     <!-- standard -->
-    <rect x="180" y="256" width="130" height="28" rx="14" style="fill:var(--l-static-s);stroke:var(--l-static)"/><text x="245" y="275" style="fill:var(--l-static)">static</text>
-    <rect x="180" y="290" width="130" height="28" rx="14" style="fill:var(--l-unit-s);stroke:var(--l-unit)"/><text x="245" y="309" style="fill:var(--l-unit)">unit</text>
-    <rect x="338" y="256" width="130" height="28" rx="14" style="fill:var(--l-static-s);stroke:var(--l-static)"/><text x="403" y="275" style="fill:var(--l-static)">static</text>
-    <rect x="338" y="290" width="130" height="28" rx="14" style="fill:var(--l-unit-s);stroke:var(--l-unit)"/><text x="403" y="309" style="fill:var(--l-unit)">unit</text>
-    <rect x="496" y="256" width="130" height="28" rx="14" style="fill:var(--l-static-s);stroke:var(--l-static)"/><text x="561" y="275" style="fill:var(--l-static)">static</text>
-    <rect x="496" y="290" width="130" height="28" rx="14" style="fill:var(--l-unit-s);stroke:var(--l-unit)"/><text x="561" y="309" style="fill:var(--l-unit)">unit</text>
-    <rect x="812" y="256" width="130" height="28" rx="14" style="fill:var(--l-contract-s);stroke:var(--l-contract)"/><text x="877" y="275" style="fill:var(--l-contract)">contract</text>
-    <rect x="812" y="290" width="130" height="28" rx="14" style="fill:var(--l-e2e-s);stroke:var(--l-e2e)"/><text x="877" y="309" style="fill:var(--l-e2e)">end-to-end</text>
-
+    <rect x="180" y="238" width="130" height="28" rx="14" style="fill:var(--l-static-s);stroke:var(--l-static)"/><text x="245" y="257" style="fill:var(--l-static)">static</text>
+    <rect x="180" y="272" width="130" height="28" rx="14" style="fill:var(--l-unit-s);stroke:var(--l-unit)"/><text x="245" y="291" style="fill:var(--l-unit)">unit</text>
+    <rect x="180" y="306" width="130" height="28" rx="14" style="fill:var(--l-sub-s);stroke:var(--l-sub)"/><text x="245" y="325" style="fill:var(--l-sub)">subcutaneous</text>
+    <rect x="338" y="238" width="130" height="28" rx="14" style="fill:var(--l-static-s);stroke:var(--l-static)"/><text x="403" y="257" style="fill:var(--l-static)">static</text>
+    <rect x="338" y="272" width="130" height="28" rx="14" style="fill:var(--l-unit-s);stroke:var(--l-unit)"/><text x="403" y="291" style="fill:var(--l-unit)">unit</text>
+    <rect x="338" y="306" width="130" height="28" rx="14" style="fill:var(--l-sub-s);stroke:var(--l-sub)"/><text x="403" y="325" style="fill:var(--l-sub)">subcutaneous</text>
+    <rect x="496" y="238" width="130" height="28" rx="14" style="fill:var(--l-static-s);stroke:var(--l-static)"/><text x="561" y="257" style="fill:var(--l-static)">static</text>
+    <rect x="496" y="272" width="130" height="28" rx="14" style="fill:var(--l-unit-s);stroke:var(--l-unit)"/><text x="561" y="291" style="fill:var(--l-unit)">unit</text>
+    <rect x="496" y="306" width="130" height="28" rx="14" style="fill:var(--l-sub-s);stroke:var(--l-sub)"/><text x="561" y="325" style="fill:var(--l-sub)">subcutaneous</text>
+    <rect x="812" y="238" width="130" height="28" rx="14" style="fill:var(--l-contract-s);stroke:var(--l-contract);stroke-dasharray:5 3"/><text x="877" y="257" style="fill:var(--l-contract)">contract</text>
+    <rect x="812" y="272" width="130" height="28" rx="14" style="fill:var(--l-e2e-s);stroke:var(--l-e2e);stroke-dasharray:5 3"/><text x="877" y="291" style="fill:var(--l-e2e)">end-to-end</text>
     <!-- critical -->
-    <rect x="180" y="426" width="130" height="28" rx="14" style="fill:var(--l-static-s);stroke:var(--l-static)"/><text x="245" y="445" style="fill:var(--l-static)">static</text>
-    <rect x="180" y="460" width="130" height="28" rx="14" style="fill:var(--l-unit-s);stroke:var(--l-unit)"/><text x="245" y="479" style="fill:var(--l-unit)">unit</text>
-    <rect x="180" y="494" width="130" height="28" rx="14" style="fill:var(--l-contract-s);stroke:var(--l-contract)"/><text x="245" y="513" style="fill:var(--l-contract)">contract</text>
-    <rect x="338" y="426" width="130" height="28" rx="14" style="fill:var(--l-static-s);stroke:var(--l-static)"/><text x="403" y="445" style="fill:var(--l-static)">static</text>
-    <rect x="338" y="460" width="130" height="28" rx="14" style="fill:var(--l-unit-s);stroke:var(--l-unit)"/><text x="403" y="479" style="fill:var(--l-unit)">unit</text>
-    <rect x="338" y="494" width="130" height="28" rx="14" style="fill:var(--l-contract-s);stroke:var(--l-contract)"/><text x="403" y="513" style="fill:var(--l-contract)">contract</text>
-    <rect x="496" y="426" width="130" height="28" rx="14" style="fill:var(--l-static-s);stroke:var(--l-static)"/><text x="561" y="445" style="fill:var(--l-static)">static</text>
-    <rect x="496" y="460" width="130" height="28" rx="14" style="fill:var(--l-unit-s);stroke:var(--l-unit)"/><text x="561" y="479" style="fill:var(--l-unit)">unit</text>
-    <rect x="496" y="494" width="130" height="28" rx="14" style="fill:var(--l-contract-s);stroke:var(--l-contract)"/><text x="561" y="513" style="fill:var(--l-contract)">contract</text>
-    <rect x="496" y="528" width="130" height="28" rx="14" style="fill:var(--l-e2e-s);stroke:var(--l-e2e)"/><text x="561" y="547" style="fill:var(--l-e2e)">end-to-end</text>
-    <rect x="812" y="426" width="130" height="28" rx="14" style="fill:var(--l-ui-s);stroke:var(--l-ui)"/><text x="877" y="445" style="fill:var(--l-ui)">UI</text>
-    <rect x="812" y="460" width="130" height="28" rx="14" style="fill:none;stroke:var(--fg-3);stroke-dasharray:4 3"/><text x="877" y="479" style="fill:var(--fg-2)">soak on deneb</text>
-    <rect x="970" y="426" width="130" height="28" rx="14" style="fill:none;stroke:var(--fg-3);stroke-dasharray:4 3"/><text x="1035" y="445" style="fill:var(--fg-2)">canary</text>
-    <rect x="970" y="460" width="130" height="28" rx="14" style="fill:var(--l-smoke-s);stroke:var(--l-smoke)"/><text x="1035" y="479" style="fill:var(--l-smoke)">smoke</text>
+    <rect x="180" y="428" width="130" height="28" rx="14" style="fill:var(--l-static-s);stroke:var(--l-static)"/><text x="245" y="447" style="fill:var(--l-static)">static</text>
+    <rect x="180" y="462" width="130" height="28" rx="14" style="fill:var(--l-unit-s);stroke:var(--l-unit)"/><text x="245" y="481" style="fill:var(--l-unit)">unit</text>
+    <rect x="180" y="496" width="130" height="28" rx="14" style="fill:var(--l-sub-s);stroke:var(--l-sub)"/><text x="245" y="515" style="fill:var(--l-sub)">subcutaneous</text>
+    <rect x="338" y="428" width="130" height="28" rx="14" style="fill:var(--l-static-s);stroke:var(--l-static)"/><text x="403" y="447" style="fill:var(--l-static)">static</text>
+    <rect x="338" y="462" width="130" height="28" rx="14" style="fill:var(--l-unit-s);stroke:var(--l-unit)"/><text x="403" y="481" style="fill:var(--l-unit)">unit</text>
+    <rect x="338" y="496" width="130" height="28" rx="14" style="fill:var(--l-sub-s);stroke:var(--l-sub)"/><text x="403" y="515" style="fill:var(--l-sub)">subcutaneous</text>
+    <rect x="338" y="530" width="130" height="28" rx="14" style="fill:var(--l-contract-s);stroke:var(--l-contract);stroke-dasharray:5 3"/><text x="403" y="549" style="fill:var(--l-contract)">contract</text>
+    <rect x="496" y="428" width="130" height="28" rx="14" style="fill:var(--l-static-s);stroke:var(--l-static)"/><text x="561" y="447" style="fill:var(--l-static)">static</text>
+    <rect x="496" y="462" width="130" height="28" rx="14" style="fill:var(--l-unit-s);stroke:var(--l-unit)"/><text x="561" y="481" style="fill:var(--l-unit)">unit</text>
+    <rect x="496" y="496" width="130" height="28" rx="14" style="fill:var(--l-sub-s);stroke:var(--l-sub)"/><text x="561" y="515" style="fill:var(--l-sub)">subcutaneous</text>
+    <rect x="496" y="530" width="130" height="28" rx="14" style="fill:var(--l-contract-s);stroke:var(--l-contract);stroke-dasharray:5 3"/><text x="561" y="549" style="fill:var(--l-contract)">contract</text>
+    <rect x="496" y="564" width="130" height="28" rx="14" style="fill:var(--l-e2e-s);stroke:var(--l-e2e);stroke-dasharray:5 3"/><text x="561" y="583" style="fill:var(--l-e2e)">end-to-end</text>
+    <rect x="812" y="428" width="130" height="28" rx="14" style="fill:var(--l-ui-s);stroke:var(--l-ui);stroke-dasharray:5 3"/><text x="877" y="447" style="fill:var(--l-ui)">UI</text>
+    <rect x="812" y="462" width="130" height="28" rx="14" style="fill:none;stroke:var(--fg-3);stroke-dasharray:2 3"/><text x="877" y="481" style="fill:var(--fg-2)">soak on beta</text>
+    <rect x="970" y="428" width="130" height="28" rx="14" style="fill:none;stroke:var(--fg-3);stroke-dasharray:2 3"/><text x="1035" y="447" style="fill:var(--fg-2)">canary</text>
+    <rect x="970" y="462" width="130" height="28" rx="14" style="fill:var(--l-smoke-s);stroke:var(--l-smoke);stroke-dasharray:5 3"/><text x="1035" y="481" style="fill:var(--l-smoke)">smoke</text>
   </g>
-
-  <!-- policy: auto / you approve -->
   <g font-size="15" text-anchor="middle" style="fill:var(--fg-3)">
-    <text x="719" y="162">auto</text><text x="877" y="162">auto</text><text x="1035" y="162">auto</text>
-    <text x="719" y="328">auto</text><text x="877" y="350">auto</text><text x="1035" y="328">auto</text>
-    <text x="719" y="498">auto</text><text x="1035" y="520">auto</text>
+    <text x="719" y="152">auto</text><text x="877" y="152">auto</text><text x="1035" y="152">auto</text>
+    <text x="719" y="320">auto</text><text x="877" y="330">auto</text><text x="1035" y="320">auto</text>
+    <text x="719" y="530">auto</text><text x="1035" y="520">auto</text>
   </g>
-  <g>
-    <rect x="812" y="506" width="130" height="32" rx="8" style="fill:var(--t-crit);"/>
-    <text x="877" y="527" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--bg)">you approve</text>
+  <rect x="812" y="506" width="130" height="32" rx="8" style="fill:var(--t-crit)"/>
+  <text x="877" y="527" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--bg)">approval</text>
+  <g font-size="13" text-anchor="middle" style="fill:var(--fg-3)">
+    <text x="245" y="196">flaky: reported</text>
+    <text x="245" y="384">flaky: quarantined</text>
+    <text x="245" y="620">flaky: quarantined</text><text x="245" y="636">on an approval</text>
   </g>
-  <!-- the slow layers leave deneb -->
-  <text x="561" y="574" text-anchor="middle" font-size="12.5" style="fill:var(--gh)">runs on GitHub, through the pool</text>
 </svg>
-
 <div class="legend">
   <span><i class="chip c-static">static</i> format, lint, types</span>
-  <span><i class="chip c-unit">unit</i> logic, through fakes</span>
-  <span><i class="chip c-contract">contract</i> one adapter vs its fake and the real thing</span>
-  <span><i class="chip c-e2e">end-to-end</i> the shipped binary</span>
-  <span><i class="chip c-ui">UI</i> a journey in a browser</span>
-  <span><i class="chip c-smoke">smoke</i> the deployed copy</span>
+  <span><i class="chip c-unit">unit</i></span><span><i class="chip c-sub">subcutaneous</i></span>
+  <span><i class="chip c-contract remote">contract</i></span><span><i class="chip c-e2e remote">end-to-end</i></span>
+  <span><i class="chip c-ui remote">UI</i></span><span><i class="chip c-smoke remote">smoke</i></span>
+  <span>dashed: remote runners</span>
+</div>
+
+<div class="two" style="margin-top:14px">
+<div class="snap">
+  <div class="snap-h">file <span class="k">boomdrive/policies · recommended.toml</span><span class="st tag prop">my proposal</span></div>
+<pre><span class="c"># version 1, released by timber</span>
+[layers]                   <span class="c"># each layer's moon tag, and where it runs</span>
+unit         = { tag = "check-unit",         runs = "host" }
+subcutaneous = { tag = "check-subcutaneous", runs = "host" }
+contract     = { tag = "check-contract",     runs = "remote" }
+end-to-end   = { tag = "check-e2e",          runs = "remote" }
+ui           = { tag = "check-ui",           runs = "remote" }
+
+[tier.standard.merge]      <span class="c"># the 12-11 gate's own keys</span>
+require = ["static", "unit", "subcutaneous"]
+policy  = "auto"
+
+[tier.standard.stable]
+require = ["contract", "end-to-end"]
+policy  = "auto"
+
+[tier.critical.stable]
+require   = ["ui"]         <span class="c"># and a soak, in timber's own requirement</span>
+policy    = "manual"
+approvers = ["owners"]</pre>
+</div>
+<div class="snap">
+  <div class="snap-h">file <span class="k">acme/policies · regulated.toml</span><span class="st tag prop">example</span></div>
+<pre><span class="c"># a team's own policy: the recommended one, with
+# a release manager's approval at standard too</span>
+extends = "boomdrive/recommended@1"
+
+[tier.standard.stable]
+require   = ["contract", "end-to-end"]
+policy    = "manual"
+approvers = ["release-managers"]</pre>
+<p class="sub" style="margin:0;padding:0 14px 12px">A policy is a released, versioned file. A repository pins it like any dependency, and a new version reaches it as a pin bump through its gate.</p>
+</div>
 </div>
 </section>
 
-<!-- 2 ─────────────────────────────────────────────── -->
+<!-- 4 ──────────────────────────────────────────────── -->
 <section id="where">
-<h2><span class="num">2</span>The slow tests leave deneb, and each check runs once</h2>
-<p class="sub">Today no gate requires a test, so agents run every test by hand on deneb, browser runs included. Moving the gates to the pool moves none of that.</p>
+<h2><span class="num">4</span>Where a test runs: the agents' host first, remote when it is full</h2>
+<p class="sub">Run as many tests as possible where the agents work, without one suite filling the host's CPU once for each agent. Cheap layers always run locally. A run whose inputs already passed replays. A heavy run takes one of the host's heavy slots, and goes to a remote runner when none is free.</p>
 
 <div class="two">
-<div class="panel">
-<h3>Slow suites to main's CI <span class="tag rec">my recommendation</span></h3>
-<svg viewBox="0 0 560 330" role="img" aria-label="Recommended: deneb runs static and unit once; GitHub runs the slow suites after the merge">
-  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg-3)"/></marker></defs>
-  <rect x="0" y="14" width="560" height="140" rx="12" style="fill:var(--deneb-s)"/>
-  <rect x="0" y="172" width="560" height="140" rx="12" style="fill:var(--gh-s)"/>
-  <text x="16" y="42" font-size="17" font-weight="700" style="fill:var(--deneb)">deneb</text>
-  <text x="16" y="200" font-size="17" font-weight="700" style="fill:var(--gh)">GitHub's runners</text>
-
-  <rect x="20" y="58" width="150" height="76" rx="10" style="fill:var(--bg);stroke:var(--deneb);stroke-width:1.5"/>
-  <text x="95" y="86" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--fg)">agent</text>
-  <text x="95" y="110" text-anchor="middle" font-size="14" style="fill:var(--fg-3)">static · unit</text>
-  <rect x="210" y="58" width="150" height="76" rx="10" style="fill:var(--bg);stroke:var(--deneb);stroke-width:1.5"/>
-  <text x="285" y="86" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--fg)">gate</text>
-  <text x="285" y="110" text-anchor="middle" font-size="14" style="fill:var(--ok)">reuses the pass</text>
-  <circle cx="455" cy="96" r="34" style="fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5"/>
-  <text x="455" y="101" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--ok)">merged</text>
-
-  <rect x="350" y="214" width="190" height="76" rx="10" style="fill:var(--bg);stroke:var(--gh);stroke-width:1.5"/>
-  <text x="445" y="242" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--fg)">main's CI</text>
-  <text x="445" y="266" text-anchor="middle" font-size="14" style="fill:var(--fg-3)">contract · end-to-end · UI</text>
-  <rect x="150" y="226" width="130" height="52" rx="26" style="fill:var(--t-std-s);stroke:var(--t-std);stroke-width:1.5"/>
-  <text x="215" y="257" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--t-std)">stable</text>
-
-  <g style="stroke:var(--fg-3);stroke-width:1.8;fill:none" marker-end="url(#a2)">
-    <line x1="170" y1="96" x2="206" y2="96"/>
-    <line x1="360" y1="96" x2="417" y2="96"/>
-    <line x1="455" y1="130" x2="455" y2="210"/>
-    <line x1="350" y1="252" x2="284" y2="252"/>
+<svg viewBox="0 0 560 330" role="img" aria-label="Today: ten agents each run the whole suite and the host's CPU is far past full. With the policy: cheap tests and replays stay under the line, and heavy runs past the slots go remote">
+  <text x="20" y="26" font-size="16" font-weight="700" style="fill:var(--fg)">today</text>
+  <text x="300" y="26" font-size="16" font-weight="700" style="fill:var(--fg)">with the policy</text>
+  <line x1="10" y1="120" x2="550" y2="120" style="stroke:var(--bad);stroke-width:2;stroke-dasharray:6 4"/>
+  <text x="546" y="112" text-anchor="end" font-size="13" style="fill:var(--bad)">the host's CPU</text>
+  <!-- today: 10 whole-suite blocks stacked past the line -->
+  <g style="fill:var(--bad-soft);stroke:var(--bad)">
+    <rect x="40" y="290" width="180" height="22" rx="4"/><rect x="40" y="264" width="180" height="22" rx="4"/><rect x="40" y="238" width="180" height="22" rx="4"/><rect x="40" y="212" width="180" height="22" rx="4"/><rect x="40" y="186" width="180" height="22" rx="4"/>
+    <rect x="40" y="160" width="180" height="22" rx="4"/><rect x="40" y="134" width="180" height="22" rx="4"/><rect x="40" y="108" width="180" height="22" rx="4"/><rect x="40" y="82" width="180" height="22" rx="4"/><rect x="40" y="56" width="180" height="22" rx="4"/>
   </g>
-  <rect x="380" y="20" width="168" height="28" rx="14" style="fill:var(--ok)"/>
-  <text x="464" y="39" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--bg)">each check runs once</text>
-</svg>
-<p class="sub" style="margin:8px 0 0">deneb's signer names its own system, so its passes count. The slow suites answer after the merge and hold back stable.</p>
-</div>
-
-<div class="panel">
-<h3>Every gate run to the pool <span class="tag no">the trial's setting</span></h3>
-<svg viewBox="0 0 560 330" role="img" aria-label="Trial setting: deneb's passes are discarded, the pool runs them again, and slow tests stay on deneb">
-  <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg-3)"/></marker></defs>
-  <rect x="0" y="14" width="560" height="140" rx="12" style="fill:var(--deneb-s)"/>
-  <rect x="0" y="172" width="560" height="140" rx="12" style="fill:var(--gh-s)"/>
-  <text x="16" y="42" font-size="17" font-weight="700" style="fill:var(--deneb)">deneb</text>
-  <text x="16" y="200" font-size="17" font-weight="700" style="fill:var(--gh)">GitHub's runners</text>
-
-  <rect x="20" y="58" width="150" height="76" rx="10" style="fill:var(--bg);stroke:var(--deneb);stroke-width:1.5"/>
-  <text x="95" y="86" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--fg)">agent</text>
-  <text x="95" y="110" text-anchor="middle" font-size="14" style="fill:var(--fg-3)">static · unit</text>
-  <rect x="210" y="58" width="150" height="76" rx="10" style="fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5;stroke-dasharray:5 3"/>
-  <text x="285" y="86" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--bad)">pass ignored</text>
-  <text x="285" y="110" text-anchor="middle" font-size="14" style="fill:var(--bad)">systems = []</text>
-  <rect x="390" y="58" width="150" height="76" rx="10" style="fill:var(--bad-soft);stroke:var(--bad);stroke-width:1.5"/>
-  <text x="465" y="86" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--bad)">by hand</text>
-  <text x="465" y="110" text-anchor="middle" font-size="14" style="fill:var(--bad)">end-to-end · UI</text>
-
-  <rect x="140" y="214" width="190" height="76" rx="10" style="fill:var(--bg);stroke:var(--bad);stroke-width:1.5"/>
-  <text x="235" y="242" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--fg)">pool</text>
-  <text x="235" y="266" text-anchor="middle" font-size="14" style="fill:var(--bad)">static · unit, again</text>
-
-  <g style="stroke:var(--fg-3);stroke-width:1.8;fill:none" marker-end="url(#a3)">
-    <line x1="170" y1="96" x2="206" y2="96"/>
-    <line x1="285" y1="134" x2="250" y2="210"/>
+  <text x="130" y="48" text-anchor="middle" font-size="14" style="fill:var(--bad)">10 agents × the whole suite</text>
+  <!-- policy: small blocks under line -->
+  <g>
+    <rect x="300" y="290" width="70" height="22" rx="4" style="fill:var(--l-unit-s);stroke:var(--l-unit)"/>
+    <rect x="374" y="290" width="70" height="22" rx="4" style="fill:var(--l-sub-s);stroke:var(--l-sub)"/>
+    <rect x="300" y="264" width="70" height="22" rx="4" style="fill:var(--l-unit-s);stroke:var(--l-unit)"/>
+    <rect x="374" y="264" width="70" height="22" rx="4" style="fill:var(--l-sub-s);stroke:var(--l-sub)"/>
+    <rect x="300" y="238" width="144" height="22" rx="4" style="fill:none;stroke:var(--ok);stroke-dasharray:4 3"/>
+    <text x="372" y="254" text-anchor="middle" font-size="12.5" style="fill:var(--ok)">replayed · 0 CPU</text>
+    <rect x="300" y="196" width="144" height="38" rx="4" style="fill:var(--l-e2e-s);stroke:var(--l-e2e)"/>
+    <text x="372" y="220" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--l-e2e)">heavy slot 1</text>
+    <rect x="300" y="154" width="144" height="38" rx="4" style="fill:var(--l-e2e-s);stroke:var(--l-e2e)"/>
+    <text x="372" y="178" text-anchor="middle" font-size="13" font-weight="600" style="fill:var(--l-e2e)">heavy slot 2</text>
   </g>
-  <rect x="380" y="172" width="168" height="28" rx="14" style="fill:var(--bad)" transform="translate(0,96)"/>
-  <text x="464" y="287" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--bg)">runs twice · slow stays</text>
+  <rect x="460" y="150" width="90" height="120" rx="10" style="fill:var(--remote-s);stroke:var(--remote);stroke-dasharray:5 3"/>
+  <text x="505" y="200" text-anchor="middle" font-size="14" font-weight="700" style="fill:var(--remote)">remote</text>
+  <text x="505" y="220" text-anchor="middle" font-size="13" style="fill:var(--fg-3)">runners</text>
+  <text x="372" y="326" text-anchor="middle" font-size="13" style="fill:var(--fg-3)">unit · subcutaneous of each agent's change</text>
 </svg>
-<p class="sub" style="margin:8px 0 0">A signer with <code>systems = []</code> claims no run, so nothing deneb signs counts. Read in sluice's <code>policy.rs</code> and Boom's <code>a-signer-with-no-systems-claims-no-run</code>.</p>
-</div>
+
+<svg viewBox="0 0 560 330" role="img" aria-label="Each test run goes one of three ways: replay, this host, or a remote runner">
+  <defs><marker id="m4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg-3)"/></marker></defs>
+  <rect x="10" y="130" width="150" height="70" rx="12" style="fill:var(--bg);stroke:var(--fg-3);stroke-width:1.5"/>
+  <text x="85" y="160" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--fg)">a test run</text>
+  <text x="85" y="182" text-anchor="middle" font-size="13" style="fill:var(--fg-3)">sluice exec</text>
+  <g style="stroke:var(--fg-3);stroke-width:1.8;fill:none" marker-end="url(#m4)">
+    <path d="M160 150 C 240 150, 260 60, 356 60"/>
+    <line x1="160" y1="165" x2="356" y2="165"/>
+    <path d="M160 180 C 240 180, 260 270, 356 270"/>
+  </g>
+  <text x="210" y="80" font-size="13.5" style="fill:var(--fg-3)">already passed</text>
+  <text x="200" y="157" font-size="13.5" style="fill:var(--fg-3)">cheap, or a slot</text>
+  <text x="210" y="252" font-size="13.5" style="fill:var(--fg-3)">heavy, no slot</text>
+  <rect x="360" y="30" width="190" height="60" rx="30" style="fill:var(--ok-soft);stroke:var(--ok);stroke-width:1.5"/>
+  <text x="455" y="66" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--ok)">replay</text>
+  <rect x="360" y="135" width="190" height="60" rx="12" style="fill:var(--host-s);stroke:var(--host);stroke-width:1.5"/>
+  <text x="455" y="171" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--fg)">this host</text>
+  <rect x="360" y="240" width="190" height="60" rx="12" style="fill:var(--remote-s);stroke:var(--remote);stroke-width:1.5;stroke-dasharray:5 3"/>
+  <text x="455" y="276" text-anchor="middle" font-size="17" font-weight="700" style="fill:var(--remote)">remote runner</text>
+</svg>
 </div>
 
-<table style="margin-top:14px">
-<tr><th>Tests</th><th>Where</th><th>When</th></tr>
-<tr><td><i class="chip c-static">static</i> <i class="chip c-unit">unit</i> of what the change touches</td><td>deneb, on the agent's branch; the gate reuses the pass</td><td>before submit</td></tr>
-<tr><td>one slow test the agent wrote or changed</td><td>deneb, that test alone</td><td>before submit</td></tr>
-<tr><td><i class="chip c-contract">contract</i> <i class="chip c-e2e">end-to-end</i> <i class="chip c-ui">UI</i>, whole suites</td><td>GitHub's runners, main's CI</td><td>after the merge, before stable</td></tr>
-<tr><td><i class="chip c-e2e">end-to-end</i> at critical</td><td>GitHub's runners, through sluice's pool</td><td>at the merge onto main</td></tr>
-<tr><td><i class="chip c-smoke">smoke</i></td><td>each installation</td><td>after its deploy</td></tr>
+<table style="margin-top:12px">
+<tr><th>Piece</th><th>State</th></tr>
+<tr><td>A run whose inputs already passed on this host, in any worktree, replays from the shared cache</td><td><span class="tag built">built</span> moon's output cache, shared by worktrees</td></tr>
+<tr><td>One count of runs on a host, shared by the gate and the agents' <code>sluice exec</code>; a session waits for room</td><td><span class="tag built">built</span> <code>a-candidates-run-starts-first-and-takes-turns-with-sessions-runs</code></td></tr>
+<tr><td>A gate's run goes to a remote pool only when no host has room</td><td><span class="tag built">built</span> <code>a-pool-gets-a-run-only-when-no-live-host-has-room</code></td></tr>
+<tr><td>A pass the host signs counts at the gate. A signer with <code>systems = []</code> counts for nothing, so never set it</td><td><span class="tag built">built</span> <code>a-signer-with-no-systems-claims-no-run</code></td></tr>
+<tr><td>Heavy slots: a heavy layer takes one of a few slots; cheap layers do not count against them</td><td><span class="tag prop">my proposal</span></td></tr>
+<tr><td>An agent's heavy run with no slot goes to the remote pool, as a gate's run does</td><td><span class="tag prop">my proposal</span></td></tr>
+<tr><td>Agents run tests only through <code>sluice exec</code>, so the host decides every run</td><td><span class="tag prop">my proposal</span>, given at the first edit</td></tr>
 </table>
 
-<details>
-<summary>The configuration</summary>
-<pre><span class="c"># timber/.config/sluice.toml — built keys</span>
-[signers.sessions]                  <span class="c"># deneb</span>
-ssh     = "deneb ssh-ed25519 AAAA… sluice deneb"
-systems = ["macos-arm64"]           <span class="c"># deneb's passes count; never []</span>
+<div class="two" style="margin-top:12px">
+<div class="snap term">
+  <div class="snap-h">terminal <span class="k">an agent's own checks</span><span class="st tag prop">my proposal</span></div>
+<pre><span class="d">$</span> sluice exec main
+  #check-static         <span class="ok">pass</span>     3s   <span class="d">this host</span>
+  #check-unit           <span class="ok">replay</span>        <span class="d">passed in another worktree</span>
+  #check-subcutaneous   <span class="ok">pass</span>     8s   <span class="d">this host</span>
+  #check-e2e            <span class="u">remote</span>        <span class="d">heavy slots 2 of 2 busy</span>
+                        <span class="ok">pass</span>  3m12s   <span class="d">github · ubuntu-24.04</span>
+<span class="ok">every check passed</span> <span class="d">· signed by this host · counts at the gate</span></pre>
+</div>
+<div class="snap">
+  <div class="snap-h">file <span class="k">the host's sluice configuration</span><span class="st tag prop">my proposal</span></div>
+<pre><span class="c"># how many heavy runs this host takes at once; the rest go remote</span>
+[host]
+heavy_runs_at_once = 2
 
-[branches."bolt/*"]
-required = ["#check-static", "#check-unit"]   <span class="c"># today: ["#check-static"]</span>
-flaky    = "fail"
-trust    = ["sessions"]</pre>
-<pre><span class="c"># timber/.github/workflows/release.yml — my proposal; the 12-11 examples call its signer `ci`</span>
-on:
-  push:
-    branches: [main]
-jobs:
-  slow:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - run: devenv shell -- moon run '#check-contract' '#check-e2e'
-      <span class="c"># then the verdicts, signed by this job's GitHub identity, which stable requires</span></pre>
-<pre><span class="c"># timber/.config/timber.toml — my proposal, in the shape of the 12-11 examples</span>
-[channels.timber.stable]
-policy  = "auto"
-require = [
-  { kind = "verdict", check = "#check-contract", signers = ["ci"] },
-  { kind = "verdict", check = "#check-e2e",      signers = ["ci"] },
-]</pre>
-</details>
+[pools.forge]              <span class="c"># built: sluice init actions writes it</span>
+github  = { workflow = ".github/workflows/sluice.yml" }
+signer  = "forge"
+runners = { linux-x64 = "ubuntu-24.04" }</pre>
+</div>
+</div>
 </section>
 
-<!-- 3 ─────────────────────────────────────────────── -->
-<section id="loop">
-<h2><span class="num">3</span>The tier lives in Boom, and gaps become proposals</h2>
-<p class="sub">You set the tier. Agents get its rules at the first edit. Boom judges each repository against it, and planning proposes what is missing. No merge check, no pattern policing.</p>
+<!-- 5 ──────────────────────────────────────────────── -->
+<section id="flaky">
+<h2><span class="num">5</span>A flaky test: quarantined automatically, fixed, released</h2>
+<p class="sub">The test keeps running while it is quarantined. Its failure no longer fails a required check, and its results keep coming, so you can see whether the fix worked. This is how Datadog, Buildkite and Trunk run quarantine. <span class="tag prop">my proposal</span></p>
 
-<div class="two">
-<svg viewBox="0 0 600 470" role="img" aria-label="A loop: agent edits, gates run, Boom judges, planning proposes; the tier in Boom at the center">
-  <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg-3)"/></marker></defs>
-  <circle cx="300" cy="235" r="150" style="fill:none;stroke:var(--line);stroke-width:2"/>
-  <g style="stroke:var(--fg-3);stroke-width:2;fill:none" marker-end="url(#a4)">
-    <path d="M378 103 A150 150 0 0 1 432 165"/>
-    <path d="M432 305 A150 150 0 0 1 378 367"/>
-    <path d="M222 367 A150 150 0 0 1 168 305"/>
-    <path d="M168 165 A150 150 0 0 1 222 103"/>
+<div class="two wide-left">
+<svg viewBox="0 0 620 440" role="img" aria-label="A ring: passing, flaky, quarantined, fixed, back to passing; the test keeps running throughout">
+  <defs><marker id="m5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg-3)"/></marker></defs>
+  <circle cx="310" cy="220" r="150" style="fill:none;stroke:var(--line);stroke-width:2"/>
+  <g style="stroke:var(--fg-3);stroke-width:2;fill:none" marker-end="url(#m5)">
+    <path d="M392 95 A150 150 0 0 1 446 160"/>
+    <path d="M446 290 A150 150 0 0 1 392 350"/>
+    <path d="M228 350 A150 150 0 0 1 174 290"/>
+    <path d="M174 150 A150 150 0 0 1 228 92"/>
   </g>
-  <circle cx="300" cy="235" r="66" style="fill:var(--t-std-s);stroke:var(--t-std);stroke-width:2"/>
-  <text x="300" y="236" text-anchor="middle" font-family="var(--display)" font-size="28" font-weight="700" style="fill:var(--t-std)">tier</text>
-  <text x="300" y="262" text-anchor="middle" font-size="15" style="fill:var(--fg-3)">in Boom</text>
-
+  <text x="310" y="214" text-anchor="middle" font-size="15" style="fill:var(--fg-3)">the test keeps</text>
+  <text x="310" y="236" text-anchor="middle" font-size="15" style="fill:var(--fg-3)">running</text>
   <g text-anchor="middle">
-    <rect x="215" y="52" width="170" height="64" rx="12" style="fill:var(--bg);stroke:var(--fg-3);stroke-width:1.5"/>
-    <text x="300" y="80" font-size="18" font-weight="700" style="fill:var(--fg)">agent edits</text>
-    <text x="300" y="102" font-size="14" style="fill:var(--fg-3)">gets the rules</text>
-    <rect x="395" y="203" width="190" height="64" rx="12" style="fill:var(--bg);stroke:var(--fg-3);stroke-width:1.5"/>
-    <text x="490" y="231" font-size="18" font-weight="700" style="fill:var(--fg)">gates run</text>
-    <text x="490" y="253" font-size="14" style="fill:var(--fg-3)">sluice · timber</text>
-    <rect x="215" y="354" width="170" height="64" rx="12" style="fill:var(--bg);stroke:var(--fg-3);stroke-width:1.5"/>
-    <text x="300" y="382" font-size="18" font-weight="700" style="fill:var(--fg)">Boom judges</text>
-    <text x="300" y="404" font-size="14" style="fill:var(--fg-3)">each repository</text>
-    <rect x="15" y="203" width="190" height="64" rx="12" style="fill:var(--bg);stroke:var(--t-std);stroke-width:1.5"/>
-    <text x="110" y="231" font-size="18" font-weight="700" style="fill:var(--fg)">a proposal</text>
-    <text x="110" y="253" font-size="14" style="fill:var(--t-std)">you approve</text>
-  </g>
-  <g style="stroke:var(--t-std);stroke-width:1.5;stroke-dasharray:4 4">
-    <line x1="300" y1="169" x2="300" y2="116"/><line x1="300" y1="301" x2="300" y2="354"/>
+    <rect x="225" y="40" width="170" height="64" rx="32" style="fill:var(--ok-soft);stroke:var(--ok);stroke-width:2"/>
+    <text x="310" y="70" font-size="18" font-weight="700" style="fill:var(--ok)">passing</text>
+    <text x="310" y="91" font-size="13" style="fill:var(--fg-3)">required</text>
+    <rect x="420" y="188" width="190" height="64" rx="12" style="fill:var(--bad-soft);stroke:var(--bad);stroke-width:2"/>
+    <text x="515" y="218" font-size="18" font-weight="700" style="fill:var(--bad)">flaky</text>
+    <text x="515" y="239" font-size="13" style="fill:var(--fg-3)">failed, then passed</text>
+    <rect x="215" y="336" width="190" height="64" rx="12" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:2"/>
+    <text x="310" y="366" font-size="18" font-weight="700" style="fill:var(--accent)">quarantined</text>
+    <text x="310" y="387" font-size="13" style="fill:var(--fg-3)">not required</text>
+    <rect x="10" y="188" width="190" height="64" rx="12" style="fill:var(--l-unit-s);stroke:var(--l-unit);stroke-width:2"/>
+    <text x="105" y="218" font-size="18" font-weight="700" style="fill:var(--l-unit)">fixed</text>
+    <text x="105" y="239" font-size="13" style="fill:var(--fg-3)">clean runs on main</text>
   </g>
 </svg>
-
 <div>
 <table>
-<tr><th>Step</th><th>State</th></tr>
-<tr><td><b>Agent edits.</b> Boom's hook gives a part's rules at the first edit in it; it also gives the file's tier rules.</td><td><span class="tag built">built</span> for parts' rules<br><span class="tag prop">my proposal</span> for tiers</td></tr>
-<tr><td><b>Gates run.</b> sluice and timber read only their own files.</td><td><span class="tag built">built</span></td></tr>
-<tr><td><b>Boom judges.</b> Each claim in each repository it binds. For tiers it reads the gate files, each test's layer tag, and a <code>proves:</code> line above each test.</td><td><span class="tag decided">decided</span> judging<br><span class="tag prop">my proposal</span> what it reads</td></tr>
-<tr><td><b>A proposal.</b> Planning plans each repository from what does not hold there.</td><td><span class="tag decided">decided</span></td></tr>
+<tr><th>Step</th><th>Who</th><th>State</th></tr>
+<tr><td><b>Detect.</b> The test runner tries a failed test again, marks it flaky, and writes a JUnit report.</td><td>nextest, Playwright, Vitest</td><td><span class="tag built">built</span> in the runners</td></tr>
+<tr><td><b>Record.</b> The gate reads each task's report and records each flaky test, signed, in the drive's store.</td><td>sluice</td><td><span class="tag prop">my proposal</span></td></tr>
+<tr><td><b>Quarantine.</b> A promotion through the one gate: <code>auto</code> at standard, <code>manual</code> at critical.</td><td>sluice, the rail</td><td><span class="tag decided">decided</span> gate, <span class="tag prop">my proposal</span> use</td></tr>
+<tr><td><b>Plan the fix.</b> A flaky test in a required check is a rule that does not hold, so planning plans a fix of the code, with a test that forces the order.</td><td>Boom, planning</td><td><span class="tag decided">decided</span></td></tr>
+<tr><td><b>Release.</b> Once the fix merges and the test passes the policy's number of runs on main, the entry closes by itself.</td><td>sluice</td><td><span class="tag prop">my proposal</span></td></tr>
 </table>
 <details>
-<summary>Where a tier is set</summary>
+<summary>The other way: skip the test in code</summary>
 <table style="margin-top:6px">
 <tr><th>Option</th><th>Cost</th></tr>
-<tr><td><b>In Boom</b> <span class="tag rec">my recommendation</span><br>a repository setting you sign, like <code>--session</code> today</td><td>one Boom setting</td></tr>
-<tr><td><b>In the repository's files</b></td><td>an agent can lower it in a commit, and nothing notices</td></tr>
-<tr><td><b>On Boomdrive Cloud</b></td><td>Boom then needs the cloud</td></tr>
+<tr><td><b>A. Quarantine in the gate</b> <span class="tag rec">my recommendation</span></td><td>sluice reads JUnit reports and keeps a list; no commit, and the test keeps reporting</td></tr>
+<tr><td><b>B. <code>#[ignore]</code> or <code>test.fixme</code>, by a chore</b></td><td>nothing new to build; a commit for each quarantine and each release, and the test stops reporting</td></tr>
 </table>
-<pre>$ boom repo set timber --tier standard --key …   <span class="c"># my proposal</span>
-timber: tier standard, signed by chuck</pre>
-<p class="sub" style="margin-top:8px">A tier for part of a repository comes later: only sluice has parts in Boom today.</p>
 </details>
 </div>
 </div>
+
+<div class="two" style="margin-top:14px">
+<div>
+<div class="snap term">
+  <div class="snap-h">terminal <span class="k">the runner marks it</span><span class="st tag built">built</span></div>
+<pre>  <span class="w">FLAKY</span> 2/3 [ 0.412s] ledger-store lease::expires_once
+  <span class="ok">PASS</span>      [ 0.006s] ledger-store lease::renews_before_expiry
+<span class="d">Summary [ 1.204s] 214 tests run: 214 passed (</span><span class="w">1 flaky</span><span class="d">)</span></pre>
+</div>
+<div class="snap">
+  <div class="snap-h">file <span class="k">.config/nextest.toml</span><span class="st tag built">built keys</span></div>
+<pre>[profile.gate]
+retries = 2                 <span class="c"># a test that fails, then passes, is flaky</span>
+
+[profile.gate.junit]
+path = "junit.xml"          <span class="c"># the report the gate reads</span></pre>
+</div>
+</div>
+<div>
+<div class="snap">
+  <div class="snap-h">rail <span class="k">at critical</span><span class="st tag prop">my proposal</span></div>
+  <div class="ui">
+    <div class="bd-dc next">
+      <div class="nx"><span class="bd-eyebrow">next</span><span class="bd-eyebrow">1 of 2 · approve</span></div>
+      <div class="h"><span class="n">748</span><span class="kind">quarantine</span><span class="end"><span class="bd-tag">operation</span></span></div>
+      <div class="title">Quarantine lease::expires_once?</div>
+      <div class="tail">acme/orders · crates/ledger-store is critical · flaky in 3 of 40 runs on main this week · a fix is planned</div>
+      <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><span class="bd-btn">later <span class="bd-key">l</span></span></div>
+    </div>
+  </div>
+</div>
+<div class="snap">
+  <div class="snap-h">Operation <span class="k">acme/orders</span><span class="st tag prop">my proposal</span></div>
+  <div class="ui">
+    <div class="op-repo">acme/orders <span class="r">2 quarantined</span></div>
+    <div class="qrow"><div class="nm">lease::expires_once <span class="bd-chip q">quarantined</span></div><div class="m">3 of 40 flaky · fix: the-lease-expires-once-under-a-slow-disk · building</div></div>
+    <div class="qrow"><div class="nm">refunds::retry_after_timeout <span class="bd-chip run">fixed</span></div><div class="m">17 of 20 clean runs on main · closes at 20</div></div>
+  </div>
+</div>
+</div>
+</div>
 </section>
 
-<!-- 4 ─────────────────────────────────────────────── -->
-<section id="tests">
-<h2><span class="num">4</span>Which test each change needs</h2>
-<p class="sub">Boom gives this to the agent at the first edit. One test proves each behavior; a duplicate goes. <span class="tag prop">my proposal</span></p>
-<table>
-<tr><th>The change</th><th>The test</th><th>low</th><th>standard</th><th>critical</th></tr>
-<tr><td>Logic added or changed</td><td><i class="chip c-unit">unit</i> through its public call</td><td>●</td><td>●</td><td>●</td></tr>
-<tr><td>A rule for every input</td><td><i class="chip c-unit">unit</i> property-based</td><td>●</td><td>●</td><td>●</td></tr>
-<tr><td>A new input or refusal</td><td>one more row in its table</td><td>●</td><td>●</td><td>●</td></tr>
-<tr><td>A fix</td><td>a regression test, failing before</td><td>●</td><td>●</td><td>●</td></tr>
-<tr><td>A failure only under load</td><td>a test that forces the order</td><td>●</td><td>●</td><td>●</td></tr>
-<tr><td>A new outside service</td><td><i class="chip c-contract">contract</i> fake and real</td><td></td><td>●</td><td>●</td></tr>
-<tr><td>A new command or endpoint</td><td><i class="chip c-e2e">end-to-end</i> its main path</td><td></td><td>●</td><td>●</td></tr>
-<tr><td>A new journey in a page</td><td><i class="chip c-ui">UI</i> one test</td><td></td><td></td><td>●</td></tr>
-<tr><td>A chore, or a page of text</td><td>none</td><td></td><td></td><td></td></tr>
-</table>
+<!-- 6 ──────────────────────────────────────────────── -->
+<section id="walk">
+<h2><span class="num">6</span>One change, step by step</h2>
+<p class="sub">An agent changes the refund rules in acme/orders, in <code>crates/payments</code>, which is critical. Each step shows what the agent or you see. <span class="tag prop">my proposal</span>, on <span class="tag built">built</span> parts where marked</p>
+
+<div class="steps">
+  <div class="step">
+    <div><div class="sn">1</div><div class="st-t">The agent opens the file</div><div class="st-d">Boom gives the tier and what the change needs, before the first edit.</div><div class="where"><span class="tag built">built</span> the hook <span class="tag prop">my proposal</span> the tier</div></div>
+    <div class="snap term"><div class="snap-h">terminal <span class="k">Boom's hook, first edit</span></div>
+<pre><span class="a">Boom</span> crates/payments/src/refund.rs is <span class="b">critical</span> <span class="d">(acme/orders · boomdrive/recommended@1)</span>
+  A change here needs:
+  · a <span class="u">unit</span> test for each rule it adds
+  · a <span class="a">subcutaneous</span> test of each command it changes, through RefundService,
+    with fakes from payments-testkit
+  · a <span class="u">contract</span> test if it adds an outside service
+  Run with <span class="ok">sluice exec main</span>; never run a whole heavy suite by hand.</pre></div>
+  </div>
+
+  <div class="step">
+    <div><div class="sn">2</div><div class="st-t">The agent runs its own checks</div><div class="st-d">Cheap layers here; the heavy one goes remote when the host is full.</div></div>
+    <div class="snap term"><div class="snap-h">terminal <span class="k">sluice exec main</span></div>
+<pre>  #check-static         <span class="ok">pass</span>     3s   <span class="d">this host</span>
+  #check-unit           <span class="ok">pass</span>     4s   <span class="d">this host</span>
+  #check-subcutaneous   <span class="ok">pass</span>     9s   <span class="d">this host</span>
+  #check-contract       <span class="u">remote</span>  1m40s   <span class="d">github · heavy slots full</span>  <span class="ok">pass</span></pre></div>
+  </div>
+
+  <div class="step">
+    <div><div class="sn">3</div><div class="st-t">The merge gate counts those passes</div><div class="st-d">Same inputs, so nothing runs again.</div><div class="where"><span class="tag built">built</span> a signed pass counts</div></div>
+    <div class="snap"><div class="snap-h">Construction <span class="k">bolt refund-limits</span></div>
+      <div class="ui">
+        <div class="vrow"><span class="t">#check-static</span><span class="bd-chip run">passed</span><span class="w">the agent's run</span></div>
+        <div class="vrow"><span class="t">#check-unit</span><span class="bd-chip run">passed</span><span class="w">the agent's run</span></div>
+        <div class="vrow"><span class="t">#check-subcutaneous</span><span class="bd-chip run">passed</span><span class="w">the agent's run</span></div>
+        <div class="vrow"><span class="t">#check-contract</span><span class="bd-chip run">passed</span><span class="w">remote · github</span></div>
+      </div></div>
+  </div>
+
+  <div class="step">
+    <div><div class="sn">4</div><div class="st-t">Merged, on beta; the slow suites run remotely</div><div class="st-d">beta takes each merge. stable waits for its required checks.</div><div class="where"><span class="tag decided">decided</span> beta and stable</div></div>
+    <div class="snap"><div class="snap-h">Operation <span class="k">acme/orders</span></div>
+      <div class="ui">
+        <div class="ch"><span class="cn">stable</span><span class="ver">1.4.2</span><span class="env"><span class="bd-chip run">production · 6d</span></span></div>
+        <div class="wait" style="margin-top:6px"><span class="bd-chip w">waits</span> 1.5.0 · UI passed · soak on beta 18h of 24h · then your approval</div>
+        <div class="ch"><span class="cn">beta</span><span class="ver">1.5.0</span><span class="env"><span class="bd-chip run">staging · 18h</span></span><span class="how">end-to-end passed · github · 4m02s</span></div>
+      </div></div>
+  </div>
+
+  <div class="step">
+    <div><div class="sn">5</div><div class="st-t">You approve stable</div><div class="st-d">At critical, stable is <code>manual</code>. The card lists every requirement, met or waiting.</div><div class="where"><span class="tag decided">decided</span> the card lists each requirement</div></div>
+    <div class="snap"><div class="snap-h">rail</div>
+      <div class="ui"><div class="bd-dc next">
+        <div class="nx"><span class="bd-eyebrow">next</span><span class="bd-eyebrow">1 of 1 · approve</span></div>
+        <div class="h"><span class="n">752</span><span class="kind">stable</span><span class="end"><span class="bd-tag">operation</span></span></div>
+        <div class="title">Move acme/orders stable to 1.5.0?</div>
+        <div class="tail">from 1.4.2 · changes a critical path · UI passed · end-to-end passed · beta ran 24h with nothing back</div>
+        <div class="acts"><span class="bd-btn yes">yes <span class="bd-key">y</span></span><span class="bd-btn">later <span class="bd-key">l</span></span></div>
+      </div></div></div>
+  </div>
+
+  <div class="step">
+    <div><div class="sn">6</div><div class="st-t">A gap becomes a proposal</div><div class="st-d">Boom finds that <code>crates/ledger-store</code> is critical, but main's gate does not require its end-to-end tests.</div><div class="where"><span class="tag decided">decided</span> planning from what does not hold</div></div>
+    <div class="snap"><div class="snap-h">rail</div>
+      <div class="ui"><div class="bd-dc">
+        <div class="h"><span class="n">755</span><span class="kind">proposal</span></div>
+        <div class="title">ledger-store's end-to-end tests are required on main</div>
+        <div class="tail">acme/orders · 1 bolt · 2 units · the policy's critical tier does not hold there</div>
+      </div></div></div>
+  </div>
+</div>
 </section>
 
-<!-- 5 ─────────────────────────────────────────────── -->
-<section id="flaky">
-<h2><span class="num">5</span>A flaky test leaves, gets fixed, comes back</h2>
-<p class="sub">No more one-off fixes inside unrelated changes. <span class="tag prop">my proposal</span></p>
-<svg viewBox="0 0 1120 170" role="img" aria-label="A flaky test goes to quarantine, the code is fixed with a forced-order test, and the test returns to its layer">
-  <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg-3)"/></marker></defs>
-  <g text-anchor="middle">
-    <rect x="10" y="30" width="230" height="90" rx="45" style="fill:var(--bad-soft);stroke:var(--bad);stroke-width:2"/>
-    <text x="125" y="72" font-size="20" font-weight="700" style="fill:var(--bad)">flaky</text>
-    <text x="125" y="96" font-size="14" style="fill:var(--fg-3)">fails, then passes</text>
-    <rect x="300" y="30" width="230" height="90" rx="14" style="fill:var(--t-std-s);stroke:var(--t-std);stroke-width:2"/>
-    <text x="415" y="72" font-size="20" font-weight="700" style="fill:var(--t-std)">quarantine</text>
-    <text x="415" y="96" font-size="14" style="fill:var(--fg-3)">out of the required checks</text>
-    <rect x="590" y="30" width="230" height="90" rx="14" style="fill:var(--l-unit-s);stroke:var(--l-unit);stroke-width:2"/>
-    <text x="705" y="72" font-size="20" font-weight="700" style="fill:var(--l-unit)">fix the code</text>
-    <text x="705" y="96" font-size="14" style="fill:var(--fg-3)">a forced-order test</text>
-    <rect x="880" y="30" width="230" height="90" rx="45" style="fill:var(--ok-soft);stroke:var(--ok);stroke-width:2"/>
-    <text x="995" y="72" font-size="20" font-weight="700" style="fill:var(--ok)">back</text>
-    <text x="995" y="96" font-size="14" style="fill:var(--fg-3)">in its layer</text>
-  </g>
-  <g style="stroke:var(--fg-3);stroke-width:2" marker-end="url(#a5)">
-    <line x1="242" y1="75" x2="296" y2="75"/><line x1="532" y1="75" x2="586" y2="75"/><line x1="822" y1="75" x2="876" y2="75"/>
-  </g>
-  <text x="705" y="152" text-anchor="middle" font-size="13.5" style="fill:var(--fg-3)">planned like any fix of main</text>
-</svg>
-<table>
-<tr><th></th><th>low</th><th>standard</th><th>critical</th></tr>
-<tr><td>The gate reads a flaky result as</td><td>pass</td><td>fail</td><td>fail</td></tr>
-<tr><td>Who moves it to quarantine</td><td>the agent that meets it</td><td>the agent that meets it</td><td><b>you approve</b></td></tr>
-</table>
-</section>
-
-<!-- 6 ─────────────────────────────────────────────── -->
+<!-- 7 ──────────────────────────────────────────────── -->
 <section id="start">
-<h2><span class="num">6</span>Start with timber</h2>
-<p class="sub">Read on each repository's main, 2026-12-13: every gate runs static checks alone, apart from boomdrive-cloud's main.</p>
-<svg viewBox="0 0 1120 210" role="img" aria-label="Seven repositories, all low today; timber moves first to standard">
-  <g text-anchor="middle" font-size="17" font-weight="700">
-    <rect x="10"  y="80" width="146" height="70" rx="12" style="fill:var(--t-low-s);stroke:var(--t-low)"/><text x="83"  y="121" style="fill:var(--fg-2)">sluice</text>
-    <rect x="170" y="80" width="146" height="70" rx="12" style="fill:var(--t-std-s);stroke:var(--t-std);stroke-width:3"/><text x="243" y="121" style="fill:var(--t-std)">timber</text>
-    <rect x="330" y="80" width="146" height="70" rx="12" style="fill:var(--t-low-s);stroke:var(--t-low)"/><text x="403" y="121" style="fill:var(--fg-2)">flume</text>
-    <rect x="490" y="80" width="146" height="70" rx="12" style="fill:var(--t-low-s);stroke:var(--t-low)"/><text x="563" y="121" style="fill:var(--fg-2)">boom</text>
-    <rect x="650" y="80" width="146" height="70" rx="12" style="fill:var(--t-low-s);stroke:var(--t-low)"/><text x="723" y="121" style="fill:var(--fg-2)">weir</text>
-    <rect x="810" y="80" width="146" height="70" rx="12" style="fill:var(--t-low-s);stroke:var(--t-low)"/><text x="883" y="121" style="fill:var(--fg-2)">headwater</text>
-    <rect x="970" y="80" width="146" height="70" rx="12" style="fill:var(--t-low-s);stroke:var(--t-low)"/><text x="1043" y="114" style="fill:var(--fg-2)">cloud</text>
+<h2><span class="num">7</span>How it starts</h2>
+<p class="sub">Build the policy once, then turn it on for one repository. Its tests are rebuilt to the portfolio, its gates are set, and its numbers are read for two weeks before the next repository follows. For Boomdrive's own repositories I recommend timber first, since its tests were cut down first.</p>
+<svg viewBox="0 0 1120 150" role="img" aria-label="Four steps: build the policy, turn it on for one repository, read its numbers, then the next repository">
+  <defs><marker id="m7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--fg-3)"/></marker></defs>
+  <g text-anchor="middle">
+    <rect x="10" y="40" width="240" height="70" rx="12" style="fill:var(--bg);stroke:var(--fg-3);stroke-width:1.5"/>
+    <text x="130" y="72" font-size="17" font-weight="700" style="fill:var(--fg)">build the policy</text>
+    <text x="130" y="94" font-size="13.5" style="fill:var(--fg-3)">library · file · kit</text>
+    <rect x="296" y="40" width="240" height="70" rx="12" style="fill:var(--t-std-s);stroke:var(--t-std);stroke-width:2"/>
+    <text x="416" y="72" font-size="17" font-weight="700" style="fill:var(--t-std)">one repository</text>
+    <text x="416" y="94" font-size="13.5" style="fill:var(--fg-3)">tests rebuilt · gates set</text>
+    <rect x="582" y="40" width="240" height="70" rx="12" style="fill:var(--bg);stroke:var(--fg-3);stroke-width:1.5"/>
+    <text x="702" y="72" font-size="17" font-weight="700" style="fill:var(--fg)">read its numbers</text>
+    <text x="702" y="94" font-size="13.5" style="fill:var(--fg-3)">speed · flaky rate · load</text>
+    <rect x="868" y="40" width="240" height="70" rx="12" style="fill:var(--bg);stroke:var(--fg-3);stroke-width:1.5;stroke-dasharray:5 4"/>
+    <text x="988" y="72" font-size="17" font-weight="700" style="fill:var(--fg)">the next one</text>
+    <text x="988" y="94" font-size="13.5" style="fill:var(--fg-3)">one at a time</text>
   </g>
-  <text x="1043" y="136" text-anchor="middle" font-size="13" style="fill:var(--l-e2e)">+ end-to-end on main</text>
-  <rect x="170" y="22" width="146" height="34" rx="17" style="fill:var(--t-std)"/>
-  <text x="243" y="45" text-anchor="middle" font-size="15" font-weight="700" style="fill:var(--bg)">standard · first</text>
-  <text x="560" y="190" text-anchor="middle" font-size="14" style="fill:var(--fg-3)">gray: low in effect today · timber's gaps become one proposal you approve or refuse</text>
+  <g style="stroke:var(--fg-3);stroke-width:2" marker-end="url(#m7)"><line x1="252" y1="75" x2="292" y2="75"/><line x1="538" y1="75" x2="578" y2="75"/><line x1="824" y1="75" x2="864" y2="75"/></g>
 </svg>
 </section>
 
 <!-- calls ─────────────────────────────────────────── -->
 <section id="calls">
 <h2>Your calls</h2>
-<p class="sub">Answer by number in the pane, for example "1 yes, 3 no".</p>
+<p class="sub">Answer by number in the pane or in a note here.</p>
 <div class="calls">
-  <div class="call"><span class="n">1</span><div><b>Where a tier is set:</b> in Boom, as a repository setting you sign.</div><span class="rec">Recommended: yes</span></div>
-  <div class="call"><span class="n">2</span><div><b>The grid in 1:</b> does each tier get the protection it should?</div><span class="rec">Recommended: yes, as drawn</span></div>
-  <div class="call"><span class="n">3</span><div><b>Unit tests at merge for standard.</b> The one step past your 12-03 rule; the gate reuses the agent's pass, so it costs almost nothing.</div><span class="rec">Recommended: yes</span></div>
-  <div class="call"><span class="n">4</span><div><b>Flaky tests:</b> quarantine, fix the code, bring it back; critical needs your yes.</div><span class="rec">Recommended: yes</span></div>
-  <div class="call"><span class="n">5</span><div><b>Start:</b> timber alone, at standard.</div><span class="rec">Recommended: yes</span></div>
-  <div class="call"><span class="n">6</span><div><b>What leaves deneb:</b> the whole slow suites, to main's CI on GitHub after the merge; deneb's signer keeps its system.</div><span class="rec">Recommended: yes</span></div>
+  <div class="call"><span class="n">1</span><div><b>Tiers by path in the repository's file</b>, which extends a policy from the library. A part in Boom can carry a tier. Lowering a tier needs an owner's approval. Boom reads the file.</div><span class="rec">Recommended: yes</span></div>
+  <div class="call"><span class="n">2</span><div><b>The portfolio:</b> unit and subcutaneous tests with fakes in bulk; one end-to-end test per command; one UI test per journey.</div><span class="rec">Recommended: yes</span></div>
+  <div class="call"><span class="n">3</span><div><b>Where tests run:</b> the agents' host first, with replays and a few heavy slots; remote runners when the slots are full.</div><span class="rec">Recommended: yes</span></div>
+  <div class="call"><span class="n">4</span><div><b>Quarantine in the gate,</b> automatic at standard and on your approval at critical, with a fix planned each time.</div><span class="rec">Recommended: yes</span></div>
+  <div class="call"><span class="n">5</span><div><b>The grid in 3:</b> what each tier requires at each gate.</div><span class="rec">Recommended: yes, as drawn</span></div>
+  <div class="call"><span class="n">6</span><div><b>Start:</b> build it, then turn it on for timber alone.</div><span class="rec">Recommended: yes</span></div>
 </div>
-<p class="sub" style="margin-top:12px">Held on ops' card, not here: where boomdrive-cloud's slow suites run while it is private, and a test run that can write its own pass. Until sluice fixes the second, your approval of stable is the safeguard for critical.</p>
+<p class="sub" style="margin-top:12px">Held on ops' card, not here: running a private repository's tests on GitHub's runners, and a test run that can write its own pass.</p>
 <p class="sub"><b>Decided in this talk:</b> nothing yet.</p>
 </section>
 
 <!-- facts ─────────────────────────────────────────── -->
 <section id="facts">
 <h2>What is built, decided, or only proposed</h2>
-<details open>
-<summary>Read 2026-12-13</summary>
+<details>
+<summary>Read on main of each repository and in Boom, 2026-12-13</summary>
 <table style="margin-top:6px">
 <tr><th>Fact</th><th>State</th><th>Where</th></tr>
 <tr><td>Every promotion has one gate: required checks, auto or manual, approvers</td><td><span class="tag decided">decided</span></td><td class="cite">Boom: every-promotion-passes-one-gate</td></tr>
 <tr><td>A tool's stable follows once its slower suite passes</td><td><span class="tag decided">decided</span></td><td class="cite">Boom: beta-takes-each-landing-and-stable-waits-where-others-take-it</td></tr>
-<tr><td>stable can require approvals, a suite passed on an environment, or a soak</td><td><span class="tag decided">decided</span></td><td class="cite">Boom: stable-moves-once-every-requirement-of-its-policy-holds</td></tr>
-<tr><td>A bolt's gate runs unit and contract; main adds end-to-end</td><td><span class="tag decided">decided</span></td><td class="cite">Boom: a-bolts-gate-runs-the-unit-and-seam-tiers-and-mains-gate-adds-the-binary-tier</td></tr>
-<tr><td>No merge gate runs a test, by your word of 2026-12-03</td><td><span class="tag built">built</span></td><td class="cite">.config/sluice.toml on main of sluice, timber, flume, boom, weir</td></tr>
-<tr><td>boomdrive-cloud's main also runs its end-to-end tests</td><td><span class="tag built">built</span></td><td class="cite">.config/sluice.toml on boomdrive-cloud main</td></tr>
-<tr><td>An agent's signed pass counts at the gate while its signer may claim the system</td><td><span class="tag built">built</span></td><td class="cite">sluice trust = ["sessions"]; policy.rs may_claim</td></tr>
-<tr><td>A signer with systems = [] claims no run</td><td><span class="tag built">built</span></td><td class="cite">Boom: a-signer-with-no-systems-claims-no-run</td></tr>
-<tr><td>The family's checks move to a pool, GitHub Actions first</td><td><span class="tag decided">decided</span>, 2026-11-16</td><td class="cite">ops' review of the Actions pool, 2026-12-13</td></tr>
-<tr><td>A pool gets a run only when no host has room</td><td><span class="tag built">built</span></td><td class="cite">Boom: a-pool-gets-a-run-only-when-no-live-host-has-room</td></tr>
-<tr><td>A flaky result reads as the branch's policy says</td><td><span class="tag built">built</span></td><td class="cite">sluice flaky = "fail"</td></tr>
-<tr><td>A failure under load outside a change is filed for this policy</td><td><span class="tag decided">decided</span></td><td class="cite">Boom: a-known-failure-outside-a-change-does-not-block-its-archive</td></tr>
+<tr><td>stable can require approvals, a suite on an environment, or a soak; the card lists each</td><td><span class="tag decided">decided</span></td><td class="cite">Boom: stable-moves-once-every-requirement-of-its-policy-holds</td></tr>
+<tr><td>Test layers by what a test touches; few tests run the program</td><td><span class="tag decided">decided</span></td><td class="cite">Boom: logic-is-tested-as-units-and-few-tests-run-the-binary</td></tr>
+<tr><td>A pattern lives in code that agents call, and no gate checks it</td><td><span class="tag decided">decided</span></td><td class="cite">Boom: a-pattern-lives-in-code-that-agents-call</td></tr>
+<tr><td>A failure under load is fixed in the code, proved by a forced order</td><td><span class="tag decided">decided</span></td><td class="cite">Boom: code-behaves-correctly-under-load</td></tr>
 <tr><td>Boom judges each claim in each repository; planning plans what does not hold</td><td><span class="tag decided">decided</span></td><td class="cite">Boom: planning-plans-each-repository-from-what-does-not-hold-there</td></tr>
 <tr><td>Boom's hook gives a part's rules at the first edit</td><td><span class="tag built">built</span></td><td class="cite">boom hook</td></tr>
-<tr><td>Parts of a repository in Boom: only sluice, three</td><td><span class="tag built">built</span></td><td class="cite">boom query, each repository</td></tr>
-<tr><td>Automatic rollback</td><td>nothing</td><td class="cite">Boom: a-release-never-drops-what-the-one-before-reads</td></tr>
-<tr><td>Risk tiers, their presets, where each test runs, quarantine</td><td><span class="tag prop">my proposal</span></td><td class="cite">this page</td></tr>
+<tr><td>A part of a repository is a named set of globs in Boom</td><td><span class="tag built">built</span></td><td class="cite">boom propose --kind context --path</td></tr>
+<tr><td>A host's runs share one count; sessions wait for room</td><td><span class="tag built">built</span></td><td class="cite">Boom: a-candidates-run-starts-first-and-takes-turns-with-sessions-runs</td></tr>
+<tr><td>A gate's run goes to a pool only when no host has room</td><td><span class="tag built">built</span></td><td class="cite">Boom: a-pool-gets-a-run-only-when-no-live-host-has-room</td></tr>
+<tr><td>A signer with systems = [] claims no run</td><td><span class="tag built">built</span></td><td class="cite">Boom: a-signer-with-no-systems-claims-no-run; sluice policy.rs</td></tr>
+<tr><td>A flaky result reads as the branch's policy says</td><td><span class="tag built">built</span></td><td class="cite">sluice flaky = "fail"</td></tr>
+<tr><td>A run with the same inputs replays from a cache that worktrees share</td><td><span class="tag built">built</span></td><td class="cite">.moon/workspace.yml of Boomdrive's repositories</td></tr>
+<tr><td>Boomdrive's own repositories run static checks alone at merge, by your word of 2026-12-03</td><td><span class="tag built">built</span></td><td class="cite">.config/sluice.toml on their main</td></tr>
+<tr><td>The policy library, tiers by path, heavy slots, quarantine in the gate</td><td><span class="tag prop">my proposal</span></td><td class="cite">this page</td></tr>
 </table>
 </details>
 </section>
