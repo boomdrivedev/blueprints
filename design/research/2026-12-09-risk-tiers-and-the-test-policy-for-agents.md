@@ -418,7 +418,13 @@ tests on GitHub's runners, and a test run that can write its own pass.
 
 ## Decided in this talk
 
-Nothing yet.
+The person approved this page in its review on 2026-12-13, with each
+note resolved, and asked for the changes in Boom: "Now you need to put
+together all of the Boom changes we need for this". The narrative
+`a-test-and-release-policy-for-agents@e2119fd2d9a8` holds the design,
+with 15 claims, and waits for the person's accept in Boom. Accepting it
+supersedes `a-bolts-gate-runs-the-unit-and-seam-tiers-and-mains-gate-adds-the-binary-tier`
+and amends `logic-is-tested-as-units-and-few-tests-run-the-binary`.
 
 ## Where I read it, 2026-12-13
 
