@@ -441,7 +441,8 @@ source with tables and the registry as copies.
   leaf already mixes in the writer's random ids, which no proof holds.
   Proposed in Boom by this talk as the narrative
   `how-long-a-drives-signed-history-is-kept@c1a29a5be39a`, with five
-  new claims and seven amended ones, waiting on the person's accept.
+  new claims and seven amended ones, which the person accepted in
+  Boom's entry 4847.
 - **The registry runs on Cloudflare, our own.** The person, 2026-12-13,
   in the review of this page's drawings: "I think it's become obvious
   that we need to run our own registry on Cloudflare, as directly as
