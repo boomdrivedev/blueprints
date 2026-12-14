@@ -431,6 +431,17 @@ source with tables and the registry as copies.
 
 ## What the talk settled
 
+- **The four recommendations and the outside review's fixes.** The
+  person, 2026-12-13: "I accept the changes. I don't see any reason why
+  the lock couldn't stay with me for now." and "I'm fine with your
+  recommendation for number 3 and with your recommendation for the lock
+  length." The proofs are locked for one year, the person alone holds
+  the right to change the lock, and the second-device check of a batch
+  stays a known limit. The fix for guessed words takes no new salt: a
+  leaf already mixes in the writer's random ids, which no proof holds.
+  Proposed in Boom by this talk as the narrative
+  `how-long-a-drives-signed-history-is-kept@c1a29a5be39a`, with five
+  new claims and seven amended ones, waiting on the person's accept.
 - **The registry runs on Cloudflare, our own.** The person, 2026-12-13,
   in the review of this page's drawings: "I think it's become obvious
   that we need to run our own registry on Cloudflare, as directly as
