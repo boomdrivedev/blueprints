@@ -73,7 +73,7 @@ tests at `tmp.cgruser.dev`. No code of it is published.
 
 ## 2. Which protocols the cloud speaks
 
-This is the question still open. Two designs:
+The person chose A (2026-12-14). The two designs weighed:
 
 **A. The cloud speaks only the registry protocol.** timber on each host
 speaks npm, Cargo and Docker, as it does now.
@@ -102,11 +102,11 @@ flowchart LR
 | What Boomdrive keeps in the cloud | one protocol | one for each package manager, each with its own sign-in and quirks |
 | Accepted rules it breaks | none | `an-address-a-client-records-names-no-host-and-no-owner` |
 
-**Recommendation: A.** timber already speaks each package manager's
-protocol on the host, and the rules accepted for it place the check
-there. A buyer who wants plain `npm install` with no timber is a later
-case: it would take a new decision on the lockfile's address, and a
-cloud service that reads only.
+timber already speaks each package manager's protocol on the host, and
+the rules accepted for it place the check there. A buyer who wants
+plain `npm install` with no timber is a later case: it would take a new
+decision on the lockfile's address, and a cloud service that reads
+only.
 
 ## 3. One registry, many accounts
 
@@ -176,13 +176,13 @@ flowchart LR
 
 ## 5. Instances
 
-Still to ask: what "multi-instance" covers. Three readings:
-
-| Reading | What it takes |
-|---|---|
-| One registry for each stage | built pattern: staging and production each have their own Cloudflare account and Worker |
-| A registry of its own for one buyer | its own Worker and R2 bucket, in Boomdrive's account or the buyer's; R2 can hold a bucket inside the EU |
-| Copies near each user | Workers and R2 do this with no work: one Worker answers everywhere |
+More than one instance means an install off the hosted cloud, in a
+customer's own environment (section 8). The hosted cloud runs one
+registry for each stage, in that stage's own Cloudflare account, as the
+cloud does now: `registry.timber.dev` for production, and
+`registry.codecorral.dev` for staging (proposed), beside
+`staging.codecorral.dev`. One Worker answers everywhere, so no copy
+near users takes any work.
 
 ## 6. What Cloudflare bills
 
@@ -258,7 +258,20 @@ section 2 stronger. Four rules keep the way open (proposed):
 
 An install of the control plane itself in a customer's environment
 meets an accepted rule: `the-control-plane-runs-on-cloudflare-alone`.
-That is for the talk on what the install holds.
+That is for the talk on what the install holds. The person is not
+worried that a registry built on Cloudflare stands in its way, since
+the code Cloudflare runs is coming to other clouds:
+
+- **celld** (Apache-2.0, `denoland/celld`) runs Workers, Durable
+  Objects, D1 and R2 on a customer's own machines, from the same
+  Wrangler settings, with an object store holding every byte. Cloudflare
+  bought Deno and is merging celld into workerd, its own open runtime.
+  Its reports call its fit with Cloudflare partial (read 2026-12-14).
+- **Rivet** runs objects like Durable Objects on AWS (the person,
+  2026-12-14; not read).
+
+So the copy of serverless-registry can follow the cloud to such an
+install, if that talk takes one of them.
 
 ## What was decided
 
@@ -275,12 +288,12 @@ Asked of the person on 2026-12-14, in the talk.
 | The registry keeps accounts apart, can run as more than one instance, and encrypts each customer's bytes with a key of their own | the person | "We just need to make sure we have the right multi-tenant, multi-instance design with customer-level encryption." |
 | The Enterprise plan plans for an install in a customer's own environment, and no decision here stands in its way | the person, relayed by the design agent | "for the enterprise plan, we only thought of it as SaaS, offered with the extra of SSO. I think we need to account for on-prem in there as well. We need to be planning for it and making sure we don't make any big decisions that really interfere with us moving in the direction of an on-prem installation." |
 | The hosted registry is the hosted cloud's default; timber keeps working with any standard registry a customer runs | the design agent, from the person's words above | relayed, 2026-12-14 |
+| The cloud speaks only the registry protocol; timber on each host speaks npm, Cargo and Docker | the person | "I agree with A." |
+| More than one instance means installs off the hosted cloud; Cloudflare's own code reaching other clouds keeps that open | the person | "I've mentioned multi-instance thinking about on-prem. I'm not worried about on-prem and Cloudflare. I believe Cloudflare is working to make their durable object pattern universal so that it can run on Amazon. There's a project called CellD. Cloudflare is the primary sponsor behind it and there's also a Rivet service out there, another one that lets you run durable objects on AWS." |
+| The registry is built on Cloudflare throughout, at Cloudflare's prices, from serverless-registry | the person | "Now we want to build through and through, Cloudflare cheap, so I think the serverless registry one is the way to go." |
 
 <!-- vale Blueprints.Hedges = YES -->
 
 ## Still open
 
-- Does the cloud speak only the registry protocol, or each package
-  manager's protocol too? The researcher recommends the registry
-  protocol only.
-- What does "multi-instance" cover?
+Asked of the person in the next round of the talk.
