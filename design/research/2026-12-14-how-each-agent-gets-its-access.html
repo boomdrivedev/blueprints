@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent access</title>
+<style>
+/* Tokens and component styles from the Boomdrive Cloud design system (tokens.css and components/bundle.css: bd-top, bd-console, bd-csec, bd-table, bd-btn, bd-dc, bd-chip, bd-rail, bd-lane, bd-landed, bd-step), as the 2026-12-07 mockups beside this file copy them. Fonts fall back to the system's: the page makes no external request. */
+:root, [data-theme="light"] {
+  --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
+  --ap-fg:#0e1116; --ap-fg-1:#1b1f27; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
+  --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b; --ap-accent:#7d6110;
+  --page:var(--ap-bg); --ground:var(--ap-bg-2); --card:var(--ap-bg); --raised:var(--ap-bg); --well:var(--ap-bg-3);
+  --control:#80868f; --on-accent:var(--ap-bg); --accent-soft:#f0e7cc; --ok-soft:#e3f1e8; --warn-soft:#f6ead2; --bad-soft:#f7e1de;
+  --shadow-float:0 10px 30px rgba(14,17,22,.16); --chrome:#dcd9d0;
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+  --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+  --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412; --bad-soft:#2e1a18;
+  --shadow-float:0 10px 30px rgba(0,0,0,.5); --chrome:#07090c;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+    --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+    --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+    --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+    --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412; --bad-soft:#2e1a18;
+    --shadow-float:0 10px 30px rgba(0,0,0,.5); --chrome:#07090c;
+    color-scheme:dark;
+  }
+}
+:root {
+  --radius-xs:3px; --radius-sm:6px; --radius-md:8px; --radius-lg:12px; --radius-pill:999px;
+  --font-sans:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display:'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing:border-box; }
+[hidden] { display:none !important; }
+html { background:var(--ground); }
+body { margin:0; background:var(--ground); color:var(--ap-fg-2); font:400 13.5px/20px var(--font-sans); -webkit-font-smoothing:antialiased; }
+button, select { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; }
+:focus-visible { outline:2px solid var(--ap-accent); outline-offset:2px; }
+a { color:var(--ap-accent); }
+code { font:400 12px/18px var(--font-mono); color:var(--ap-fg); }
+
+/* ---------- the browser strip: two tabs, and the mockup's own controls ---------- */
+.chrome { position:sticky; top:0; z-index:20; background:var(--chrome); }
+.tabs { display:flex; align-items:flex-end; gap:4px; padding:6px 10px 0; min-height:42px; }
+.tab { display:inline-flex; align-items:center; gap:8px; height:32px; width:230px; padding:0 14px; border-radius:9px 9px 0 0; font:500 12.5px/1 var(--font-sans); color:var(--ap-fg-3); text-decoration:none; white-space:nowrap; }
+.tab:hover { background:color-mix(in srgb, var(--page) 45%, transparent); }
+.tab[aria-selected="true"] { background:var(--page); color:var(--ap-fg); }
+.fav { width:12px; height:12px; flex:none; border-radius:50%; border:2.5px solid var(--ap-accent); }
+.fav.t { border-radius:2px; border-width:1.5px; background:repeating-linear-gradient(0deg, var(--ap-accent) 0 1.5px, transparent 1.5px 3.5px); }
+.tab .x { margin-left:auto; color:var(--ap-fg-4); }
+.mock { position:relative; margin:0 0 5px auto; align-self:center; display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; padding:3px 8px; border:1px dashed var(--ap-fg-4); border-radius:var(--radius-sm); }
+.mock .k { font:500 9.5px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.seg { display:inline-flex; flex-wrap:wrap; gap:3px; }
+.seg button, .pages summary { height:24px; padding:0 8px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 11.5px/22px var(--font-sans); }
+.seg button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--ap-accent); color:var(--ap-fg); }
+.pages summary { list-style:none; cursor:pointer; }
+.pages summary::-webkit-details-marker { display:none; }
+.pages .pl { position:absolute; right:0; top:32px; z-index:30; display:grid; grid-template-columns:1fr 1fr; gap:4px 18px; width:500px; padding:12px 14px; background:var(--raised); border:1px solid var(--ap-line); border-radius:var(--radius-md); box-shadow:var(--shadow-float); }
+.pages .pl b { display:block; margin:2px 0 4px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.pages .pl a { display:block; padding:2px 0; font-size:12.5px; line-height:18px; text-decoration:none; }
+.addr { display:flex; align-items:center; gap:10px; height:38px; padding:0 12px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+.addr .navb { display:inline-flex; gap:12px; font:400 14px/1 var(--font-sans); color:var(--ap-fg-4); }
+.url { flex:0 1 560px; min-width:0; display:flex; align-items:center; height:26px; padding:0 12px; border-radius:var(--radius-pill); background:var(--well); border:1px solid var(--ap-line-soft); font:400 12px/1 var(--font-mono); color:var(--ap-fg-3); white-space:nowrap; overflow:hidden; }
+.url b { color:var(--ap-fg); font-weight:500; }
+.addr .why { display:inline-flex; align-items:center; gap:2px; font-size:11.5px; color:var(--ap-fg-3); white-space:nowrap; }
+.addr .legend { margin-left:auto; display:inline-flex; align-items:center; gap:2px; font-size:11.5px; color:var(--ap-fg-3); white-space:nowrap; }
+
+/* the mark for what today's talk proposes */
+.pp { display:inline-flex; align-items:center; height:15px; padding:0 4px; margin-left:5px; font:500 9px/1 var(--font-mono); letter-spacing:.07em; text-transform:uppercase; color:var(--ap-warn); border:1px dashed var(--ap-warn); border-radius:3px; white-space:nowrap; vertical-align:2px; cursor:help; }
+.addr .pp, .addr .legend .pp { margin:0 5px 0 0; vertical-align:0; }
+
+/* ---------- the products' top bar ---------- */
+.bd-top { position:relative; display:flex; align-items:center; gap:10px; height:46px; padding:0 14px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+.bd-top .mk { width:18px; height:18px; flex:none; border-radius:50%; border:3px solid var(--ap-accent); }
+.bd-top .mk.t { border-radius:3px; border-width:2px; background:repeating-linear-gradient(0deg, var(--ap-accent) 0 2px, transparent 2px 5px); }
+.bd-top .name { font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); text-decoration:none; }
+.bd-top .acct { font:400 11px/1 var(--font-mono); padding:4px 7px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); color:var(--ap-fg-3); }
+.bd-top .sep { width:1px; height:20px; background:var(--ap-line); }
+.bd-top .waiting { display:inline-flex; align-items:baseline; gap:6px; font-size:12.5px; color:var(--ap-fg-3); }
+.bd-top .waiting b { font:500 20px/24px var(--font-mono); color:var(--ap-warn); }
+.bd-top .grow { flex:1; }
+.dd { position:relative; display:inline-flex; }
+.sw { display:inline-flex; align-items:center; gap:7px; height:28px; padding:0 9px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); font:600 12.5px/1 var(--font-sans); color:var(--ap-fg); background:var(--card); }
+.sw small { font:500 9.5px/1 var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.sw .car { font-size:10px; color:var(--ap-fg-3); }
+.me { display:inline-grid; place-items:center; width:28px; height:28px; border:1px solid var(--control); border-radius:50%; font:600 11px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--card); }
+.menu { position:absolute; top:34px; left:0; z-index:15; min-width:210px; padding:6px; background:var(--raised); border:1px solid var(--ap-line); border-radius:var(--radius-md); box-shadow:var(--shadow-float); }
+.menu.r { left:auto; right:0; }
+.menu .k { display:block; padding:4px 8px 6px; font:500 9.5px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.menu a, .menu span.i { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:6px 8px; border-radius:var(--radius-sm); font-size:13px; color:var(--ap-fg-2); text-decoration:none; }
+.menu a:hover { background:var(--well); }
+.menu span.i { color:var(--ap-fg-4); }
+.menu hr { border:0; border-top:1px solid var(--ap-line-soft); margin:4px 0; }
+
+.bd-btn { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 9px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); white-space:nowrap; text-decoration:none; }
+.bd-btn:hover { border-color:var(--ap-fg-3); }
+.bd-btn.primary { background:var(--ap-accent); border-color:var(--ap-accent); color:var(--on-accent); }
+.bd-btn.yes { border-color:var(--ap-accent); color:var(--ap-accent); background:var(--accent-soft); }
+.bd-btn.danger { border-color:var(--ap-bad); color:var(--ap-bad); }
+.bd-btn.sm { height:24px; padding:0 7px; font-size:12px; }
+.bd-btn .ext { font:400 11px/1 var(--font-mono); opacity:.8; }
+.bd-key { display:inline-flex; align-items:center; justify-content:center; min-width:16px; height:16px; padding:0 3px; font:500 10px/1 var(--font-mono); color:var(--ap-fg-3); background:var(--well); border:1px solid var(--ap-line); border-bottom-width:2px; border-radius:3px; }
+.bd-chip { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 7px; font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-pill); white-space:nowrap; }
+.bd-chip.run { color:var(--ap-ok); border-color:var(--ap-ok); background:var(--ok-soft); }
+.bd-chip.wait { color:var(--ap-warn); border-color:var(--ap-warn); background:var(--warn-soft); }
+.bd-chip.bad { color:var(--ap-bad); border-color:var(--ap-bad); background:transparent; }
+.bd-chip.done { color:var(--ap-fg-3); }
+.bd-chip.ch { color:var(--ap-accent); border-color:var(--ap-accent); background:var(--accent-soft); }
+.bd-eyebrow { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-tag { display:inline-flex; align-items:center; height:16px; padding:0 5px; font:500 10px/1 var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ap-accent); border:1px solid var(--ap-accent); border-radius:var(--radius-xs); white-space:nowrap; }
+.bd-marker { display:inline-flex; align-items:center; height:18px; padding:0 5px; font:500 11px/1 var(--font-mono); color:var(--ap-warn); background:var(--card); border:1px solid var(--ap-warn); border-radius:var(--radius-xs); white-space:nowrap; }
+.bd-marker::before { content:"#"; }
+
+/* signing in the page: no window */
+.sig { display:inline-flex; align-items:center; gap:8px; min-height:28px; padding:4px 10px; border-radius:var(--radius-sm); font:600 12.5px/16px var(--font-sans); }
+.sig.touch { color:var(--ap-accent); background:var(--accent-soft); border:1px solid var(--ap-accent); }
+.sig.ok { color:var(--ap-ok); background:var(--ok-soft); border:1px solid var(--ap-ok); }
+.sigl { font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.kic { width:11px; height:11px; flex:none; border-radius:50%; background:var(--ap-accent); animation:pulse 1s ease-in-out infinite; }
+@keyframes pulse { 0%, 100% { box-shadow:0 0 0 0 color-mix(in srgb, var(--ap-accent) 55%, transparent); } 50% { box-shadow:0 0 0 7px transparent; } }
+@media (prefers-reduced-motion: reduce) { .kic { animation:none; } }
+
+/* ---------- the console ---------- */
+.bd-console { display:grid; grid-template-columns:224px minmax(0,1fr); background:var(--ground); min-height:calc(100vh - 126px); }
+.bd-console nav { padding:14px 8px 24px; background:var(--page); border-right:1px solid var(--ap-line); }
+.bd-console nav .acct { display:block; padding:4px 10px 12px; margin-bottom:8px; border-bottom:1px solid var(--ap-line-soft); }
+.bd-console nav .acct b { display:block; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+.bd-console nav .acct small { font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-console nav a { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:5px 10px; margin-bottom:1px; font-size:13px; color:var(--ap-fg-2); text-decoration:none; border-radius:var(--radius-sm); }
+.bd-console nav a:hover { background:var(--well); }
+.bd-console nav a .c { font:400 11px/1 var(--font-mono); color:var(--ap-fg-3); }
+.bd-console nav a .c.you { color:var(--ap-warn); }
+.bd-console nav a .c.bad { color:var(--ap-bad); }
+.bd-console nav a[aria-current] { color:var(--ap-fg); font-weight:600; background:var(--accent-soft); }
+.bd-console nav a.sub { padding-left:22px; font-size:12.5px; }
+.bd-console nav .grp { margin:14px 10px 4px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-console main { padding:18px 24px 40px; min-width:0; }
+.bd-console .picker { display:none; }
+.ph, .phx { display:flex; flex-wrap:wrap; align-items:flex-end; gap:8px 16px; margin-bottom:14px; }
+.ph .t, .phx .t { flex:1 1 320px; min-width:0; }
+.ph h1, .phx h1 { margin:0; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.ph h1 .pp, .phx h1 .pp { vertical-align:4px; }
+.lede { margin:2px 0 0; font-size:13px; color:var(--ap-fg-3); }
+.crumb { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+.crumb a { text-decoration:none; }
+.drv { display:inline-flex; align-items:center; gap:8px; height:30px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); font:600 13px/1 var(--font-sans); color:var(--ap-fg); }
+.drv small { font:400 11px/1 var(--font-mono); color:var(--ap-fg-3); }
+
+.bd-csec { margin-bottom:16px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.bd-csec .sh { display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; padding:10px 14px; border-bottom:1px solid var(--ap-line); }
+.bd-csec .sh h2 { margin:0; font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-csec .sh h2 .cnt { margin-left:6px; font:400 12px/1 var(--font-mono); color:var(--ap-fg-3); }
+.bd-csec .sh .sa { margin-left:auto; display:inline-flex; gap:6px; align-items:center; }
+.bd-csec .sh .sub { flex-basis:100%; margin:0; font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+.bd-csec .sb { padding:12px 14px; }
+.bd-csec .sb.flush { padding:0; overflow-x:auto; }
+.bd-csec .foot { padding:9px 14px; border-top:1px solid var(--ap-line-soft); font-size:12px; color:var(--ap-fg-3); }
+.bd-csec.you { border-color:var(--ap-warn); }
+.bd-csec.mono-h .sh h2 { font:600 14px/20px var(--font-mono); }
+
+.bd-table { width:100%; border-collapse:collapse; font-size:13px; }
+.bd-table th { text-align:left; padding:8px 14px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); border-bottom:1px solid var(--ap-line); background:var(--well); white-space:nowrap; }
+.bd-table td { padding:9px 14px; vertical-align:top; color:var(--ap-fg-2); border-bottom:1px solid var(--ap-line-soft); }
+.bd-table tr:last-child td { border-bottom:0; }
+.bd-table .nm { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.bd-table small { display:block; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.bd-table .act { text-align:right; white-space:nowrap; }
+.bd-table .drift td { background:var(--warn-soft); }
+.bd-table tr.failed td { background:color-mix(in srgb, var(--ap-bad) 9%, transparent); }
+.bd-table tr.gone td { opacity:.5; }
+.bd-table tr.gone td.act { opacity:1; }
+.bd-table tr.link { cursor:pointer; }
+.bd-table tr.link:hover td { background:var(--well); }
+.bd-table tr.new td { background:var(--ok-soft); }
+.bd-table .grp td { border-top:1px solid var(--ap-line); }
+.bd-table td.p { border-right:1px solid var(--ap-line-soft); }
+.num { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); text-align:right; white-space:nowrap; }
+.bd-table th.num { text-align:right; }
+.ok { color:var(--ap-ok); }
+.mono { font-family:var(--font-mono); font-size:12px; }
+
+.two { display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); gap:16px; align-items:start; }
+.facts { display:grid; grid-template-columns:120px 1fr; gap:6px 12px; margin:0; font-size:13px; }
+.facts dt { font:500 10px/20px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.facts dd { margin:0; color:var(--ap-fg-2); overflow-wrap:anywhere; }
+.printed { margin:0; padding:12px 14px; font:400 12px/18px var(--font-mono); color:var(--ap-fg-2); background:var(--well); white-space:pre-wrap; overflow-wrap:anywhere; border-radius:0 0 var(--radius-md) var(--radius-md); }
+.printed .cm { color:var(--ap-fg-3); }
+.printed .kw { color:var(--ap-accent); }
+.counts { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:8px; margin-bottom:12px; }
+.counts .n { padding:8px 10px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
+.counts .n b { display:block; font:700 20px/24px var(--font-display); color:var(--ap-fg); }
+.counts .n span { font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.counts .n.you { border-color:var(--ap-warn); } .counts .n.you b { color:var(--ap-warn); }
+.counts .n.bad b { color:var(--ap-bad); }
+.filters { display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; padding:10px 14px; border-bottom:1px solid var(--ap-line); }
+.filters .k { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.filters .f { display:inline-flex; flex-wrap:wrap; gap:4px; }
+.filters .f span { height:22px; display:inline-flex; align-items:center; padding:0 8px; font-size:12px; border:1px solid var(--ap-line); border-radius:var(--radius-pill); color:var(--ap-fg-2); background:var(--card); }
+.filters .f span[aria-pressed="true"] { border-color:var(--ap-accent); background:var(--accent-soft); color:var(--ap-fg); font-weight:600; }
+.src { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); white-space:nowrap; }
+.became { display:flex; flex-direction:column; gap:3px; align-items:flex-start; }
+.fan { display:flex; flex-direction:column; gap:2px; margin:2px 0 0 2px; padding-left:8px; border-left:2px solid var(--ap-line); }
+.fan span { font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.fan b { font:500 11.5px/16px var(--font-mono); color:var(--ap-fg-1); }
+.whn { display:flex; flex-direction:column; gap:3px; }
+.whn span { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-1); }
+.reqs { display:inline-flex; flex-wrap:wrap; gap:4px; }
+
+/* the channels of one repository, read across */
+.rungs { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0 0 16px; }
+.rungs a { display:inline-flex; align-items:baseline; gap:7px; padding:5px 10px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--card); text-decoration:none; }
+.rungs a b { font:700 13px/18px var(--font-display); color:var(--ap-fg); }
+.rungs a span { font:500 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.rungs a.on { border-color:var(--ap-accent); background:var(--accent-soft); box-shadow:0 0 0 1px var(--ap-accent); }
+.rungs .arrow { font:400 12px/1 var(--font-mono); color:var(--ap-fg-4); }
+.own { display:inline-flex; align-items:center; height:15px; padding:0 4px; margin-left:5px; font:500 9px/1 var(--font-mono); letter-spacing:.07em; text-transform:uppercase; color:var(--ap-fg-2); border:1px solid var(--ap-fg-3); border-radius:3px; white-space:nowrap; vertical-align:2px; cursor:help; }
+.chain { display:inline-flex; align-items:center; gap:4px; height:22px; padding:0 8px; font:400 11.5px/1 var(--font-mono); color:var(--ap-fg-2); text-decoration:none; border:1px solid var(--ap-line); border-radius:var(--radius-pill); background:var(--well); white-space:nowrap; }
+.chain b { color:var(--ap-fg); font-weight:600; }
+.chain:hover { border-color:var(--ap-accent); }
+.opts.o2 { grid-template-columns:repeat(2, minmax(0,1fr)); }
+.addk { padding:12px 14px; border-top:1px solid var(--ap-line); }
+.addk .addh { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin-bottom:8px; }
+.addk .addh b { font:700 13.5px/18px var(--font-display); color:var(--ap-fg); }
+.addk .addh span { font-size:12px; color:var(--ap-fg-3); }
+.printed .hl { display:inline-block; width:100%; background:var(--accent-soft); box-shadow:-14px 0 0 var(--accent-soft), 14px 0 0 var(--accent-soft); color:var(--ap-fg); }
+.bd-table td.act small { margin-top:3px; }
+a.sigl { text-decoration:none; }
+.rungs .waitl { margin-left:8px; height:22px; padding:0 9px; font-size:11.5px; text-decoration:none; }
+.ph h1 .bd-chip { vertical-align:4px; margin-left:4px; }
+
+/* a git-cliff changelog */
+.cl .hd { margin:0 0 6px; font:500 12px/18px var(--font-mono); color:var(--ap-fg); }
+.cl h3 { margin:10px 0 4px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.cl ul { margin:0; padding:0; list-style:none; }
+.cl li { display:flex; gap:8px; align-items:baseline; padding:2px 0; font-size:13px; line-height:19px; }
+.cl li code { font:400 11.5px/19px var(--font-mono); color:var(--ap-fg-3); }
+.cl li b { font:500 12.5px/19px var(--font-mono); color:var(--ap-fg); }
+
+/* decision cards */
+.bd-dc { position:relative; padding:9px 10px 10px 11px; margin-bottom:8px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
+.bd-dc .h { display:flex; align-items:center; gap:7px; margin-bottom:2px; }
+.bd-dc .n { font:500 13px/18px var(--font-mono); color:var(--ap-fg); }
+.bd-dc .kind { font-size:12px; color:var(--ap-fg-3); }
+.bd-dc .h .end { margin-left:auto; display:inline-flex; gap:4px; }
+.bd-dc .title { font:600 13.5px/19px var(--font-sans); color:var(--ap-fg); }
+.bd-dc .tail { font-size:12px; line-height:17px; color:var(--ap-fg-2); margin-top:2px; }
+.bd-dc .acts { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:9px; }
+.bd-dc .same { margin-top:8px; padding-top:7px; border-top:1px dashed var(--ap-line); font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.bd-dc.next { padding:10px 12px 12px; border:2px solid var(--ap-accent); }
+.bd-dc.next .nx { display:flex; align-items:baseline; gap:8px; margin-bottom:6px; }
+.bd-dc.next .nx .bd-eyebrow:first-child { color:var(--ap-accent); }
+.bd-dc.next .title { font:700 16px/22px var(--font-display); letter-spacing:-.015em; }
+.bd-dc.next .tail { font-size:12.5px; line-height:18px; }
+.bd-dc.done { border-color:var(--ap-ok); }
+.wq { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(460px, 100%), 1fr)); gap:12px; }
+.wq .bd-dc { margin:0; }
+.kv { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:12px; color:var(--ap-fg-3); }
+.kv b { font:500 12px/17px var(--font-mono); color:var(--ap-fg); }
+
+/* adding a key */
+.opts { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; }
+.opt { display:grid; grid-template-columns:16px 1fr; gap:8px; align-items:start; padding:9px 10px; text-align:left; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--card); font-size:12.5px; line-height:17px; color:var(--ap-fg-2); }
+.opt b { color:var(--ap-fg); font-weight:600; }
+.opt small { display:block; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.opt .dot { width:12px; height:12px; margin-top:3px; border-radius:50%; border:2px solid var(--control); }
+.opt[aria-pressed="true"] { border-color:var(--ap-accent); background:var(--accent-soft); }
+.opt[aria-pressed="true"] .dot { border-color:var(--ap-accent); background:var(--ap-accent); }
+.work { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:10px; }
+.cmd { display:flex; align-items:center; gap:10px; width:100%; padding:8px 10px; font:400 12.5px/18px var(--font-mono); color:var(--ap-fg); background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-sm); overflow-x:auto; white-space:nowrap; }
+.cmd .p { color:var(--ap-fg-3); }
+.widget { display:grid; place-items:center; min-height:120px; margin:12px 14px; border:1px dashed var(--ap-line); border-radius:var(--radius-sm); font:400 12px/18px var(--font-mono); color:var(--ap-fg-3); background:var(--well); }
+
+/* the drive's own releases, with the work in each */
+.relv { padding:12px 14px 6px; border-bottom:1px solid var(--ap-line-soft); }
+.relv:last-child { border-bottom:0; }
+.relv .vh { display:flex; flex-wrap:wrap; align-items:center; gap:4px 10px; margin-bottom:8px; }
+.relv .vn { font:600 14px/18px var(--font-mono); color:var(--ap-fg); }
+.relv .va { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+.relv .vh .open { margin-left:auto; display:inline-flex; align-items:center; }
+.thread { position:relative; margin:0 0 10px; padding:2px 0 2px 16px; }
+.thread::before { content:""; position:absolute; left:4px; top:4px; bottom:4px; width:2px; border-radius:2px; background:var(--ap-accent); }
+.thread > b { display:block; font:600 12.5px/17px var(--font-sans); color:var(--ap-fg); }
+.thread > b .bk { font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); margin-right:6px; }
+.thread.loose::before { background:var(--ap-line); }
+.bead { position:relative; display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:5px; font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-2); }
+.bead::before { content:""; position:absolute; left:-16px; top:3px; width:10px; height:10px; border-radius:50%; background:var(--ap-accent); border:2px solid var(--ap-accent); }
+.thread.loose .bead::before { background:var(--card); border-color:var(--ap-fg-4); }
+.bead .bk { color:var(--ap-fg-3); width:34px; }
+
+/* ---------- the drive's page: rail and board ---------- */
+.dpage { display:grid; grid-template-columns:300px minmax(0,1fr); min-height:calc(100vh - 126px); }
+.bd-rail { background:var(--page); padding:12px 12px 40px; border-right:1px solid var(--ap-line); }
+.bd-rail-h { display:flex; align-items:baseline; gap:8px; margin:0 2px 12px; }
+.bd-rail-h h2 { margin:0; font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-rail-h .sub { font-size:12px; color:var(--ap-fg-3); }
+.bd-rail-then { margin:14px 2px 6px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.board { position:relative; background:var(--ground); min-width:0; }
+.bd-lanes { display:grid; grid-template-columns:minmax(150px,.6fr) minmax(150px,.6fr) minmax(190px,.8fr) minmax(360px,1.7fr); min-height:100%; }
+.bd-lane { padding:12px 10px 40px; border-right:1px solid var(--ap-line); min-width:0; }
+.bd-lane:last-child { border-right:0; }
+.bd-lane.gate { background:var(--ap-bg-3); box-shadow:inset 0 0 0 1px var(--ap-line); }
+.bd-lane-h { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 8px; margin:0 2px 10px; }
+.bd-lane-h h2 { margin:0; font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-lane-h .n { margin-left:auto; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-lane-h .sub { flex-basis:100%; font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+.quiet-card { display:block; padding:8px 10px; margin-bottom:6px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); font:500 12px/17px var(--font-mono); color:var(--ap-fg-2); overflow-wrap:anywhere; }
+.quiet-card small { display:block; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.inboxlink { display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:8px; padding:7px 9px; border:1px dashed var(--ap-accent); border-radius:var(--radius-sm); background:var(--accent-soft); font:600 12.5px/1 var(--font-sans); color:var(--ap-fg); text-decoration:none; }
+.repo-h { display:flex; align-items:baseline; gap:8px; margin:6px 2px 6px; }
+.repo-h .nm { font:600 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.repo-h .sub { margin-left:auto; font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.ladder { position:relative; margin:0 0 14px; padding-left:16px; }
+.ladder::before { content:""; position:absolute; left:5px; top:12px; bottom:14px; width:2px; background:var(--ap-line); }
+.rung { position:relative; margin-bottom:6px; }
+.rung > .dot { position:absolute; left:-15px; top:9px; width:10px; height:10px; border-radius:50%; background:var(--ap-ok); box-shadow:0 0 0 3px var(--ground); }
+.rung.pending > .dot { background:var(--ground); border:2px solid var(--ap-fg-4); }
+.chn { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; width:100%; padding:7px 9px; text-align:left; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); text-decoration:none; }
+.chn:hover { border-color:var(--ap-fg-3); }
+.chn .cn { font:700 14px/18px var(--font-display); color:var(--ap-fg); min-width:44px; }
+.chn .ver { font:500 13px/18px var(--font-mono); color:var(--ap-fg); }
+.chn .env { margin-left:auto; display:inline-flex; flex-wrap:wrap; align-items:center; gap:4px; }
+.chn .how { flex-basis:100%; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.ahead { display:flex; align-items:center; gap:6px; margin:2px 0 8px 2px; font-size:12px; color:var(--ap-fg-3); }
+.ahead b { color:var(--ap-fg-2); font-weight:600; }
+.under { margin:4px 0 2px 2px; padding-left:8px; border-left:1px dashed var(--ap-line); }
+.bd-landed { padding:6px 4px 7px; border-bottom:1px solid var(--ap-line-soft); }
+.bd-landed:last-child { border-bottom:0; }
+.bd-landed .h { display:flex; align-items:baseline; gap:8px; }
+.bd-landed .nm { font:500 12px/17px var(--font-mono); color:var(--ap-fg-2); overflow-wrap:anywhere; }
+.bd-landed .at { margin-left:auto; font:400 10.5px/16px var(--font-mono); color:var(--ap-fg-3); white-space:nowrap; }
+.bd-landed .kind { font:400 10.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+.bd-stamp { display:inline-block; margin:3px 0 0; padding:0 6px; font:500 10px/15px var(--font-mono); letter-spacing:.06em; text-transform:uppercase; color:var(--ap-fg-3); border:1.5px solid var(--ap-fg-3); border-radius:var(--radius-xs); }
+.bd-stamp.run { color:var(--ap-warn); border-color:var(--ap-warn); }
+.tool { display:block; margin:0 0 6px; padding:7px 9px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); font:400 11.5px/17px var(--font-mono); color:var(--ap-fg-3); text-decoration:none; }
+.tool b { color:var(--ap-fg); font-weight:500; }
+.tool .rn { float:right; }
+
+/* ---------- first run, and the pricing stand-in ---------- */
+.bd-first { max-width:640px; margin:0 auto; padding:32px 16px 48px; }
+.bd-first > h1 { margin:0 0 6px; font:700 28px/32px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-first > p { margin:0 0 24px; font:400 14px/22px var(--font-sans); color:var(--ap-fg-2); }
+.bd-step { display:grid; grid-template-columns:28px minmax(0,1fr); gap:0 14px; padding:16px 0; border-top:1px solid var(--ap-line); }
+.bd-step .no { width:26px; height:26px; display:grid; place-items:center; font:500 12.5px/1 var(--font-mono); color:var(--ap-fg-3); border:1px solid var(--ap-fg-3); border-radius:var(--radius-xs); }
+.bd-step.now .no { color:var(--on-accent); background:var(--ap-accent); border-color:var(--ap-accent); }
+.bd-step.done .no { color:var(--ap-ok); border-color:var(--ap-ok); }
+.bd-step h3 { margin:2px 0 2px; font:700 15px/22px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-step .say { font-size:13px; line-height:19px; color:var(--ap-fg-2); }
+.bd-step .done-line { font:400 12px/18px var(--font-mono); color:var(--ap-fg-2); }
+.bd-step .work { grid-column:2; }
+.plans { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.plan { padding:16px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.plan.on { border:2px solid var(--ap-accent); }
+.plan h2 { display:flex; align-items:center; gap:8px; margin:0 0 4px; font:700 18px/24px var(--font-display); color:var(--ap-fg); }
+.plan ul { margin:10px 0 14px; padding-left:18px; font-size:13px; }
+.notice { display:flex; align-items:center; gap:10px; margin-bottom:16px; padding:10px 12px; background:var(--warn-soft); border:1px solid var(--ap-warn); border-radius:var(--radius-sm); font-size:13px; color:var(--ap-fg); }
+.notice .bd-btn { margin-left:auto; }
+
+@media (max-width:900px) {
+  .dpage { grid-template-columns:minmax(0,1fr); }
+  .bd-rail { border-right:0; border-bottom:1px solid var(--ap-line); }
+  .bd-lanes { grid-template-columns:minmax(0,1fr); }
+  .bd-lane { border-right:0; border-bottom:1px solid var(--ap-line); padding-bottom:16px; }
+  .two, .plans { grid-template-columns:minmax(0,1fr); }
+  .opts, .opts.o2 { grid-template-columns:minmax(0,1fr); }
+  .addr .why, .addr .legend span.lt { display:none; }
+}
+@media (max-width:760px) {
+  .tab { width:auto; flex:1 1 0; min-width:0; padding:0 10px; overflow:hidden; }
+  .tab .x { display:none; }
+  .tabs { flex-wrap:wrap; }
+  .mock { order:-1; flex-basis:100%; margin:0 0 6px; }
+  .addr .navb { display:none; }
+  .bd-console { grid-template-columns:minmax(0,1fr); }
+  .bd-console nav { display:none; }
+  .bd-console .picker { display:flex; align-items:center; gap:10px; padding:10px 16px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+  .bd-console .picker b { font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+  .bd-console .picker select { margin-left:auto; height:32px; padding:0 8px; font:600 13.5px/1 var(--font-sans); color:var(--ap-fg); border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); }
+  .bd-console main { padding:14px 16px 24px; }
+  .bd-top { gap:6px; padding:0 10px; }
+  .bd-top .acct, .bd-top .waiting span, .bd-top .sw small, .hide-sm, .bd-table .hide-sm { display:none; }
+  .counts { grid-template-columns:repeat(3, minmax(0,1fr)); }
+  .facts { grid-template-columns:minmax(0,1fr); gap:0 12px; }
+  .facts dd { margin-bottom:8px; }
+  .pages .pl { width:min(500px, calc(100vw - 32px)); }
+}
+/* This page: the talk's summary, then the mockup. */
+.doc { max-width:1120px; margin:0 auto; padding:24px 24px 48px; }
+.dh { display:flex; flex-wrap:wrap; align-items:flex-end; gap:12px 20px; padding-bottom:16px; margin-bottom:24px; border-bottom:1px solid var(--ap-line); }
+.dh .t { flex:1 1 420px; }
+.eyebrow { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.dh h1 { margin:4px 0 2px; font:700 30px/36px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.dh p { margin:0; max-width:62ch; font-size:14px; line-height:22px; color:var(--ap-fg-2); }
+.part { margin:0 0 32px; }
+.part > h2 { display:flex; align-items:baseline; gap:10px; margin:0 0 4px; font:700 18px/24px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.part > h2 .no { font:500 12px/1 var(--font-mono); color:var(--ap-accent); }
+.part > p.lead { margin:0 0 12px; max-width:72ch; font-size:13.5px; color:var(--ap-fg-3); }
+.panel { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); padding:16px; }
+.panel.flush { padding:0; overflow-x:auto; }
+svg.fig { display:block; width:100%; height:auto; }
+svg.fig text { font-family:var(--font-sans); fill:var(--ap-fg-2); }
+svg.fig .t1 { font:700 15px var(--font-display); fill:var(--ap-fg); }
+svg.fig .t2 { font:600 13px var(--font-sans); fill:var(--ap-fg); }
+svg.fig .t3 { font:400 11.5px var(--font-mono); fill:var(--ap-fg-3); }
+svg.fig .zone { fill:var(--well); stroke:var(--ap-line); }
+svg.fig .box { fill:var(--card); stroke:var(--ap-line); }
+svg.fig .box.acc { stroke:var(--ap-accent); stroke-width:2; }
+svg.fig .box.you { fill:var(--accent-soft); stroke:var(--ap-accent); }
+svg.fig .box.bad { fill:var(--bad-soft); stroke:var(--ap-bad); }
+svg.fig .ln { stroke:var(--ap-fg-3); stroke-width:1.5; fill:none; }
+svg.fig .ln.ok { stroke:var(--ap-ok); }
+svg.fig .ln.acc { stroke:var(--ap-accent); stroke-dasharray:5 4; }
+svg.fig .wall { stroke:var(--ap-bad); stroke-width:3; stroke-dasharray:2 5; stroke-linecap:round; }
+svg.fig .ah { fill:var(--ap-fg-3); }
+svg.fig .ah.ok { fill:var(--ap-ok); }
+svg.fig .ah.acc { fill:var(--ap-accent); }
+svg.fig .x { font:700 18px var(--font-mono); fill:var(--ap-bad); }
+.legend { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:10px; font-size:12px; color:var(--ap-fg-3); }
+.legend span { display:inline-flex; align-items:center; gap:6px; }
+.sw { width:14px; height:3px; background:var(--ap-fg-3); display:inline-block; }
+.sw.ok { background:var(--ap-ok); }
+.sw.acc { background:repeating-linear-gradient(90deg, var(--ap-accent) 0 5px, transparent 5px 9px); }
+.sw.bad { background:repeating-linear-gradient(90deg, var(--ap-bad) 0 2px, transparent 2px 6px); height:3px; }
+
+.grid { width:100%; border-collapse:collapse; }
+.grid th, .grid td { padding:10px 12px; border-bottom:1px solid var(--ap-line-soft); text-align:center; }
+.grid thead th { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); background:var(--well); border-bottom:1px solid var(--ap-line); }
+.grid tbody th { text-align:left; font:700 14px/20px var(--font-display); color:var(--ap-fg); white-space:nowrap; }
+.grid tr:last-child th, .grid tr:last-child td { border-bottom:0; }
+.cap { display:inline-flex; align-items:center; gap:6px; font:500 12px/1 var(--font-mono); white-space:nowrap; }
+.g { display:inline-block; width:14px; height:14px; border-radius:50%; }
+.g.read { border:2px solid var(--ap-fg-3); }
+.g.act { background:var(--ap-ok); }
+.g.win { background:var(--ap-ok); box-shadow:0 0 0 2px var(--card), 0 0 0 4px var(--ap-accent); }
+.g.none { width:12px; height:2px; border-radius:0; background:var(--ap-fg-4); }
+.cap .w { font-size:10.5px; color:var(--ap-fg-3); }
+
+.steps { display:grid; grid-template-columns:repeat(5, minmax(0,1fr)); gap:0; counter-reset:s; }
+.step { position:relative; padding:12px 14px 14px; background:var(--card); border:1px solid var(--ap-line); margin-right:-1px; }
+.step:first-child { border-radius:var(--radius-md) 0 0 var(--radius-md); }
+.step:last-child { border-radius:0 var(--radius-md) var(--radius-md) 0; margin-right:0; }
+.step .who { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.step b { display:block; margin:4px 0 2px; font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.step span.s { font-size:12.5px; line-height:18px; color:var(--ap-fg-2); }
+.step.you { background:var(--accent-soft); border-color:var(--ap-accent); z-index:1; }
+.step.you .who { color:var(--ap-accent); }
+.step .gl { position:absolute; top:12px; right:12px; font:500 14px/1 var(--font-mono); color:var(--ap-fg-3); }
+
+.ways { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
+.way { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.way h3 { margin:0; padding:12px 14px 10px; font:700 15px/20px var(--font-display); color:var(--ap-fg); border-bottom:1px solid var(--ap-line); }
+.way dl { margin:0; padding:10px 14px 12px; display:grid; grid-template-columns:104px 1fr; gap:6px 10px; font-size:12.5px; }
+.way dt { font:500 10px/18px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.way dd { margin:0; color:var(--ap-fg-2); }
+.way.mid { border-color:var(--ap-accent); }
+
+.slice { display:grid; grid-template-columns:repeat(6, minmax(0,1fr)); gap:8px; padding:0; margin:0; list-style:none; counter-reset:n; }
+.slice li { counter-increment:n; padding:10px 12px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); font-size:12.5px; line-height:18px; color:var(--ap-fg-2); }
+.slice li::before { content:counter(n); display:block; margin-bottom:4px; font:700 18px/22px var(--font-display); color:var(--ap-accent); }
+.slice li.refuse { border-color:var(--ap-bad); }
+.slice li.you { border-color:var(--ap-accent); background:var(--accent-soft); }
+
+.st { display:inline-flex; align-items:center; height:18px; padding:0 7px; font:500 10.5px/1 var(--font-mono); border-radius:var(--radius-pill); border:1px solid var(--ap-line); white-space:nowrap; }
+.st.d { color:var(--ap-ok); border-color:var(--ap-ok); background:var(--ok-soft); }
+.st.n { color:var(--ap-accent); border-color:var(--ap-accent); background:var(--accent-soft); }
+.st.o { color:var(--ap-warn); border-color:var(--ap-warn); background:var(--warn-soft); }
+.q { font-style:italic; color:var(--ap-fg-2); }
+.claimgrp { margin:14px 0 6px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-table td .rel { display:block; margin-top:3px; font-size:11.5px; line-height:16px; color:var(--ap-fg-3); }
+.bd-table td .rel code, .bd-table td code { font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-2); }
+
+.frames { display:grid; grid-template-columns:minmax(0,1fr); gap:16px; }
+.frame.card-only { max-width:520px; }
+.frame { border:1px solid var(--ap-line); border-radius:var(--radius-md); overflow:hidden; background:var(--ground); box-shadow:var(--shadow-float); }
+.frame .bar { display:flex; align-items:center; gap:8px; padding:6px 12px; background:var(--chrome); font:400 11px/16px var(--font-mono); color:var(--ap-fg-3); }
+.frame .bar .dots { display:inline-flex; gap:5px; }
+.frame .bar .dots i { width:9px; height:9px; border-radius:50%; background:var(--ap-line); }
+.frame .bar .u { flex:1; padding:2px 10px; border-radius:var(--radius-sm); background:var(--page); color:var(--ap-fg-2); }
+.frame .bd-console { min-height:0; }
+.bd-top .me { width:26px; height:26px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font:600 12px/1 var(--font-sans); color:var(--ap-fg); background:var(--well); border:1px solid var(--ap-line); }
+.marker { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 6px; font:500 10.5px/1 var(--font-mono); color:var(--ap-warn); border:1px solid var(--ap-warn); border-radius:var(--radius-xs); background:var(--warn-soft); white-space:nowrap; }
+.dpick { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); font:500 12px/1 var(--font-mono); color:var(--ap-fg); }
+.rail { padding:12px; background:var(--page); }
+.rail .rh { display:flex; align-items:baseline; gap:8px; margin-bottom:10px; }
+.rail .rh h2 { margin:0; font:700 15px/20px var(--font-display); color:var(--ap-fg); }
+.rail .rh .sub { font-size:12px; color:var(--ap-fg-3); }
+.bd-dc .quote { margin:8px 0 0; padding:8px 10px; background:var(--well); border-radius:var(--radius-sm); font-size:12.5px; line-height:18px; color:var(--ap-fg-2); }
+.bd-dc .quote small { display:block; margin-top:4px; font:400 11px/14px var(--font-mono); color:var(--ap-fg-3); }
+.bd-table td.mono { white-space:nowrap; }
+.bd-dc pre { margin:8px 0 0; padding:8px 10px; background:var(--well); border:1px dashed var(--ap-warn); border-radius:var(--radius-sm); font:400 11.5px/17px var(--font-mono); color:var(--ap-fg); white-space:pre-wrap; overflow-wrap:anywhere; }
+.bd-dc pre .cm { color:var(--ap-fg-3); }
+.bd-dc .nx .bd-eyebrow { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.bd-dc .nx .bd-eyebrow:first-child { color:var(--ap-accent); }
+.rail .then { margin:10px 0 6px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.themes { display:inline-flex; gap:3px; }
+.themes button { height:26px; padding:0 9px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 11.5px/1 var(--font-sans); cursor:pointer; }
+.themes button[aria-pressed="true"] { background:var(--accent-soft); border-color:var(--ap-accent); color:var(--ap-fg); }
+.note { margin-top:10px; font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+
+@media (max-width:980px) {
+  .frames { grid-template-columns:minmax(0,1fr); }
+  .steps { grid-template-columns:minmax(0,1fr); }
+  .step, .step:first-child, .step:last-child { border-radius:0; margin:0 0 -1px; }
+  .step:first-child { border-radius:var(--radius-md) var(--radius-md) 0 0; }
+  .step:last-child { border-radius:0 0 var(--radius-md) var(--radius-md); }
+  .ways { grid-template-columns:minmax(0,1fr); }
+  .slice { grid-template-columns:repeat(2, minmax(0,1fr)); }
+}
+@media (max-width:760px) {
+  .doc { padding:16px 16px 32px; }
+  .dh h1 { font-size:24px; line-height:30px; }
+  .grid th, .grid td { padding:8px 6px; }
+  .cap .w { display:none; }
+}
+</style>
+</head>
+<body>
+<div class="doc">
+
+<header class="dh">
+  <div class="t">
+    <div class="eyebrow">A research talk · 2026-12-09 to 2026-12-14</div>
+    <h1>Agent access</h1>
+    <p>What each agent may reach, by its phase, and where each sign-in and key lives, so that no agent holds one of yours. The talk's page, <code>2026-12-09-how-each-agent-and-job-gets-its-tools-and-credentials.md</code>, holds the words; this page shows it, then the console.</p>
+  </div>
+  <span class="themes" role="group" aria-label="Theme">
+    <button type="button" data-theme-set="" aria-pressed="true">auto</button>
+    <button type="button" data-theme-set="light" aria-pressed="false">light</button>
+    <button type="button" data-theme-set="dark" aria-pressed="false">dark</button>
+  </span>
+</header>
+
+<section class="part" aria-labelledby="p1">
+  <h2 id="p1"><span class="no">1</span>The picture</h2>
+  <p class="lead">Agents stay on your computer. Your sign-ins stay yours. Vendors are reached through the drive's gateway, and a production act waits for your card.</p>
+  <div class="panel">
+    <svg class="fig" viewBox="0 0 1080 470" role="img" aria-labelledby="f1t f1d">
+      <title id="f1t">Where each agent's access comes from</title>
+      <desc id="f1d">On your computer, your sign-ins are walled off from two groups of agents. Agents reach vendors only through the gateway in Boomdrive Cloud, which holds the sign-ins; GitHub and AWS give them short-lived access; a production act waits for your card. Keys for jobs come from the drive's 1Password vault through SecretSpec.</desc>
+      <defs>
+        <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah ok" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah acc" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+
+      <rect class="zone" x="10" y="10" width="370" height="450" rx="10"/>
+      <text class="t3" x="26" y="34">YOUR COMPUTER</text>
+
+      <rect class="box you" x="30" y="50" width="330" height="86" rx="6"/>
+      <text class="t1" x="46" y="80">you</text>
+      <text class="t3" x="46" y="104">GitHub · AWS · 1Password</text>
+      <text class="t3" x="46" y="122">your SSH key · your keychain</text>
+
+      <line class="wall" x1="30" y1="163" x2="360" y2="163"/>
+      <text class="x" x="187" y="169">×</text>
+
+      <rect class="box" x="30" y="190" width="330" height="78" rx="6"/>
+      <text class="t2" x="46" y="220">operation agents</text>
+      <text class="t3" x="46" y="244">a user of their own</text>
+
+      <rect class="box" x="30" y="290" width="330" height="78" rx="6"/>
+      <text class="t2" x="46" y="320">inception · construction agents</text>
+      <text class="t3" x="46" y="344">a second user</text>
+
+      <rect class="box" x="30" y="392" width="330" height="50" rx="6"/>
+      <text class="t2" x="46" y="414">SecretSpec</text>
+      <text class="t3" x="46" y="432">a key, by name, for one program</text>
+
+      <rect class="zone" x="420" y="10" width="340" height="364" rx="10"/>
+      <text class="t3" x="436" y="34">BOOMDRIVE CLOUD</text>
+
+      <rect class="box acc" x="440" y="50" width="300" height="156" rx="6"/>
+      <text class="t1" x="456" y="78">gateway</text>
+      <text class="t3" x="540" y="78">Code Mode · one tool</text>
+      <text class="t3" x="456" y="108">workos.staging</text>
+      <text class="t3" x="456" y="128">workos.production</text><text class="t3" x="640" y="128">⏸</text>
+      <text class="t3" x="456" y="148">stripe.sandbox</text>
+      <text class="t3" x="456" y="168">stripe.live</text><text class="t3" x="640" y="168">⏸</text>
+      <text class="t3" x="456" y="192">your sign-ins live here</text>
+
+      <rect class="box" x="440" y="224" width="140" height="62" rx="6"/>
+      <text class="t2" x="456" y="250">identity</text>
+      <text class="t3" x="456" y="270">phase · minutes</text>
+
+      <rect class="box" x="600" y="224" width="140" height="62" rx="6"/>
+      <text class="t2" x="616" y="250">GitHub token</text>
+      <text class="t3" x="616" y="270">one repo · read</text>
+
+      <rect class="box" x="440" y="302" width="300" height="56" rx="6"/>
+      <text class="t2" x="456" y="326">AWS role</text>
+      <text class="t3" x="456" y="345">by phase and environment</text>
+
+      <rect class="box" x="420" y="396" width="340" height="50" rx="6"/>
+      <text class="t2" x="436" y="418">1Password</text>
+      <text class="t3" x="436" y="436">the drive's vault · service account</text>
+
+      <rect class="box" x="810" y="60" width="250" height="40" rx="6"/><text class="t2" x="826" y="85">WorkOS</text>
+      <rect class="box" x="810" y="112" width="250" height="40" rx="6"/><text class="t2" x="826" y="137">Stripe</text>
+      <rect class="box" x="810" y="164" width="250" height="40" rx="6"/><text class="t2" x="826" y="189">Cloudflare</text>
+      <rect class="box" x="810" y="235" width="250" height="40" rx="6"/><text class="t2" x="826" y="260">GitHub</text>
+      <rect class="box" x="810" y="310" width="250" height="40" rx="6"/><text class="t2" x="826" y="335">AWS</text>
+
+      <rect class="box you" x="810" y="396" width="250" height="50" rx="6"/>
+      <text class="t2" x="826" y="418">your card</text>
+      <text class="t3" x="826" y="436">a window for one task</text>
+
+      <path class="ln ok" d="M360,229 C400,229 400,120 438,120" marker-end="url(#ao)"/>
+      <path class="ln ok" d="M360,329 C405,329 400,165 438,165" marker-end="url(#ao)"/>
+      <path class="ln" d="M440,255 L364,281" marker-end="url(#a)"/>
+      <path class="ln ok" d="M740,80 L808,80" marker-end="url(#ao)"/>
+      <path class="ln ok" d="M740,132 L808,132" marker-end="url(#ao)"/>
+      <path class="ln ok" d="M740,184 L808,184" marker-end="url(#ao)"/>
+      <path class="ln ok" d="M740,255 L808,255" marker-end="url(#ao)"/>
+      <path class="ln ok" d="M740,330 L808,330" marker-end="url(#ao)"/>
+      <path class="ln acc" d="M740,198 L782,198 L782,421 L808,421" marker-end="url(#aa)"/>
+      <path class="ln" d="M420,421 L362,417" marker-end="url(#a)"/>
+    </svg>
+    <div class="legend">
+      <span><i class="sw ok"></i>an agent reaches it</span>
+      <span><i class="sw acc"></i>waits for your yes</span>
+      <span><i class="sw bad"></i>no agent reaches it</span>
+      <span>⏸ an act here pauses for your card</span>
+    </div>
+  </div>
+</section>
+
+<section class="part" aria-labelledby="p2">
+  <h2 id="p2"><span class="no">2</span>Who may do what</h2>
+  <p class="lead">The phase decides. Inception and construction read; operation acts; production acts happen only inside a window you opened.</p>
+  <div class="panel flush">
+    <table class="grid">
+      <thead><tr><th style="text-align:left">Phase</th><th>Vendors</th><th>GitHub</th><th>AWS</th><th>Keys for jobs</th><th>Your sign-ins</th></tr></thead>
+      <tbody>
+        <tr><th>Inception</th><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><i class="g none"></i></td><td><i class="g none"></i></td></tr>
+        <tr><th>Construction</th><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><span class="cap"><i class="g read"></i><span class="w">read</span></span></td><td><i class="g none"></i></td><td><i class="g none"></i></td></tr>
+        <tr><th>Operation</th><td><span class="cap"><i class="g win"></i><span class="w">act · window</span></span></td><td><span class="cap"><i class="g win"></i><span class="w">act · window</span></span></td><td><span class="cap"><i class="g win"></i><span class="w">act · window</span></span></td><td><span class="cap"><i class="g act"></i><span class="w">by name</span></span></td><td><i class="g none"></i></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="legend">
+    <span><i class="g read"></i>read</span>
+    <span><i class="g act"></i>act</span>
+    <span><i class="g win"></i>act; in production, inside a window</span>
+    <span><i class="g none"></i>none</span>
+    <span>An agent that needs an act asks the operation phase.</span>
+  </div>
+</section>
+
+<section class="part" aria-labelledby="p3">
+  <h2 id="p3"><span class="no">3</span>A production act</h2>
+  <p class="lead">Your yes opens one environment to one agent for one task, up to an hour. Every act in it is recorded against the card.</p>
+  <div class="steps">
+    <div class="step"><span class="who">design agent</span><b>Asks</b><span class="s">"Check the new sign-up flow in WorkOS production."</span><span class="gl">→</span></div>
+    <div class="step"><span class="who">operation agent</span><b>Runs</b><span class="s">Its code calls <code>workos.production</code>. The run pauses.</span><span class="gl">⏸</span></div>
+    <div class="step you"><span class="who">you</span><b>Yes</b><span class="s">Your card shows the task and the call. Your passkey signs.</span><span class="gl">✓</span></div>
+    <div class="step"><span class="who">gateway</span><b>Window</b><span class="s">The run goes on. More acts of the same task, up to an hour.</span><span class="gl">→</span></div>
+    <div class="step"><span class="who">gateway</span><b>Closes</b><span class="s">At its end, or when the task ends. The record keeps each act.</span><span class="gl">×</span></div>
+  </div>
+</section>
+
+<section class="part" aria-labelledby="p4">
+  <h2 id="p4"><span class="no">4</span>Three ways a host runs</h2>
+  <p class="lead">Someone trying Boomdrive keeps Claude Code as it is. The agents' own users come with the cloud. <span class="pp" title="My proposal, waiting on your look">proposed</span></p>
+  <div class="ways">
+    <div class="way">
+      <h3>Trying it, no cloud</h3>
+      <dl>
+        <dt>Agents run as</dt><dd>you, as Claude Code does today</dd>
+        <dt>Vendors</dt><dd>each vendor's server on the computer, as today</dd>
+        <dt>GitHub</dt><dd>your sign-in</dd>
+        <dt>Production</dt><dd>no window</dd>
+      </dl>
+    </div>
+    <div class="way mid">
+      <h3>With Boomdrive Cloud</h3>
+      <dl>
+        <dt>Agents run as</dt><dd>two users of their own; a setting</dd>
+        <dt>Vendors</dt><dd>the gateway</dd>
+        <dt>GitHub</dt><dd>the cloud's token, read</dd>
+        <dt>Production</dt><dd>your card</dd>
+      </dl>
+    </div>
+    <div class="way">
+      <h3>A box nobody sits at</h3>
+      <dl>
+        <dt>Agents run as</dt><dd>two users, or a container each</dd>
+        <dt>Vendors</dt><dd>the gateway</dd>
+        <dt>GitHub</dt><dd>the cloud's token, read</dd>
+        <dt>Production</dt><dd>your card</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section class="part" aria-labelledby="p5">
+  <h2 id="p5"><span class="no">5</span>The first slice</h2>
+  <p class="lead">WorkOS, in Boomdrive Cloud's staging, with a card. Small enough to try in one sitting.</p>
+  <ol class="slice">
+    <li>You sign in to WorkOS once, in the browser.</li>
+    <li>A construction agent reads WorkOS's users through <code>codemode</code>.</li>
+    <li class="refuse">The same agent tries to change a setting. Refused: its phase reads.</li>
+    <li>An operation agent changes a setting where the rules need a card. It pauses.</li>
+    <li class="you">Your card opens a window. The run goes on.</li>
+    <li>The record shows each call: agent, phase, environment, card.</li>
+  </ol>
+</section>
+
+<section class="part" aria-labelledby="p6">
+  <h2 id="p6"><span class="no">6</span>What you decided</h2>
+  <div class="panel flush">
+    <table class="bd-table">
+      <thead><tr><th>Question</th><th>Your answer</th><th></th></tr></thead>
+      <tbody>
+        <tr><td>Which agents get which access</td><td class="q">“By label”</td><td><span class="st d">decided</span></td></tr>
+        <tr><td>What the other phases may do in vendors</td><td class="q">“Read; ask ops to act”</td><td><span class="st d">decided</span></td></tr>
+        <tr><td>What a production card approves</td><td class="q">“A window for one task”</td><td><span class="st d">decided</span></td></tr>
+        <tr><td>GitHub and AWS</td><td class="q">“Yes, same rule”</td><td><span class="st d">decided</span></td></tr>
+        <tr><td>Keys made for a job</td><td class="q">SecretSpec, “Yes, for those”</td><td><span class="st d">decided</span></td></tr>
+        <tr><td>The gateway</td><td class="q">“I like this design conceptually”; “if we could do a small spike on this, that would go a long way”</td><td><span class="st n">after the slice</span></td></tr>
+        <tr><td>The first slice</td><td class="q">“WorkOS, staging + a card”</td><td><span class="st d">decided</span></td></tr>
+        <tr><td>Which system users agents run as</td><td class="q">Two, “but I want to reserve the right to change my mind”</td><td><span class="st n">for now</span></td></tr>
+        <tr><td>Who keeps the list</td><td>the mockup below</td><td><span class="st o">your look</span></td></tr>
+        <tr><td>A person's own Mac, no cloud</td><td>section 4's proposal</td><td><span class="st o">your look</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="part" aria-labelledby="p7">
+  <h2 id="p7"><span class="no">7</span>Claims for Boom</h2>
+  <p class="lead">The design agent proposes these once you have read them here; you accept them in Boom.</p>
+
+  <div class="claimgrp">From your decisions · ready to propose</div>
+  <div class="panel flush">
+    <table class="bd-table">
+      <thead><tr><th>Claim</th><th class="hide-sm">Kind</th><th>What it says</th></tr></thead>
+      <tbody>
+        <tr><td class="nm">access-is-granted-by-phase</td><td class="hide-sm"><span class="bd-tag">invariant</span></td><td>Each MCP server, sign-in and key that a drive's agents reach names the phases whose agents may have it; a kind may say what it needs and never grants itself any.<span class="rel">widens <code>an-mcp-server-reaches-only-the-labels-it-names</code></span></td></tr>
+        <tr><td class="nm">only-the-operation-phase-acts</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>Inception and construction agents read each vendor, GitHub and AWS; only operation agents act, and another phase that needs an act asks the operation phase.<span class="rel">amends <code>operations-sessions-act-in-the-vendors-with-keys-of-their-own</code> and <code>a-cloud-session-reads-its-vendors-through-their-mcp-servers</code></span></td></tr>
+        <tr><td class="nm">an-agents-act-passes-its-environments-rules</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>An agent's act in an environment passes that environment's <code>require</code>, <code>policy</code> and <code>approvers</code>: auto acts at once, manual waits for a window.<span class="rel">applies <code>every-tools-policy-spells-a-gate-with-require-policy-and-approvers</code></span></td></tr>
+        <tr><td class="nm">a-yes-opens-a-window-for-one-task</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>An approver's yes, signed with their passkey, opens one environment's acts to one operation agent for one task, for the time the card names and at most an hour; each act in it is recorded against the card.<span class="rel">rests on <code>every-approval-is-signed-with-its-approvers-passkey</code></span></td></tr>
+        <tr><td class="nm">github-and-aws-follow-the-phase-rule</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>The cloud's GitHub token reads for every phase and sluice alone merges; AWS trusts the cloud's agent identity and gives a role for each phase and environment; an acting role in a manual environment comes only inside a window.<span class="rel">amends <code>a-repositorys-forge-tokens-come-from-the-control-plane-of-its-account</code> for agents</span></td></tr>
+        <tr><td class="nm">secretspec-reads-every-key-made-for-a-job</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>SecretSpec reads every key a job needs, and every key on a host with no cloud, by name, when the program that names it runs; each host names where it reads, the drive's 1Password vault by default.<span class="rel">widens <code>secretspec-gives-each-stage-its-keys-from-its-vault</code></span></td></tr>
+        <tr><td class="nm">agents-run-as-two-users-of-their-own</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>On a host the cloud serves, agents run as two system users apart from the person's: one for operation, one for the other phases.<span class="rel">supersedes <code>every-agent-on-a-host-runs-as-its-persons-user</code> there</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="claimgrp">After the first slice</div>
+  <div class="panel flush">
+    <table class="bd-table">
+      <thead><tr><th>Claim</th><th class="hide-sm">Kind</th><th>What it says</th></tr></thead>
+      <tbody>
+        <tr><td class="nm">vendor-sign-ins-live-in-the-drives-gateway</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>Each drive's vendor sign-ins live in its gateway, made once by a person in the browser; an agent reaches a vendor only through the gateway, by its own identity.</td></tr>
+        <tr><td class="nm">the-gateway-runs-agents-code-in-code-mode</td><td class="hide-sm"><span class="bd-tag">decision</span></td><td>The gateway serves one <code>codemode</code> tool; an agent's code runs with no network and no keys and reaches only its phase's connectors; a manual environment's act pauses the run until a window opens.</td></tr>
+        <tr><td class="nm">an-agents-identity-names-its-drive-phase-and-place</td><td class="hide-sm"><span class="bd-tag">invariant</span></td><td>The cloud issues each agent a short-lived identity naming its drive, phase and place, which the host gives only to an agent that runs as that phase's user.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="claimgrp">Waiting on your look</div>
+  <div class="panel flush">
+    <table class="bd-table">
+      <tbody>
+        <tr><td class="nm">a-persons-own-mac-with-no-cloud-runs-agents-as-the-person</td><td>section 4's proposal</td></tr>
+        <tr><td class="nm">the-drive-keeps-what-each-phase-gets</td><td>the mockup below: the drive's list, kept by the cloud and sent to each host; a host with no cloud writes it in its install</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">The first slice is work for the plan, not a claim.</p>
+</section>
+
+<section class="part" aria-labelledby="p8">
+  <h2 id="p8"><span class="no">8</span>The mockup: the console's Access page, and the card</h2>
+  <p class="lead">The console shows and changes the drive's list; it answers nothing. A window waits on the drive's rail, where you answer it.</p>
+
+  <div class="frames">
+    <div class="frame" aria-label="Mockup: the console's Access page">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="u">app.boomdrive.dev/access</span></div>
+      <div class="bd-top"><span class="mk" aria-hidden="true"></span><span class="name">Boomdrive</span><span class="acct">boomdrive</span><span class="sep"></span><span class="waiting"><b>2</b><span>decisions wait on you</span></span><span class="grow"></span><span class="me" title="chuck">C</span></div>
+      <div class="bd-console">
+        <nav aria-label="Account">
+          <span class="acct"><b>boomdrive</b><small>an account</small></span>
+          <a href="#"><span>Drives</span><span class="c"></span></a>
+          <a href="#"><span>Machines</span><span class="c">3</span></a>
+          <a href="#"><span>Repositories</span><span class="c">11</span></a>
+          <a href="#"><span>Inbox</span><span class="c you">6 unmoved</span></a>
+          <a href="#"><span>Releases</span><span class="c"></span></a>
+          <a href="#" aria-current="page"><span>Access<span class="pp" title="This page is proposed">proposed</span></span><span class="c you">2</span></a>
+          <a href="#"><span>People</span><span class="c"></span></a>
+          <a href="#"><span>Plan</span><span class="c"></span></a>
+          <a href="#"><span>Settings</span><span class="c"></span></a>
+          <div class="grp">drives</div>
+          <a href="#"><span>boomdrive</span><span class="c">10</span></a>
+        </nav>
+        <div class="picker"><b>boomdrive</b><select aria-label="Section"><option>Access</option></select></div>
+        <main>
+          <div class="ph"><div class="t"><h1>Access</h1><p class="lede">What the drive's agents may reach, by phase. Agents never hold these sign-ins; the gateway uses one for each call.</p></div><span class="dpick">drive · boomdrive ▾</span></div>
+
+          <div class="counts">
+            <div class="n"><b>6</b><span>sign-ins</span></div>
+            <div class="n you"><b>1</b><span>window waits on you</span></div>
+            <div class="n"><b>1</b><span>window open · 41 min</span></div>
+            <div class="n"><b>214</b><span>calls today</span></div>
+            <div class="n bad"><b>3</b><span>refused today</span></div>
+            <div class="n"><b>3</b><span>machines</span></div>
+          </div>
+
+          <section class="bd-csec">
+            <div class="sh"><h2>Sign-ins<span class="cnt">6</span></h2><span class="sa"><a class="bd-btn sm" href="#">Add a vendor</a></span><p class="sub">You sign in once, in the browser. The gateway keeps each sign-in for this drive and uses it for one call at a time.</p></div>
+            <div class="sb flush">
+              <table class="bd-table">
+                <thead><tr><th>Vendor</th><th>Environment</th><th class="hide-sm">Signed in</th><th>State</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td class="nm">WorkOS</td><td class="mono">staging</td><td class="hide-sm">chuck · 3 Dec</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
+                  <tr><td class="nm">WorkOS</td><td class="mono">production</td><td class="hide-sm">chuck · 3 Dec</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
+                  <tr><td class="nm">Stripe</td><td class="mono">sandbox</td><td class="hide-sm">chuck · 5 Dec</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
+                  <tr class="drift"><td class="nm">Stripe</td><td class="mono">live</td><td class="hide-sm">—</td><td><span class="bd-chip wait">not signed in</span></td><td class="act"><a class="bd-btn sm" href="#">Sign in <span class="ext">↗</span></a></td></tr>
+                  <tr><td class="nm">GitHub<small>the Boomdrive App</small></td><td class="mono">11 repositories</td><td class="hide-sm">installed · 1 Dec</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
+                  <tr><td class="nm">AWS<small>trusts Boomdrive</small></td><td class="mono">2 accounts · 6 roles</td><td class="hide-sm">chuck · 2 Dec</td><td><span class="bd-chip run">✓ ready</span></td><td class="act"></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="bd-csec">
+            <div class="sh"><h2>Phases</h2><span class="sa"><a class="bd-btn sm" href="#">Change…</a></span><p class="sub">What each phase's agents get. In a manual environment, operation acts only inside a window. A change that gives a phase more becomes a decision on the rail, signed with your passkey.</p></div>
+            <div class="sb flush">
+              <table class="bd-table">
+                <thead><tr><th>Phase</th><th>WorkOS</th><th>Stripe</th><th class="hide-sm">Cloudflare</th><th>GitHub</th><th>AWS</th></tr></thead>
+                <tbody>
+                  <tr><td class="nm">inception</td><td><span class="bd-chip">read</span></td><td><span class="bd-chip">read</span></td><td class="hide-sm"><span class="bd-chip">read</span></td><td><span class="bd-chip">read</span></td><td><span class="bd-chip">read</span></td></tr>
+                  <tr><td class="nm">construction</td><td><span class="bd-chip">read</span></td><td><span class="bd-chip">read</span></td><td class="hide-sm"><span class="bd-chip">read</span></td><td><span class="bd-chip">read</span></td><td><span class="bd-chip">read</span></td></tr>
+                  <tr><td class="nm">operation</td><td><span class="bd-chip run">act</span></td><td><span class="bd-chip run">act</span></td><td class="hide-sm"><span class="bd-chip run">act</span></td><td><span class="bd-chip run">act</span></td><td><span class="bd-chip run">act</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="foot">Sent to each machine with the drive's other work settings. A machine with no cloud writes the same list in its install.</div>
+          </section>
+
+          <section class="bd-csec">
+            <div class="sh"><h2>Environments<span class="cnt">2</span></h2><p class="sub">timber's environments. Each one's rules for agents' acts sit beside its channel.</p></div>
+            <div class="sb flush">
+              <table class="bd-table">
+                <thead><tr><th>Environment</th><th class="hide-sm">Reaches</th><th>Agents' acts</th><th>Approvers</th><th>Window</th></tr></thead>
+                <tbody>
+                  <tr><td class="nm">control-plane.staging</td><td class="hide-sm">WorkOS staging · Stripe sandbox · AWS dev</td><td><span class="bd-chip">auto</span></td><td>—</td><td>—</td></tr>
+                  <tr><td class="nm">control-plane.production</td><td class="hide-sm">WorkOS production · Stripe live · AWS prod</td><td><span class="bd-tag">manual</span></td><td class="mono">chuck</td><td class="mono">up to 1h</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="bd-csec you">
+            <div class="sh"><h2>Windows<span class="cnt">2</span></h2></div>
+            <div class="sb flush">
+              <table class="bd-table">
+                <thead><tr><th>Window</th><th>Agent</th><th class="hide-sm">Task</th><th>State</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td class="nm">#612<small>WorkOS production</small></td><td class="mono">ops-3</td><td class="hide-sm">confirm the sign-up redirect in production</td><td><span class="marker">⏸ waits on you</span></td><td class="act"><a class="bd-btn sm" href="#rail">open on the rail</a></td></tr>
+                  <tr><td class="nm">#611<small>AWS prod</small></td><td class="mono">ops-1</td><td class="hide-sm">rotate the queue's dead letters</td><td><span class="bd-chip run">open · 41 min left · 3 acts</span></td><td class="act"><a class="bd-btn sm danger" href="#">Close</a></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="bd-csec">
+            <div class="sh"><h2>Record<span class="cnt">today</span></h2><span class="sa"><span class="bd-chip">all phases ▾</span></span></div>
+            <div class="sb flush">
+              <table class="bd-table">
+                <thead><tr><th>Time</th><th>Phase</th><th class="hide-sm">Agent</th><th>Call</th><th>Result</th></tr></thead>
+                <tbody>
+                  <tr><td class="num">10:14</td><td class="mono">operation</td><td class="hide-sm mono">ops-3</td><td class="mono">workos.production.get_organization</td><td><span class="bd-chip">read</span></td></tr>
+                  <tr><td class="num">10:13</td><td class="mono">operation</td><td class="hide-sm mono">ops-3</td><td class="mono">workos.production.update_redirect_uris</td><td><span class="marker">⏸ #612</span></td></tr>
+                  <tr><td class="num">10:09</td><td class="mono">construction</td><td class="hide-sm mono">first-run · unit 2</td><td class="mono">workos.staging.list_users</td><td><span class="bd-chip">read</span></td></tr>
+                  <tr class="failed"><td class="num">10:07</td><td class="mono">construction</td><td class="hide-sm mono">first-run · unit 2</td><td class="mono">workos.staging.update_user</td><td><span class="bd-chip bad">× construction reads</span></td></tr>
+                  <tr><td class="num">09:52</td><td class="mono">operation</td><td class="hide-sm mono">ops-1</td><td class="mono">aws.sqs.redrive · prod</td><td><span class="bd-chip run">✓ in #611</span></td></tr>
+                  <tr><td class="num">09:40</td><td class="mono">inception</td><td class="hide-sm mono">design</td><td class="mono">stripe.sandbox.list_prices</td><td><span class="bd-chip">read</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="bd-csec">
+            <div class="sh"><h2>Machines<span class="cnt">3</span></h2><p class="sub">Who the drive's agents run as on each machine, apart from the person's own sign-ins.</p></div>
+            <div class="sb flush">
+              <table class="bd-table">
+                <thead><tr><th>Machine</th><th>Agents run as</th><th>Apart from you</th></tr></thead>
+                <tbody>
+                  <tr><td class="nm">deneb<small>your Mac</small></td><td class="mono">boomdrive-ops · boomdrive-agents</td><td><span class="bd-chip run">✓ yes</span></td></tr>
+                  <tr><td class="nm">vega<small>a box nobody sits at</small></td><td class="mono">a container for each</td><td><span class="bd-chip run">✓ yes</span></td></tr>
+                  <tr><td class="nm">studio<small>a member's Mac</small></td><td class="mono">the member</td><td><span class="bd-chip wait">no · turn on</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="frame card-only" id="rail" aria-label="Mockup: the card on the drive's rail">
+      <div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="u">app.boomdrive.dev/boomdrive</span></div>
+      <div class="rail">
+        <div class="rh"><h2>Decisions</h2><span class="sub">2 wait on you</span></div>
+        <div class="bd-dc next">
+          <div class="nx"><span class="bd-eyebrow">next</span><span class="bd-eyebrow">a window</span></div>
+          <div class="h"><span class="n">#612</span><span class="kind">WorkOS · production</span><span class="end"><span class="bd-tag">manual</span></span></div>
+          <div class="title">Let ops-3 act in WorkOS production for one task, up to an hour</div>
+          <div class="quote">“Design asks to confirm that the new sign-up flow's redirect works in production. I will add one redirect URI, then read the organization back.”<small>ops-3 · operation · asked by design</small></div>
+          <pre><span class="cm">// paused at</span>
+await workos.production.update_redirect_uris({
+  add: ["https://app.boomdrive.dev/auth/callback"]
+})</pre>
+          <div class="kv"><span>environment <b>production</b></span><span>approvers <b>chuck</b></span><span>window <b>1h</b></span></div>
+          <div class="acts"><a class="bd-btn primary" href="#">Yes · sign with your passkey</a><a class="bd-btn" href="#">Drop</a><a class="bd-btn" href="#">Later</a></div>
+          <div class="same">Each act in the window is recorded against #612. The window closes after an hour, or when ops-3's task ends.</div>
+        </div>
+        <div class="then">then</div>
+        <div class="bd-dc"><div class="h"><span class="n">#613</span><span class="kind">a change of phases</span></div><div class="title">Let operation act in Stripe live</div><div class="tail">gives a phase more · signed with your passkey</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+<script>
+(function () {
+  var root = document.documentElement;
+  var btns = document.querySelectorAll('[data-theme-set]');
+  function set(v) {
+    if (v) root.setAttribute('data-theme', v); else root.removeAttribute('data-theme');
+    btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-theme-set') === v)); });
+    try { localStorage.setItem('agent-access-theme', v); } catch (e) {}
+  }
+  btns.forEach(function (b) { b.addEventListener('click', function () { set(b.getAttribute('data-theme-set')); }); });
+  var saved = '';
+  try { saved = localStorage.getItem('agent-access-theme') || ''; } catch (e) {}
+  set(saved);
+  document.querySelectorAll('a[href="#"]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); }); });
+})();
+</script>
+</body>
+</html>
