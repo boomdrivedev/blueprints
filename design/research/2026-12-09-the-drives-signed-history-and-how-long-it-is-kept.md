@@ -368,6 +368,41 @@ on. Its findings, and whose each change is:
 | Questions 3 and 4 disagree: one refuses to keep a closed account's fingerprints for good, the other keeps them | one rule: a salted fingerprint that names no account is no account's data, and may be kept for good | the person's: it reads the accepted rule on a closed account |
 | 10,000 entries do not fall on the tree's own boundaries | cut the archive at 8,192, or in the standard tile layout of transparency logs, whose full pieces never change | the design's |
 
+### What no fix closes
+
+Four of the weak points narrow and stay open:
+
+- **A page that lies.** A passkey shows nothing of what it signs. A
+  second device that shows the batch's fingerprint catches a page that
+  lies, but only when the person looks at it.
+- **Two ledgers for two hosts.** A host that refuses a top that does not
+  follow the last one it saw, and witnesses that compare tops, catch
+  the cloud showing two ledgers. They catch it after the fact, and do
+  not stop it.
+- **The lock lifted.** On Cloudflare, whoever holds the account's
+  settings can lift a lock rule. Only a lock in compliance mode at a
+  second vendor holds against everyone, the person included.
+- **An offline host.** A host that cannot reach the cloud cannot know of
+  a revocation. A release waits until its yes counts for good; every
+  other act counts on the host first and can be undone when the host
+  syncs.
+
+### What the fixes change
+
+- **This page's recommendations:** question 1 takes unsent entries and
+  a restore from backup; question 2 never cuts the ledger's key
+  changes; question 3 takes the salt, pieces of 8,192 and the lock's
+  right held by a person; question 4 takes a time stamp with each
+  answer and every answer in each export.
+- **Designs the person accepted:** every history's top each hour, as
+  well as after each signed act; a host refusing a top that does not
+  follow; roles, host attaches and a drive's start and end as ledger
+  entries in place of plain tables; a release's gate waiting until a
+  yes counts for good; and the one rule on fingerprints that name no
+  account.
+- **Built work:** the archive's pieces and folders, and the tree's leaf,
+  which takes the salt.
+
 The reviewer kept as sound: the only copy in the kept folder, keeping
 Rekor's whole answer, the words and the proof as two files, never
 locking words, one ledger for each account, one log of ledgers over

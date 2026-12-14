@@ -90,6 +90,12 @@ ol.found li { margin:6px 0; padding-left:4px; }
 ol.found li.rec::marker { color:var(--rec); font-weight:700; }
 ol.found li.you::marker { color:var(--warn); font-weight:700; }
 ol.found b { color:var(--fg); }
+.fixgrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:12px; }
+.fixgrid .col { border:2px solid; border-radius:8px; padding:12px 14px; display:flex; flex-direction:column; gap:8px; font-size:14px; color:var(--fg2); }
+.fixgrid .col.ok { border-color:var(--ok); background:var(--ok-soft); }
+.fixgrid .col.warn { border-color:var(--warn); background:var(--warn-soft); }
+.fixgrid .col b { font:600 15px 'Space Grotesk',Inter,sans-serif; color:var(--fg); }
+.fixgrid i { font-style:normal; color:var(--fg); font-weight:600; }
 </style>
 </head>
 <body>
@@ -513,6 +519,24 @@ ol.found b { color:var(--fg); }
   <li class="rec"><b>Entries a host has not sent sit in the clearable folder.</b> Fix: they count as an only copy and go in the kept folder; a restore from backup proves it is behind the ledger and says what it lost.</li>
   <li class="you"><b>An offline host takes a revoked key.</b> A yes counts on the host at once. Fix: a gate that moves a release waits until the yes counts for good.</li>
 </ol>
+<h3 style="font:600 18px 'Space Grotesk',Inter,sans-serif;margin:26px 0 8px">Closed by a fix, or narrowed only</h3>
+<div class="fixgrid">
+  <div class="col ok"><b>Closed by a fix</b>
+    <span>2 · every history's top goes in each hour</span>
+    <span>3 · key changes are never cut</span>
+    <span>4 · roles become ledger entries</span>
+    <span>6 · a time stamp kept with each Rekor answer</span>
+    <span>8 · a salt in each entry, deleted with its words</span>
+    <span>9 · unsent entries kept; a restore says what it lost</span>
+    <span>· archive pieces of 8,192, on the tree's own boundaries</span>
+  </div>
+  <div class="col warn"><b>Narrowed, never closed</b>
+    <span>1 · <i>a page that lies to you:</i> a second device shows the batch's fingerprint, but a passkey alone never shows what it signs</span>
+    <span>5 · <i>two ledgers for two hosts:</i> hosts refuse a top that does not follow, and witnesses compare, so it is caught, not stopped</span>
+    <span>7 · <i>the lock lifted:</i> on Cloudflare whoever holds the account's settings can lift it; only a compliance lock at a second vendor cannot be</span>
+    <span>10 · <i>an offline host:</i> it cannot know of a revocation; a release waits until the yes counts for good, other acts count on the host first</span>
+  </div>
+</div>
 </section>
 
 <section>
