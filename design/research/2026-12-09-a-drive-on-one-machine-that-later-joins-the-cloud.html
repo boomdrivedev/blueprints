@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A drive joins the cloud</title>
+<style>
+/* Tokens from boomdrive-cloud packages/design-system/tokens.css, as the other research pages draw them. No external request. */
+:root, [data-theme="light"] {
+  --bg:#f7f6f2; --bg2:#e9e7e0; --well:#f2f1ec; --line:#c9c7bf; --line-soft:#dedbd2;
+  --fg:#0e1116; --fg2:#2f343d; --fg3:#5d6370; --fg4:#8c92a0;
+  --ok:#1f8a4c; --ok-soft:#e3f1e8; --warn:#8a5a00; --warn-soft:#f6ead2;
+  --bad:#c0392b; --bad-soft:#f7e1de; --rec:#2f5fb3; --rec-soft:#e2eaf7;
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --bg:#0e1116; --bg2:#161a21; --well:#1b2029; --line:#2a2f38; --line-soft:#20252d;
+  --fg:#f2f1ec; --fg2:#c9cbd2; --fg3:#8c92a0; --fg4:#5d6370;
+  --ok:#45c27a; --ok-soft:#14261b; --warn:#e9b44c; --warn-soft:#2b2312;
+  --bad:#f08a7e; --bad-soft:#2e1714; --rec:#7fa6ee; --rec-soft:#16213a;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#0e1116; --bg2:#161a21; --well:#1b2029; --line:#2a2f38; --line-soft:#20252d;
+    --fg:#f2f1ec; --fg2:#c9cbd2; --fg3:#8c92a0; --fg4:#5d6370;
+    --ok:#45c27a; --ok-soft:#14261b; --warn:#e9b44c; --warn-soft:#2b2312;
+    --bad:#f08a7e; --bad-soft:#2e1714; --rec:#7fa6ee; --rec-soft:#16213a;
+    color-scheme:dark;
+  }
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 Inter,-apple-system,"Segoe UI",sans-serif; }
+main { max-width:1000px; margin:0 auto; padding:32px 16px 80px; }
+h1 { font:600 30px/1.2 "Space Grotesk",Inter,-apple-system,sans-serif; margin:0 0 4px; }
+.sub { color:var(--fg3); margin:0 0 28px; }
+section { margin:44px 0 0; }
+h2 { font:600 22px/1.25 "Space Grotesk",Inter,-apple-system,sans-serif; margin:0 0 6px; }
+h3 { font:600 17px/1.3 "Space Grotesk",Inter,-apple-system,sans-serif; margin:22px 0 8px; }
+.ask { margin:0 0 14px; color:var(--fg2); }
+.tag { display:inline-block; font:600 12px/1 "JetBrains Mono",Menlo,monospace; padding:5px 8px; border-radius:4px; margin-right:8px; vertical-align:2px; }
+.tag.rec { background:var(--rec-soft); color:var(--rec); }
+.tag.you { background:var(--warn-soft); color:var(--warn); }
+.tag.ok { background:var(--ok-soft); color:var(--ok); }
+figure { margin:0; background:var(--well); border:1px solid var(--line-soft); border-radius:8px; padding:12px; overflow-x:auto; }
+figure svg { display:block; width:100%; min-width:640px; height:auto; }
+.tiles { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; }
+.tile { background:var(--well); border:2px solid var(--line-soft); border-radius:8px; padding:12px; }
+.tile b { display:block; font:600 16px "Space Grotesk",Inter,sans-serif; margin-bottom:2px; }
+.tile span { color:var(--fg2); font-size:14px; }
+.tile.ok { border-color:var(--ok); background:var(--ok-soft); }
+.tile.dim { border-style:dashed; border-color:var(--line); }
+.tile.rec { border-color:var(--rec); background:var(--rec-soft); }
+.decisions { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:10px; }
+.decision { background:var(--well); border:1px solid var(--line-soft); border-left:4px solid var(--warn); border-radius:6px; padding:12px 14px; }
+.decision.mine { border-left-color:var(--rec); }
+.decision b { display:block; font:600 16px "Space Grotesk",Inter,sans-serif; margin-bottom:4px; }
+.decision q { color:var(--fg2); font-size:14px; }
+.decision span { color:var(--fg3); font-size:14px; }
+.legend { display:flex; flex-wrap:wrap; gap:18px; color:var(--fg3); font-size:13px; margin:10px 2px 0; }
+.legend i { display:inline-block; width:26px; height:12px; border-radius:3px; vertical-align:-1px; margin-right:6px; border:2px solid var(--fg3); }
+.legend i.dash { border-style:dashed; border-color:var(--line); }
+.legend i.ok { border-color:var(--ok); background:var(--ok-soft); }
+.legend i.rec { border-color:var(--rec); background:var(--rec-soft); }
+table { width:100%; border-collapse:collapse; font-size:14px; }
+th, td { text-align:left; vertical-align:top; padding:8px 10px; border-bottom:1px solid var(--line-soft); }
+th { color:var(--fg3); font-weight:600; font-size:13px; }
+td code { word-break:break-all; }
+.wrap { overflow-x:auto; }
+.src { color:var(--fg3); font-size:13px; margin-top:40px; }
+code { font:13px "JetBrains Mono",Menlo,monospace; }
+pre { background:var(--well); border:1px solid var(--line-soft); border-radius:8px; padding:12px; overflow-x:auto; font:13px/1.5 "JetBrains Mono",Menlo,monospace; color:var(--fg2); margin:10px 0 0; }
+
+/* figure parts */
+.box { fill:var(--bg); stroke:var(--fg3); stroke-width:2; }
+.box.ok { fill:var(--ok-soft); stroke:var(--ok); }
+.box.rec { fill:var(--rec-soft); stroke:var(--rec); }
+.box.dim { fill:var(--bg); stroke:var(--line); stroke-dasharray:7 5; }
+.zone { fill:none; stroke:var(--line); stroke-width:1.5; stroke-dasharray:4 4; }
+.t { font:600 18px Inter,-apple-system,sans-serif; fill:var(--fg); }
+.t.big { font-size:22px; }
+.s { font:400 13px Inter,-apple-system,sans-serif; fill:var(--fg3); }
+.m { font:500 13px "JetBrains Mono",Menlo,monospace; fill:var(--fg2); }
+.lab { font:600 12px "JetBrains Mono",Menlo,monospace; fill:var(--fg3); letter-spacing:.06em; }
+.t.ok, .s.ok { fill:var(--ok); } .t.rec, .s.rec { fill:var(--rec); }
+.t.dim { fill:var(--fg4); }
+.ar { fill:none; stroke:var(--fg3); stroke-width:2; marker-end:url(#arr); }
+.ar.ok { stroke:var(--ok); stroke-width:3; marker-end:url(#arr-ok); }
+.ah { fill:var(--fg3); } .ah.ok { fill:var(--ok); }
+.line { stroke:var(--fg3); stroke-width:3; }
+.line.rec { stroke:var(--rec); } .line.ok { stroke:var(--ok); }
+</style>
+</head>
+<body>
+<main>
+<h1>A drive joins the cloud</h1>
+<p class="sub">The research talk of 2026-12-09 and 2026-12-13. Drives are the same with or without the cloud. A drive joins by turning its sync on.</p>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="ah" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah ok" d="M0,0 L10,5 L0,10 z"/></marker>
+  </defs>
+</svg>
+
+<section id="drives">
+  <h2>A host keeps several drives</h2>
+  <p class="ask">Each drive has one id for life and its own folders. A drive in the cloud is the same drive with its sync on.</p>
+  <figure>
+    <svg viewBox="0 0 960 330" role="img" aria-label="A host with three drives and its own bookkeeping; the drive home syncs to the cloud under the same id">
+      <rect class="zone" x="16" y="20" width="580" height="292" rx="10"/>
+      <text class="lab" x="36" y="46">HOST</text>
+      <rect class="box rec" x="40" y="64" width="160" height="96" rx="8"/>
+      <text class="t big" x="120" y="106" text-anchor="middle">work</text>
+      <text class="m" x="120" y="134" text-anchor="middle">0193…c2</text>
+      <rect class="box rec" x="218" y="64" width="160" height="96" rx="8"/>
+      <text class="t big" x="298" y="106" text-anchor="middle">garden</text>
+      <text class="m" x="298" y="134" text-anchor="middle">0193…f9</text>
+      <rect class="box ok" x="396" y="64" width="176" height="96" rx="8"/>
+      <text class="t big" x="484" y="106" text-anchor="middle">home</text>
+      <text class="m" x="484" y="134" text-anchor="middle">0193…a7</text>
+      <rect class="box dim" x="40" y="196" width="532" height="92" rx="8"/>
+      <text class="t" x="306" y="236" text-anchor="middle">host's own bookkeeping</text>
+      <text class="s" x="306" y="262" text-anchor="middle">no drive · never syncs</text>
+
+      <rect class="zone" x="640" y="20" width="304" height="292" rx="10"/>
+      <text class="lab" x="660" y="46">BOOMDRIVE CLOUD</text>
+      <rect class="box ok" x="704" y="64" width="176" height="96" rx="8"/>
+      <text class="t big" x="792" y="106" text-anchor="middle">home</text>
+      <text class="m" x="792" y="134" text-anchor="middle">0193…a7</text>
+      <path class="ar ok" d="M574,112 L700,112"/>
+      <text class="s ok" x="637" y="100" text-anchor="middle">sync on</text>
+      <text class="s ok" x="637" y="134" text-anchor="middle">same id</text>
+    </svg>
+  </figure>
+  <div class="legend"><span><i class="ok"></i>synced drive</span><span><i class="rec"></i>drive on the host alone</span><span><i class="dash"></i>never a drive</span></div>
+  <pre># host.toml
+default_drive = "0193…c2"
+
+[[drives]]
+id           = "0193…a7"
+name         = "home"
+account      = "acct_…"          # syncs
+repositories = ["example/site"]
+
+[[drives]]
+id           = "0193…c2"
+name         = "work"             # no account: on the host alone
+repositories = ["example/crew", "example/notes"]</pre>
+</section>
+
+<section id="which">
+  <h2>Which drive a command takes</h2>
+  <p class="ask">The same for every tool, on every host.</p>
+  <figure>
+    <svg viewBox="0 0 960 150" role="img" aria-label="A command takes --drive, else its variable, else its repository's drive, else the default drive">
+      <rect class="box" x="16" y="34" width="200" height="80" rx="8"/>
+      <text class="t" x="116" y="70" text-anchor="middle">--drive</text>
+      <text class="m" x="116" y="94" text-anchor="middle">--drive work</text>
+      <rect class="box" x="262" y="34" width="200" height="80" rx="8"/>
+      <text class="t" x="362" y="70" text-anchor="middle">its variable</text>
+      <text class="m" x="362" y="94" text-anchor="middle">BOOM_DRIVE</text>
+      <rect class="box ok" x="508" y="34" width="200" height="80" rx="8"/>
+      <text class="t" x="608" y="70" text-anchor="middle">repository's drive</text>
+      <text class="s" x="608" y="94" text-anchor="middle">where you are</text>
+      <rect class="box rec" x="754" y="34" width="190" height="80" rx="8"/>
+      <text class="t" x="849" y="70" text-anchor="middle">default drive</text>
+      <text class="s" x="849" y="94" text-anchor="middle">setup names it</text>
+      <path class="ar" d="M218,74 L258,74"/><text class="s" x="239" y="134" text-anchor="middle">none</text>
+      <path class="ar" d="M464,74 L504,74"/><text class="s" x="485" y="134" text-anchor="middle">none</text>
+      <path class="ar" d="M710,74 L750,74"/><text class="s" x="731" y="134" text-anchor="middle">none</text>
+    </svg>
+  </figure>
+</section>
+
+<section id="join">
+  <h2>How a drive joins</h2>
+  <p class="ask">Your agent, one drive at a time, whenever you choose. Nothing is renamed or moved.</p>
+  <figure>
+    <svg viewBox="0 0 960 160" role="img" aria-label="Finish work, the host's keys join once, the cloud takes the drive's id, sync on">
+      <rect class="box" x="16" y="34" width="200" height="90" rx="8"/>
+      <text class="t" x="116" y="74" text-anchor="middle">Finish work</text>
+      <text class="s" x="116" y="98" text-anchor="middle">places and bolts merge</text>
+      <rect class="box ok" x="262" y="34" width="200" height="90" rx="8"/>
+      <text class="t" x="362" y="74" text-anchor="middle">Host's keys join</text>
+      <text class="s" x="362" y="98" text-anchor="middle">once, two signatures</text>
+      <rect class="box ok" x="508" y="34" width="200" height="90" rx="8"/>
+      <text class="t" x="608" y="74" text-anchor="middle">Cloud takes the id</text>
+      <text class="s" x="608" y="98" text-anchor="middle">where no drive holds it</text>
+      <rect class="box rec" x="754" y="34" width="190" height="90" rx="8"/>
+      <text class="t" x="849" y="74" text-anchor="middle">Sync on</text>
+      <text class="s" x="849" y="98" text-anchor="middle">every entry, in order</text>
+      <path class="ar" d="M218,79 L258,79"/>
+      <path class="ar" d="M464,79 L504,79"/>
+      <path class="ar" d="M710,79 L750,79"/>
+      <text class="s" x="362" y="148" text-anchor="middle">skipped once the host has joined</text>
+    </svg>
+  </figure>
+</section>
+
+<section id="syncs">
+  <h2>What syncs when a drive joins</h2>
+  <p class="ask">Every history the cloud keeps for the drive, whole, from its first entry.</p>
+  <div class="tiles">
+    <div class="tile ok"><b>Boom</b><span>decisions and rules</span></div>
+    <div class="tile ok"><b>timber</b><span>releases, beta, stable</span></div>
+    <div class="tile ok"><b>Rollway</b><span>the plan</span></div>
+    <div class="tile ok"><b>millpond</b><span>the inbox</span></div>
+    <div class="tile ok"><b>flume</b><span>places</span></div>
+    <div class="tile ok"><b>sluice</b><span>merges</span></div>
+    <div class="tile rec"><b>headwater</b><span>stays: the cloud keeps none</span></div>
+    <div class="tile dim"><b>bookkeeping</b><span>stays: never a drive's</span></div>
+  </div>
+</section>
+
+<section id="keys">
+  <h2>The host's list of keys</h2>
+  <p class="ask">Kept whole and frozen at the host's first attach. Each act is checked against the list that held its key.</p>
+  <figure>
+    <svg viewBox="0 0 960 180" role="img" aria-label="Before the first attach, acts check against the host's list, then kept frozen; after it, against the account's list">
+      <line class="line rec" x1="40" y1="90" x2="470" y2="90"/>
+      <line class="line ok" x1="490" y1="90" x2="920" y2="90"/>
+      <path class="ar ok" d="M900,90 L930,90"/>
+      <line class="line" x1="480" y1="52" x2="480" y2="128"/>
+      <text class="t" x="480" y="40" text-anchor="middle">first attach</text>
+      <rect class="box rec" x="120" y="112" width="270" height="56" rx="8"/>
+      <text class="t rec" x="255" y="146" text-anchor="middle">host's list · frozen</text>
+      <rect class="box ok" x="570" y="112" width="270" height="56" rx="8"/>
+      <text class="t ok" x="705" y="146" text-anchor="middle">account's list</text>
+      <text class="s" x="255" y="70" text-anchor="middle">acts before</text>
+      <text class="s" x="705" y="70" text-anchor="middle">acts after, in every drive</text>
+    </svg>
+  </figure>
+</section>
+
+<section id="settled">
+  <h2>What you decided</h2>
+  <p class="ask"><span class="tag you">yours</span>2026-12-13, in this talk.</p>
+  <div class="decisions">
+    <div class="decision"><b>Several drives, none special</b><q>They're just different paths on your local computer.</q></div>
+    <div class="decision"><b>A default drive</b><q>If you just run the commands and don't specify a drive, maybe we're pointing to some default drive.</q><br><span>Repository's drive first, then the default.</span></div>
+    <div class="decision"><b>One id for life</b><span>The cloud takes the id the host gave the drive.</span></div>
+    <div class="decision"><b>Host bookkeeping apart</b><span>Never in a drive, never synced.</span></div>
+    <div class="decision"><b>All the cloud keeps syncs</b><span>Boom, timber, Rollway, millpond, flume, sluice.</span></div>
+    <div class="decision"><b>Host's keys kept frozen</b><span>Whole, beside the account's list.</span></div>
+    <div class="decision"><b>Finish work first</b><span>Places and bolts merge before a drive joins.</span></div>
+    <div class="decision"><b>Your agent joins it</b><span>Through Boomdrive's setup skill.</span></div>
+  </div>
+  <h3><span class="tag rec">design's</span>Choices the design made</h3>
+  <div class="decisions">
+    <div class="decision mine"><b>host.toml lists every drive</b><span>Synced or not, with the default. Every tool already reads it.</span></div>
+    <div class="decision mine"><b>Keys join at the first attach</b><span>So every drive on the host then signs against one list.</span></div>
+    <div class="decision mine"><b>An id the cloud refuses</b><span>Its rules are proposed into a new drive, one signature.</span></div>
+    <div class="decision mine"><b>Today's local drive</b><span>An agent makes it a drive with an id, once.</span></div>
+  </div>
+</section>
+
+<section id="claims">
+  <h2>Claims for Boom</h2>
+  <p class="ask">The design agent proposes these; you accept them.</p>
+  <h3>New</h3>
+  <div class="wrap"><table>
+    <thead><tr><th>Kind</th><th>Name</th><th>Statement</th></tr></thead>
+    <tbody>
+      <tr><td>decision</td><td><code>a-drive-is-the-same-with-or-without-the-cloud</code></td><td>A host keeps any number of drives, each with one id and its own history in each tool, and a drive in the cloud is such a drive with its sync on; no drive is special.</td></tr>
+      <tr><td>decision</td><td><code>a-drive-keeps-the-id-it-was-made-with-for-life</code></td><td>A drive keeps for life the id it was made with, on a host or in the cloud, and the cloud takes a host's drive under that id where no drive holds it.</td></tr>
+      <tr><td>decision</td><td><code>a-drive-joins-the-cloud-by-turning-on-its-sync</code></td><td>A drive on a host joins the cloud at its owner's choice, once its work under way has finished: the cloud takes its id, and each history the cloud keeps for it syncs whole from its first entry, with nothing renamed, moved or converted.</td></tr>
+      <tr><td>decision</td><td><code>a-tool-takes-the-named-drive-else-its-repositorys-else-the-default</code></td><td>A tool takes its drive from <code>--drive</code>, else its drive variable, else the drive that keeps the repository it runs in, else the host's default drive.</td></tr>
+      <tr><td>decision</td><td><code>host-toml-lists-every-drive-the-host-keeps</code></td><td><code>host.toml</code> lists every drive the host keeps, with its id, name and repositories, the account of each drive that syncs, and the default drive.</td></tr>
+      <tr><td>decision</td><td><code>a-hosts-own-bookkeeping-stays-apart-from-every-drive</code></td><td>A tool's facts of the host itself, such as sluice's claim on a working copy and flume's message to a role's address, stay on the host apart from every drive and never sync.</td></tr>
+      <tr><td>decision</td><td><code>a-hosts-ledger-joins-once-and-is-kept-whole-and-frozen</code></td><td>A host's own ledger joins an account once, at the host's first attach; it takes no entry after, the cloud keeps it whole beside the account's ledger, and an act signed before the join is checked against it.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Changed</h3>
+  <div class="wrap"><table>
+    <thead><tr><th>Claims</th><th>What changes</th></tr></thead>
+    <tbody>
+      <tr><td><code>a-host-that-is-not-attached-serves-one-drive-named-local</code>, <code>an-unattached-host-keeps-one-drive-of-its-own-named-local</code></td><td>replaced by the first new claim</td></tr>
+      <tr><td><code>boom-takes-its-drive-from-drive-boom-drive-or-local</code>, and timber's, Rollway's, millpond's and headwater's</td><td>"else local" becomes the repository's drive, else the default</td></tr>
+      <tr><td><code>a-places-drive-is-the-one-its-launch-names</code>, <code>a-launch-goes-to-the-cloud-drive-its-repositorys-drive-names</code></td><td>a launch that names no drive takes the repository's drive, else the default</td></tr>
+      <tr><td><code>a-submissions-drive-is-the-one-its-caller-names</code>, <code>a-previews-drive-is-the-one-its-caller-names</code>, <code>a-branchs-records-are-in-the-store-of-the-drive-that-registers-its-repository</code>, <code>the-round-that-decides-an-outcome-records-its-delivery</code></td><td>"the drive local" becomes the default drive</td></tr>
+      <tr><td><code>a-claim-is-an-event-of-the-local-drives-store</code>, <code>a-message-to-a-roles-address-is-a-delivery-of-the-store-of-local</code></td><td>each moves to the host's own bookkeeping</td></tr>
+      <tr><td><code>flume-host-serves-each-drive-an-attachment-or-a-held-place-names</code>, <code>flume-host-opens-its-store-before-it-binds-its-socket</code></td><td>flume host serves every drive <code>host.toml</code> lists</td></tr>
+      <tr><td><code>a-store-syncs-with-its-object-while-host-toml-names-its-drive</code></td><td>a drive syncs while its entry names an account</td></tr>
+      <tr><td><code>a-history-that-only-its-host-holds-lives-in-the-data-folder</code></td><td>the only copy is a drive's that does not sync, by its id</td></tr>
+      <tr><td><code>a-machine-keeps-a-drives-boom-files-in-files-sqlite-in-the-stores-folder</code></td><td>"the drive local among them" goes</td></tr>
+      <tr><td><code>a-local-trust-domain-is-made-by-timber-init-and-joins-by-a-mapping-both-sign</code></td><td>point 4: the join once per host, the list kept frozen, each drive syncing whole</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<p class="src">Read on GitHub's main on 2026-12-13 and in Boom at entry 4882. The page in words: <code>design/research/2026-12-09-a-drive-on-one-machine-that-later-joins-the-cloud.md</code>.</p>
+</main>
+</body>
+</html>
