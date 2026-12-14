@@ -189,6 +189,9 @@ flowchart LR
   make it.
 - The cloud takes sign-in, invitations and profiles from WorkOS and
   builds none of them again. Who may act is the ledger's.
+- The account has one list of people and teams, shown on
+  app.boomdrive.dev and on app.timber.dev. An owner changes it on
+  either site. A team's drives show only on app.boomdrive.dev.
 
 A team belongs to the account and holds across all its drives. A file
 names the job, `@release`, and the account says who does it. When Sam
@@ -255,8 +258,8 @@ flowchart TD
 - Anyone whose role allows assigning hands any piece to a new owner.
 
 For your first case, the drive says who gets new bolts, repository by
-repository. It names people, so it lives with the drive's settings,
-never in a repository's file:
+repository, on its Defaults page. It names people, so it lives with
+the drive's settings, never in a repository's file:
 
 ```text
 Drive: boomdrive        New bolts go to
@@ -365,14 +368,17 @@ sign-ins is the talk on agents' tools and credentials.
 ## 10. The screens
 
 Each screen is drawn on [sharing a drive](2026-12-13-sharing-a-drive.html)
-and cut as an image under `2026-12-13-sharing-a-drive-mockups/`.
+and cut as an image under `2026-12-13-sharing-a-drive-mockups/`. Each
+list takes its form from GitHub's: a box with the count and filters in
+its header, and one row for each item with its picture, its name and
+description, its counts, its role and its menu.
 
 | Screen | Where | What it does | Its claim |
 |---|---|---|---|
-| People | the account's settings | invites through WorkOS; an owner changes a role with one touch of their key | `an-accounts-people-page-signs-each-role-change` |
-| Teams, and one team's page | the account's settings | each team's people, drives and the files that name it; an owner signs each change | `the-accounts-teams-page-shows-each-team-and-where-it-is-named` |
+| People | the account's settings, on both sites | invites through WorkOS; an owner changes a role with one touch of their key | `an-accounts-people-page-signs-each-role-change` |
+| Teams, and one team's page | the account's settings, on both sites | each team's people, its drives, and the gates that name it, from the records sluice and timber keep in their stores; an owner signs each change | `the-accounts-teams-page-shows-each-team-and-where-it-is-named`, `sluice-records-each-branchs-gate-in-its-store` |
 | Access | a drive's settings | the teams and people who can reach the drive, side by side, each with a role | `a-drives-access-page-lists-its-teams-and-people-side-by-side` |
-| New bolts | a drive's settings | who gets new bolts in each repository | `a-drives-new-bolts-page-names-who-gets-each-repositorys-bolts` |
+| Defaults | a drive's settings | the owner of new bolts in each repository | `a-drives-defaults-page-sets-the-owner-of-each-repositorys-new-bolts` |
 | An item's owner | the board and the drawer | the owner and where the ownership came from, and a hand-on | `each-item-shows-its-owner-and-where-the-ownership-came-from` |
 | A proposal's card | Pending You | a part for each owner | `a-proposal-takes-a-yes-for-each-owners-part` |
 | The card after someone leaves | Pending You | their open work, to hand out | `a-member-who-leaves-leaves-their-open-work-unowned-on-one-card` |
@@ -412,6 +418,10 @@ Asked of the person on 2026-12-13, in the talk.
 | A send-back of one part keeps the yes of each part the planner leaves as it was | the researcher | Not taken: every part asked again. |
 | The team that accepts a repository's design is named in Boom's settings for the repository, which an owner signs | the researcher | Not taken: a file in the repository, which Boom does not read when a person accepts on the cloud's page. |
 | A role or a group changed in WorkOS alone counts for nothing: the cloud writes WorkOS back from the ledger and sends the owners one card | the researcher | Not taken: leaving WorkOS and the ledger apart. |
+| One list of people and teams for the account, managed on app.boomdrive.dev and on app.timber.dev | the person | asked: "We also need to determine how Boom Drive and Timber work. Do they share the same list of people and teams?"; chose one list on both sites |
+| The drive's page for the owner of new bolts is named Defaults | the person | "It's a bad menu name. It seems like it. This is something more like defaults or something like that" |
+| Lists take their form from GitHub's | the person | "This table design is pretty shitty. I know it's just a mockup but we need to be taking cues for our leads from how other systems design their tables like this, like GitHub's" |
+| "Named in" reads the gate that sluice and timber each record in their store when a policy file changes on main; the cloud scans no repository | the researcher, on the person's question | The person: "Is this really realistic: scanning repos and deciding which repos define them as the approver, or is this somehow going to get pulled into the Drive Live Store for each of these?" Not taken: the cloud reading policy files from the forge. |
 
 <!-- vale Blueprints.Hedges = YES -->
 

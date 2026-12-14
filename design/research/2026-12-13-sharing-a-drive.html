@@ -210,6 +210,44 @@ pre.cfg .hl { background:var(--accent-soft); color:var(--ap-fg); }
   .cl .k { grid-row:auto; flex-direction:row; }
   table.t th:nth-child(n+3), table.t td:nth-child(n+3) { display:none; }
 }
+
+/* lists in GitHub's form: a box, a header with the count and filters, and one row for each item */
+.gh-box { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); overflow:hidden; }
+.gh-box + .gh-box { margin-top:14px; }
+.gh-hd { display:flex; align-items:center; gap:12px; min-height:48px; padding:8px 16px; background:var(--well); border-bottom:1px solid var(--ap-line); font-size:13.5px; color:var(--ap-fg); }
+.gh-hd .grow, .gh-row .grow, .team-h .grow { flex:1; }
+.gh-row { display:flex; align-items:center; gap:12px; min-height:60px; padding:10px 16px; border-top:1px solid var(--ap-line-soft); }
+.gh-hd + .gh-row { border-top:0; }
+.gh-row.waiting { background:repeating-linear-gradient(135deg, var(--warn-soft) 0 6px, transparent 6px 12px); }
+.gh-row.muted .gh-ttl { color:var(--ap-fg-2); }
+.gh-main { flex:1; min-width:0; }
+.gh-ttl { font:600 14px/20px var(--font-sans); color:var(--ap-fg); }
+.gh-desc { font-size:12.5px; line-height:18px; color:var(--ap-fg-3); }
+.gh-meta { font-size:12.5px; color:var(--ap-fg-3); white-space:nowrap; }
+.gh-av { display:inline-grid; place-items:center; flex:none; width:32px; height:32px; border-radius:50%; background:var(--ap-bg-2); border:1px solid var(--ap-line); font:600 11px/1 var(--font-mono); color:var(--ap-fg-2); }
+.gh-av.sq { border-radius:var(--radius-sm); background:var(--accent-soft); border-color:var(--ap-accent); color:var(--ap-accent); font:700 14px/1 var(--font-display); }
+.gh-av.sq.tool { background:var(--well); border-color:var(--ap-line); color:var(--ap-fg-3); font:600 12px/1 var(--font-mono); }
+.gh-av.lg { width:48px; height:48px; font-size:20px; }
+.gh-av.xs { width:22px; height:22px; font-size:8.5px; margin-left:-6px; border:2px solid var(--card); }
+.stack { display:inline-flex; padding-left:6px; }
+.gh-role { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); font:600 12.5px/1 var(--font-sans); color:var(--ap-fg); white-space:nowrap; }
+.gh-role::after { content:"▾"; font-size:10px; color:var(--ap-fg-3); }
+.gh-filter { display:inline-flex; align-items:center; gap:4px; font-size:12.5px; color:var(--ap-fg-2); white-space:nowrap; }
+.gh-filter::after { content:"▾"; font-size:10px; color:var(--ap-fg-3); }
+.gh-label { display:inline-flex; align-items:center; height:20px; padding:0 8px; border:1px solid var(--ap-line); border-radius:var(--radius-pill); font:500 11.5px/1 var(--font-sans); color:var(--ap-fg-2); white-space:nowrap; }
+.gh-label.bad { color:var(--ap-bad); border-color:var(--ap-bad); }
+.cb { flex:none; width:14px; height:14px; border:1px solid var(--control); border-radius:3px; background:var(--card); }
+.cb.off { visibility:hidden; }
+.kebab, .trash { display:inline-grid; place-items:center; flex:none; width:28px; height:28px; border-radius:var(--radius-sm); color:var(--ap-fg-3); font:700 14px/1 var(--font-sans); }
+.trash { color:var(--ap-bad); }
+.search.sm { height:26px; max-width:220px; font-size:12px; }
+.team-h { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+.tabs-u { display:flex; gap:4px; margin:0 0 12px; border-bottom:1px solid var(--ap-line); }
+.tabs-u span { display:inline-flex; align-items:center; gap:6px; padding:8px 12px; font-size:13.5px; color:var(--ap-fg-3); border-bottom:2px solid transparent; margin-bottom:-1px; }
+.tabs-u span.on { color:var(--ap-fg); font-weight:600; border-bottom-color:var(--ap-accent); }
+.tabs-u i { font:500 11px/1 var(--font-mono); font-style:normal; padding:3px 6px; border-radius:var(--radius-pill); background:var(--ap-bg-2); color:var(--ap-fg-2); }
+.bd-top .mk.t { border-radius:3px; border-width:2px; background:repeating-linear-gradient(0deg, var(--ap-accent) 0 2px, transparent 2px 5px); }
+@media (max-width: 860px) { .gh-meta, .stack { display:none; } }
 </style>
 </head>
 <body>
@@ -256,146 +294,117 @@ pre.cfg .hl { background:var(--accent-soft); color:var(--ap-fg); }
 </section>
 
 <section class="s" id="teams">
-  <h2>Teams, in the account's settings</h2>
-  <p class="sub">Roles and teams live in the account's signed ledger. An owner changes them on the cloud's own pages, signing each change with one touch of their key, and the cloud copies each into WorkOS. WorkOS still signs people in and sends invitations.</p>
+  <h2>People and teams, in the account's settings</h2>
+  <p class="sub">One list of people and teams for the account, kept in its signed ledger and shown on both app.boomdrive.dev and app.timber.dev. An owner changes it on either site with one touch of their key, and the cloud copies each change into WorkOS. The lists follow GitHub's: an organization's People and Teams, and a team's page with tabs.</p>
 
   <div class="frame" role="img" aria-label="Mockup: the account's People page">
     <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>madswan</b>/settings/people</span></div>
     <div class="bd-top"><span class="mk"></span><span class="name">Boomdrive</span><span class="acct">madswan</span><span class="grow"></span><span class="me">CS</span></div>
     <div class="shell">
-      <nav class="side" aria-label="Account settings"><span class="k eyebrow">Account</span><a>General</a><a class="on">People <span class="pp">changed</span></a><a>Teams</a><a>Drives</a><a>Keys</a><a>Plan</a></nav>
+      <nav class="side" aria-label="Account settings"><span class="k eyebrow">Account</span><a>General</a><a class="on">People <span class="pp">changed</span></a><a>Teams <span class="pp">new</span></a><a>Drives</a><a>Keys</a><a>Plan</a></nav>
       <div class="main">
         <h3>People</h3>
-        <p class="hsub">Invite people through WorkOS. A role changes only when an owner signs it with their key; the ledger keeps who changed it.</p>
-        <div class="row-h"><span class="search">Find a person</span><span class="grow"></span><span class="bd-btn">Invite <span class="from">WorkOS</span></span></div>
-        <div class="panel">
-          <table class="t">
-            <thead><tr><th>Person</th><th>Role</th><th>Teams</th><th></th></tr></thead>
-            <tbody>
-              <tr><td><div class="person"><span class="av">CS</span><div><b>You</b><small>owner since 2026-10-31</small></div></div></td><td><span class="sel">Owner</span></td><td><span class="chip">@design</span></td><td></td></tr>
-              <tr><td><div class="person"><span class="av">AM</span><div><b>Amy</b><small>joined 2026-12-11</small></div></div></td><td><span class="sel">Member</span></td><td><span class="chip">@release</span></td><td style="text-align:right"><span class="bd-btn sm ghost">Remove</span></td></tr>
-              <tr class="hatch"><td><div class="person"><span class="av">SR</span><div><b>Sam</b><small>Member → Operator · waits for your key</small></div></div></td><td><span class="sel">Operator</span></td><td><span class="chip">@release</span><span class="chip">@cloud</span></td><td style="text-align:right"><span class="bd-btn sm yes">Sign · touch key</span></td></tr>
-            </tbody>
-          </table>
+        <p class="hsub">Everyone in the account. Invitations go through WorkOS; a role changes only when an owner signs it.</p>
+        <div class="row-h"><span class="search">Find a person…</span><span class="grow"></span><span class="bd-btn primary">Invite people</span></div>
+        <div class="gh-box">
+          <div class="gh-hd"><span class="cb"></span><b>3 people</b><span class="grow"></span><span class="gh-filter">Role</span><span class="gh-filter">Team</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av">CS</span><div class="gh-main"><div class="gh-ttl">You</div><div class="gh-desc">owner since 2026-10-31</div></div><span class="gh-meta">1 team</span><span class="gh-role">Role: Owner</span><span class="kebab">⋯</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av">AM</span><div class="gh-main"><div class="gh-ttl">Amy</div><div class="gh-desc">joined 2026-12-11</div></div><span class="gh-meta">1 team</span><span class="gh-role">Role: Member</span><span class="kebab">⋯</span></div>
+          <div class="gh-row waiting"><span class="cb"></span><span class="gh-av">SR</span><div class="gh-main"><div class="gh-ttl">Sam</div><div class="gh-desc">Member → Operator · waits for your key</div></div><span class="gh-meta">2 teams</span><span class="bd-btn sm yes">Sign</span><span class="kebab">⋯</span></div>
         </div>
         <p class="note"><b>Changed in WorkOS alone?</b> A role or a group changed on WorkOS's dashboard counts for nothing. The cloud puts WorkOS back from the ledger and sends the owners one card that names the change.</p>
       </div>
     </div>
   </div>
 
-  <div class="frame" role="img" aria-label="Mockup: the account's Teams settings">
-    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>madswan</b>/settings/teams</span></div>
-    <div class="bd-top"><span class="mk"></span><span class="name">Boomdrive</span><span class="acct">madswan</span><span class="grow"></span><span class="me">CS</span></div>
+  <div class="frame" role="img" aria-label="Mockup: the account's Teams list">
+    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.timber.dev/<b>madswan</b>/settings/teams</span></div>
+    <div class="bd-top"><span class="mk t"></span><span class="name">timber</span><span class="acct">madswan</span><span class="grow"></span><span class="me">CS</span></div>
     <div class="shell">
-      <nav class="side" aria-label="Account settings"><span class="k eyebrow">Account</span><a>General</a><a>People</a><a class="on">Teams <span class="pp">new</span></a><a>Drives</a><a>Keys</a><a>Plan</a></nav>
+      <nav class="side" aria-label="Account settings"><span class="k eyebrow">Account</span><a>General</a><a>People</a><a class="on">Teams <span class="pp">new</span></a><a>Keys</a><a>Plan</a></nav>
       <div class="main">
         <h3>Teams</h3>
-        <p class="hsub">A team names a job. Repositories name a team to say who must say yes, and a drive can give a team access.</p>
-        <div class="row-h"><span class="search">Find a team</span><span class="grow"></span><span class="bd-btn primary">New team</span></div>
-        <div class="panel">
-          <table class="t">
-            <thead><tr><th>Team</th><th>People</th><th>Drives</th><th>Named in</th></tr></thead>
-            <tbody>
-              <tr><td><span class="tn"><span class="at">@</span>release</span><div class="sm3">Says yes to merges and to stable</div></td><td><span class="av">AM</span><span class="av">SR</span> <span class="sm3">&nbsp; 2</span></td><td><span class="chip">boomdrive</span></td><td><span class="chip">crew · sluice</span><span class="chip">crew · timber</span><span class="chip">flume · sluice</span></td></tr>
-              <tr><td><span class="tn"><span class="at">@</span>design</span><div class="sm3">Accepts design in Boom</div></td><td><span class="av">CS</span> <span class="sm3">&nbsp; 1</span></td><td><span class="chip">boomdrive</span></td><td><span class="chip">crew · Boom settings</span><span class="chip">boom · Boom settings</span></td></tr>
-              <tr><td><span class="tn"><span class="at">@</span>cloud</span><div class="sm3">Builds the cloud</div></td><td><span class="av">SR</span><span class="av">RV</span> <span class="sm3">&nbsp; 2</span></td><td><span class="chip">boomdrive</span><span class="chip">cloud-staging</span></td><td><span class="chip">boomdrive-cloud · sluice</span></td></tr>
-              <tr><td><span class="tn"><span class="at">@</span>qa</span><div class="sm3">Tests before stable</div></td><td><span class="sm3">none</span></td><td><span class="sm3">none</span></td><td><span class="chip wait">crew · timber: stops stable</span></td></tr>
-            </tbody>
-          </table>
+        <p class="hsub">A team names a job. A gate names a team to say who must say yes, and a drive can give a team access. The same list shows on app.boomdrive.dev, with the drives each team reaches.</p>
+        <div class="row-h"><span class="search">Find a team…</span><span class="grow"></span><span class="bd-btn primary">New team</span></div>
+        <div class="gh-box">
+          <div class="gh-hd"><span class="cb"></span><b>4 teams</b><span class="grow"></span><span class="gh-filter">Members</span><span class="gh-filter">Named in</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av sq">R</span><div class="gh-main"><div class="gh-ttl">@release</div><div class="gh-desc">Says yes to merges and to stable</div></div><span class="stack"><span class="gh-av xs">AM</span><span class="gh-av xs">SR</span></span><span class="gh-meta">2 members</span><span class="gh-meta">3 gates</span><span class="kebab">⋯</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av sq">D</span><div class="gh-main"><div class="gh-ttl">@design</div><div class="gh-desc">Accepts design in Boom</div></div><span class="stack"><span class="gh-av xs">CS</span></span><span class="gh-meta">1 member</span><span class="gh-meta">2 gates</span><span class="kebab">⋯</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av sq">C</span><div class="gh-main"><div class="gh-ttl">@cloud</div><div class="gh-desc">Builds the cloud</div></div><span class="stack"><span class="gh-av xs">SR</span><span class="gh-av xs">RV</span></span><span class="gh-meta">2 members</span><span class="gh-meta">1 gate</span><span class="kebab">⋯</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av sq">Q</span><div class="gh-main"><div class="gh-ttl">@qa</div><div class="gh-desc">Tests before stable</div></div><span class="gh-label bad">No members · stops 1 gate</span><span class="gh-meta">1 gate</span><span class="kebab">⋯</span></div>
         </div>
-        <p class="note"><b>@qa has no one in it.</b> crew's move to stable names @qa, so it waits until someone is on the team. An empty team never lets a release through.</p>
       </div>
     </div>
   </div>
 
-  <div class="frame" role="img" aria-label="Mockup: one team's page">
-    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>madswan</b>/settings/teams/release</span></div>
+  <div class="frame" role="img" aria-label="Mockup: one team's page, with tabs">
+    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>madswan</b>/settings/teams/<b>release</b></span></div>
     <div class="shell">
       <nav class="side" aria-label="Account settings"><span class="k eyebrow">Account</span><a>General</a><a>People</a><a class="on">Teams</a><a>Drives</a><a>Keys</a><a>Plan</a></nav>
       <div class="main">
-        <div class="eyebrow">Teams /</div>
-        <h3>@release</h3>
-        <p class="hsub">Says yes to merges and to stable. Only the account's owners change who is on it. Each change is signed with your key and counts at once.</p>
-        <div class="panel">
-          <div class="ph"><h4>People</h4><span class="n">2</span><span class="grow"></span><span class="bd-btn sm">Add someone</span></div>
-          <table class="t"><tbody>
-            <tr><td><div class="person"><span class="av">AM</span><div><b>Amy</b><small>Member · joined the team 2026-12-14</small></div></div></td><td style="text-align:right"><span class="bd-btn sm ghost">Remove</span></td></tr>
-            <tr><td><div class="person"><span class="av">SR</span><div><b>Sam</b><small>Operator · joined the team 2026-12-14</small></div></div></td><td style="text-align:right"><span class="bd-btn sm ghost">Remove</span></td></tr>
-          </tbody></table>
+        <div class="team-h"><span class="gh-av sq lg">R</span><div><div class="eyebrow">madswan / teams</div><h3>@release</h3><p class="hsub" style="margin:0">Says yes to merges and to stable. Only owners change it; each change is signed and counts at once.</p></div><span class="grow"></span><span class="bd-btn">Edit</span></div>
+        <div class="tabs-u"><span class="on">Members <i>2</i></span><span>Drives <i>1</i></span><span>Named in <i>3</i></span></div>
+        <div class="gh-box">
+          <div class="gh-hd"><span class="cb"></span><b>2 members</b><span class="grow"></span><span class="bd-btn sm">Add a member</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av">AM</span><div class="gh-main"><div class="gh-ttl">Amy</div><div class="gh-desc">on the team since 2026-12-14 · added by you</div></div><span class="kebab">⋯</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av">SR</span><div class="gh-main"><div class="gh-ttl">Sam</div><div class="gh-desc">on the team since 2026-12-14 · added by you</div></div><span class="kebab">⋯</span></div>
         </div>
-        <div class="panel">
-          <div class="ph"><h4>Drives this team can reach</h4><span class="grow"></span><span class="bd-btn sm">Give access to a drive</span></div>
-          <table class="t"><tbody>
-            <tr><td><b>boomdrive</b></td><td><span class="sel">Member</span></td></tr>
-          </tbody></table>
-        </div>
-        <div class="panel">
-          <div class="ph"><h4>Named in</h4><span class="n">read from each repository's files</span></div>
-          <table class="t"><tbody>
-            <tr><td><code>crew/.config/sluice.toml</code></td><td class="sm3">main · approvers</td></tr>
-            <tr><td><code>crew/.config/timber.toml</code></td><td class="sm3">stable · approvers</td></tr>
-            <tr><td><code>flume/.config/sluice.toml</code></td><td class="sm3">main · approvers</td></tr>
-          </tbody></table>
+        <div class="tabs-u" style="margin-top:18px"><span>Members <i>2</i></span><span>Drives <i>1</i></span><span class="on">Named in <i>3</i></span></div>
+        <div class="gh-box">
+          <div class="gh-hd"><b>3 gates name @release</b><span class="grow"></span><span class="gh-desc">from the gate each tool records in its store</span></div>
+          <div class="gh-row"><span class="gh-av sq tool">S</span><div class="gh-main"><div class="gh-ttl">crew · branch main</div><div class="gh-desc">sluice · manual · 1 approval · recorded when crew's sluice file last changed</div></div><span class="gh-label">merge</span></div>
+          <div class="gh-row"><span class="gh-av sq tool">T</span><div class="gh-main"><div class="gh-ttl">crew · channel stable</div><div class="gh-desc">timber · manual · 1 approval · from timber's channel record</div></div><span class="gh-label">stable</span></div>
+          <div class="gh-row"><span class="gh-av sq tool">S</span><div class="gh-main"><div class="gh-ttl">flume · branch main</div><div class="gh-desc">sluice · manual · 1 approval</div></div><span class="gh-label">merge</span></div>
         </div>
       </div>
     </div>
   </div>
-  <p class="why">"Named in" shows where a change of this team takes effect. The cloud reads it from the repositories it already knows, and the files never change when the team does.</p>
+  <p class="why">"Named in" needs no scan of repositories. sluice and timber each record a gate in their own store whenever a repository's policy file changes on main, in the gate's words, team names and all. Those stores already sync to the cloud, so the page reads the records and counts them.</p>
 </section>
 
 <section class="s" id="access">
   <h2>Who can reach a drive</h2>
-  <p class="sub">As on GitHub, a drive's access goes to teams and to people side by side. Joining a team gives its drives; leaving takes them away.</p>
+  <p class="sub">GitHub's "Manage access", for a drive: teams and people side by side, each with a role. Joining a team gives its drives; leaving takes them away. Each change is an owner's signed entry.</p>
   <div class="frame" role="img" aria-label="Mockup: a drive's access settings">
     <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>madswan</b>/boomdrive/settings/access</span></div>
     <div class="bd-top"><span class="mk"></span><span class="name">Boomdrive</span><span class="acct">madswan</span><span class="acct">boomdrive</span><span class="grow"></span><span class="me">CS</span></div>
     <div class="shell">
-      <nav class="side" aria-label="Drive settings"><span class="k eyebrow">Drive</span><a>General</a><a class="on">Access <span class="pp">new</span></a><a>New bolts</a><a>Repositories</a><a>Machines</a></nav>
+      <nav class="side" aria-label="Drive settings"><span class="k eyebrow">Drive</span><a>General</a><a class="on">Access <span class="pp">new</span></a><a>Defaults <span class="pp">new</span></a><a>Repositories</a><a>Machines</a></nav>
       <div class="main">
         <h3>Access</h3>
-        <p class="hsub">Who can see this drive and what they may do in it. The account's owners always can. Each change is an owner's signed entry in the ledger.</p>
-        <div class="row-h"><span class="search">Find a team or a person</span><span class="grow"></span><span class="bd-btn primary">Add a team or a person</span></div>
-        <div class="panel">
-          <div class="ph"><h4>Teams</h4><span class="n">3</span></div>
-          <table class="t"><tbody>
-            <tr><td><div class="person"><span class="teamicon">@</span><div><b>release</b><small>2 people · Amy, Sam</small></div></div></td><td><span class="sel">Member</span></td><td style="text-align:right"><span class="bd-btn sm ghost">Remove</span></td></tr>
-            <tr><td><div class="person"><span class="teamicon">@</span><div><b>cloud</b><small>2 people · Sam, Ravi</small></div></div></td><td><span class="sel">Operator</span></td><td style="text-align:right"><span class="bd-btn sm ghost">Remove</span></td></tr>
-            <tr><td><div class="person"><span class="teamicon">@</span><div><b>design</b><small>1 person · you</small></div></div></td><td><span class="sel">Reviewer</span></td><td style="text-align:right"><span class="bd-btn sm ghost">Remove</span></td></tr>
-          </tbody></table>
-        </div>
-        <div class="panel">
-          <div class="ph"><h4>People</h4><span class="n">2</span></div>
-          <table class="t"><tbody>
-            <tr><td><div class="person"><span class="av">CS</span><div><b>You</b><small>Owner of the account</small></div></div></td><td><span class="sel">Owner</span></td><td></td></tr>
-            <tr><td><div class="person"><span class="av">JL</span><div><b>Jo, a client</b><small>Sees only what is sent to them</small></div></div></td><td><span class="sel">Answers what is sent to them</span></td><td style="text-align:right"><span class="bd-btn sm ghost">Remove</span></td></tr>
-          </tbody></table>
+        <p class="hsub">Who can see this drive and what they may do in it. The account's owners always can.</p>
+        <div class="row-h"><span class="grow"></span><span class="bd-btn">Add people</span><span class="bd-btn primary">Add teams</span></div>
+        <div class="gh-box">
+          <div class="gh-hd"><span class="cb"></span><b>Manage access</b><span class="gh-filter">Type</span><span class="grow"></span><span class="search sm">Find a team or person…</span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av sq">R</span><div class="gh-main"><div class="gh-ttl">@release</div><div class="gh-desc">Team · 2 members</div></div><span class="gh-role">Role: Member</span><span class="trash" aria-label="Remove"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6 1.75A.75.75 0 0 1 6.75 1h2.5a.75.75 0 0 1 .75.75V3h3.25a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5H6V1.75ZM4.5 6.25a.75.75 0 0 1 1.5 0v6a.25.25 0 0 0 .25.25h3.5a.25.25 0 0 0 .25-.25v-6a.75.75 0 0 1 1.5 0v6A1.75 1.75 0 0 1 9.75 14h-3.5A1.75 1.75 0 0 1 4.5 12.25v-6Z"/></svg></span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av sq">C</span><div class="gh-main"><div class="gh-ttl">@cloud</div><div class="gh-desc">Team · 2 members</div></div><span class="gh-role">Role: Operator</span><span class="trash" aria-label="Remove"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6 1.75A.75.75 0 0 1 6.75 1h2.5a.75.75 0 0 1 .75.75V3h3.25a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5H6V1.75ZM4.5 6.25a.75.75 0 0 1 1.5 0v6a.25.25 0 0 0 .25.25h3.5a.25.25 0 0 0 .25-.25v-6a.75.75 0 0 1 1.5 0v6A1.75 1.75 0 0 1 9.75 14h-3.5A1.75 1.75 0 0 1 4.5 12.25v-6Z"/></svg></span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av sq">D</span><div class="gh-main"><div class="gh-ttl">@design</div><div class="gh-desc">Team · 1 member</div></div><span class="gh-role">Role: Reviewer</span><span class="trash" aria-label="Remove"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6 1.75A.75.75 0 0 1 6.75 1h2.5a.75.75 0 0 1 .75.75V3h3.25a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5H6V1.75ZM4.5 6.25a.75.75 0 0 1 1.5 0v6a.25.25 0 0 0 .25.25h3.5a.25.25 0 0 0 .25-.25v-6a.75.75 0 0 1 1.5 0v6A1.75 1.75 0 0 1 9.75 14h-3.5A1.75 1.75 0 0 1 4.5 12.25v-6Z"/></svg></span></div>
+          <div class="gh-row"><span class="cb"></span><span class="gh-av">JL</span><div class="gh-main"><div class="gh-ttl">Jo</div><div class="gh-desc">Person · a client</div></div><span class="gh-role">Role: Answers what is sent to them</span><span class="trash" aria-label="Remove"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M6 1.75A.75.75 0 0 1 6.75 1h2.5a.75.75 0 0 1 .75.75V3h3.25a.75.75 0 0 1 0 1.5H2.75a.75.75 0 0 1 0-1.5H6V1.75ZM4.5 6.25a.75.75 0 0 1 1.5 0v6a.25.25 0 0 0 .25.25h3.5a.25.25 0 0 0 .25-.25v-6a.75.75 0 0 1 1.5 0v6A1.75 1.75 0 0 1 9.75 14h-3.5A1.75 1.75 0 0 1 4.5 12.25v-6Z"/></svg></span></div>
+          <div class="gh-row muted"><span class="cb off"></span><span class="gh-av">CS</span><div class="gh-main"><div class="gh-ttl">You</div><div class="gh-desc">Owner of the account · reaches every drive</div></div><span class="gh-meta">Owner</span></div>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="frame" role="img" aria-label="Mockup: who gets new bolts in each repository">
-    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>madswan</b>/boomdrive/settings/new-bolts</span></div>
+  <div class="frame" role="img" aria-label="Mockup: the drive's Defaults page">
+    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>madswan</b>/boomdrive/settings/defaults</span></div>
     <div class="shell">
-      <nav class="side" aria-label="Drive settings"><span class="k eyebrow">Drive</span><a>General</a><a>Access</a><a class="on">New bolts <span class="pp">new</span></a><a>Repositories</a><a>Machines</a></nav>
+      <nav class="side" aria-label="Drive settings"><span class="k eyebrow">Drive</span><a>General</a><a>Access</a><a class="on">Defaults <span class="pp">new</span></a><a>Repositories</a><a>Machines</a></nav>
       <div class="main">
-        <h3>New bolts go to</h3>
-        <p class="hsub">Who owns a new bolt in each repository. Where no one is named, a bolt goes to whoever owns the intent it came from. Anyone whose role allows assigning can hand a bolt on.</p>
-        <div class="panel">
-          <table class="t">
-            <thead><tr><th>Repository</th><th>New bolts go to</th></tr></thead>
-            <tbody>
-              <tr><td><code>crew</code></td><td><span class="sel">Amy</span></td></tr>
-              <tr><td><code>boomdrive-cloud</code></td><td><span class="sel">Sam</span></td></tr>
-              <tr><td><code>sluice</code></td><td><span class="sel">The intent's owner</span></td></tr>
-              <tr><td><code>any other</code></td><td><span class="sel">The intent's owner</span></td></tr>
-            </tbody>
-          </table>
+        <h3>Defaults</h3>
+        <p class="hsub">What the drive sets when no one says otherwise.</p>
+        <div class="gh-box">
+          <div class="gh-hd"><b>Owner of new bolts</b><span class="grow"></span><span class="gh-desc">where no one is named, a bolt goes to the owner of the intent it came from</span></div>
+          <div class="gh-row"><span class="gh-av sq tool">▤</span><div class="gh-main"><div class="gh-ttl">crew</div></div><span class="gh-role">Owner: Amy</span></div>
+          <div class="gh-row"><span class="gh-av sq tool">▤</span><div class="gh-main"><div class="gh-ttl">boomdrive-cloud</div></div><span class="gh-role">Owner: Sam</span></div>
+          <div class="gh-row"><span class="gh-av sq tool">▤</span><div class="gh-main"><div class="gh-ttl">sluice</div></div><span class="gh-role">Owner: the intent's owner</span></div>
+          <div class="gh-row muted"><span class="gh-av sq tool">+</span><div class="gh-main"><div class="gh-ttl">Any repository added later</div></div><span class="gh-role">Owner: the intent's owner</span></div>
         </div>
       </div>
     </div>
   </div>
 </section>
+
 
 <section class="s" id="owners">
   <h2>What owning means</h2>
@@ -592,7 +601,7 @@ key = { path = "~/.ssh/id_ecdsa_sk",
   <div class="claims">
     <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">the-accounts-teams-page-shows-each-team-and-where-it-is-named<span>@1df85383f2e3</span></div><div class="st">Account settings: Teams, and a page for each team with its people, drives and the files that name it.</div></div>
     <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">a-drives-access-page-lists-its-teams-and-people-side-by-side<span>@0d1c7f23e7e0</span></div><div class="st">Drive settings: Access, teams and people side by side, each with a role.</div></div>
-    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">a-drives-new-bolts-page-names-who-gets-each-repositorys-bolts<span>@a7693dd9b508</span></div><div class="st">Drive settings: New bolts, one row for each repository.</div></div>
+    <div class="cl"><div class="k"><span class="kind">decision</span><span class="tag new">new</span></div><div class="nm">a-drives-new-bolts-page-names-who-gets-each-repositorys-bolts<span>@a7693dd9b508</span></div><div class="st">Drive settings: Defaults, with the owner of new bolts for each repository.</div></div>
     <div class="cl"><div class="k"><span class="kind">invariant</span><span class="tag new">new</span></div><div class="nm">each-item-shows-its-owner-and-where-the-ownership-came-from<span>@2164b3255f07</span></div><div class="st">Every intent, bolt and unit shows its owner and why; the drawer offers a hand-on; Pending You filters Mine or All.</div></div>
   </div>
 
