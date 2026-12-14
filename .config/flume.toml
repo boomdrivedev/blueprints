@@ -9,7 +9,7 @@ merge_queue = "sluice"
 # research: a talk the person holds with the design agent's researcher
 # about one design question. Its one stage is a conversation; what it
 # settles is written as a page under design/ and lands once the person
-# says the talk is done.
+# says the talk is done and its caller finishes it.
 [kinds.research]
 branch = "research"
 starts_unready = true
