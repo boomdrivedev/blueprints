@@ -188,25 +188,42 @@ parts: the vendor, from the gateway's catalog of vendors, and the
 environment, which the drive names when it adds the connection, as
 timber names its installations. So WorkOS is the vendor, and
 `workos.staging` and `workos.production` are two connections of it.
-One WorkOS sign-in reaches every environment of the team, so the two
-share it, and the gateway pins each call to its connection's
-environment. A Stripe sign-in reaches one account, so `stripe.sandbox`
-and `stripe.live` each hold a sign-in of their own.
+
+Each connection holds a key that reaches its own environment alone, such
+as a WorkOS key made in the Staging environment. So the vendor itself
+refuses a call past the connection's environment, and no agent reaches
+production through a staging connection, whatever the gateway's code
+does. A connection is what its key reaches. WorkOS's own sign-in
+reaches every environment of the team, so no connection holds it.
+Stripe's restricted keys work the same way: one for the sandbox, one
+for live.
 
 ```toml
 # the drive's connections, as Boomdrive Cloud keeps them (sketch)
 [connections."workos.staging"]
 vendor       = "workos"                    # the catalog's
-sign-in      = "drive"                     # or a member's
+key          = "…"                         # made in WorkOS Staging; kept encrypted
+acts-as      = "drive"                     # or a member
 installation = "control-plane.staging"     # timber's
 most         = "act"
 
 [connections."workos.production"]
 vendor       = "workos"
-sign-in      = "drive"                     # the same WorkOS sign-in
+key          = "…"                         # made in WorkOS Production
+acts-as      = "drive"
 installation = "control-plane.production"  # manual: the person's yes
 most         = "act"
 ```
+
+This changes two accepted claims. `vendor-sign-ins-live-in-the-drives-gateway`
+let two connections share one sign-in where the vendor's sign-in reaches
+both, and the gateway pinned each call to its environment. Its new
+version gives each connection a key or sign-in that reaches its
+environment alone. `the-control-plane-keeps-no-customers-credential`
+lets the cloud keep a customer's rotating grant alone. Its new version
+also lets it keep a key that reaches one vendor environment alone,
+which a person adds for a connection, kept encrypted as a grant's token
+is and deleted when the connection goes.
 
 The connection's name is the object that the agent calls in a codemode
 run:
@@ -343,7 +360,68 @@ labels = ["operation"]
 flume gives the server a headers helper that asks SecretSpec for the
 key, so no file and no variable of the agent holds it.
 
+## 8. What the page shows of each agent
+
+flume knows each agent's program, model, effort, mode, the user it runs
+as, its phase and its whole list of servers. The drive's page shows them
+in each run of a piece of work's drawer: the program by its icon, the
+model, effort and mode beside it, and a Servers list that opens to give
+each server, the level it came from and what it reaches, with each need
+and each server left out.
+
+```
+code   run 1 · started 14:02 · running
+  [Claude]  Claude Code · Opus 5.5 · effort high · mode full
+            construction (the host's settings) · runs as _boomdrive-build · account studio
+  ▸ Servers 4 · flume's list
+      flume            flume           this piece of work
+      gateway          the drive       reads workos.staging, workos.production, stripe.sandbox
+      mcp.devenv.sh    the repository  no key
+      cloudflare-docs  the repository  no key
+      left out: stripe, the repository's: the gateway gives stripe
+  ▸ Needs 1 met
+      workos: met by workos.staging, workos.production
+```
+
+Where a host gives its agents their person's own setup, the list names
+flume's own server and the host's, and says that the person's own
+Claude adds servers and connectors that flume does not list.
+
+flume tells the drive these facts in a new event of its store at each
+start (sketch):
+
+```
+AgentStarted {
+  place, stage: "code", run: 1,
+  program: "claude", model: "claude-opus-5-5", effort: "high", mode: "full",
+  user: "_boomdrive-build", account: "studio",
+  phase: { name: "construction", from: "host" },
+  servers: "listed",
+  list: [
+    { name: "flume", from: "flume" },
+    { name: "gateway", from: "drive",
+      connections: [{ name: "workos.staging", gets: "read" }, …] },
+    { name: "mcp.devenv.sh", from: "repository" }, …
+  ],
+  needs:   [{ name: "workos", met_by: ["workos.staging", "workos.production"] }],
+  dropped: [{ name: "stripe", from: "repository", by: "drive" }]
+}
+```
+
+The event holds names and where each came from: never a key, a header,
+a command's output or an address with a token in it. `flume status`
+reads the same facts.
+
 ## The choices
+
+### How a connection reaches one environment
+
+| | A. A key per environment | B. Both, the drive's choice | C. One shared sign-in |
+|---|---|---|---|
+| What keeps a staging call off production | the vendor | the vendor, or the gateway for a shared sign-in | the gateway's own check, for each vendor |
+| Costs | the cloud keeps a fixed key that a person made, which its rule allowed for rotating grants alone; the person makes and replaces each key | the same rule change, and two ways to keep in the gateway | a gap in the gateway's check could let a staging call reach production |
+
+You chose A.
 
 ### How an agent gets its MCP servers
 
@@ -400,6 +478,8 @@ drive.
 | What a step says | Names what it needs; "Yeah the step needs to name the servers it can't live without and we need to have a concept of identity, I guess, around those connections" | you, 2026-12-15 | Section 3: a step's start waits where its phase lacks a server it needs. |
 | What identity a connection has | A name for each server | you, 2026-12-15 | Section 3: one name for each server and connection, the same on every host and drive. |
 | How a connection is named | on the page's review: "I am not understanding how the connection is called WorkOS yet there are staging and production" | the researcher, on your note, 2026-12-15 | Section 3: a connection is named for its vendor and its environment, as `workos.staging`; a need names a vendor or one connection. |
+| A sign-in that reaches staging and production | on the page's review: "If I had one sign-in, that sign-in would have to access staging and production and then I'd be giving agents access to both"; then A key per environment | you, 2026-12-15 | Section 3: each connection holds a key that reaches its environment alone; new versions of `vendor-sign-ins-live-in-the-drives-gateway` and `the-control-plane-keeps-no-customers-credential`. |
+| What the page shows of each agent | "since we know the agent type, the model setting, and the MCP servers, we should make these all disclosable in the UI. Maybe have a Claude icon for Claude and then be able to drill in somewhere and see the details of the servers" | you, 2026-12-15 | Section 8: each run in a piece of work's drawer shows its agent and opens to its servers; flume tells the drive in an event at each start. |
 | Whether a step's needs vary within a kind | on the page's review: "Can vary by stage within the kind too, right?" | the researcher, on your question, 2026-12-15 | Section 2: each step names its own needs; the phase holds for the whole piece of work. |
 | The order of names, the gateway's headers helper, and flume's hold on Claude Code's keys for MCP servers | my choices, cheap to change | the researcher | Sections 2, 4 and 5. |
 
