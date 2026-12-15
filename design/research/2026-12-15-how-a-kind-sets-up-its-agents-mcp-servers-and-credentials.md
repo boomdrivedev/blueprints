@@ -69,14 +69,14 @@ first prompt.
 When flume starts an agent, it writes one list of the agent's MCP
 servers and starts Claude Code with that list alone
 (`--strict-mcp-config --mcp-config <the list>`). No server reaches the
-agent from anywhere else.
+agent from anywhere else. This holds on every host by default.
 
 ```mermaid
 flowchart LR
   subgraph levels["each level"]
     drive["drive<br/>phase defaults · gateway"]
     host["host<br/>its servers · users · accounts"]
-    repo["repository<br/>servers with no sign-in"]
+    repo["repository<br/>its servers"]
     kind["kind<br/>what each step needs"]
   end
   levels --> flume["flume, at the start<br/>writes one list"]
@@ -90,10 +90,10 @@ flowchart LR
 The list holds, in this order:
 
 1. flume's own server.
-2. The drive's gateway, where the drive has one: one HTTP server, whose
-   headers come from flume host for this agent alone.
+2. The drive's gateway, `gateway`, where the drive has one: one HTTP
+   server, whose headers come from flume host for this agent alone.
 3. The host's servers that the agent's phase may have.
-4. The repository's servers.
+4. The repository's servers, which its devenv names.
 
 The file flume writes for a construction agent in boomdrive-cloud:
 
@@ -101,7 +101,7 @@ The file flume writes for a construction agent in boomdrive-cloud:
 {
   "mcpServers": {
     "flume": { "command": "/Library/Application Support/Boomdrive/flume", "args": ["mcp"] },
-    "drive": {
+    "gateway": {
       "type": "http",
       "url": "<the drive's gateway>/mcp",
       "headersHelper": "/Library/Application Support/Boomdrive/flume identity --headers"
@@ -112,14 +112,39 @@ The file flume writes for a construction agent in boomdrive-cloud:
 }
 ```
 
+Claude Code's own settings for MCP servers become flume's:
+`enableAllProjectMcpServers`, `enabledMcpjsonServers`,
+`disabledMcpjsonServers`, `allowedMcpServers` and `deniedMcpServers`.
+flume refuses a level that writes one, as it refuses a level that writes
+the model or the environment.
+
+### Your own setup, where agents run as you
+
+A person who runs Boomdrive on their own computer with no Boomdrive
+Cloud may want Claude to work as they set it up. The host's settings
+may turn that on where the host's agents run as the person:
+
+```toml
+# flume's host settings, on your own computer with no cloud
+[agents]
+servers = "account"    # the default is "listed"
+```
+
+flume then starts Claude Code with no strict list: the agent gets the
+servers of the person's Claude folder, its connectors and its plugins,
+and flume adds the host's servers for the phase. flume refuses the
+setting on a host whose agents run as users of their own, since nothing
+of the person's is in their folders and a vendor is reached only
+through the gateway there.
+
 ### What each level owns
 
 | Level | Owns | Never gives |
 |---|---|---|
 | The agent's Claude folder | the Claude sign-in; the install's plugins | your plugins, connectors, settings or vendor sign-ins |
-| The host | its Claude accounts and agent users; its own servers, each with the phases that may have it; where SecretSpec reads | a vendor's key to a drive that has a gateway |
+| The host | its Claude accounts and agent users; each kind's phase; its own servers, each with the phases that may have it; where SecretSpec reads; whether agents that run as its person keep that person's setup | a vendor's key to a drive that has a gateway |
 | The drive | its connections and their sign-ins; each phase's default and exceptions; its gateway | anything that runs on a host |
-| The repository | its tools, and the MCP servers that its devenv names | a sign-in or a key |
+| The repository | its tools, and the MCP servers that its devenv names | a sign-in, a key or a phase |
 | The kind and its steps | the program, model, mode, prompts and Claude Code's own settings; the servers each step cannot work without | a server, a sign-in, a key or its own phase |
 | The phase | what each agent reaches, from the drive's defaults and exceptions | |
 
@@ -131,38 +156,70 @@ apart from Claude's own. A repository's server that needs a vendor
 sign-in finds none, and the agent reaches that vendor through the
 gateway instead.
 
-A kind's step may name the servers it cannot work without. Where the
-agent's list lacks one, the step waits before its agent starts, and
-flume's status names the server and the phase that does not give it.
+## 3. One name for each server
+
+Each MCP server and each connection has one name, the same on every host
+and drive. A vendor's name is the one that the gateway's catalog of
+vendors gives it, such as `workos` or `stripe`. A family tool's server
+takes the tool's name, such as `flume`. A host that runs a vendor's
+server names it by the catalog's name. A repository's servers keep the
+names its devenv gives them, and only that repository's own kinds name
+them.
+
+A kind's step names the servers it cannot work without, by these names.
+flume meets each need before the agent starts:
+
+| The step needs | flume meets it with |
+|---|---|
+| `flume` | flume's own server |
+| a vendor, such as `workos` | a connection of that vendor that the agent's phase gets through the gateway; on a host with no cloud, the host's server of that name, where the phase may have it |
+| a repository's server | the server of that name in the repository's list |
 
 ```toml
-# a kind's declaration: an operation step that acts in a vendor
+# crew's kind: an operation step that rolls a release out
 [[kinds.roll-out.stages]]
 name  = "roll-out"
-needs = ["drive"]
+needs = ["flume", "cloudflare"]
 ```
 
-## 3. Which level wins
+Where the agent's phase gives no connection or server of a name the
+step needs, the step waits before its agent starts, and flume's status
+names the server and the phase. The step gets every other server that
+its phase gives.
+
+## 4. Which level wins
 
 | Where two levels give | The one that wins |
 |---|---|
 | a setting: the model, mode, instructions, or a key of Claude Code's own settings | the first level that gives it, whole, as flume does today |
-| a server of one name | flume's own, then the drive's gateway, then the host's, then the repository's; flume drops the later one and its status names it |
+| a server of one name | flume's own, then the drive's gateway, then the host's, then the repository's; flume drops the later one, and its status names it |
 | what an agent reaches | its phase alone; a host's server names the phases that may have it, and no level below the drive gives a phase more |
 | the phase of a piece of work | the host's settings alone, which the install writes for each kind and the cloud sends for the drive; a kind's own word sets only its share of the stream's agents |
-| Claude Code's own keys for MCP servers | flume's list: a level that writes one of them is refused, as a level that writes the model or the environment is |
+| Claude Code's own keys for MCP servers | flume's list |
 
 A kind's word cannot set its phase because a repository declares its
 own kinds, and any branch can change that declaration. A branch that
 declared its kind an operation kind would then run as the operation
 user, with an operation agent's access.
 
-## 4. How a kind's servers meet the gateway
+```toml
+# flume's host settings: the phase of each kind, as the install writes it
+[kinds.research]
+label = "inception"
+
+[kinds.change]
+label = "construction"
+
+[kinds.fix]
+label = "operation"
+```
+
+## 5. How a kind's servers meet the gateway
 
 The gateway is one server in the agent's list. Its four tools are the
-only vendor tools the agent sees, however many vendors the drive
-connects. The kind's and the repository's servers are tools that hold no
-sign-in, so they never meet a vendor.
+only vendor tools that the agent sees, however many vendors the drive
+connects. The kind's and the repository's servers hold no sign-in, so
+they never meet a vendor.
 
 ```mermaid
 sequenceDiagram
@@ -172,8 +229,9 @@ sequenceDiagram
   participant C as Boomdrive Cloud
   participant G as drive's gateway
   F->>F: the work's phase is construction, from the host's settings
-  F->>A: start, with the list: flume, drive, the repository's servers
-  A->>H: connect to drive
+  F->>F: the step needs workos: construction reads workos.staging
+  F->>A: start, with the list: flume, gateway, the repository's servers
+  A->>H: connect to gateway
   H->>F: my identity, with the start's own secret
   F->>C: an identity for this drive, construction, this work and task, signed with the host's key
   C-->>F: a token for ten minutes
@@ -188,26 +246,34 @@ agent's user gets a token for its own phase that lasts ten minutes, and
 a program that the agent runs as that user can get no other phase's
 token.
 
-## 5. The agent's own Claude setup
+## 6. The agent's own Claude setup
 
 On a host with agent users, each Claude account has a folder for each
 agent user, in that user's home. The install makes it and writes the
 install's plugins into it by Claude Code's own commands
 (`the-set-installs-its-plugins-into-claude-code-only-by-claude-codes-own-commands`).
-It holds the Claude sign-in and nothing of yours. Plugins then reach an
+The person signs each Claude account in to it once, at setup. It holds
+the Claude sign-in and nothing of the person's. Plugins then reach an
 agent one way, the install's, with flume's own plugin beside it.
 
-On your own computer with no cloud, agents run as you and use your
-folders, as Claude Code does
-(`a-persons-own-mac-with-no-cloud-runs-agents-as-the-person`). flume's
-list still decides the servers: your claude.ai connectors and your
-plugins' servers drop out. Your plugins' hooks still reach the agents.
+```
+~_boomdrive-build/.claude-agents/<account>/   one Claude account, for one agent user (sketch)
+├── the Claude sign-in                                 made once, at setup
+├── settings.json                                      the install's
+└── plugins/                                           the install's: boom, sluice, crew
+```
 
-## 6. A host with no cloud
+On a person's own computer with no cloud, agents run as the person and
+use the person's folders, as Claude Code does
+(`a-persons-own-mac-with-no-cloud-runs-agents-as-the-person`). flume's
+list still decides the servers unless the host's settings give the
+person's own setup.
+
+## 7. A host with no cloud
 
 A host with no cloud has no gateway. Each vendor server is the host's
-own, with the phases that may have it, and SecretSpec reads its key
-when the agent connects to it.
+own, under the vendor's name, with the phases that may have it, and
+SecretSpec reads its key when the agent connects to it.
 
 ```toml
 # flume's host settings (sketch)
@@ -220,18 +286,17 @@ labels = ["operation"]
 flume gives the server a headers helper that asks SecretSpec for the
 key, so no file and no variable of the agent holds it.
 
-## Questions for this talk
+## The choices
 
 ### How an agent gets its MCP servers
 
 | | A. flume writes the whole list | B. flume adds to what is there | C. Claude Code's machine policy |
 |---|---|---|---|
-| What reaches an agent | the list alone | the list, your folder's servers, the plugins' and the repository's | what a policy file of the machine allows |
+| What reaches an agent | the list alone | the list, the Claude folder's servers, the plugins' and the repository's | what a policy file of the machine allows |
 | Status shows | every server, with the level it came from | flume's servers alone | flume's servers alone |
-| Costs | flume lists its own server, which its plugin gives today | your connectors and sign-ins stay with every agent | the policy binds every user of the machine, you too, and cannot differ by phase |
+| Costs | flume lists its own server, which its plugin gives today | the person's connectors and sign-ins stay with every agent | the policy binds every user of the machine and cannot differ by phase |
 
-My recommendation: A. It is the one way in which status shows every
-server an agent has, and in which the phase decides it.
+You chose A as the default, with B on a host where agents run as you.
 
 ### What a repository's servers are
 
@@ -239,8 +304,7 @@ server an agent has, and in which the phase decides it.
 |---|---|---|---|
 | Costs | none new: an agent runs the repository's programs already | a list to keep for each docs server | each repository's docs servers move to each host |
 
-My recommendation: A. The sign-in gives access, and no agent's folder
-holds one.
+You chose A.
 
 ### Where the phase comes from
 
@@ -248,22 +312,37 @@ holds one.
 |---|---|---|
 | Costs | the install writes a phase for each kind; a kind that none names runs in no phase and reaches no connection | a branch that changes its repository's kind picks its own access |
 
-My recommendation: A.
+You chose A.
 
 ### Where an agent's Claude setup comes from
 
-| | A. Folders of the agent users' own; yours on your own computer | B. Folders of the agents' own everywhere | C. Your folders, shared |
-|---|---|---|---|
-| Costs | you sign each Claude account in once for each agent user | the same, and one more sign-in for each account on your own computer | every agent keeps your plugins, connectors and sign-ins |
+| | A. Folders of the agent users' own; the person's on their own computer | B. Folders of the agents' own everywhere | C. A token for each account | D. The person's folders, shared |
+|---|---|---|---|---|
+| Costs | the person signs each Claude account in once for each agent user | one more sign-in for each account on the person's own computer | one sign-in for each account; flume carries a token for a year through herdr to each agent | every agent keeps the person's plugins, connectors and sign-ins |
 
-My recommendation: A. A third way keeps each account's sign-in as a
-token for a year in the host's credential store, which flume hands to
-Claude Code at each start. It needs one sign-in for each account, but
-flume would carry the token through herdr to each agent.
+You chose A.
+
+### What a step says
+
+| | A. Names what it needs | B. Names what it needs, and gets only those | C. Nothing |
+|---|---|---|---|
+| Costs | each step that needs a server names it | a step must name every server it uses | a missing server shows only when the agent fails to reach it |
+
+You chose A, with one name for each server, the same on every host and
+drive.
 
 ## What the talk settled
 
-Waiting on your answers.
+| Question | Your answer | Who decided | What it settles |
+|---|---|---|---|
+| How an agent gets its MCP servers | "I think flume writes the list although we want to maybe have some flexibility here. I think we want to consider the use case where somebody is just running boomdrive locally and just wants Claude to work the way they already have it set up. I think the default needs to maybe be the flume-controlled list" | you, 2026-12-15 | Section 2: flume writes each agent's whole list by default. |
+| Where an agent may keep its person's own setup | Only where agents run as you | you, 2026-12-15 | Section 2: a host whose agents run as its person may give them the person's setup; flume refuses it on a host with agent users. |
+| What a repository's servers are | Its tools | you, 2026-12-15 | Section 2: every step of a repository's work gets them; a vendor sign-in comes only through the gateway or the host. |
+| Where the phase comes from | The host's settings alone | you, 2026-12-15 | Section 4: a kind's own word sets only its share of agents. |
+| Where an agent's Claude setup comes from | Folders of the agent users' own | you, 2026-12-15 | Section 6. |
+| What a step says | Names what it needs; "Yeah the step needs to name the servers it can't live without and we need to have a concept of identity, I guess, around those connections" | you, 2026-12-15 | Section 3: a step's start waits where its phase lacks a server it needs. |
+| What identity a connection has | A name for each server | you, 2026-12-15 | Section 3: one name for each server and connection, the same on every host and drive. |
+| The order of names, the gateway's headers helper, and flume's hold on Claude Code's keys for MCP servers | my choices, cheap to change | the researcher | Sections 2, 4 and 5. |
 
 ## Where I read it, 2026-12-15
 
