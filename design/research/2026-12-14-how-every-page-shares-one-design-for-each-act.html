@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One design for each act</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* The family's tokens, as site-theme's src/tokens.css gives them, with
+   Boomdrive's brass accent. Light first; dark under the reader's setting
+   or data-theme. */
+:root{
+  --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
+  --ap-fg:#0e1116; --ap-fg-1:#1b1f27; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
+  --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b;
+  --ap-accent:#7d6110; --ap-accent-soft:#efe5c8; --on-accent:#fff;
+  --card:#ffffff; --open:#1f8a4c; --closed:#8c92a0;
+  --sans:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace; --display:'Space Grotesk','IBM Plex Sans',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e;
+  --ap-accent:#c9a227; --ap-accent-soft:#2e2814; --on-accent:#0e1116;
+  --card:#161a21; --open:#45c27a; --closed:#5d6370; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e;
+  --ap-accent:#c9a227; --ap-accent-soft:#2e2814; --on-accent:#0e1116;
+  --card:#161a21; --open:#45c27a; --closed:#5d6370; color-scheme:dark;}
+
+*{box-sizing:border-box}
+html{background:var(--ap-bg)}
+body{margin:0;background:var(--ap-bg);color:var(--ap-fg-1);font:15px/1.55 var(--sans)}
+main{max-width:72rem;margin:0 auto;padding:40px 16px 96px}
+@media (min-width:50rem){main{padding:56px 24px 120px}}
+h1,h2,h3{font-family:var(--display);letter-spacing:-0.015em;color:var(--ap-fg);font-weight:700}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:0 0 12px}
+h2{font-size:26px;margin:72px 0 6px;padding-top:24px;border-top:1px solid var(--ap-line)}
+h3{font-size:18px;margin:28px 0 8px;font-weight:500}
+p{max-width:45rem;margin:0 0 12px;color:var(--ap-fg-2)}
+.lede{font-size:18px;color:var(--ap-fg-2);max-width:42rem}
+.eyebrow{font:500 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ap-fg-3);margin:0 0 10px}
+.who{font:500 12px var(--mono);color:var(--ap-fg-3)}
+.tag{display:inline-block;font:500 11px var(--mono);padding:1px 7px;border-radius:4px;border:1px solid var(--ap-line);color:var(--ap-fg-3);vertical-align:middle;margin-left:6px;white-space:nowrap}
+.tag.person{border-color:var(--ap-accent);color:var(--ap-accent)}
+.tag.mine{border-style:dashed}
+code,pre{font-family:var(--mono);font-size:13px}
+code{background:var(--ap-bg-2);padding:1px 5px;border-radius:4px;color:var(--ap-fg-1)}
+pre{background:var(--card);border:1px solid var(--ap-line);border-radius:8px;padding:14px 16px;overflow-x:auto;line-height:1.5;color:var(--ap-fg-1);margin:0}
+pre .c{color:var(--ap-fg-3)} pre .k{color:var(--ap-accent);font-weight:500} pre .s{color:var(--ap-ok)} pre .p{color:var(--ap-fg-3)}
+.file{font:500 11.5px var(--mono);color:var(--ap-fg-3);margin:14px 0 4px}
+.grid2{display:grid;gap:18px;grid-template-columns:1fr}
+.grid3{display:grid;gap:16px;grid-template-columns:1fr}
+@media (min-width:52rem){.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr 1fr}}
+.grid2>*,.grid3>*{min-width:0}
+figure{margin:20px 0}
+figcaption{font:13px var(--sans);color:var(--ap-fg-3);margin-top:8px}
+svg text{font-family:var(--sans)}
+.svgwrap{background:var(--card);border:1px solid var(--ap-line);border-radius:12px;padding:12px;overflow-x:auto}
+.svgwrap svg{display:block;width:100%;height:auto;min-width:560px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ap-line-soft);vertical-align:top}
+th{font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ap-fg-3)}
+td code{font-size:12px}
+.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--ap-line);border-radius:10px}
+kbd{font:500 12px var(--mono);border:1px solid var(--ap-line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:var(--ap-bg-3);color:var(--ap-fg);white-space:nowrap}
+
+/* option cards */
+.opt{background:var(--card);border:1px solid var(--ap-line);border-radius:10px;padding:16px;position:relative}
+.opt.chosen{border:2px solid var(--ap-accent)}
+.opt h3{margin:0 0 4px}
+.opt .badge{position:absolute;top:-11px;right:12px;background:var(--ap-accent);color:var(--on-accent);font:600 11px var(--mono);padding:2px 8px;border-radius:999px}
+.opt ul{margin:8px 0 0;padding-left:18px;color:var(--ap-fg-2);font-size:14px}
+.opt li{margin:3px 0}
+.good::marker{color:var(--ap-ok)} .bad::marker{color:var(--ap-bad)}
+
+/* mockups */
+.mock{background:var(--ap-bg-3);border:1px solid var(--ap-line);border-radius:12px;overflow:hidden;font-size:14px}
+.mock .chrome{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--ap-line);background:var(--ap-bg-2);font:500 12px var(--mono);color:var(--ap-fg-3)}
+.mock .dots{display:flex;gap:5px}.mock .dots i{width:9px;height:9px;border-radius:50%;background:var(--ap-line);display:block}
+.mock .body{padding:16px 18px}
+.mock .title{font:700 17px var(--display);color:var(--ap-fg);margin:0 0 10px}
+.para{position:relative;padding:8px 10px 8px 40px;border-radius:6px;border:2px solid transparent;color:var(--ap-fg-2);margin:2px 0;line-height:1.5}
+.para .n{position:absolute;left:10px;top:9px;font:500 11.5px var(--mono);color:var(--ap-fg-4)}
+.para.at{border-color:var(--ap-accent);background:var(--ap-accent-soft);color:var(--ap-fg-1)}
+.para.at .n{color:var(--ap-accent)}
+.para .has{font:500 11px var(--mono);color:var(--ap-warn);margin-left:6px}
+.claim{margin:4px 0 6px 40px;padding:6px 10px;border:1px solid var(--ap-line);border-radius:6px;background:var(--card);font-size:13px;color:var(--ap-fg-2)}
+.claim b{font:500 12px var(--mono);color:var(--ap-fg-1)}
+.notebox{margin:6px 0 10px 40px}
+.notebox label{display:block;font:600 13px var(--sans);color:var(--ap-fg-1);margin-bottom:4px}
+.notebox .area{border:2px solid var(--ap-accent);border-radius:6px;background:var(--card);padding:8px 10px;min-height:54px;color:var(--ap-fg-1)}
+.caret{display:inline-block;width:2px;height:1.05em;background:var(--ap-accent);vertical-align:-2px;margin-left:1px}
+.notebox .hint{font:500 11.5px var(--mono);color:var(--ap-fg-3);margin-top:5px;display:flex;gap:14px;flex-wrap:wrap}
+.keybar{display:flex;gap:14px;flex-wrap:wrap;padding:10px 18px;border-top:1px solid var(--ap-line);background:var(--ap-bg-2);font:500 12px var(--mono);color:var(--ap-fg-3)}
+.round{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--ap-line-soft);align-items:center}
+.btn{font:600 13px var(--sans);border-radius:6px;padding:6px 12px;border:1px solid var(--ap-line);background:var(--card);color:var(--ap-fg-1);display:inline-flex;gap:8px;align-items:center}
+.btn.yes{background:var(--ap-accent);border-color:var(--ap-accent);color:var(--on-accent)}
+.btn kbd{font-size:11px;padding:0 4px;background:transparent;border-color:currentColor;color:inherit;opacity:.8}
+.round .count{font:500 12px var(--mono);color:var(--ap-fg-3);margin-left:auto}
+
+/* sign part */
+.sign{border:2px solid var(--ap-accent);border-radius:8px;background:var(--card);padding:12px 14px;margin-top:12px}
+.sign.fail{border-color:var(--ap-bad)}
+.sign .what{font:600 15px var(--sans);color:var(--ap-fg)}
+.sign .key{font:500 12.5px var(--mono);color:var(--ap-fg-2);margin-top:3px}
+.sign .left{display:flex;align-items:center;gap:10px;margin-top:8px;font:500 12px var(--mono);color:var(--ap-fg-3)}
+.bar{flex:1;height:4px;background:var(--ap-line-soft);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;width:62%;background:var(--ap-accent)}
+.sign .warn{margin-top:8px;font-size:13px;color:var(--ap-warn)}
+.sign .prog{margin-top:6px;font:500 12px var(--mono);color:var(--ap-fg-3)}
+.term{background:#0e1116;color:#e6e5e0;border-radius:8px;padding:14px 16px;font:13px/1.55 var(--mono);overflow-x:auto;border:1px solid #2a2f38;white-space:pre}
+.term .pr{color:#c9a227}.term .dim{color:#8c92a0}.term .ok{color:#45c27a}.term .wn{color:#e9b44c}
+
+/* matrix */
+.matrix td,.matrix th{text-align:center}
+.matrix td:first-child,.matrix th:first-child{text-align:left}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:middle}
+.dot.b{background:var(--ap-bad)} .dot.k{background:transparent;border:2px solid var(--ap-ok)} .dot.n{background:var(--ap-line-soft)}
+details{margin-top:14px}
+summary{cursor:pointer;font:600 14px var(--sans);color:var(--ap-fg-1)}
+.decided li{margin:8px 0;color:var(--ap-fg-2)}
+.small{font-size:13px;color:var(--ap-fg-3)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--ap-fg-3);margin-top:8px}
+</style>
+</head>
+<body>
+<main>
+
+<p class="eyebrow">Research talk · 2026-12-14 · blueprints</p>
+<h1>One design for each act,<br>on every page</h1>
+<p class="lede">A note, an accept, a send back, an answer and the wait for your key look the same, read the same and take the same key on every page: boom page, Rollway's page and timber's page on your computer, Boomdrive Local, and Boomdrive Cloud.</p>
+<p class="who">Decided by the person in the talk's interview. Drawn by the design agent's researcher. Marks: <span class="tag person">you decided</span> <span class="tag mine">researcher's detail</span></p>
+
+<!-- ============================================================ 1 -->
+<h2>1 · One open package, every page</h2>
+<p>The design of each act lives once, in site-theme, which is public. Every page takes it from there. The cloud's own design system is in a private repository, so it can't be the source for the open tools.</p>
+<figure>
+<div class="svgwrap">
+<svg viewBox="0 0 900 400" role="img" aria-label="site-theme in the center feeds the cloud's design system by npm and the open tools' pages by a Rust crate">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ap-fg-3)"/></marker>
+  </defs>
+  <!-- hub -->
+  <rect x="330" y="20" width="240" height="96" rx="14" fill="var(--ap-accent-soft)" stroke="var(--ap-accent)" stroke-width="2.5"/>
+  <text x="450" y="58" text-anchor="middle" font-size="24" font-weight="700" fill="var(--ap-fg)" style="font-family:var(--display)">site-theme</text>
+  <text x="450" y="84" text-anchor="middle" font-size="14" fill="var(--ap-fg-2)">look · words · keys · tests</text>
+  <text x="450" y="104" text-anchor="middle" font-size="12" fill="var(--open)" style="font-family:var(--mono)">public</text>
+  <!-- left branch npm -->
+  <path d="M370,116 C330,170 230,170 200,200" fill="none" stroke="var(--ap-fg-3)" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="250" y="160" text-anchor="middle" font-size="13" fill="var(--ap-fg-3)" style="font-family:var(--mono)">npm</text>
+  <rect x="80" y="204" width="240" height="56" rx="10" fill="var(--card)" stroke="var(--closed)" stroke-width="1.5"/>
+  <text x="200" y="230" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ap-fg)">cloud's design system</text>
+  <text x="200" y="249" text-anchor="middle" font-size="12" fill="var(--ap-fg-3)" style="font-family:var(--mono)">React · private</text>
+  <path d="M200,260 L200,292" stroke="var(--ap-fg-3)" stroke-width="2" marker-end="url(#ar)"/>
+  <g>
+    <rect x="20" y="300" width="120" height="70" rx="10" fill="var(--card)" stroke="var(--ap-line)"/>
+    <text x="80" y="330" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ap-fg)">Boomdrive</text>
+    <text x="80" y="348" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ap-fg)">Cloud</text>
+    <rect x="146" y="300" width="108" height="70" rx="10" fill="var(--card)" stroke="var(--ap-line)"/>
+    <text x="200" y="330" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ap-fg)">timber's</text>
+    <text x="200" y="348" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ap-fg)">console</text>
+    <rect x="260" y="300" width="120" height="70" rx="10" fill="var(--card)" stroke="var(--ap-line)"/>
+    <text x="320" y="330" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ap-fg)">Boomdrive</text>
+    <text x="320" y="348" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ap-fg)">Local</text>
+  </g>
+  <!-- right branch crate -->
+  <path d="M530,116 C570,170 670,170 700,200" fill="none" stroke="var(--ap-fg-3)" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="650" y="160" text-anchor="middle" font-size="13" fill="var(--ap-fg-3)" style="font-family:var(--mono)">Rust crate</text>
+  <rect x="580" y="204" width="240" height="56" rx="10" fill="var(--card)" stroke="var(--open)" stroke-width="1.5"/>
+  <text x="700" y="230" text-anchor="middle" font-size="16" font-weight="600" fill="var(--ap-fg)">each tool's own page</text>
+  <text x="700" y="249" text-anchor="middle" font-size="12" fill="var(--ap-fg-3)" style="font-family:var(--mono)">HTML from the tool · public</text>
+  <path d="M700,260 L700,292" stroke="var(--ap-fg-3)" stroke-width="2" marker-end="url(#ar)"/>
+  <g>
+    <rect x="520" y="300" width="112" height="70" rx="10" fill="var(--card)" stroke="var(--ap-line)"/>
+    <text x="576" y="340" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ap-fg)">Boom</text>
+    <rect x="644" y="300" width="112" height="70" rx="10" fill="var(--card)" stroke="var(--ap-line)"/>
+    <text x="700" y="340" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ap-fg)">Rollway</text>
+    <rect x="768" y="300" width="112" height="70" rx="10" fill="var(--card)" stroke="var(--ap-line)"/>
+    <text x="824" y="340" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ap-fg)">timber</text>
+  </g>
+  <!-- sluice later, words and keys only -->
+  <path d="M570,68 C780,60 850,120 850,186" fill="none" stroke="var(--ap-fg-4)" stroke-width="1.5" stroke-dasharray="5 5" marker-end="url(#ar)"/>
+  <text x="856" y="150" text-anchor="end" font-size="13" fill="var(--ap-fg-3)">sluice, later</text>
+  <text x="856" y="168" text-anchor="end" font-size="11.5" fill="var(--ap-fg-4)" style="font-family:var(--mono)">words + keys</text>
+</svg>
+</div>
+<figcaption>Green edge: open. Grey edge: private. A terminal page, such as one sluice may add, takes the words and keys and leaves the look to the terminal.</figcaption>
+</figure>
+<p><span class="tag person">you decided</span> the open package, and that each open tool keeps its own plain page while Boomdrive Local is the cloud's app run on your computer.</p>
+
+<!-- ============================================================ 2 -->
+<h2>2 · The note, three ways</h2>
+<p>One act drawn three ways, so the choice is side by side. Today's way is on the left.</p>
+<div class="grid3" style="margin-top:22px">
+  <div class="opt">
+    <h3>Copied by hand</h3>
+    <p class="small">Today. The cloud's <code>note.tsx</code> is a copy of boom page's <code>note_box</code>.</p>
+    <svg viewBox="0 0 260 110" width="100%" aria-hidden="true">
+      <rect x="10" y="20" width="100" height="70" rx="8" fill="var(--card)" stroke="#4b6fd6" stroke-width="2"/>
+      <text x="60" y="60" text-anchor="middle" font-size="14" fill="var(--ap-fg)">boom</text>
+      <rect x="150" y="20" width="100" height="70" rx="8" fill="var(--card)" stroke="var(--ap-accent)" stroke-width="2"/>
+      <text x="200" y="60" text-anchor="middle" font-size="14" fill="var(--ap-fg)">cloud</text>
+      <path d="M112,55 L148,55" stroke="var(--ap-bad)" stroke-width="2" stroke-dasharray="4 4"/>
+      <text x="130" y="44" text-anchor="middle" font-size="16" fill="var(--ap-bad)">≠</text>
+    </svg>
+    <ul><li class="good">Nothing to build</li><li class="bad">Two looks drift: blue and amber against brass</li><li class="bad">Fixes made twice, or once</li></ul>
+  </div>
+  <div class="opt">
+    <h3>Boom's judge draws it</h3>
+    <p class="small">The judge writes the note box's HTML, as it writes the paragraphs.</p>
+    <svg viewBox="0 0 260 110" width="100%" aria-hidden="true">
+      <rect x="80" y="6" width="100" height="40" rx="8" fill="var(--ap-bg-2)" stroke="var(--ap-fg-3)"/>
+      <text x="130" y="31" text-anchor="middle" font-size="14" fill="var(--ap-fg)">judge</text>
+      <path d="M110,46 L60,66 M150,46 L200,66" stroke="var(--ap-fg-3)" stroke-width="2"/>
+      <rect x="10" y="66" width="100" height="36" rx="8" fill="var(--card)" stroke="var(--ap-line)"/><text x="60" y="89" text-anchor="middle" font-size="13" fill="var(--ap-fg)">boom</text>
+      <rect x="150" y="66" width="100" height="36" rx="8" fill="var(--card)" stroke="var(--ap-line)"/><text x="200" y="89" text-anchor="middle" font-size="13" fill="var(--ap-fg)">cloud</text>
+    </svg>
+    <ul><li class="good">One HTML for Boom's acts</li><li class="bad">Only Boom's acts: no timber yes, no answer</li><li class="bad">The cloud strips forms from the judge's HTML today, and its controls come from React Aria</li></ul>
+  </div>
+  <div class="opt chosen">
+    <span class="badge">chosen</span>
+    <h3>One open package</h3>
+    <p class="small">site-theme holds the note's look, words and key. Each page draws it from there.</p>
+    <svg viewBox="0 0 260 110" width="100%" aria-hidden="true">
+      <rect x="70" y="6" width="120" height="40" rx="8" fill="var(--ap-accent-soft)" stroke="var(--ap-accent)" stroke-width="2"/>
+      <text x="130" y="31" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ap-fg)">site-theme</text>
+      <path d="M100,46 L40,66 M130,46 L130,66 M160,46 L220,66" stroke="var(--ap-accent)" stroke-width="2"/>
+      <rect x="2" y="66" width="76" height="36" rx="8" fill="var(--card)" stroke="var(--ap-line)"/><text x="40" y="89" text-anchor="middle" font-size="12" fill="var(--ap-fg)">boom</text>
+      <rect x="92" y="66" width="76" height="36" rx="8" fill="var(--card)" stroke="var(--ap-line)"/><text x="130" y="89" text-anchor="middle" font-size="12" fill="var(--ap-fg)">timber</text>
+      <rect x="182" y="66" width="76" height="36" rx="8" fill="var(--card)" stroke="var(--ap-line)"/><text x="220" y="89" text-anchor="middle" font-size="12" fill="var(--ap-fg)">cloud</text>
+    </svg>
+    <ul><li class="good">Every act, every tool, one look</li><li class="good">One browser test for each act, run on each page</li><li class="bad">Two drawings of the same parts: React in the cloud, HTML from Rust in the tools, held together by the shared test</li></ul>
+  </div>
+</div>
+<p style="margin-top:16px">This is how GitHub's Primer and GitLab's Pajamas work: one set of classes and words, drawn by React components and by server-drawn pages alike.</p>
+
+<!-- ============================================================ 3 -->
+<h2>3 · What a developer writes</h2>
+<p>Three files in site-theme, published by timber twice from the same bytes. <span class="tag mine">researcher's detail</span> The package and crate names are proposed.</p>
+<div class="grid2">
+<div>
+<p class="file">site-theme/</p>
+<pre><span class="k">src/</span>
+  tokens.css        <span class="c"># colors, type, space (today)</span>
+  acts.css          <span class="c"># .bd-review .bd-note .bd-sign .bd-round .bd-refusal</span>
+  acts.json         <span class="c"># each act: label, key, fields, waits, fails</span>
+  review.js         <span class="c"># the keys, for pages drawn on a server</span>
+<span class="k">test/acts/</span>
+  note.spec.ts      <span class="c"># one browser test per act,</span>
+  round.spec.ts     <span class="c">#   run by every page's suite</span>
+  sign.spec.ts
+<span class="k">crate/</span>
+  src/lib.rs        <span class="c"># include_str! of the same files</span></pre>
+</div>
+<div>
+<p class="file">src/acts.json</p>
+<pre>{
+  <span class="k">"note"</span>: {
+    "label": <span class="s">"Note"</span>, "key": <span class="s">"Enter"</span>,
+    "fields": [{ "name": <span class="s">"words"</span>,
+                 "label": <span class="s">"Your note on ¶{n}"</span> }],
+    "save":  { "key": <span class="s">"Mod+Enter"</span> },
+    "close": { "key": <span class="s">"Escape"</span>,
+               "words": <span class="s">"Your words stay here as a draft."</span> }
+  },
+  <span class="k">"accept"</span>: {
+    "label": <span class="s">"accept"</span>, "key": <span class="s">"y"</span>, "signs": true,
+    "waits": <span class="s">"Touch {key} to accept."</span>,
+    "fails": {
+      "timeout": [<span class="s">"The signature timed out."</span>,
+                  <span class="s">"Try again, then touch your key when it blinks."</span>],
+      "no-key":  [<span class="s">"Boom couldn't reach {key}."</span>,
+                  <span class="s">"Check that it's plugged in, then try again."</span>]
+    }
+  },
+  <span class="k">"send_back"</span>: { "label": <span class="s">"send back"</span>, "key": <span class="s">"b"</span>, "signs": true },
+  <span class="k">"drop"</span>:      { "label": <span class="s">"drop"</span>,      "key": <span class="s">"d"</span>, "signs": true }
+}</pre>
+</div>
+</div>
+<div class="grid2" style="margin-top:18px">
+<div>
+<p class="file">boom · crates/boom/Cargo.toml and src/page.rs</p>
+<pre><span class="p">[dependencies]</span>
+boomdrive-site-theme = <span class="s">"0.2"</span>
+
+<span class="c">// the page's head, on every page with an act</span>
+<span class="k">use</span> boomdrive_site_theme::{TOKENS_CSS, ACTS_CSS, REVIEW_JS, acts};
+
+<span class="k">let</span> note = acts().note;
+format!(<span class="s">r#"&lt;div class="bd-note"&gt;
+  &lt;label for="n{n}"&gt;{}&lt;/label&gt;
+  &lt;textarea id="n{n}" name="words"&gt;&lt;/textarea&gt;
+&lt;/div&gt;"#</span>, note.field(<span class="s">"words"</span>).label(n))</pre>
+</div>
+<div>
+<p class="file">boomdrive-cloud · packages/design-system and page-socket</p>
+<pre><span class="c">/* src/app.css: the family's parts, then the cloud's */</span>
+<span class="k">@import</span> <span class="s">"@boomdrivedev/site-theme/tokens.css"</span>;
+<span class="k">@import</span> <span class="s">"@boomdrivedev/site-theme/acts.css"</span>;
+
+<span class="c">// catalogue.ts: labels and keys from the one file</span>
+<span class="k">import</span> acts <span class="k">from</span> <span class="s">"@boomdrivedev/site-theme/acts.json"</span>;
+<span class="k">export const</span> batchAnswers = {
+  permission: <span class="s">"boomdrive.record.accept"</span>,
+  answers: [acts.accept, acts.drop, acts.send_back]
+    .map(({ label, key }) =&gt; ({ label, key, … })),
+};</pre>
+</div>
+</div>
+
+<!-- ============================================================ 4 -->
+<h2>4 · A review, by keys</h2>
+<p>The same review on your computer and in the cloud. The chrome around it differs. The review inside is the same parts, the same words and the same keys. <span class="tag person">you decided</span> the keys and the note on a whole paragraph.</p>
+<div class="grid2" style="margin-top:20px">
+  <div class="mock">
+    <div class="chrome"><span class="dots"><i></i><i></i><i></i></span> 127.0.0.1:7340 · boom page</div>
+    <div class="body">
+      <p class="title">How a page of the family treats a person</p>
+      <div class="para"><span class="n">¶3</span>A person's words in a form are their work. No page reloads, redraws or moves away from a form…</div>
+      <div class="para at"><span class="n">¶4</span>An act can wait on the person, their key, a host or a slow step, and an act can fail…</div>
+      <div class="notebox">
+        <label>Your note on ¶4</label>
+        <div class="area">Say what the person does next<span class="caret"></span></div>
+        <div class="hint"><span><kbd>⌘</kbd> <kbd>↵</kbd> save</span><span><kbd>esc</kbd> keep as draft</span></div>
+      </div>
+      <div class="claim"><b>a-wait-or-a-failure-shows-where-the-person-acted</b> · proposed</div>
+      <div class="para"><span class="n">¶5</span>A page asks only for what a person can give…<span class="has">1 note</span></div>
+      <div class="round"><span class="btn yes">accept <kbd>y</kbd></span><span class="btn">send back <kbd>b</kbd></span><span class="btn">drop <kbd>d</kbd></span><span class="count">2 open notes</span></div>
+    </div>
+    <div class="keybar"><span><kbd>↑</kbd><kbd>↓</kbd> paragraph</span><span><kbd>↵</kbd> note</span><span><kbd>?</kbd> keys</span></div>
+  </div>
+  <div class="mock">
+    <div class="chrome"><span class="dots"><i></i><i></i><i></i></span> app.boomdrive.dev · the drawer</div>
+    <div class="body" style="border-left:3px solid var(--ap-accent)">
+      <p class="title">How a page of the family treats a person</p>
+      <div class="para"><span class="n">¶3</span>A person's words in a form are their work. No page reloads, redraws or moves away from a form…</div>
+      <div class="para at"><span class="n">¶4</span>An act can wait on the person, their key, a host or a slow step, and an act can fail…</div>
+      <div class="notebox">
+        <label>Your note on ¶4</label>
+        <div class="area">Say what the person does next<span class="caret"></span></div>
+        <div class="hint"><span><kbd>⌘</kbd> <kbd>↵</kbd> save</span><span><kbd>esc</kbd> keep as draft</span></div>
+      </div>
+      <div class="claim"><b>a-wait-or-a-failure-shows-where-the-person-acted</b> · proposed</div>
+      <div class="para"><span class="n">¶5</span>A page asks only for what a person can give…<span class="has">1 note</span></div>
+      <div class="round"><span class="btn yes">accept <kbd>y</kbd></span><span class="btn">send back <kbd>b</kbd></span><span class="btn">drop <kbd>d</kbd></span><span class="count">2 open notes</span></div>
+    </div>
+    <div class="keybar"><span><kbd>↑</kbd><kbd>↓</kbd> paragraph</span><span><kbd>↵</kbd> note</span><span><kbd>h</kbd> back to the rail</span><span><kbd>?</kbd> keys</span></div>
+  </div>
+</div>
+<div class="tablewrap" style="margin-top:18px">
+<table>
+<tr><th>Key</th><th>Does</th></tr>
+<tr><td><kbd>↑</kbd> <kbd>↓</kbd> or <kbd>j</kbd> <kbd>k</kbd></td><td>moves to the paragraph before or after, and marks it in brass</td></tr>
+<tr><td><kbd>→</kbd> <kbd>←</kbd> or <kbd>l</kbd> <kbd>h</kbd></td><td>steps into an item, or out to the list that holds it; in the cloud's drawer, up and down walk the rail only while you are on the rail <span class="tag mine">researcher's detail</span></td></tr>
+<tr><td><kbd>↵</kbd> or <kbd>n</kbd></td><td>opens a note under the marked paragraph, with the cursor in the box: type, or dictate with any dictation program</td></tr>
+<tr><td><kbd>⌘</kbd> <kbd>↵</kbd></td><td>saves the note, with no touch, and goes back to the paragraph</td></tr>
+<tr><td><kbd>esc</kbd></td><td>closes the box; its words stay on the paragraph as a draft, and a reload keeps them</td></tr>
+<tr><td><kbd>y</kbd> <kbd>b</kbd> <kbd>d</kbd></td><td>accept, send back with the open notes, drop: the cloud's keys, now on every page</td></tr>
+<tr><td><kbd>?</kbd></td><td>shows every key</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ 5 -->
+<h2>5 · One touch, at the end</h2>
+<p>Notes are kept as you save them, in your name. Your key signs once, when you accept, send back or drop. <span class="tag person">you decided</span></p>
+<figure>
+<div class="svgwrap">
+<svg viewBox="0 0 900 170" role="img" aria-label="Three notes saved with no touch, then one touch signs accept">
+  <line x1="40" y1="85" x2="860" y2="85" stroke="var(--ap-line)" stroke-width="3"/>
+  <g>
+    <circle cx="120" cy="85" r="26" fill="var(--card)" stroke="var(--ap-fg-3)" stroke-width="2"/><text x="120" y="91" text-anchor="middle" font-size="16" fill="var(--ap-fg)">¶2</text>
+    <circle cx="270" cy="85" r="26" fill="var(--card)" stroke="var(--ap-fg-3)" stroke-width="2"/><text x="270" y="91" text-anchor="middle" font-size="16" fill="var(--ap-fg)">¶4</text>
+    <circle cx="420" cy="85" r="26" fill="var(--card)" stroke="var(--ap-fg-3)" stroke-width="2"/><text x="420" y="91" text-anchor="middle" font-size="16" fill="var(--ap-fg)">¶7</text>
+    <text x="270" y="140" text-anchor="middle" font-size="15" fill="var(--ap-fg-3)">notes · no touch</text>
+  </g>
+  <g>
+    <rect x="560" y="55" width="90" height="60" rx="10" fill="var(--ap-accent)"/><text x="605" y="92" text-anchor="middle" font-size="22" font-weight="700" fill="var(--on-accent)" style="font-family:var(--mono)">y</text>
+    <text x="605" y="140" text-anchor="middle" font-size="15" fill="var(--ap-fg-3)">accept</text>
+  </g>
+  <g>
+    <circle cx="760" cy="85" r="34" fill="var(--ap-accent-soft)" stroke="var(--ap-accent)" stroke-width="3"/>
+    <text x="760" y="80" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ap-fg)">one</text>
+    <text x="760" y="99" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ap-fg)">touch</text>
+    <text x="760" y="140" text-anchor="middle" font-size="15" fill="var(--ap-fg-3)">signed</text>
+  </g>
+  <text x="40" y="30" font-size="13" fill="var(--ap-fg-4)" style="font-family:var(--mono)">today on boom page: a touch at ¶2, ¶4 and ¶7 too</text>
+</svg>
+</div>
+</figure>
+
+<!-- ============================================================ 6 -->
+<h2>6 · The wait for your key reads the same</h2>
+<p>On your computer, your security key signs through the computer, as the commands do. In the cloud, your passkey signs in the browser. Boomdrive Local signs through your computer too. The part at the act shows the same four lines on every page. <span class="tag person">you decided</span> where each key signs. <span class="tag mine">researcher's detail</span> the four lines.</p>
+<div class="grid2">
+  <div class="mock">
+    <div class="chrome"><span class="dots"><i></i><i></i><i></i></span> boom page · Boomdrive Local</div>
+    <div class="body">
+      <div class="round" style="border:0;margin:0;padding:0"><span class="btn yes">accept <kbd>y</kbd></span><span class="btn">send back <kbd>b</kbd></span><span class="btn">drop <kbd>d</kbd></span></div>
+      <div class="sign">
+        <div class="what">Touch your security key to accept.</div>
+        <div class="key">YubiKey 5C on your keyring · security key</div>
+        <div class="left"><span>1:14 left</span><span class="bar"><i></i></span><span class="btn" style="padding:2px 8px">Cancel <kbd>esc</kbd></span></div>
+      </div>
+      <div class="sign fail">
+        <div class="what" style="color:var(--ap-bad)">Boom couldn't reach your YubiKey 5C.</div>
+        <div class="key">Check that it's plugged in, then press <kbd>y</kbd> again.</div>
+        <div class="prog">ssh-keygen: Couldn't sign message: device not found</div>
+      </div>
+    </div>
+  </div>
+  <div class="mock">
+    <div class="chrome"><span class="dots"><i></i><i></i><i></i></span> app.boomdrive.dev · the drawer</div>
+    <div class="body">
+      <div class="round" style="border:0;margin:0;padding:0"><span class="btn yes">accept <kbd>y</kbd></span><span class="btn">send back <kbd>b</kbd></span><span class="btn">drop <kbd>d</kbd></span></div>
+      <div class="sign">
+        <div class="what">Use your passkey to accept.</div>
+        <div class="key">passkey for app.boomdrive.dev · your browser asks now</div>
+        <div class="left"><span>4:31 left</span><span class="bar"><i style="width:88%"></i></span><span class="btn" style="padding:2px 8px">Cancel <kbd>esc</kbd></span></div>
+      </div>
+      <div class="sign fail">
+        <div class="what" style="color:var(--ap-bad)">Your passkey didn't sign.</div>
+        <div class="key">You closed the browser's window. Press <kbd>y</kbd> to try again.</div>
+        <div class="prog">NotAllowedError: The operation either timed out or was not allowed.</div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="small" style="margin-top:10px">The lines: what to do · the key's name as timber lists it · the time left with Cancel · on a failure, why, what to do next, and the program's own words under them.</p>
+
+<!-- ============================================================ 7 -->
+<h2>7 · Which key signs</h2>
+<p>timber's key store decides, on every page and in every command. The open tools still work with no timber, with any SSH key, the way git checks signed commits. <span class="tag person">you decided</span></p>
+<figure>
+<div class="svgwrap">
+<svg viewBox="0 0 900 300" role="img" aria-label="With timber, its key store decides; with no timber, an SSH key and an allowed-signers file">
+  <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ap-fg-3)"/></marker></defs>
+  <rect x="360" y="16" width="180" height="56" rx="28" fill="var(--card)" stroke="var(--ap-fg-3)" stroke-width="2"/>
+  <text x="450" y="50" text-anchor="middle" font-size="18" font-weight="600" fill="var(--ap-fg)">an act to sign</text>
+  <path d="M400,72 C330,110 250,110 210,140" fill="none" stroke="var(--ap-accent)" stroke-width="3" marker-end="url(#ar2)"/>
+  <text x="270" y="104" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ap-accent)">default</text>
+  <path d="M500,72 C570,110 650,110 690,140" fill="none" stroke="var(--ap-fg-3)" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ar2)"/>
+  <text x="630" y="104" text-anchor="middle" font-size="14" fill="var(--ap-fg-3)">no timber</text>
+  <rect x="60" y="146" width="300" height="130" rx="14" fill="var(--ap-accent-soft)" stroke="var(--ap-accent)" stroke-width="2.5"/>
+  <text x="210" y="182" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ap-fg)" style="font-family:var(--display)">timber's key store</text>
+  <text x="210" y="214" text-anchor="middle" font-size="14" fill="var(--ap-fg-2)">your computer: timber init</text>
+  <text x="210" y="236" text-anchor="middle" font-size="14" fill="var(--ap-fg-2)">your account: Boomdrive Cloud</text>
+  <text x="210" y="262" text-anchor="middle" font-size="13" fill="var(--ap-ok)" style="font-family:var(--mono)">a touch, always</text>
+  <rect x="540" y="146" width="300" height="130" rx="14" fill="var(--card)" stroke="var(--ap-fg-3)" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <text x="690" y="182" text-anchor="middle" font-size="20" font-weight="700" fill="var(--ap-fg)" style="font-family:var(--display)">any SSH key</text>
+  <text x="690" y="214" text-anchor="middle" font-size="14" fill="var(--ap-fg-2)">named in the tool's settings</text>
+  <text x="690" y="236" text-anchor="middle" font-size="14" fill="var(--ap-fg-2)">checked by allowed_signers</text>
+  <text x="690" y="262" text-anchor="middle" font-size="13" fill="var(--ap-warn)" style="font-family:var(--mono)">marked: touch or no touch</text>
+</svg>
+</div>
+</figure>
+<div class="grid2">
+<div>
+<p class="file">with timber, on your computer</p>
+<div class="term"><span class="pr">$</span> timber init
+plug in your security key and touch it
+domain local: sha256:9be0… <span class="dim">(pin it in .config/timber.toml [roots])</span>
+<span class="pr">$</span> timber keys
+p_7Q2c…  sk-ssh-ed25519  <span class="ok">YubiKey 5C on your keyring</span>   ledger 1040
+p_7Q2c…  sk-ssh-ed25519  <span class="ok">YubiKey 5 Nano in the desk</span>  ledger 1041
+<span class="pr">$</span> boom accept how-a-page-of-the-family-treats-a-person@…
+<span class="dim">signs with YubiKey 5C on your keyring: touch it when it blinks</span></div>
+<p class="small" style="margin-top:8px"><span class="tag mine">researcher's detail</span> each key in timber's store gets a name you give it, which every page shows.</p>
+</div>
+<div>
+<p class="file">with no timber · ~/.config/boom/config.toml</p>
+<pre>key = { path = <span class="s">"~/.ssh/id_ed25519"</span> }
+allowed_signers = <span class="s">"~/.config/git/allowed_signers"</span></pre>
+<p class="file">~/.config/git/allowed_signers · git's own format</p>
+<pre>ada@example.com namespaces=<span class="s">"boom,rollway"</span> ssh-ed25519 AAAAC3Nz…</pre>
+<div class="sign" style="margin-top:12px">
+  <div class="what">Accept with ~/.ssh/id_ed25519?</div>
+  <div class="warn">This key signs with no touch, so any program that runs as you could sign with it. The act is marked “no touch”, and a gate may refuse it.</div>
+</div>
+</div>
+</div>
+
+<!-- ============================================================ 8 -->
+<h2>8 · One test for each act, on every page</h2>
+<p>site-theme carries a browser test for each act. Each page's own suite runs it against its page, so a page that draws an act differently fails its own checks. This is the rule that a browser proves what a person meets, made once for every page.</p>
+<div class="grid2">
+<div>
+<p class="file">site-theme · test/acts/note.spec.ts</p>
+<pre><span class="k">export function</span> noteSpec(open: (page) =&gt; Promise&lt;void&gt;) {
+  test(<span class="s">"a note keeps its words through a wait"</span>, <span class="k">async</span> ({ page }) =&gt; {
+    <span class="k">await</span> open(page);
+    <span class="k">await</span> page.keyboard.press(<span class="s">"ArrowDown"</span>);
+    <span class="k">await</span> page.keyboard.press(<span class="s">"Enter"</span>);
+    <span class="k">await</span> page.keyboard.type(<span class="s">"Say what the person does next"</span>);
+    <span class="k">await</span> page.keyboard.press(<span class="s">"Escape"</span>);
+    <span class="k">await</span> page.reload();
+    <span class="k">await</span> expect(page.getByLabel(<span class="s">"Your note on ¶2"</span>))
+      .toHaveValue(<span class="s">"Say what the person does next"</span>);
+  });
+}</pre>
+</div>
+<div>
+<p class="file">boom · crates/boom/tests/browser/acts.spec.cjs</p>
+<pre>noteSpec(page =&gt; page.goto(boomPage(<span class="s">"n/how-a-page…"</span>)));
+roundSpec(page =&gt; page.goto(boomPage(<span class="s">"waiting"</span>)));
+signSpec(page =&gt; page.goto(boomPage(<span class="s">"n/how-a-page…"</span>)),
+         { key: <span class="s">"a software security key"</span> });</pre>
+<p class="file">boomdrive-cloud · packages/ui/src/views/acts.test.tsx</p>
+<pre>noteSpec(page =&gt; openDrawer(page, <span class="s">"how-a-page…"</span>));
+roundSpec(page =&gt; openDrawer(page, <span class="s">"how-a-page…"</span>));
+signSpec(page =&gt; openDrawer(page, <span class="s">"how-a-page…"</span>),
+         { key: <span class="s">"a virtual passkey"</span> });</pre>
+</div>
+</div>
+
+<!-- ============================================================ 9 -->
+<h2>9 · What the page check found</h2>
+<p>Each page that a tool serves, read against the five rules you accepted. boom page's narrative page is left out where its fix in progress already mends it.</p>
+<div class="tablewrap">
+<table class="matrix">
+<tr><th>Page</th><th>Nothing typed is lost</th><th>Waits and failures in place</th><th>Each field labelled</th><th>Nothing left running</th><th>Proved in a browser</th></tr>
+<tr><td>Boomdrive Cloud</td><td><span class="dot b"></span> 3</td><td><span class="dot b"></span> 2</td><td><span class="dot b"></span> 3</td><td><span class="dot k"></span></td><td><span class="dot b"></span> 2</td></tr>
+<tr><td>boom page, beyond its fix</td><td><span class="dot b"></span> 4</td><td><span class="dot b"></span> 2</td><td><span class="dot b"></span> 1</td><td><span class="dot k"></span></td><td><span class="dot b"></span> 1</td></tr>
+<tr><td>timber's status page</td><td><span class="dot n"></span></td><td><span class="dot k"></span></td><td><span class="dot n"></span></td><td><span class="dot k"></span></td><td><span class="dot b"></span> 1</td></tr>
+<tr><td>crew's board</td><td><span class="dot b"></span> 1</td><td><span class="dot k"></span></td><td><span class="dot b"></span> 2</td><td><span class="dot k"></span></td><td><span class="dot b"></span> 1</td></tr>
+</table>
+</div>
+<div class="legend"><span><span class="dot b"></span> breaks, with the count</span><span><span class="dot k"></span> keeps it</span><span><span class="dot n"></span> no form, so no case</span></div>
+<details>
+<summary>Each break, with where it lives</summary>
+<div class="tablewrap" style="margin-top:10px">
+<table>
+<tr><th>Page</th><th>Breaks</th><th>Where, on main</th></tr>
+<tr><td>Cloud, every account page</td><td>The end of a session sends you to sign in, and an open form is lost</td><td><code>packages/ui/src/account-session.ts:107</code></td></tr>
+<tr><td>Cloud, profile and People</td><td>A failed renewal of WorkOS's widget swaps it, form and all, for a notice</td><td><code>packages/ui/src/views/widget-token.ts:93</code></td></tr>
+<tr><td>Cloud, an answer to a question from running work</td><td>Another member's answer closes your open field; after "Not done" it opens empty</td><td><code>packages/ui/src/views/question-moves.tsx:90</code></td></tr>
+<tr><td>Cloud, a waiting batch</td><td>A failure of the judge shows its own words alone</td><td><code>packages/ui/src/components/round.tsx:366</code></td></tr>
+<tr><td>Cloud, a browser with no passkey</td><td>"This browser cannot sign with a passkey." gives no next step</td><td><code>packages/ui/src/components/round.tsx:238</code></td></tr>
+<tr><td>Cloud, repository filter and pick</td><td>The search field's only words are grey hint text</td><td><code>packages/design-system/src/RepoFilter/RepoFilter.tsx:54</code>, <code>packages/ui/src/views/pick.tsx:339</code></td></tr>
+<tr><td>Cloud, the start form</td><td>"Kind" is typed as <code>flume/fix@1</code> where a pick could offer the kinds</td><td><code>packages/ui/src/views/start.tsx:102</code></td></tr>
+<tr><td>Cloud, design system and WorkOS widgets</td><td>Tested in Node, or with stand-ins, with no browser</td><td><code>packages/design-system/vitest.config.ts</code>, <code>packages/ui/src/views/setup.tsx</code></td></tr>
+<tr><td>boom page, Send and the search</td><td>Sending your notes or searching loses each open note</td><td><code>crates/boom/src/page.rs:570</code>, <code>:594</code> (at the fix)</td></tr>
+<tr><td>boom page, a round's reason</td><td>Open notes are kept; a typed reason is lost</td><td><code>crates/boom/assets/page/page.js:373</code> (at the fix)</td></tr>
+<tr><td>boom page, the rules' pages and Waiting on you</td><td>No script: an answer's reload wipes other open forms; the wait is a hint by the button; a second act gets a bare refusal page</td><td><code>crates/boom/src/page/claims.rs:840</code>, <code>src/page/waiting.rs:114</code></td></tr>
+<tr><td>boom page, every page</td><td>A failure before the key waits answers a bare page, away from the form, and your words are lost</td><td><code>crates/boom/src/page.rs:2229</code>, <code>:2298</code> (at the fix)</td></tr>
+<tr><td>boom page, the search</td><td>Grey hint text alone</td><td><code>crates/boom/src/page.rs:585</code></td></tr>
+<tr><td>boom page</td><td>Browser tests drive only the note, the wait and the figures</td><td><code>crates/boom/tests/browser/</code></td></tr>
+<tr><td>timber's status page</td><td>Proved by string checks alone</td><td><code>crates/timber/src/commands/serve/serving_process.rs:414</code></td></tr>
+<tr><td>crew's board</td><td>Search and word fields with no visible label; another panel clears an unsent word; no browser test</td><td><code>plugin/lib/page.html:342</code>, <code>:358</code>, <code>:1057</code></td></tr>
+</table>
+</div>
+</details>
+
+<!-- ============================================================ 10 -->
+<h2>10 · The work, by repository</h2>
+<div class="tablewrap">
+<table>
+<tr><th>Repository</th><th>Work</th></tr>
+<tr><td>site-theme</td><td><code>acts.css</code>, <code>acts.json</code>, <code>review.js</code> and a browser test for each act; published for npm and as a Rust crate through timber</td></tr>
+<tr><td>boom</td><td>boom page takes the crate on every page with an act, and drops its own colors; the review keys; a note on a whole paragraph, so the fix in progress drops its selection; notes with no touch; signing through timber's key store, with the SSH key fallback; the breaks above</td></tr>
+<tr><td>timber</td><td>publishes the package; a name for each key in its store; its status page takes the crate and gets a browser test</td></tr>
+<tr><td>Rollway</td><td>its page, when it is built, takes the crate</td></tr>
+<tr><td>boomdrive-cloud</td><td>the design system takes the package; the catalogue reads <code>acts.json</code>; the drawer walks a review by keys and takes a note on a whole paragraph; the shared wait part; Boomdrive Local signs through your computer; the breaks above</td></tr>
+<tr><td>crew</td><td>the breaks above, should its board stay</td></tr>
+<tr><td>sluice</td><td>a page or a terminal page, when it is added, takes the words and keys</td></tr>
+</table>
+</div>
+
+<!-- ============================================================ 11 -->
+<h2>11 · Decided, and by whom</h2>
+<ul class="decided">
+<li><b>One open package holds each act's look, words, keys and test.</b> <span class="tag person">you decided</span> Its three files and the two publications: <span class="tag mine">researcher's detail</span></li>
+<li><b>Boom, Rollway and timber keep plain pages of their own; Boomdrive Local is the cloud's app on your computer.</b> <span class="tag person">you decided</span></li>
+<li><b>A review is walked by keys</b>, with the map in section 4. <span class="tag person">you decided</span></li>
+<li><b>A note is on a whole paragraph, on every page.</b> Word selection can come later. <span class="tag person">you decided</span></li>
+<li><b>Notes take no touch; the end of a review takes one.</b> <span class="tag person">you decided</span></li>
+<li><b>Each key signs where it is, and the wait reads the same.</b> <span class="tag person">you decided</span> The four lines of the wait: <span class="tag mine">researcher's detail</span></li>
+<li><b>timber's key store decides which key signs; with no timber, any SSH key, marked touch or no touch.</b> <span class="tag person">you decided</span> A name for each key in timber's store: <span class="tag mine">researcher's detail</span></li>
+<li><b>A note's box under its paragraph keeps the cloud's rule that the command box is the one place to type.</b> That rule already allows a field for an act's own input. <span class="tag mine">researcher's detail</span></li>
+</ul>
+<p class="small">Next: once you approve this page, the claims and a new version of <code>how-a-page-of-the-family-treats-a-person</code> go to Boom, for you to read on boom page and accept.</p>
+
+</main>
+</body>
+</html>
