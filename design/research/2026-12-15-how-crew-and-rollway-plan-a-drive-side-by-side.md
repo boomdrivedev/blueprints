@@ -32,6 +32,22 @@ moving to D works."
    on the trial drive.
 5. **The boomdrive drive then moves whole (way D below),** on your word,
    with crew finishing the bolts it started.
+6. **You ask for work on the drive page by naming rules.** You pick a
+   repository and the accepted decisions and rules you want to hold
+   there, and Boomdrive Cloud starts a planning agent with them as what
+   is due. The way stays after Boom's reconciliation is built.
+7. **One-tap approval is the one of crew's ways that Rollway must keep
+   before the boomdrive drive moves:** you approve a proposal in one
+   step, on the drive page with your passkey.
+8. **The boomdrive drive moves on your word alone,** with no set bar.
+
+The researcher settled one more point, as a design choice that is the
+researcher's to make: the drive page draws every bolt and unit from
+Rollway's plan and each unit's progress from flume's record, and draws
+work that no plan holds (a fix of main, and crew's work until the move)
+on its own, with no bolt around it. The page's code that works bolts out
+from branches goes. Until the boomdrive drive moves, crew's own board
+groups its bolts.
 
 ## Rollway today, shown
 
