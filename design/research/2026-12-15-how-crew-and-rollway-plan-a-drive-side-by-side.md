@@ -41,6 +41,20 @@ moving to D works."
    step, on the drive page with your passkey.
 8. **The boomdrive drive moves on your word alone,** with no set bar.
 
+The person approved the talk's visual page,
+`2026-12-15-how-crew-and-rollway-plan-a-drive-side-by-side.html`, in
+Crit on 2026-12-15 with no comments. Its claims wait in Boom as one
+batch, the narrative
+`how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@3fa0e1d61a59`
+with `a-crew-drive-moves-into-rollway-by-hand@c0db3cb30eaf`,
+`a-drives-new-bolts-start-from-one-planner@837d407d84b5`,
+`a-member-answers-a-proposal-on-the-drive-page-in-one-act@9f57fe2449b3`,
+`a-member-asks-for-work-by-naming-a-repository-and-the-claims-to-make-hold@91435b990a90`
+and
+`the-drive-page-draws-plan-work-from-rollway-and-other-work-on-its-own@acffa87501eb`.
+The trial drive, its repository and its slices are the plan's, and go
+to the planner, not to Boom.
+
 The researcher settled one more point, as a design choice that is the
 researcher's to make: the drive page draws every bolt and unit from
 Rollway's plan and each unit's progress from flume's record, and draws
