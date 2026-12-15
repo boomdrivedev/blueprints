@@ -162,8 +162,8 @@ The open tools also work with no timber. Then a tool signs with an SSH
 key named in its settings, and checks each signature against an
 allowed-signers file, the format that git uses to check signed commits.
 A YubiKey's SSH key and a plain SSH key both work. Each act records
-whether a touch signed it, and the page says so at the wait. A key with
-no touch can be used by any program that runs as the person. A gate can
+whether a touch signed it, and the page says so at the wait. Any program
+that runs as the person can use a key with no touch, so a gate can
 refuse an act that no touch signed.
 
 ```toml
