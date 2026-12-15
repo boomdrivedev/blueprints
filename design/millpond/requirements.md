@@ -635,17 +635,16 @@ redefine these.
      item's place kind or its person's turn, its repository and its
      priority, with its brief (50, 98) (the update-ladder talk,
      2026-11-12).
-134. A closed item of a rule aimed at each repository that pins its
-     releases (weir 131) is sent to one place of the rule's kind in each
-     repository that a signal of the item names as pinning. Each place's
-     brief holds only the releases that its repository pins. The item
-     records each send (the claim
-     `a-rules-item-sends-a-place-to-each-repository-that-pins-its-releases`).
-135. A rule's item aimed at persons (weir 131) records them, and each
-     of its sends names them, so whatever starts the work hands its
-     result to each of them (54) (the claims
-     `a-rule-aims-its-move-at-what-a-fact-names` and
-     `a-digest-reaches-each-person-it-is-for-as-a-card`).
+134. A closed item of a rule whose kind names no repository (weir 131)
+     is sent to one place of the rule's kind in each repository that a
+     signal of the item names as offered to. Each place's brief holds
+     only the releases offered to its repository. The item records each
+     send (the claim
+     `a-rules-item-sends-a-place-to-each-repository-that-takes-its-releases`).
+135. A rule's item names no person. The account's teams that a report
+     names read of the drive's work, and each issue of the report
+     reaches each member of those teams as a card (the claim
+     `a-reports-issue-reaches-each-member-of-its-teams-as-a-card`).
 
 <!-- ANCHOR_END: part-a -->
 <!-- ANCHOR: part-b -->
@@ -951,7 +950,7 @@ The limit is 8 KiB unless the inbox's settings say otherwise (18).
 
 | operation | how flume satisfies it |
 |---|---|
-| make | `flume launch` with the repository; the kind, any kind flume reads, by its name as a launch names it (flume 19), `chore` or `plan` for an operator's send and the rule's for a rule's send, each a kind that takes an intent (flume 228); the item as that intent, in the one file `--input-file` names: the item's name, its brief as the statement and each of its signals, each by its content hash, and the goals by the hash of the file the repository's flume declaration names for them (flume 149); the item's brief as the launch's; a name; and a mark naming the inbox, the item and the send's number. A rule's send also gives the launch's priority, the number `[priorities]` gives the rule's level (flume 70), and its parameters, in the one file `--params-file` names: the stated and joined facts of each of the item's signals, one entry per signal in the order of their event times, and, for an item aimed at persons, each of them with the projects that name them, for the kind's stages to read (131, 135; the update-ladder talk, 2026-11-12; the claim `a-report-holds-a-section-for-each-project-of-its-reader`). The name is `<item>--<n>`, n the send's number among the item's sends, from 1. flume makes a worktree at `<repository>/places/<kind>--<name>` on the branch `<prefix>/<name>`, the prefix the kind's, cut from the base's head. It refuses a launch whose branch or place stands (52, 89) |
+| make | `flume launch` with the repository; the kind, any kind flume reads, by its name as a launch names it (flume 19), `chore` or `plan` for an operator's send and the rule's for a rule's send, each a kind that takes an intent (flume 228); the item as that intent, in the one file `--input-file` names: the item's name, its brief as the statement and each of its signals, each by its content hash, and the goals by the hash of the file the repository's flume declaration names for them (flume 149); the item's brief as the launch's; a name; and a mark naming the inbox, the item and the send's number. A rule's send also gives the launch's priority, the number `[priorities]` gives the rule's level (flume 70), and its parameters, in the one file `--params-file` names: the stated and joined facts of each of the item's signals, one entry per signal in the order of their event times, for the kind's stages to read (131; the update-ladder talk, 2026-11-12). The name is `<item>--<n>`, n the send's number among the item's sends, from 1. flume makes a worktree at `<repository>/places/<kind>--<name>` on the branch `<prefix>/<name>`, the prefix the kind's, cut from the base's head. It refuses a launch whose branch or place stands (52, 89) |
 | find | `flume status --json`: the live place of the repository under the send's name, its mark naming the item and the send, its brief the launch's (116, 122) |
 
 ### C.6 Starters

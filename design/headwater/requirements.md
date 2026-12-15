@@ -619,7 +619,7 @@ read from the repository state.
 | operation | how the file satisfies it |
 |---|---|
 | read-tiers | each tier's name, its cadence, the Package URLs it names outright or by a prefix, and whether it asks for prereleases; and the default tier's cadence, seven days where the file sets none |
-| read-binding | the profiles named for each seam, whether the changelog profile answers always, and the identities the timber lookup answers for, outright or by a prefix, each with the channel it reads |
+| read-binding | the profiles named for each seam, whether the changelog profile answers always, the identities the timber lookup answers for, outright or by a prefix, each with the channel it reads, and the identities the repository takes no update for, `[updates] ignore`, outright or by a prefix |
 
 A repository with no such file has the default tier alone, with a
 cadence of seven days, and binds every profile that recognises one of
@@ -717,9 +717,11 @@ The rest of the stack, which a model builds on unless it says why not:
     `release/<type>/<namespace>/<name>/<version>` from its Package URL
     for every other;
   - its source is `release`, and its event time the release's date;
-  - its fact `pinned_by` names each repository of the drive whose pin
-    the release is newer than, and each repository's pin stays in its
-    raw material and its brief;
+  - its fact `offered_to` names each repository of the drive whose
+    `.config/headwater.toml` takes the release, which is each one whose
+    `ignore` does not name its identity, and that uses an older version
+    of it; each repository's pin stays in its raw material and its brief
+    (the claim `a-releases-capture-names-each-repository-that-takes-it`);
   - its raw material holds the notes whole, and what the lookups
     answered;
   - its facts, which a recorder's rules match, travel in the offer
