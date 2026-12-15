@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reports and updates</title>
+<title>Reports, updates and the palette</title>
 <style>
 <style>
 /* Tokens and component styles from the Boomdrive Cloud design system, as 2026-12-12-boomdrive-and-timber-consoles.html beside this file copies them. The page makes no external request. */
@@ -286,220 +286,371 @@ pre.cfg .hl { background:var(--accent-soft); color:var(--ap-fg); }
 .says.d { color:var(--ap-ok); border-color:var(--ap-ok); background:var(--ok-soft); }
 .says.r { color:var(--blue); border-color:var(--blue); background:var(--blue-soft); }
 @media (max-width: 860px) { .steps, .parts { grid-template-columns:1fr; } }
+.steps.four { grid-template-columns:repeat(4, 1fr); }
+.mermaid-like .lane-bg { fill:var(--well); stroke:var(--ap-line-soft); }
+.mermaid-like text.lane-t { font:500 10px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; fill:var(--ap-fg-3); text-anchor:start; }
+.mermaid-like .out rect.g { fill:var(--green-soft); stroke:var(--ap-ok); }
+.mermaid-like .out rect.b { fill:var(--blue-soft); stroke:var(--blue); }
+.node.bad-n { background:var(--bad-soft); border-color:var(--ap-bad); }
+.key { display:inline-grid; place-items:center; min-width:18px; height:18px; padding:0 4px; margin-left:4px; border:1px solid var(--ap-line); border-radius:4px; background:var(--well); font:500 10px/1 var(--font-mono); color:var(--ap-fg-3); }
+.pal-scrim { padding:26px 22px 30px; background:rgba(14,17,22,.35); }
+.pal { max-width:520px; margin:0 auto; background:var(--raised); border:1px solid var(--ap-line); border-radius:var(--radius-lg); box-shadow:var(--shadow-float); overflow:hidden; }
+.pal-f { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--ap-line-soft); }
+.pal-t { flex:1; font:400 15px/22px var(--font-sans); color:var(--ap-fg); }
+.pal-t b { color:var(--ap-accent); }
+.pal-t::after { content:""; display:inline-block; width:1px; height:17px; margin-left:1px; vertical-align:-3px; background:var(--ap-accent); }
+.pal-will { padding:6px 14px; font:500 11px/16px var(--font-mono); color:var(--ap-accent); background:var(--accent-soft); }
+.pal-g { padding:10px 14px 4px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.pal-r { display:flex; align-items:baseline; gap:8px; padding:7px 14px; font-size:13px; }
+.pal-r.on { background:var(--accent-soft); }
+.pal-r .c { font:600 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.pal-r .arg { font:400 12px/18px var(--font-mono); color:var(--ap-fg-4); }
+.pal-r .w { flex:1; color:var(--ap-fg-3); }
+.pal-foot { display:flex; gap:16px; padding:8px 14px; border-top:1px solid var(--ap-line-soft); font-size:11.5px; color:var(--ap-fg-3); }
+.hdr { display:flex; align-items:center; gap:10px; height:46px; padding:0 14px; background:var(--page); border:1px solid var(--ap-line); border-radius:var(--radius-md); color:var(--ap-fg); }
+.hdr .mk { width:16px; height:16px; border-radius:50%; border:3px solid var(--ap-accent); }
+.hdr .grow { flex:1; }
+.pal-mini { display:inline-flex; align-items:center; gap:6px; width:300px; height:28px; padding:0 8px 0 10px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--card); font-size:12.5px; color:var(--ap-fg-4); }
+.pal-mini .key { margin-left:auto; }
+@media (max-width: 860px) { .steps.four { grid-template-columns:1fr; } .pal-mini { width:auto; flex:1; } }
+.two > * { min-width:0; }
 </style>
 </head>
 <body>
 <div class="doc">
 <header>
   <div class="eyebrow">Research talk · 2026-12-14 · blueprints</div>
-  <h1>Reports and updates</h1>
-  <p class="lede">How a drive tells its teams what happened, and how each repository keeps its packages up to date. Every example on this page is a proposal of the researcher's unless it is marked built or decided.</p>
-  <p class="meta">Read on 2026-12-14: weir main 4cb9ff6c · millpond main b7bbea3 · headwater main 30bee28 · boomdrive-cloud main 7ad0ce2af · Boom, the drive's store</p>
+  <h1>Reports, updates and the palette</h1>
+  <p class="lede">How everything reaches a drive by one way in, how a drive tells its teams what happened, and how each repository keeps its packages up to date. Every example on this page is a proposal of the researcher's unless it is marked built or decided.</p>
+  <p class="meta">Read on 2026-12-14: weir main 4cb9ff6c · millpond main b7bbea3 · headwater main 30bee28 · boomdrive-cloud main 7ad0ce2af · boom main · Boom, the drive's store · Flywheel Next's ideas, boomdrive-cloud design/research/flywheel-next-ideas.md</p>
   <nav class="toc">
-    <a href="#two">1 · Rules and reports</a>
-    <a href="#settings">2 · The inbox's settings</a>
-    <a href="#templates">3 · Templates and parts</a>
-    <a href="#updates">4 · Updates</a>
-    <a href="#names">5 · How a person is named</a>
-    <a href="#screens">6 · The screens</a>
-    <a href="#boom">7 · What changes in Boom</a>
-    <a href="#decided">8 · What was decided</a>
+    <a href="#in">1 · One way in</a>
+    <a href="#palette">2 · The palette</a>
+    <a href="#two">3 · Rules and reports</a>
+    <a href="#settings">4 · The inbox's settings</a>
+    <a href="#made">5 · How a report's page is made</a>
+    <a href="#plugins">6 · What a plugin gives</a>
+    <a href="#updates">7 · Updates</a>
+    <a href="#names">8 · How a person is named</a>
+    <a href="#screens">9 · The screens</a>
+    <a href="#boom">10 · What changes in Boom</a>
+    <a href="#work">11 · The work</a>
+    <a href="#decided">12 · What was decided</a>
   </nav>
 </header>
 
 <!-- 1 -->
-<section class="s" id="two">
-  <h2>1 · Two things act on what comes in</h2>
-  <p class="sub">A rule acts on one thing as it arrives. A report reads everything that arrived since its last issue and writes one page. A drive has as many reports as it sets up, zero included.</p>
+<section class="s" id="in">
+  <h2>1 · One way in</h2>
+  <p class="sub">A meeting's transcript, words your agent sends, and words you type all come in the same way: an offer to the drive's inbox, taken on a host as a capture with its signals. None of them starts work. Curation, rules and reports then read them alike.</p>
 
   <div class="mermaid-like">
-  <svg viewBox="0 0 1060 330" role="img" aria-label="Diagram: sources feed the inbox; rules act once on each thing, reports read many things on a schedule">
+  <svg viewBox="0 0 1060 360" role="img" aria-label="Diagram: three sources reach one capture in the inbox">
     <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
     <g class="src">
-      <rect x="10" y="20"  width="150" height="44" rx="6"/><text x="85" y="47">meetings</text>
-      <rect x="10" y="80"  width="150" height="44" rx="6"/><text x="85" y="107">deploys</text>
-      <rect x="10" y="140" width="150" height="44" rx="6"/><text x="85" y="167">releases</text>
-      <rect x="10" y="200" width="150" height="44" rx="6"/><text x="85" y="227">publishes</text>
-      <rect x="10" y="260" width="150" height="44" rx="6" class="later"/><text x="85" y="287" class="dim">metrics, later</text>
+      <rect x="10" y="30"  width="190" height="56" rx="6"/><text x="105" y="54">a meeting</text><text x="105" y="74" class="dim">Wispr, through eddy</text>
+      <rect x="10" y="150" width="190" height="56" rx="6"/><text x="105" y="174">your agent</text><text x="105" y="194" class="dim">the cloud's MCP: capture</text>
+      <rect x="10" y="270" width="190" height="56" rx="6"/><text x="105" y="294">you, typing</text><text x="105" y="314" class="dim">the palette, ⌘K</text>
+    </g>
+    <g class="rule">
+      <rect x="260" y="30" width="190" height="56" rx="8"/><text x="355" y="54">eddy on a host</text><text x="355" y="74" class="dim">one offer a meeting</text>
+      <rect x="260" y="210" width="190" height="56" rx="8"/><text x="355" y="234">the cloud</text><text x="355" y="254" class="dim">kept till a host takes it</text>
     </g>
     <g class="ln">
-      <path d="M160,42 L300,150" marker-end="url(#a)"/><path d="M160,102 L300,156" marker-end="url(#a)"/>
-      <path d="M160,162 L300,162" marker-end="url(#a)"/><path d="M160,222 L300,168" marker-end="url(#a)"/>
-      <path d="M160,282 L300,174" marker-end="url(#a)" class="dash"/>
+      <path d="M200,58 L258,58" marker-end="url(#a)"/>
+      <path d="M200,178 L258,228" marker-end="url(#a)"/>
+      <path d="M200,298 L258,248" marker-end="url(#a)"/>
+      <path d="M450,58 L528,150" marker-end="url(#a)"/>
+      <path d="M450,238 L528,180" marker-end="url(#a)"/>
     </g>
-    <g class="inbox"><rect x="302" y="120" width="150" height="84" rx="10"/><text x="377" y="158" class="big">inbox</text><text x="377" y="180" class="dim">the drive's</text></g>
+    <g class="inbox"><rect x="530" y="118" width="200" height="96" rx="10"/><text x="630" y="150" class="big">millpond</text><text x="630" y="172" class="dim">takes it on a host:</text><text x="630" y="192" class="dim">one capture, its signals</text></g>
     <g class="ln">
-      <path d="M452,140 L560,70" marker-end="url(#a)"/>
-      <path d="M452,184 L560,256" marker-end="url(#a)" class="dash"/>
-    </g>
-    <g class="rule"><rect x="562" y="30" width="200" height="84" rx="8"/><text x="662" y="64" class="big">rules</text><text x="662" y="88" class="dim">act once, as it arrives</text></g>
-    <g class="rep"><rect x="562" y="214" width="200" height="84" rx="8"/><text x="662" y="248" class="big">reports</text><text x="662" y="272" class="dim">read, on a schedule</text></g>
-    <g class="ln">
-      <path d="M762,52 L840,40" marker-end="url(#a)"/><path d="M762,92 L840,104" marker-end="url(#a)"/>
-      <path d="M762,236 L840,224" marker-end="url(#a)"/><path d="M762,276 L840,288" marker-end="url(#a)"/>
+      <path d="M730,140 L838,62" marker-end="url(#a)"/>
+      <path d="M730,166 L838,166" marker-end="url(#a)"/>
+      <path d="M730,192 L838,272" marker-end="url(#a)"/>
     </g>
     <g class="out">
-      <rect x="842" y="18" width="208" height="44" rx="6"/><text x="946" y="45">start work · ask · drop</text>
-      <rect x="842" y="82" width="208" height="44" rx="6"/><text x="946" y="109">update web-app, infra</text>
-      <rect x="842" y="202" width="208" height="44" rx="6" class="o"/><text x="946" y="229">Morning coffee → @web-team</text>
-      <rect x="842" y="266" width="208" height="44" rx="6" class="o"/><text x="946" y="293">Newsletter → @leads</text>
+      <rect x="840" y="36" width="210" height="52" rx="6"/><text x="945" y="58">curation</text><text x="945" y="76" class="dim">proposes an intent</text>
+      <rect x="840" y="140" width="210" height="52" rx="6"/><text x="945" y="162">rules</text><text x="945" y="180" class="dim">act, as you set them</text>
+      <rect x="840" y="246" width="210" height="52" rx="6" class="o"/><text x="945" y="268">reports</text><text x="945" y="286" class="dim">read it, on their windows</text>
     </g>
   </svg>
   </div>
 
   <table class="doc-t" style="margin-top:14px">
-    <thead><tr><th></th><th>A rule</th><th>A report</th></tr></thead>
+    <thead><tr><th>Source</th><th>Its signals</th><th>Who it names</th><th>State</th></tr></thead>
     <tbody>
-      <tr><td><b>When it runs</b></td><td>as each thing arrives</td><td>on its schedule, such as weekdays at 7:00</td></tr>
-      <tr><td><b>What it does</b></td><td>one act: start work, ask a person, or drop it</td><td>writes one page from a template</td></tr>
-      <tr><td><b>How many see one thing</b></td><td>the first rule that matches, only</td><td>every report whose template takes it</td></tr>
-      <tr><td><b>Who hears of it</b></td><td>the work's owner, on the rail</td><td>each member of the teams it names, as a card</td></tr>
-      <tr><td><b>Where you read it after</b></td><td>Operation, and Inbox › Rules</td><td>Inbox › Reports, every issue kept</td></tr>
-      <tr><td><b>State</b></td><td><span class="chip ok">built</span> one repository, a person's turn or a drop</td><td><span class="pp">proposed</span></td></tr>
+      <tr><td><b>A meeting</b>, through eddy</td><td>a reader reads the transcript into signals: decisions, asks, risks</td><td>the speakers</td><td><span class="chip ch">decided</span> <span class="sm3">eddy-is-millponds-adapter-for-recorded-meetings</span></td></tr>
+      <tr><td><b>Your agent</b>, by the cloud's MCP tool <code>capture</code></td><td>one signal: your words, as an ask</td><td>you, and the app that sent it</td><td><span class="pp">proposed</span> the tool; <span class="chip ch">decided</span> the offer, <span class="sm3">words-the-control-plane-takes-are-offered-to-the-inbox</span></td></tr>
+      <tr><td><b>You</b>, in the palette</td><td>one signal: your words, as an ask</td><td>you, and the palette</td><td><span class="chip ch">decided</span> <span class="sm3">one-command-palette-in-the-chats-grammar</span>; not built</td></tr>
+      <tr><td>millpond's intake on a host</td><td></td><td></td><td><span class="chip ok">built</span> <span class="sm3">millpond main, the intake</span></td></tr>
     </tbody>
   </table>
-
-  <h3 class="h3">One morning, both at work</h3>
-  <div class="steps">
-    <div class="step"><span class="k">06:10</span><b>tokio 1.43.0 is released</b><span>headwater offers it to web-app and infra, whose settings take tokio</span></div>
-    <div class="step"><span class="k">06:10</span><b>A rule starts two updates</b><span>headwater's default rule, low priority</span></div>
-    <div class="step"><span class="k">06:40</span><b>Both merged</b><span>each through its own checks</span></div>
-    <div class="step"><span class="k">07:00</span><b>Morning coffee is written</b><span>yesterday's meetings, deploys and the two updates</span></div>
-    <div class="step"><span class="k">07:06</span><b>A card for each of @web-team</b><span>the same page for all four</span></div>
-  </div>
 </section>
 
 <!-- 2 -->
-<section class="s" id="settings">
-  <h2>2 · The inbox's settings</h2>
-  <p class="sub">The settings are one TOML text for the drive, recorded whole. A report names a template, a schedule and the teams it goes to. A rule no longer names readers or repositories for a release.</p>
+<section class="s" id="palette">
+  <h2>2 · The palette: a capture, or a command</h2>
+  <p class="sub">The page's one place to type. Plain words are a capture. A leading <code>/</code> is a command, which calls the same method as a control. A bare number answers that card. No model reads what you type. ⌘K, Ctrl+K or <code>/</code> opens it.</p>
 
   <div class="two">
-    <div>
-      <div class="eyebrow" style="margin-bottom:6px">As decided before this talk</div>
-<pre class="cfg"><span class="c"># acme-exec's inbox settings</span>
-[[project]]
-name         = "Initech migration"
-managers     = ["Raj Patel"]
-repositories = ["acme/infra"]
-
-[[rules]]
-name          = "morning-snapshot"
-when          = { fact = "source", is = "publish" }
-kind          = "snapshot"
-repository    = "acme/handbook"
-to            = "project.managers"
-window        = "0 8 * * 1-5"
-send_if_empty = true
-
-[[rules]]
-name         = "point-releases"
-when         = { fact = "level", in = ["patch", "minor"] }
-kind         = "update"
-repositories = "pinning"
-window       = "*/30 * * * *"</pre>
+    <div class="frame" style="margin-top:0">
+      <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>acme</b>/acme-web</span></div>
+      <div class="pal-scrim">
+        <div class="pal">
+          <div class="pal-f"><span class="pal-t">Globex wants orders exported as CSV</span><span class="key">esc</span></div>
+          <div class="pal-will">will send: a capture to acme-web's inbox · starts no work</div>
+          <div class="pal-g">Sent lately</div>
+          <div class="pal-r"><span class="c">capture</span><span class="w">Kim's note on the launch date</span><span class="sm3">2h</span></div>
+          <div class="pal-r"><span class="c">/intent</span><span class="w">Search orders by customer name</span><span class="sm3">yesterday</span></div>
+          <div class="pal-foot"><span><span class="key">↵</span> send</span><span><span class="key">/</span> command</span></div>
+        </div>
+      </div>
     </div>
-    <div>
-      <div class="eyebrow" style="margin-bottom:6px">Proposed</div>
-<pre class="cfg"><span class="c"># acme-web's inbox settings</span>
-<span class="hl">[[reports]]
-name     = "morning-coffee"
-template = "morning-coffee"        </span><span class="c"># the drive's own, section 3</span><span class="hl">
-schedule = "0 7 * * 1-5"           </span><span class="c"># weekdays at 7:00</span><span class="hl">
-send_to  = ["@web-team"]           </span><span class="c"># teams only</span><span class="hl">
-
-[[reports]]
-name     = "release-newsletter"
-template = "headwater/release-newsletter"  </span><span class="c"># from a plugin</span><span class="hl">
-schedule = "0 8 * * 1"             </span><span class="c"># Mondays at 8:00</span><span class="hl">
-send_to  = ["@leads"]
-skip_if_nothing_new = true</span>
-
-[[rules]]                          <span class="c"># headwater's plugin gives this one</span>
-name     = "dependency-updates"
-when     = { fact = "level", in = ["patch", "minor"] }
-kind     = "headwater/bump"        <span class="c"># runs in each repository</span>
-priority = "low"                   <span class="c"># the release is offered to</span></pre>
+    <div class="frame" style="margin-top:0">
+      <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>acme</b>/acme-web</span></div>
+      <div class="pal-scrim">
+        <div class="pal">
+          <div class="pal-f"><span class="pal-t"><b>/</b>el</span><span class="key">esc</span></div>
+          <div class="pal-will">will run: /elaborate on the intents you pick</div>
+          <div class="pal-g">Commands</div>
+          <div class="pal-r on"><span class="c">/elaborate</span><span class="arg">intents…</span><span class="w">start an elaboration of the intents you pick</span></div>
+          <div class="pal-r"><span class="c">/intent</span><span class="arg">words</span><span class="w">a capture, marked as a new intent</span></div>
+          <div class="pal-r"><span class="c">/open</span><span class="arg">name</span><span class="w">open a bolt, an intent or a card</span></div>
+          <div class="pal-r"><span class="c">/invite</span><span class="arg">address</span><span class="w">invite a person to the account</span></div>
+          <div class="pal-foot"><span><span class="key">↑</span><span class="key">↓</span> pick</span><span><span class="key">↵</span> run</span></div>
+        </div>
+      </div>
     </div>
-  </div>
-
-  <h3 class="h3">Recording them</h3>
-<pre class="cfg"><span class="c">$</span> millpond settings --drive acme-web --set inbox.toml
-<span class="c">recorded acme-web's settings: 3 sources, 1 rule, 2 reports</span>
-<span class="c">  morning-coffee      weekdays 07:00 → @web-team (4)     template morning-coffee</span>
-<span class="c">  release-newsletter  Mondays 08:00  → @leads (2)        template headwater/release-newsletter@0.9.0</span>
-
-<span class="c">$</span> millpond settings --drive acme-web --set inbox.toml   <span class="c"># a team the account lacks</span>
-<span class="c">refused: reports[1].send_to names @lead, which is no team of acme; its teams are @leads, @web-team, @release</span></pre>
-  <p class="why"><span class="chip ok">built</span> <code>millpond settings --drive … --set</code> records the settings whole. <span class="pp">proposed</span> the reports, and their lines in its answer.</p>
-
-  <h3 class="h3">Trying a report before its schedule</h3>
-<pre class="cfg"><span class="c">$</span> millpond report preview morning-coffee --drive acme-web
-<span class="c">covers 2026-12-14 07:00 to now: 2 meetings, 1 deploy, 1 release</span>
-<span class="c">writing with template morning-coffee … checked against its parts</span>
-<span class="c">page: ~/.local/state/millpond/acme-web/previews/morning-coffee.json   (sent to no one)</span>
-<span class="c">open: millpond report open morning-coffee --preview</span></pre>
-  <p class="why"><span class="pp">proposed</span> A preview runs the report's agent once on what came in since its last issue, checks the page, and sends nothing, so a template can be tried before a team gets it.</p>
-</section>
-
-<!-- 3 -->
-<section class="s" id="templates">
-  <h2>3 · Templates and parts</h2>
-  <p class="sub">The cloud draws a fixed list of parts. A template arranges parts into sections and says which things go in each. Boomdrive's plugins ship templates; a drive adds its own in its settings, or a plugin of its own. The agent fills the parts with words and numbers.</p>
-
-  <div class="flows">
-    <div class="flow">
-      <h3>Who owns what</h3>
-      <div class="lane"><span class="node gr">parts</span><span class="arr">→</span><span class="sm3">the cloud's, drawn by its design system; a plugin adds none</span></div>
-      <div class="lane"><span class="node bl">templates</span><span class="arr">→</span><span class="sm3">a plugin's, or the drive's settings</span></div>
-      <div class="lane"><span class="node or">reports</span><span class="arr">→</span><span class="sm3">the drive's settings: which template, when, to whom</span></div>
-      <div class="lane"><span class="node">issues</span><span class="arr">→</span><span class="sm3">millpond keeps each page it wrote</span></div>
-    </div>
-    <div class="flow">
-      <h3>One issue</h3>
-      <div class="lane"><span class="node">what came in</span><span class="arr">+</span><span class="node bl">template</span><span class="arr">→</span><span class="node">agent</span></div>
-      <div class="lane"><span class="arr">→</span><span class="node gr">check</span><span class="sm3">fails: back to the agent with what failed</span></div>
-      <div class="lane"><span class="arr">→</span><span class="node">kept issue</span><span class="arr">→</span><span class="node or">a card for each member</span></div>
-    </div>
-  </div>
-
-  <h3 class="h3">The parts</h3>
-  <div class="parts">
-    <div class="pt"><b>Report</b><span>title, what it covers</span></div>
-    <div class="pt"><b>DriveSection</b><span>one drive, its sections inside</span></div>
-    <div class="pt"><b>Summary</b><span>a short paragraph</span></div>
-    <div class="pt"><b>MeetingNotes</b><span>decisions, asks and risks, with who said them</span></div>
-    <div class="pt"><b>DeployList</b><span>what went where, and how it went</span></div>
-    <div class="pt"><b>ReleaseList</b><span>repository, version, level, date, one line</span></div>
-    <div class="pt"><b>UpdateList</b><span>package, version, repositories, merged or not</span></div>
-    <div class="pt"><b>Count</b><span>a number with its words: "3 patches"</span></div>
-    <div class="pt"><b>NothingNew</b><span>one line for a quiet section</span></div>
   </div>
 
   <div class="two" style="margin-top:14px">
     <div>
-      <div class="eyebrow" style="margin-bottom:6px">A plugin's template · headwater's plugin, templates/release-newsletter.toml</div>
-<pre class="cfg">name  = "release-newsletter"
-title = "Releases, week of {from}"
-about = "What shipped, for readers who do not read code"
-group = "drive"                    <span class="c"># a section for each drive</span>
-sections = [
-  { heading = "What shipped",
-    from    = { all = [{ fact = "source", is = "publish" },
-                       { fact = "level", in = ["minor", "major"] }] },
-    parts   = ["ReleaseList", "Summary"] },
-  { heading = "Patches",
-    from    = { all = [{ fact = "source", is = "publish" },
-                       { fact = "level", is = "patch" }] },
-    parts   = ["Count"] },
-]</pre>
+      <div class="eyebrow" style="margin-bottom:6px">The header, before</div>
+      <div class="hdr"><span class="mk"></span><b>acme-web</b><span class="grow"></span><span class="bd-btn primary">Start work</span><span class="me">CS</span></div>
+      <p class="why"><span class="chip ok">built</span> Start work opens a drawer form, a repository, a kind and a brief, and launches at once. Its brief is a second box that takes words, against <code>the-palette-is-the-one-place-to-type</code>, and its words never reach the inbox.</p>
     </div>
     <div>
-      <div class="eyebrow" style="margin-bottom:6px">The drive's own · in acme-web's inbox settings</div>
-<pre class="cfg">[templates.morning-coffee]
+      <div class="eyebrow" style="margin-bottom:6px">The header, proposed</div>
+      <div class="hdr"><span class="mk"></span><b>acme-web</b><span class="grow"></span><span class="pal-mini">Capture, or / for a command<span class="key">⌘K</span></span><span class="me">CS</span></div>
+      <p class="why"><span class="pp">proposed</span> The design system's Palette, which no page uses yet, takes its place. An empty Inception says: "Nothing captured yet. Type what you want in the box above."</p>
+    </div>
+  </div>
+
+  <h3 class="h3">Your agent, through the cloud's MCP server</h3>
+<pre class="cfg"><span class="c">&gt;</span> Tell acme-web that Globex wants orders exported as CSV, as a new intent.
+
+<span class="c">⏺</span> boomdrive · capture
+    drive: "acme-web"
+    words: "Globex wants orders exported as CSV"
+    intent: true
+  <span class="c">⎿  Offered to acme-web's inbox under your name, from Claude Code, marked as a new intent.</span>
+<span class="c">     It starts no work. Curation proposes it as an intent for you to accept.</span></pre>
+  <p class="why"><span class="chip ok">built</span> the cloud's MCP server, signed in as you, with the tools drives, rail, pick, answer and add. <span class="pp">proposed</span> its tool <code>capture</code>, the same method the palette calls.</p>
+
+  <h3 class="h3">Work starts from an intent</h3>
+  <div class="steps four">
+    <div class="step"><span class="k">1</span><b>A capture comes in</b><span>from a meeting, your agent or the palette</span></div>
+    <div class="step"><span class="k">2</span><b>An intent is proposed</b><span>by curation, or at once where it was marked with /intent</span></div>
+    <div class="step"><span class="k">3</span><b>You accept it</b><span>on its card, with accept, reject or split</span></div>
+    <div class="step"><span class="k">4</span><b>Its elaboration and plan run</b><span>Rollway proposes the next one; /elaborate asks for one now</span></div>
+  </div>
+  <p class="why">No surface launches work from typed words. The accepted <code>a-member-asks-a-drive-to-launch-a-kind</code> is replaced, and the cloud's launch method goes with Start work.</p>
+
+  <h3 class="h3">What Flywheel Next said, and what holds now</h3>
+  <table class="doc-t">
+    <thead><tr><th>Its rows</th><th>The idea</th><th>Now</th></tr></thead>
+    <tbody>
+      <tr><td>100, 130, 131, 139</td><td>Typed words are a capture, offered to the inbox at once, with one ask signal; a capture raises no decision; one gesture from anywhere</td><td><span class="chip ch">holds</span> accepted in <code>words-the-control-plane-takes-are-offered-to-the-inbox</code>. The signal is made by millpond on a host, never by the page.</td></tr>
+      <tr><td>356, 1007</td><td>No model reads what is typed; plain text is a capture, <code>/</code> a command, a number an answer</td><td><span class="chip ch">holds</span> <code>one-command-palette-in-the-chats-grammar</code></td></tr>
+      <tr><td>970, 971</td><td>One place to type: the header's box is the palette's field</td><td><span class="chip ch">holds</span> <code>the-palette-is-the-one-place-to-type</code>; Start work breaks it today</td></tr>
+      <tr><td>972, 973, 976</td><td>At rest the last things sent; on <code>/</code> a fuzzy list; a line saying what Enter sends; a bottom sheet on a phone</td><td><span class="chip ok">built</span> in the design system's Palette</td></tr>
+      <tr><td>974, 979</td><td>An "intent" toggle on a capture, or <code>/intent</code> alone</td><td><span class="chip ch">decided</span> today: <code>/intent</code>, and <code>intent</code> on the MCP tool</td></tr>
+      <tr><td>975</td><td><code>412 yes</code> answers card 412; <code>/ask &lt;repository&gt; &lt;words&gt;</code> asks for work</td><td>the number holds; <code>/ask</code> goes, since work starts from an intent</td></tr>
+      <tr><td>185, 186</td><td><code>/elaborate</code> picks intents; each elaboration kind is a subcommand</td><td><span class="pp">proposed</span> as a command that asks Rollway for the picked intents' elaboration now, its kinds from the drive's plugins</td></tr>
+      <tr><td>1008 to 1011, 1013</td><td>Commands the caller's grants allow; each also a control; scoped to the open item; read-only without the capture permission</td><td><span class="chip ch">holds</span></td></tr>
+      <tr><td>1014, 1016</td><td>⌘K, Ctrl+K or <code>/</code> opens it; each key shown on its control</td><td><span class="chip ch">holds</span> <code>every-move-has-a-key-shown-on-its-control</code>; ⌘K chosen today over ⌘P, which browsers keep for Print</td></tr>
+      <tr><td>1033 to 1039</td><td>The host-rendered page, one axis, Cloudscape</td><td>left behind with the older design</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 3 -->
+<section class="s" id="two">
+  <h2>3 · Rules and reports</h2>
+  <p class="sub">Both gather what came in over a window you set, or act at once where you set none. A rule acts on what it gathered. A report reads and writes one page, and moves nothing, so the same release can start an update and be in the morning report.</p>
+
+  <table class="doc-t">
+    <thead><tr><th></th><th>A rule</th><th>A report</th></tr></thead>
+    <tbody>
+      <tr><td><b>Its window</b></td><td>none: at once · or gather, then act, such as daily at 6:00</td><td>gather since its last issue, then write, such as weekdays at 7:00</td></tr>
+      <tr><td><b>What it does</b></td><td>one act on what it gathered: start work of a kind, ask a person, or drop it</td><td>writes one page from a template</td></tr>
+      <tr><td><b>Its kind of work</b></td><td>any: a command such as headwater's bump, or an agent's</td><td>the report kind, an agent's, with the template</td></tr>
+      <tr><td><b>How many take one thing</b></td><td>the first rule that matches, only</td><td>every report whose template takes it</td></tr>
+      <tr><td><b>Who hears of it</b></td><td>the work's owner, on the rail</td><td>each member of the teams it names, as a card</td></tr>
+      <tr><td><b>State</b></td><td><span class="chip ok">built</span> window, kind, person, drop, priority</td><td><span class="pp">proposed</span></td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="h3">One morning</h3>
+  <div class="steps">
+    <div class="step"><span class="k">overnight</span><b>tokio 1.43.0 and two patches arrive</b><span>routine-updates gathers them</span></div>
+    <div class="step"><span class="k">06:00</span><b>Its window closes</b><span>one update in each repository that takes them</span></div>
+    <div class="step"><span class="k">06:40</span><b>Both merged</b><span>each through its own checks</span></div>
+    <div class="step"><span class="k">07:00</span><b>Morning coffee is written</b><span>yesterday's meetings, deploys and the updates</span></div>
+    <div class="step"><span class="k">07:06</span><b>A card for each of @web-team</b><span>the same page for all four</span></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="s" id="settings">
+  <h2>4 · The inbox's settings</h2>
+  <p class="sub">One TOML text for the drive. Rules say how urgent each kind of release is and how often to act on it. Reports say which template, when, and which teams get it.</p>
+
+<pre class="cfg"><span class="c"># acme-web's inbox settings</span>
+[[rules]]                                <span class="c"># at once: no window</span>
+name     = "security-updates"
+when     = { fact = "advisories", exists = true }
+kind     = "headwater/bump"
+priority = "high"
+
+[[rules]]                                <span class="c"># gathered, acted on once a day</span>
+name     = "routine-updates"
+when     = { fact = "level", in = ["patch", "minor"] }
+kind     = "headwater/bump"              <span class="c"># runs in each repository that takes the release</span>
+priority = "low"
+window   = "0 6 * * *"
+
+[[rules]]                                <span class="c"># a person weighs each major, on Mondays</span>
+name     = "major-releases"
+when     = { fact = "level", is = "major" }
+person   = "a major version to weigh"
+priority = "normal"
+window   = "0 9 * * 1"
+
+<span class="hl">[[reports]]                              </span><span class="c"># the drive's own template, section 5</span><span class="hl">
+name     = "morning-coffee"
+template = "morning-coffee"
+window   = "0 7 * * 1-5"
+send_to  = ["@web-team"]
+
+[[reports]]                              </span><span class="c"># a plugin's whole report, section 6</span><span class="hl">
+extends  = "headwater/release-newsletter@0.9"
+send_to  = ["@leads"]</span></pre>
+
+  <h3 class="h3">What recording them does</h3>
+  <div class="flows">
+    <div class="flow">
+      <div class="lane"><span class="node">inbox.toml, yours</span><span class="arr">→</span><span class="node gr">millpond settings --set</span><span class="arr">→</span><span class="node">one event in the drive's inbox store</span></div>
+      <div class="lane"><span class="arr">→</span><span class="node">every host reads the newest</span><span class="arr">+</span><span class="node or">the cloud's copy: Inbox › Rules and Reports</span></div>
+      <p class="cap"><span class="chip ok">built</span> the settings are recorded whole, as one event of millpond's store, and the newest stands; the cloud copies the store and the console reads the newest. <span class="pp">proposed</span> reports in them, and the check of each team against the account's.</p>
+    </div>
+<pre class="cfg"><span class="c">$</span> millpond settings --drive acme-web --set inbox.toml
+<span class="c">recorded acme-web's settings: 3 sources, 3 rules, 2 reports</span>
+
+<span class="c">$</span> millpond settings --drive acme-web --set inbox.toml
+<span class="c">refused: reports[1].send_to names @lead, which is no team of</span>
+<span class="c">acme; its teams are @leads, @web-team, @release</span>
+
+<span class="c">$</span> millpond report preview morning-coffee --drive acme-web
+<span class="c">covers since Monday 07:00: 2 meetings, 1 deploy, 3 releases</span>
+<span class="c">written and checked; sent to no one</span>
+<span class="c">page: ~/.local/state/millpond/acme-web/previews/morning-coffee.json</span></pre>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="s" id="made">
+  <h2>5 · How a report's page is made</h2>
+  <p class="sub">The parts are the schema: the cloud defines each part's fields and how it is drawn. A template picks parts and arranges them in sections. json-render turns the parts into the agent's instructions, checks what the agent wrote, and draws it.</p>
+
+  <div class="mermaid-like">
+  <svg viewBox="0 0 1060 400" role="img" aria-label="Diagram: how a report's page is made, on the host and in the cloud">
+    <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+    <rect x="8" y="8" width="1044" height="112" rx="8" class="lane-bg"/><text x="24" y="30" class="lane-t">kept once: the cloud's parts, and a template</text>
+    <rect x="8" y="132" width="1044" height="128" rx="8" class="lane-bg"/><text x="24" y="154" class="lane-t">each issue, on a host: the report kind</text>
+    <rect x="8" y="272" width="1044" height="120" rx="8" class="lane-bg"/><text x="24" y="294" class="lane-t">each issue, in the cloud</text>
+    <g class="out">
+      <rect x="40" y="44" width="240" height="60" rx="6" class="g"/><text x="160" y="68">the parts: their fields</text><text x="160" y="88" class="dim">used in steps 1 and 3</text>
+      <rect x="310" y="44" width="240" height="60" rx="6" class="b"/><text x="430" y="68">the template</text><text x="430" y="88" class="dim">used in steps 1 and 3</text>
+      <rect x="600" y="44" width="240" height="60" rx="6" class="g"/><text x="720" y="68">the parts: how each is drawn</text><text x="720" y="88" class="dim">used in step 6</text>
+      <rect x="40" y="186" width="200" height="60" rx="6"/><text x="140" y="210">1 · instructions</text><text x="140" y="230" class="dim">catalog.prompt() + template</text>
+      <rect x="290" y="186" width="200" height="60" rx="6"/><text x="390" y="210">2 · the agent writes</text><text x="390" y="230" class="dim">a json-render page</text>
+      <rect x="540" y="186" width="200" height="60" rx="6"/><text x="640" y="210">3 · the check</text><text x="640" y="230" class="dim">validateSpec + template</text>
+      <rect x="790" y="186" width="230" height="60" rx="6"/><text x="905" y="210">4 · millpond keeps it</text><text x="905" y="230" class="dim">page and template@version</text>
+      <rect x="790" y="316" width="230" height="60" rx="6"/><text x="905" y="340">5 · the cloud's copy</text><text x="905" y="360" class="dim">of the inbox store</text>
+      <rect x="540" y="316" width="200" height="60" rx="6" class="g"/><text x="640" y="340">6 · &lt;Renderer&gt;</text><text x="640" y="360" class="dim">each part as its view</text>
+      <rect x="290" y="316" width="200" height="60" rx="6" class="o"/><text x="390" y="340">7 · the cards</text><text x="390" y="360" class="dim">one for each member</text>
+    </g>
+    <g class="ln">
+      <path d="M240,216 L288,216" marker-end="url(#b)"/>
+      <path d="M490,216 L538,216" marker-end="url(#b)"/>
+      <path d="M740,216 L788,216" marker-end="url(#b)"/>
+      <path d="M905,246 L905,314" marker-end="url(#b)"/>
+      <path d="M790,346 L742,346" marker-end="url(#b)"/>
+      <path d="M540,346 L492,346" marker-end="url(#b)"/>
+      <path d="M640,186 C640,164 390,164 390,184" marker-end="url(#b)" class="dash"/>
+    </g>
+    <text x="515" y="172" class="dim">fails: back with what failed</text>
+  </svg>
+  </div>
+
+  <table class="doc-t" style="margin-top:14px">
+    <thead><tr><th>Piece</th><th>What it is</th><th>Kept in</th><th>Who changes it</th></tr></thead>
+    <tbody>
+      <tr><td><b>The parts</b></td><td>the schema: each part's name, fields and a line saying what it is for, as json-render's catalog</td><td>a package of boomdrive-cloud</td><td>the cloud's releases; a plugin adds none, since drawing is code</td></tr>
+      <tr><td><b>How each is drawn</b></td><td>a component of the cloud's design system for each part, as json-render's registry</td><td>the same package</td><td>the cloud's releases</td></tr>
+      <tr><td><b>A template</b></td><td>the sections, which things go in each, which parts each may use, and the title</td><td>a plugin, or the drive's settings</td><td>the plugin's releases, or the drive's keeper</td></tr>
+      <tr><td><b>The report kind</b></td><td>one agent stage that writes the page, and one command stage that checks it</td><td>Boomdrive's kinds, in boomdrive-cloud</td><td>the cloud's releases</td></tr>
+      <tr><td><b>An issue</b></td><td>the page as written, with its template's name and version and json-render's version</td><td>millpond's store, beside the report</td><td>nobody: kept as written</td></tr>
+    </tbody>
+  </table>
+
+  <div class="two" style="margin-top:14px">
+    <div>
+      <div class="eyebrow" style="margin-bottom:6px">The parts, in boomdrive-cloud</div>
+<pre class="cfg">export const parts = defineCatalog(schema, {
+  components: {
+    DriveSection: {
+      props: z.object({ drive: z.string() }),
+      slots: ["default"],
+      description: "One drive; its sections inside",
+    },
+    UpdateList: {
+      props: z.object({ section: z.string(), items: z.array(z.object({
+        package: z.string(), version: z.string(),
+        repositories: z.array(z.string()), merged: z.boolean() })) }),
+      description: "Packages updated, where, and whether merged",
+    },
+    <span class="c">// Report, Summary, MeetingNotes, DeployList, ReleaseList, Count, NothingNew</span>
+  },
+});</pre>
+    </div>
+    <div>
+      <div class="eyebrow" style="margin-bottom:6px">Drawn on the page and in the card</div>
+<pre class="cfg">const registry = defineRegistry(parts, {
+  components: {
+    DriveSection: DriveSectionView,   <span class="c">// the design system's</span>
+    UpdateList:   UpdateListView,
+    <span class="c">// …one view for each part</span>
+  },
+});
+
+&lt;Renderer spec={issue.page} registry={registry} /&gt;</pre>
+      <div class="eyebrow" style="margin:12px 0 6px">The check, the kind's last stage</div>
+<pre class="cfg"><span class="c">$</span> boomdrive report check page.json --template morning-coffee
+<span class="c">refused: elements.upd: UpdateList has no field "notes"</span>
+<span class="c">refused: elements.dep: section "Deploy" is not one of the template's</span></pre>
+    </div>
+  </div>
+
+  <h3 class="h3">A template, and what the agent writes from it</h3>
+  <div class="two">
+<pre class="cfg"><span class="c"># in acme-web's inbox settings</span>
+[templates.morning-coffee]
 title = "Morning coffee, {date}"
 about = "Yesterday in this drive, for the whole team"
-group = "drive"
+group = "drive"                      <span class="c"># a section for each drive</span>
 sections = [
   { heading = "Meetings",
     from    = { fact = "source", is = "meeting" },
@@ -510,76 +661,108 @@ sections = [
   { heading = "Dependencies",
     from    = { fact = "source", is = "release" },
     parts   = ["UpdateList"] },
+  { heading = "Asked for",
+    from    = { fact = "source", in = ["palette", "mcp"] },
+    parts   = ["Summary"] },
 ]</pre>
-    </div>
-  </div>
-
-  <h3 class="h3">What the agent writes</h3>
-  <p class="why">A json-render page: a root and a flat list of elements, each a part of the cloud's list with its fields. The check refuses a part not on the list, a field the part lacks, a section the template does not hold, and a drive the report does not cover.</p>
 <pre class="cfg">{
   "root": "page",
   "elements": {
-    "page": { "type": "Report", "props": { "title": "Morning coffee, Tuesday 15 December" }, "children": ["web"] },
-    "web":  { "type": "DriveSection", "props": { "drive": "acme-web" }, "children": ["mtg", "dep", "upd"] },
-    "mtg":  { "type": "MeetingNotes", "props": { "section": "Meetings", "meeting": "Globex weekly",
-              "items": [{ "says": "decision", "text": "Launch moves to 12 January.", "who": "Kim Lee" }] }, "children": [] },
-    "dep":  { "type": "DeployList", "props": { "section": "Deploys",
-              "items": [{ "what": "web-app 2.3.1", "where": "production", "how": "Checkout errors fell from 2.1% to 0.4%." }] }, "children": [] },
-    "upd":  { "type": "UpdateList", "props": { "section": "Dependencies",
-              "items": [{ "package": "tokio", "version": "1.43.0", "repositories": ["web-app", "infra"], "merged": true }] }, "children": [] }
+    "page": { "type": "Report",
+              "props": { "title": "Morning coffee, Tuesday 15 December" },
+              "children": ["web"] },
+    "web":  { "type": "DriveSection", "props": { "drive": "acme-web" },
+              "children": ["mtg", "upd"] },
+    "mtg":  { "type": "MeetingNotes",
+              "props": { "section": "Meetings", "meeting": "Globex weekly",
+                "items": [{ "says": "decision",
+                  "text": "Launch moves to 12 January.", "who": "Kim Lee" }] },
+              "children": [] },
+    "upd":  { "type": "UpdateList",
+              "props": { "section": "Dependencies",
+                "items": [{ "package": "tokio", "version": "1.43.0",
+                  "repositories": ["web-app", "infra"], "merged": true }] },
+              "children": [] }
   }
 }</pre>
-  <p class="why"><span class="pp">proposed</span> json-render (Vercel Labs, Apache-2.0) at a pinned version. Each kept issue records its template's name and version and json-render's version, so a later version still reads it.</p>
+  </div>
+  <p class="why"><span class="pp">proposed</span> json-render, Vercel Labs, Apache-2.0, at a pinned version; read on 2026-12-14 at 0.24.0. <code>defineCatalog</code>, <code>defineRegistry</code>, <code>catalog.prompt()</code>, <code>validateSpec</code> and <code>&lt;Renderer&gt;</code> are its own.</p>
 </section>
 
-<!-- 4 -->
-<section class="s" id="updates">
-  <h2>4 · Updates: each repository says what it keeps up to date</h2>
-  <p class="sub">As Dependabot and Renovate work. A repository's own file lists which packages it keeps up to date, how often, and from which release line. When a newer version comes out on that line, that repository gets an update, and its own checks decide whether it merges.</p>
+<!-- 6 -->
+<section class="s" id="plugins">
+  <h2>6 · What a plugin gives</h2>
+  <p class="sub">A report comes from a plugin the way a rule and a policy do. A plugin gives, at its version, its templates and whole reports. A drive takes a report by name and version, and adds who gets it, since teams are the account's. A plugin never names a team.</p>
 
-  <div class="two">
-<pre class="cfg"><span class="c"># acme/web-app/.config/headwater.toml</span>
-[tiers.runtime]                    <span class="c"># daily, for these two</span>
-cadence    = "1d"
-identities = ["pkg:cargo/tokio", "pkg:npm/react"]
-
-[default]                          <span class="c"># every other package,</span>
-cadence = "2w"                     <span class="c"># every two weeks</span>
-
-[[timber]]                         <span class="c"># acme's own packages,</span>
-prefixes = ["pkg:github/acme/"]    <span class="c"># from their stable line</span>
-channel  = "stable"</pre>
-    <div class="flow">
-      <h3>tokio 1.43.0 comes out</h3>
-      <div class="lane"><span class="node">web-app takes tokio daily</span><span class="arr">→</span><span class="node gr">update</span></div>
-      <div class="lane"><span class="node">infra takes tokio weekly</span><span class="arr">→</span><span class="node gr">update, on its day</span></div>
-      <div class="lane"><span class="node">handbook has no tokio</span><span class="arr">→</span><span class="node">nothing</span></div>
-      <p class="cap">Each update moves the package only to the newest version on the line the repository chose. The merge check refuses a version that line never had.</p>
-    </div>
-  </div>
-
-  <table class="doc-t" style="margin-top:14px">
-    <thead><tr><th>Piece</th><th>State</th><th>Where it was read</th></tr></thead>
+  <table class="doc-t">
+    <thead><tr><th>A Boomdrive plugin gives, at one version</th><th>The drive or repository takes it by</th><th>State</th></tr></thead>
     <tbody>
-      <tr><td>A repository's file names how often each package is offered, and its release line</td><td><span class="chip ok">built</span></td><td>headwater main, <code>crates/headwater-core</code>; its statement, C.7</td></tr>
-      <tr><td>The merge check refuses a version the release line never had</td><td><span class="chip ok">built</span></td><td>headwater main, <code>check.rs</code></td></tr>
-      <tr><td>headwater's plugin gives the update kind and the default rules</td><td><span class="chip ch">decided</span></td><td>Boom: <code>headwaters-plugin-carries-the-whole-update-path-as-one-package</code></td></tr>
-      <tr><td>An update runs in each repository a release is offered to, with no repository in the rule</td><td><span class="pp">proposed</span></td><td>this talk</td></tr>
+      <tr><td>its kinds, its adapter, its setup skill</td><td>turning the plugin on in one chore</td><td><span class="chip ch">decided</span> <span class="sm3">a-boomdrive-plugin-is-one-flake-across-the-tools, a-repository-turns-a-plugin-on-in-one-chore</span></td></tr>
+      <tr><td>default rules</td><td>the drive's policy takes or changes them</td><td><span class="chip ch">decided</span> <span class="sm3">headwaters-plugin-carries-the-whole-update-path-as-one-package</span></td></tr>
+      <tr><td>policies, which only add</td><td>a repository's policy file extends one by name and version</td><td><span class="chip ch">decided</span> <span class="sm3">a-policy-is-a-released-file-that-a-repository-extends</span></td></tr>
+      <tr><td><b>templates</b></td><td>a report names one: <code>template = "headwater/release-newsletter"</code></td><td><span class="pp">proposed</span></td></tr>
+      <tr><td><b>whole reports</b>: template, window, what it covers</td><td>a report extends one by name and version, and adds <code>send_to</code>; it may change the window</td><td><span class="pp">proposed</span></td></tr>
     </tbody>
   </table>
+
+  <div class="two" style="margin-top:14px">
+<pre class="cfg"><span class="c"># headwater's plugin, reports/release-newsletter.toml</span>
+name     = "release-newsletter"
+template = "release-newsletter"     <span class="c"># the plugin's own</span>
+window   = "0 8 * * 1"              <span class="c"># Mondays at 8:00</span>
+skip_if_nothing_new = true
+<span class="c"># no send_to: the drive names its teams</span></pre>
+<pre class="cfg"><span class="c"># acme-exec's inbox settings</span>
+[[reports]]
+extends = "headwater/release-newsletter@0.9"
+send_to = ["@leads"]                <span class="c"># yours</span>
+window  = "0 9 * * 1"               <span class="c"># yours: Mondays at 9:00</span>
+
+<span class="c">$</span> millpond settings --drive acme-exec --set inbox.toml
+<span class="c">recorded: 1 report, from headwater/release-newsletter 0.9.0</span></pre>
+  </div>
+  <p class="why">A plugin's new version changes no drive's report by itself. The drive takes it by changing the version it extends, and the answer says what the new version changes, as a policy's bump does.</p>
 </section>
 
-<!-- 5 -->
+<!-- 7 -->
+<section class="s" id="updates">
+  <h2>7 · Updates: which packages, and when</h2>
+  <p class="sub">Two questions, two places. Which packages a repository takes, and from which release line, is the repository's own file, as in Dependabot. How urgent each release is and how often to act on it is the drive's rules (section 4).</p>
+
+  <div class="flows">
+    <div class="flow">
+      <h3>The repository's file: what it takes</h3>
+<pre class="cfg"><span class="c"># acme/web-app/.config/headwater.toml</span>
+[[timber]]                         <span class="c"># acme's own packages,</span>
+prefixes = ["pkg:github/acme/"]    <span class="c"># from their stable line</span>
+channel  = "stable"
+
+[updates]
+ignore = ["pkg:npm/left-pad"]      <span class="c"># never offered here</span></pre>
+      <p class="cap"><span class="chip ok">built</span> the release line, and the merge check that refuses a version the line never had. <span class="pp">proposed</span> <code>ignore</code>. A repository takes every package it uses unless its file leaves it out.</p>
+    </div>
+    <div class="flow">
+      <h3>The drive's rules: how urgent, how often</h3>
+      <div class="lane"><span class="node bad-n">advisory</span><span class="arr">→</span><span class="node">at once, high</span></div>
+      <div class="lane"><span class="node gr">patch, minor</span><span class="arr">→</span><span class="node">daily at 6:00, low</span></div>
+      <div class="lane"><span class="node or">major</span><span class="arr">→</span><span class="node">a person weighs it, Mondays</span></div>
+      <p class="cap">Each rule's bump runs in each repository that takes the release and uses an older version of it. web-app and infra use tokio; handbook does not, and gets nothing.</p>
+    </div>
+  </div>
+  <p class="why">headwater's tiers set how often headwater looks at a group of packages when it runs on its own. Under Boomdrive the adapter's schedule runs the look, and the rules set when work runs, so the example sets no tier.</p>
+</section>
+
+<!-- 8 -->
 <section class="s" id="names">
-  <h2>5 · How a person is named, in every tool</h2>
-  <p class="sub">A member has an id the cloud makes, and an alias. Teams and members share one set of @ names in an account, so @raj and @leads can never be the same name. Files name teams only.</p>
+  <h2>8 · How a person is named, in every tool</h2>
+  <p class="sub">A member has an id the cloud makes, and an alias. Teams and members share one set of @ names in an account, so @raj and @leads can never be the same name. Files and settings name teams only.</p>
   <table class="doc-t">
     <thead><tr><th>Where</th><th>How a person is named</th><th>When the alias changes</th><th>State</th></tr></thead>
     <tbody>
       <tr><td>A tool's records and events</td><td>the member id: <code>mbr_01JF8Q…</code></td><td>nothing changes</td><td><span class="chip ch">decided</span> <span class="sm3">every-member-is-named-by-a-minted-member-id</span></td></tr>
       <tr><td>A repository's file, the inbox's settings</td><td>a team only: <code>@release</code>, <code>@leads</code></td><td>nothing changes</td><td><span class="chip ch">decided</span> for approvers; <span class="pp">proposed</span> for reports</td></tr>
       <tr><td>Screens, cards, command output</td><td>name and alias: Raj Patel <span class="sm3">@raj</span></td><td>shows the new alias</td><td><span class="pp">proposed</span></td></tr>
-      <tr><td>A note or an answer you type</td><td><code>@raj</code> mentions Raj; stored as Raj's id</td><td>old notes show the new alias</td><td><span class="pp">proposed</span></td></tr>
+      <tr><td>The palette, a note, an answer</td><td><code>@raj</code> mentions Raj; kept as Raj's id</td><td>old notes show the new alias</td><td><span class="pp">proposed</span></td></tr>
     </tbody>
   </table>
 
@@ -587,7 +770,7 @@ channel  = "stable"</pre>
     <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>acme</b>/settings/teams</span></div>
     <div class="main">
       <div class="gh-box">
-        <div class="gh-hd"><b>4 teams</b><span class="grow"></span><span class="gh-filter">Named in</span></div>
+        <div class="gh-hd"><b>3 teams</b><span class="grow"></span><span class="gh-filter">Named in</span></div>
         <div class="gh-row"><span class="gh-av sq">W</span><div class="gh-main"><div class="gh-ttl">@web-team</div><div class="gh-desc">Named in 1 report · 1 gate</div></div><span class="stack"><span class="gh-av xs">RP</span><span class="gh-av xs">KL</span><span class="gh-av xs">SM</span><span class="gh-av xs">AS</span></span><span class="gh-meta">4 members</span><span class="kebab">⋯</span></div>
         <div class="gh-row"><span class="gh-av sq">L</span><div class="gh-main"><div class="gh-ttl">@leads</div><div class="gh-desc">Named in 1 report</div></div><span class="stack"><span class="gh-av xs">RP</span><span class="gh-av xs">CS</span></span><span class="gh-meta">2 members</span><span class="kebab">⋯</span></div>
         <div class="gh-row"><span class="gh-av sq">R</span><div class="gh-main"><div class="gh-ttl">@release</div><div class="gh-desc">Named in 3 gates</div></div><span class="stack"><span class="gh-av xs">CS</span></span><span class="gh-meta">1 member</span><span class="kebab">⋯</span></div>
@@ -603,9 +786,9 @@ channel  = "stable"</pre>
   <p class="why"><span class="chip ch">decided</span> the Teams page lists where each team is named (<code>the-accounts-teams-page-shows-each-team-and-where-it-is-named</code>). <span class="pp">proposed</span> reports among those places, and the alias beside each name.</p>
 </section>
 
-<!-- 6 -->
+<!-- 9 -->
 <section class="s" id="screens">
-  <h2>6 · The screens</h2>
+  <h2>9 · The screens</h2>
 
   <h3 class="h3">Inbox › Reports</h3>
   <div class="frame">
@@ -617,15 +800,15 @@ channel  = "stable"</pre>
         <h3>Reports</h3>
         <p class="hsub">Each report of acme-web, and every issue it sent. Change a report in the drive's inbox settings.</p>
         <div class="gh-box">
-          <div class="gh-hd"><b>2 reports</b><span class="grow"></span><span class="gh-filter">Drive: acme-web</span><span class="gh-filter">Template</span></div>
-          <div class="gh-row"><span class="gh-av sq tool">☕</span><div class="gh-main"><div class="gh-ttl">morning-coffee</div><div class="gh-desc">template morning-coffee · the drive's own · weekdays 07:00</div></div><span class="gh-label">@web-team · 4</span><span class="gh-meta">today 07:06 · 31 issues</span><span class="kebab">⋯</span></div>
-          <div class="gh-row"><span class="gh-av sq tool">✉</span><div class="gh-main"><div class="gh-ttl">release-newsletter</div><div class="gh-desc">template headwater/release-newsletter 0.9.0 · Mondays 08:00 · skips a week with nothing new</div></div><span class="gh-label">@leads · 2</span><span class="gh-meta">Mon 08:11 · 6 issues</span><span class="kebab">⋯</span></div>
+          <div class="gh-hd"><b>2 reports</b><span class="grow"></span><span class="gh-filter">Drive: acme-web</span><span class="gh-filter">From</span></div>
+          <div class="gh-row"><span class="gh-av sq tool">M</span><div class="gh-main"><div class="gh-ttl">morning-coffee</div><div class="gh-desc">the drive's own template · weekdays 07:00</div></div><span class="gh-label">@web-team · 4</span><span class="gh-meta">today 07:06 · 31 issues</span><span class="kebab">⋯</span></div>
+          <div class="gh-row"><span class="gh-av sq tool">N</span><div class="gh-main"><div class="gh-ttl">release-newsletter</div><div class="gh-desc">from headwater's plugin 0.9.0 · Mondays 09:00 · skips a week with nothing new</div></div><span class="gh-label">@leads · 2</span><span class="gh-meta">Mon 09:11 · 6 issues</span><span class="kebab">⋯</span></div>
         </div>
         <div class="gh-box">
           <div class="gh-hd"><b>morning-coffee</b><span class="sm3">· issues, newest first</span><span class="grow"></span><span class="bd-btn sm">Preview now</span></div>
-          <div class="gh-row"><div class="gh-main"><div class="gh-ttl">Tuesday 15 December</div><div class="gh-desc">2 meetings · 1 deploy · 1 dependency updated</div></div><span class="gh-meta">07:06 · to 4</span><span class="bd-btn sm">Open</span></div>
+          <div class="gh-row"><div class="gh-main"><div class="gh-ttl">Tuesday 15 December</div><div class="gh-desc">2 meetings · 1 deploy · 3 updates · 1 ask</div></div><span class="gh-meta">07:06 · to 4</span><span class="bd-btn sm">Open</span></div>
           <div class="gh-row"><div class="gh-main"><div class="gh-ttl">Monday 14 December</div><div class="gh-desc">1 meeting · nothing deployed</div></div><span class="gh-meta">07:05 · to 4</span><span class="bd-btn sm">Open</span></div>
-          <div class="gh-row waiting"><div class="gh-main"><div class="gh-ttl">Friday 11 December</div><div class="gh-desc">the page failed its check twice; no card was sent</div></div><span class="gh-label bad">not sent</span><span class="bd-btn sm">Open</span></div>
+          <div class="gh-row waiting"><div class="gh-main"><div class="gh-ttl">Friday 11 December</div><div class="gh-desc">the page failed its check three times; no card was sent</div></div><span class="gh-label bad">not sent</span><span class="bd-btn sm">Open</span></div>
         </div>
       </div>
     </div>
@@ -636,9 +819,10 @@ channel  = "stable"</pre>
     <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>acme</b>/console/inbox/rules?drive=acme-web</span></div>
     <div class="main">
       <div class="gh-box">
-        <div class="gh-hd"><b>2 rules</b><span class="sm3">· the first that matches acts</span><span class="grow"></span></div>
-        <div class="gh-row"><span class="gh-av sq tool">1</span><div class="gh-main"><div class="gh-ttl">dependency-updates <span class="gh-label">from headwater's plugin</span></div><div class="gh-desc">When a package has a new patch or minor version, update it in each repository whose headwater settings take it. Low priority.</div></div><span class="gh-meta">this week: 9 updates, 9 merged</span></div>
-        <div class="gh-row"><span class="gh-av sq tool">2</span><div class="gh-main"><div class="gh-ttl">a-clients-ask</div><div class="gh-desc">When a client asks for something in a meeting, ask a person on the rail. Urgent.</div></div><span class="gh-meta">this week: 2 asks</span></div>
+        <div class="gh-hd"><b>3 rules</b><span class="sm3">· the first that matches acts</span><span class="grow"></span></div>
+        <div class="gh-row"><span class="gh-av sq tool">1</span><div class="gh-main"><div class="gh-ttl">security-updates <span class="gh-label">from headwater's plugin</span></div><div class="gh-desc">When a release fixes an advisory, update it at once in each repository that takes it. High priority.</div></div><span class="gh-meta">this week: 1, merged</span></div>
+        <div class="gh-row"><span class="gh-av sq tool">2</span><div class="gh-main"><div class="gh-ttl">routine-updates <span class="gh-label">from headwater's plugin</span></div><div class="gh-desc">Gather new patch and minor versions, and each day at 6:00 update them in each repository that takes them. Low priority.</div></div><span class="gh-meta">this week: 9, 9 merged</span></div>
+        <div class="gh-row"><span class="gh-av sq tool">3</span><div class="gh-main"><div class="gh-ttl">major-releases</div><div class="gh-desc">Gather new major versions, and each Monday at 9:00 ask a person to weigh them.</div></div><span class="gh-meta">this week: 1 asked</span></div>
       </div>
     </div>
   </div>
@@ -650,7 +834,7 @@ channel  = "stable"</pre>
       <div class="dc focus">
         <div class="h"><span class="n">742</span><span class="kind" style="color:var(--ap-fg-3)">for @web-team · morning coffee</span></div>
         <div class="title">Tuesday 15 December</div>
-        <div class="tail">2 meetings · 1 deploy · tokio updated in 2 repositories</div>
+        <div class="tail">2 meetings · 1 deploy · 3 updates · 1 ask</div>
         <div class="answers"><span class="bd-btn sm">Open</span><span class="bd-btn sm ghost">Done</span></div>
       </div>
       <div class="dc" style="margin-top:10px">
@@ -671,7 +855,9 @@ channel  = "stable"</pre>
       <div class="p-sec">Deploys</div>
       <div class="p-item"><b>web-app 2.3.1</b> reached production at 09:12. Checkout errors fell from 2.1% to 0.4%.</div>
       <div class="p-sec">Dependencies</div>
-      <div class="p-item"><b>tokio 1.43.0</b> updated in web-app and infra. <span class="chip ok">both merged</span></div>
+      <div class="p-item"><b>tokio 1.43.0</b> and 2 patches updated in web-app and infra. <span class="chip ok">all merged</span></div>
+      <div class="p-sec">Asked for</div>
+      <div class="p-item">Chuck asked for an intent: orders exported as CSV for Globex. <span class="sm3">from Claude Code</span></div>
     </div>
   </div>
 
@@ -695,48 +881,82 @@ channel  = "stable"</pre>
   </div>
 </section>
 
-<!-- 7 -->
+<!-- 10 -->
 <section class="s" id="boom">
-  <h2>7 · What changes in Boom</h2>
-  <p class="sub">What this design asks of the claims, once you settle it.</p>
+  <h2>10 · What changes in Boom</h2>
   <table class="doc-t">
     <thead><tr><th>Claim</th><th>Now</th><th>Becomes</th></tr></thead>
     <tbody>
-      <tr><td><code>a-rule-aims-its-move-at-what-a-fact-names</code></td><td>accepted</td><td>replaced: an update runs in each repository its release is offered to; a rule names no readers</td></tr>
-      <tr><td><code>a-releases-capture-names-each-repository-of-the-drive-that-pins-it</code></td><td>accepted</td><td>amended: names each repository whose own headwater settings take the release</td></tr>
+      <tr><td><code>a-member-asks-a-drive-to-launch-a-kind</code></td><td>accepted</td><td>replaced: no surface launches work from typed words; work starts from an intent</td></tr>
+      <tr><td><code>words-the-control-plane-takes-are-offered-to-the-inbox</code></td><td>accepted</td><td>amended: the cloud's MCP <code>capture</code> among its surfaces, and an offer may be marked as a new intent</td></tr>
+      <tr><td><code>a-rule-aims-its-move-at-what-a-fact-names</code></td><td>accepted</td><td>replaced: a release's work runs in each repository that takes it; a rule names no readers</td></tr>
+      <tr><td><code>a-releases-capture-names-each-repository-of-the-drive-that-pins-it</code></td><td>accepted</td><td>amended: each repository whose own file takes the release and uses an older version</td></tr>
       <tr><td><code>a-rules-item-sends-a-place-to-each-repository-that-pins-its-releases</code></td><td>accepted</td><td>amended to the same words</td></tr>
       <tr><td><code>a-digest-kind-writes-one-page-from-a-windows-releases</code></td><td>accepted</td><td>replaced: one report kind writes a page from its report's template</td></tr>
       <tr><td><code>a-report-holds-a-section-for-each-project-of-its-reader</code></td><td>accepted</td><td>replaced: a section for each drive, one page for all its readers</td></tr>
       <tr><td><code>a-digest-reaches-each-person-it-is-for-as-a-card</code></td><td>accepted</td><td>replaced: each issue reaches each member of its teams as a card</td></tr>
-      <tr><td><code>a-rules-window-can-send-when-nothing-matched</code></td><td>accepted</td><td>replaced: a report sends on schedule unless it skips weeks with nothing new</td></tr>
+      <tr><td><code>a-rules-window-can-send-when-nothing-matched</code></td><td>accepted</td><td>replaced: a report sends at each window unless it skips one with nothing new</td></tr>
       <tr><td><code>a-marked-rule-makes-its-item-at-a-window-that-gathered-nothing</code></td><td>proposed</td><td>withdrawn</td></tr>
       <tr><td><code>a-digests-page-is-the-outcome-of-its-send</code></td><td>proposed</td><td>withdrawn: millpond keeps each issue of a report</td></tr>
       <tr><td><code>a-project-is-an-entry-of-the-drives-settings</code></td><td>accepted</td><td>amended: a project names no managers</td></tr>
+      <tr><td>one way in: every source's words reach the inbox as a capture, and none starts work</td><td>new</td><td>invariant</td></tr>
+      <tr><td>the cloud's MCP server has a capture tool, the palette's method</td><td>new</td><td>decision</td></tr>
+      <tr><td>the palette replaces Start work; <code>/intent</code> marks a capture as a new intent</td><td>new</td><td>decision</td></tr>
       <tr><td>a report is its own entry, apart from rules, and reads without moving anything</td><td>new</td><td>decision</td></tr>
-      <tr><td>templates come from plugins or the drive's settings; parts are the cloud's</td><td>new</td><td>decision</td></tr>
-      <tr><td>a report's page is a json-render page of the cloud's parts</td><td>new</td><td>decision</td></tr>
+      <tr><td>a plugin gives templates and whole reports; a drive extends a report by name and version and names its teams</td><td>new</td><td>decision</td></tr>
+      <tr><td>a report's page is a json-render page of the cloud's parts, checked before it is kept</td><td>new</td><td>decision</td></tr>
+      <tr><td>a repository's own headwater file says which packages it takes; the drive's rules say how urgent and how often</td><td>new</td><td>decision</td></tr>
       <tr><td>a member has an id and an alias; teams and members share one @ space; files name teams</td><td>new</td><td>invariant</td></tr>
-      <tr><td><code>a-release-goes-down-to-each-pin-and-up-to-each-manager</code></td><td>narrative, accepted</td><td>replaced by a narrative of reports and updates</td></tr>
+      <tr><td><code>a-release-goes-down-to-each-pin-and-up-to-each-manager</code></td><td>narrative, accepted</td><td>replaced by one narrative of the way in, reports and updates</td></tr>
     </tbody>
   </table>
-  <p class="why">Work already started on the old design: the places that build the snapshot and newsletter kinds and each reader's sections are held; the bolts for a rule's empty window and for updates to each pinning repository are open. The design agent re-plans them once you settle this.</p>
 </section>
 
-<!-- 8 -->
+<!-- 11 -->
+<section class="s" id="work">
+  <h2>11 · The work, once you accept</h2>
+  <table class="doc-t">
+    <thead><tr><th>Repository</th><th>The work</th></tr></thead>
+    <tbody>
+      <tr><td>boomdrive-cloud</td><td>A capture method: a member's words offered to the drive's inbox, kept until a host takes them, naming the member, the surface, and the new-intent mark</td></tr>
+      <tr><td>boomdrive</td><td>The runner hands each offered capture to millpond's intake on a host, and reports what was taken</td></tr>
+      <tr><td>boomdrive-cloud</td><td>The drive page's header holds the design system's Palette: ⌘K, Ctrl+K and <code>/</code>; plain text calls capture; <code>/intent</code>; commands from the catalogue the member's grants allow</td></tr>
+      <tr><td>boomdrive-cloud</td><td>Start work goes: the header's and the empty board's buttons, the start form, and the launch method the page calls</td></tr>
+      <tr><td>boomdrive-cloud</td><td>The MCP server's <code>capture</code> tool</td></tr>
+      <tr><td>millpond</td><td>An offer marked as a new intent is proposed to curation as one</td></tr>
+      <tr><td>weir</td><td><code>[[reports]]</code> and <code>[templates]</code> in the settings, checked whole; a release's work runs in each repository that takes it, with no repository in the rule</td></tr>
+      <tr><td>millpond</td><td>At each report's window: gather what came in since its last issue, launch the report kind, keep each issue</td></tr>
+      <tr><td>headwater</td><td><code>ignore</code> in a repository's file; a release's capture names each repository that takes it</td></tr>
+      <tr><td>boomdrive-cloud</td><td>The parts on json-render: their schema and a design-system view for each</td></tr>
+      <tr><td>boomdrive-cloud</td><td>The report kind: its agent stage, and its check stage</td></tr>
+      <tr><td>boomdrive-cloud</td><td>Inbox › Reports, Inbox › Rules as sentences, and an issue's card for each member of its teams</td></tr>
+      <tr><td>headwater</td><td>Its plugin gives the release newsletter and the morning snapshot, as templates and whole reports</td></tr>
+      <tr><td>boomdrive-cloud</td><td>Each member's alias, in one @ space with teams; shown beside each name; <code>@</code> mentions; reports among where a team is named</td></tr>
+    </tbody>
+  </table>
+  <p class="why">Work already on the older design waits: the snapshot and newsletter kinds and each reader's sections are held places; the bolts for a rule's empty window and for updates to each pinning repository are open. The design agent re-plans them.</p>
+</section>
+
+<!-- 12 -->
 <section class="s" id="decided">
-  <h2>8 · What was decided</h2>
+  <h2>12 · What was decided</h2>
   <table class="doc-t">
     <thead><tr><th>Decision</th><th>Who</th></tr></thead>
     <tbody>
       <tr><td>A report's readers are teams of the account, never a person</td><td>the person, 2026-12-14</td></tr>
-      <tr><td>A member is named by an id in records and an alias to people, teams and members in one @ space, the same in every tool</td><td>the person, 2026-12-14</td></tr>
-      <tr><td>A section for each drive</td><td>the person, 2026-12-14</td></tr>
-      <tr><td>The same page for every reader</td><td>the person, 2026-12-14</td></tr>
-      <tr><td>A repository's own headwater settings decide which packages it gets updates for</td><td>the person, 2026-12-14</td></tr>
+      <tr><td>A member is named by an id in records and an alias to people; teams and members share one @ space, the same in every tool</td><td>the person, 2026-12-14</td></tr>
+      <tr><td>A section for each drive; the same page for every reader</td><td>the person, 2026-12-14</td></tr>
+      <tr><td>A repository's own headwater file decides which packages it gets updates for</td><td>the person, 2026-12-14</td></tr>
       <tr><td>Reports are a feature a drive sets up any number of times, from any source</td><td>the person, 2026-12-14</td></tr>
-      <tr><td>Boomdrive ships default templates in its plugins; a drive adds its own by a plugin or its settings</td><td>the person, 2026-12-14</td></tr>
+      <tr><td>Boomdrive's plugins ship default templates; a drive adds its own by a plugin or its settings</td><td>the person, 2026-12-14</td></tr>
       <tr><td>Parts are built on json-render</td><td>the person, 2026-12-14</td></tr>
-      <tr><td>A report is its own entry in the settings, apart from rules</td><td>waiting on the person, on these examples</td></tr>
+      <tr><td>Every source comes in the same way, as a capture, and none starts work: a meeting, the cloud's MCP server, the palette</td><td>the person, 2026-12-14, relayed by the design agent; the MCP server chosen in this talk</td></tr>
+      <tr><td>The palette replaces Start work; it opens with ⌘K, Ctrl+K or <code>/</code></td><td>the person, 2026-12-14</td></tr>
+      <tr><td>No slash command launches work; work starts from an intent</td><td>the person, 2026-12-14</td></tr>
+      <tr><td><code>/intent</code> marks a capture as a new intent</td><td>the person, 2026-12-14</td></tr>
+      <tr><td>Rules keep their windows; reports have windows of their own</td><td>the person, 2026-12-14, in Crit</td></tr>
+      <tr><td>A report is its own entry, apart from rules</td><td>waiting on the person</td></tr>
+      <tr><td>A plugin gives whole reports, which a drive extends</td><td>waiting on the person</td></tr>
     </tbody>
   </table>
 </section>
