@@ -656,26 +656,33 @@ Asked of the person on 2026-12-14, in the talk.
 
 ## In Boom
 
-The person approved this page in Crit on 2026-12-14. The talk proposed
-two narratives and the claims that each includes, for the person to
-accept.
+The person approved this page's second round in Crit on 2026-12-14.
+The talk proposed two narratives and the claims that each includes,
+for the person to accept.
 
-- `how-boomdrive-runs-its-own-registry-on-cloudflare@b508c840ea03`, for
+- `how-boomdrive-runs-its-own-registry-on-cloudflare@158a98bf70a3`, for
   boomdrive-cloud, with
   `boomdrive-runs-its-own-registry-on-cloudflare@8ee81e6a619f`,
   `the-cloud-registry-speaks-only-the-registry-protocol@a25c286d4d29`,
-  `each-drive-has-a-registry-of-its-own@3e0a90f57fe3`,
+  `each-drive-has-a-registry-of-its-own@a21ef21b529e`,
+  `a-drive-has-one-registry-and-a-registry-one-drive@02c7fd0361b0`,
   `a-registry-path-keeps-its-account-and-drive-names@084ba76feece`,
+  `each-drives-registry-is-a-durable-object-beside-the-worker@eadf564b2486`,
   `a-host-signs-in-to-the-registry-with-its-key-and-a-job-with-githubs-token@9eb29a4551c0`,
+  `only-a-drives-machines-upload-to-its-registry@ffde17543ced`,
   `the-registry-answers-a-private-repository-only-under-a-token-that-names-it@3301becd7424`,
   `an-owner-can-mark-a-repository-public-on-the-registry@e1071517b333`,
-  `the-cloud-makes-each-drives-key-for-its-packages@0bd8418b5900`,
-  `every-byte-the-registry-writes-to-r2-is-under-its-drives-key@33246d2db583`,
+  `a-follow-reads-releases-and-nothing-else-of-the-drive@5c6570462ba1`,
+  `the-cloud-makes-each-drives-key-for-its-packages@fb0daeafb0dc`,
+  `every-byte-the-registry-writes-to-r2-is-under-its-drives-key@089ca94a7684`,
+  `each-registry-token-carries-its-drives-key-locked-by-the-stages-key@743f1af4e01e`,
   `files-go-to-r2-by-presigned-url-and-logs-stay-on-the-host@3f89c973774e`,
-  `only-the-registrys-worker-reads-its-bucket@f87814d1ecb2`,
-  `the-registry-counts-each-drives-bytes-at-each-put-and-delete@529386a61301`
-  and `the-registrys-clean-up-removes-only-blobs-that-no-manifest-names@b1e103e90364`.
-- `how-timber-reaches-the-clouds-registry@cf021100c9d3`, for timber,
-  with `timber-binds-the-registry-of-the-checkouts-drive@b2db7f0175fa`,
-  `docker-credential-timber-signs-in-to-the-clouds-registry@da1acf6367b7`
+  `only-the-registrys-worker-reads-its-bucket@7fc4d8f79218`,
+  `a-drives-registry-object-counts-each-digest-once@6ff346551559`,
+  `the-account-meters-its-drives-registry-bytes-past-the-allowance@78a5ce53a9de`,
+  `a-move-to-the-free-plan-keeps-the-registry-and-refuses-uploads@4a668444a7d0`
+  and `the-registrys-clean-up-removes-only-blobs-that-no-manifest-names@6789f3a2e03f`.
+- `how-timber-reaches-the-clouds-registry@2ba90a24dbf9`, for timber,
+  with `timber-binds-the-registry-of-the-checkouts-drive@09acb4f935c3`,
+  `docker-credential-timber-signs-in-to-the-clouds-registry@6f2fe340fbd2`
   and `timber-sends-a-file-over-64-mib-to-a-registry-in-parts@ad3807fcd735`.
