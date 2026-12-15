@@ -604,8 +604,8 @@ notes      <span class="c">local</span>            →  &lt;[store] root&gt;/loc
 <span class="k">repositories</span>  name · public?
 <span class="c">in memory     shop's key, unlocked</span></pre></div>
     <div class="cfg"><div class="hd">which requests reach the object <span class="chip proposed">proposed</span></div>
-<pre><span class="k">download by digest</span>   no: the Worker keeps
-                     shop's key 5 minutes
+<pre><span class="k">download by digest</span>   no: the token carries
+                     shop's key, locked
 <span class="k">download by tag</span>      the tag's digest
 <span class="k">upload a file</span>        its start and its end;
                      parts go to R2 alone
@@ -656,7 +656,7 @@ notes      <span class="c">local</span>            →  &lt;[store] root&gt;/loc
     <div class="pane"><h4>Clean-up <span class="chip proposed">proposed</span></h4>
       <ul><li>each drive's object, by its alarm, once a day</li><li>removes a file older than one day that no manifest of the drive names, and an upload not finished in a day</li><li>never removes a tag, a name or a signed record (<code>a-registry-lifecycle-rule-never-expires-an-accepted-versions-attestations</code>)</li><li>serverless-registry's "untagged" clean-up never runs</li></ul></div>
     <div class="pane"><h4>The key <span class="chip proposed">proposed</span></h4>
-      <ul><li>shop's object unlocks shop's key from the ledger when it wakes, and holds it while awake</li><li>each Worker keeps it 5 minutes, so a download by digest calls no object</li><li>the ledger is read once for each wake, never for each request</li></ul></div>
+      <ul><li>app.timber.dev puts shop's key, locked by the stage's key, in each token it signs for shop</li><li>the Worker unlocks it for the one request, and keeps nothing past it (<code>nothing-of-an-account-outlives-its-request-in-module-scope</code> <span class="chip decided">decided</span>)</li><li>a public download has no token, so it takes the key from shop's object, which holds it while awake</li></ul></div>
   </div>
 
   <h3>Cloudflare's limits, and how the object stays inside them <span class="chip proposed">proposed</span></h3>
@@ -714,12 +714,11 @@ notes      <span class="c">local</span>            →  &lt;[store] root&gt;/loc
 <span class="k">registry.public</span>    <span class="c">mark a repository public · owner</span>
 <span class="k">registry.delete</span>    <span class="c">delete a version · owner</span></pre></div>
     <div class="cfg"><div class="hd">a person's own machine <span class="chip proposed">proposed</span></div>
-<pre><span class="k">$</span> timber login
-<span class="c">opens app.timber.dev in the browser</span>
-signed in to acme · download from shop, platform
-<span class="k">$</span> docker pull registry.timber.dev/acme/shop/acme-inc/checkout:1.4.2
-<span class="c"># the helper answers with the person's sign-in,
-# kept in the system's keychain; downloads only</span></pre></div>
+<pre><span class="k">$</span> docker pull registry.timber.dev/acme/shop/acme-inc/checkout:1.4.2
+<span class="c"># the helper signs with the person's own key,
+# by ssh-agent: the key the account's ledger
+# holds for them. No sign-in is kept on disk
+# (timber-keeps-no-credential). Downloads only.</span></pre></div>
   </div>
 </section>
 
@@ -866,7 +865,7 @@ signed in to acme · download from shop, platform
   <ul>
     <li>The registry checks a file's digest before it writes, since the protocol names a file by the digest of its plain bytes.</li>
     <li>Every read takes the key, so every download passes through the Worker: one Worker request, no R2 egress.</li>
-    <li>Shop's object unlocks the key when it wakes, and each Worker keeps it 5 minutes (section 6).</li>
+    <li>Each token carries shop's key, locked; the Worker unlocks it for the one request (section 6).</li>
     <li>An account closed deletes each of its drives' keys.</li>
     <li>A buyer's own key, from their own key service, can come later in the place of the cloud's.</li>
   </ul>
@@ -1040,6 +1039,7 @@ signed in to acme · download from shop, platform
       <tr><td>Uploading is a machine's; a person downloads through their role; a follow downloads the followed repositories</td><td>the researcher</td></tr>
       <tr><td>A drive's object, prefix and key are named by its id; no setting names a cloud drive's registry</td><td>the researcher</td></tr>
       <tr><td>Each day's peak past the allowance goes to Stripe; a move to the free plan keeps the registry and refuses uploads</td><td>the researcher</td></tr>
+      <tr><td>Each token carries its drive's key, locked by the stage's key, and the Worker keeps nothing past the request; on a person's own machine the helper signs with the person's own key</td><td>the researcher, from <code>nothing-of-an-account-outlives-its-request-in-module-scope</code> and <code>timber-keeps-no-credential</code></td></tr>
       <tr><td>timber sends a file larger than a Worker takes in parts</td><td>the researcher</td></tr>
       <tr><td>Boomdrive's own clean-up, one drive at a time; serverless-registry's never runs</td><td>the researcher</td></tr>
       <tr><td>Staging's registry at <code>registry.codecorral.dev</code></td><td>the researcher</td></tr>
@@ -1068,8 +1068,7 @@ signed in to acme · download from shop, platform
       <li>both stages' addresses and buckets</li></ul></div>
     <div class="pane"><h4>timber</h4><ul>
       <li>a file larger than 100 MB sent in parts</li>
-      <li>the credential helper: the computer key on a host, GitHub's token in a job, a person's sign-in</li>
-      <li><code>timber login</code></li>
+      <li>the credential helper: the computer key on a host, GitHub's token in a job, a person's own key on their machine</li>
       <li>the registry of each checkout's drive, on a host that holds more than one</li></ul></div>
     <div class="pane"><h4>each drive</h4><ul>
       <li><code>TIMBER_REGISTRY</code> removed from its publish job</li>

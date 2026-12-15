@@ -279,7 +279,7 @@ Which requests reach it:
 
 | Request | The object's part |
 |---|---|
-| Download by digest | none: the Worker keeps shop's key 5 minutes |
+| Download by digest | none: the token carries shop's key, locked |
 | Download by tag | gives the tag's digest |
 | Upload a file | records its start and its end; the parts go to R2 alone |
 | Put a manifest | records it, and marks each file that it names |
@@ -306,10 +306,13 @@ An object for each drive follows `each-store-of-a-drive-is-one-durable-object`
 (decided): no object holds two drives. It is not a store, and no host
 syncs it.
 
-- **The key.** Shop's object unlocks shop's key from the ledger when it
-  wakes, and holds it while it is awake. Each Worker keeps the key 5
-  minutes, so a download by digest calls no object. The ledger is read
-  once for each wake.
+- **The key.** app.timber.dev puts shop's key, locked by the stage's
+  key, in each token that it signs for shop. The Worker unlocks it for
+  the one request and keeps nothing past it, as
+  `nothing-of-an-account-outlives-its-request-in-module-scope` (decided)
+  requires. So a download by digest calls no object. A public download
+  has no token, so it takes the key from shop's object, which unlocks it
+  from the ledger when it wakes and holds it while it is awake.
 - **Clean-up.** Each drive's object, by its alarm, once a day. It
   removes a file older than one day that no manifest of the drive
   names, and an upload not finished in a day. It never removes a tag, a
@@ -370,14 +373,12 @@ registry.public    mark a repository public · owner
 registry.delete    delete a version · owner
 ```
 
-A person signs in on their own machine with `timber login`, and the
-credential helper then answers with the person's sign-in, kept in the
-system's keychain. It downloads only (proposed):
+On a person's own machine, the credential helper signs with the
+person's own key, by ssh-agent: the key that the account's ledger holds
+for them. No sign-in is kept on disk (`timber-keeps-no-credential`,
+decided). It downloads only (proposed):
 
 ```console
-$ timber login
-opens app.timber.dev in the browser
-signed in to acme · download from shop, platform
 $ docker pull registry.timber.dev/acme/shop/acme-inc/checkout:1.4.2
 ```
 
@@ -496,8 +497,8 @@ flowchart LR
   protocol names a file by the digest of its plain bytes.
 - Every read takes the key, so every download passes through the
   Worker. A download costs one Worker request and no R2 egress.
-- Shop's object unlocks the key when it wakes, and each Worker keeps it
-  5 minutes (section 4).
+- Each token carries shop's key, locked, and the Worker unlocks it for
+  the one request (section 4).
 - The cloud makes a drive's key when the drive first uses the registry,
   and locks it with the stage's key.
 - Deleting a drive's key makes all of its bytes unreadable at once.
@@ -649,6 +650,7 @@ Asked of the person on 2026-12-14, in the talk.
 | Uploading is a machine's; a team or a person downloads through their role; a follow downloads the followed repositories alone | the researcher, from `timbers-permissions-are-a-hosts-alone` and `who-may-follow-a-repository-is-set-by-its-visibility` | Not taken: a role that uploads |
 | A drive's id names its registry object, prefix and key; no setting names a hosted drive's registry; a drive's own registry may not overlap another drive's | the researcher | Not taken: a registry setting for each drive, which lets two drives name one registry |
 | Each day's peak past the allowance goes to Stripe; a move to the free plan keeps the registry, refuses uploads and bills nothing | the researcher, from the accepted claims on metering | Not taken: a count at each put, in the Account object |
+| Each token carries its drive's key, locked by the stage's key, and the Worker unlocks it for the one request; on a person's own machine the credential helper signs with the person's own key | the researcher, from `nothing-of-an-account-outlives-its-request-in-module-scope` and `timber-keeps-no-credential` | Not taken: a key kept 5 minutes in the Worker, which the first rule forbids; a sign-in kept in the system's keychain, which the second forbids |
 
 <!-- vale Blueprints.Hedges = YES -->
 
