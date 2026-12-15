@@ -43,8 +43,8 @@ moving to D works."
 
 The person approved the talk's visual page,
 `2026-12-15-how-crew-and-rollway-plan-a-drive-side-by-side.html`, in
-Crit on 2026-12-15 with no comments. Its claims wait in Boom as one
-batch, the narrative
+Crit on 2026-12-15 with no comments, and accepted its claims in Boom
+the same day as one batch, by entry 5539: the narrative
 `how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@f5ea20be7434`
 with `a-crew-drive-moves-into-rollway-by-hand@c0db3cb30eaf`,
 `a-drives-new-bolts-start-from-one-planner@837d407d84b5`,
