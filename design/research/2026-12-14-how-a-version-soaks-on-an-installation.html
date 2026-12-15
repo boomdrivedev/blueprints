@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soak time design</title>
+<style>
+/* Tokens from the Boomdrive Cloud design system. The page makes no external request. */
+:root, [data-theme="light"] {
+  --bg:#f7f6f2; --bg-2:#e9e7e0; --bg-3:#f2f1ec; --line:#c9c7bf; --line-soft:#dedbd2;
+  --fg:#0e1116; --fg-2:#2f343d; --fg-3:#5d6370; --fg-4:#8c92a0;
+  --ok:#1f8a4c; --ok-soft:#e3f1e8; --bad:#c0392b; --bad-soft:#f8e3e0; --warn:#8a5a00; --warn-soft:#f6ead2;
+  --accent:#7d6110; --accent-soft:#f0e7cc;
+  --blue:#1f6fa8; --blue-soft:#e1edf6;
+  --teal:#0d7686; --teal-soft:#dcf0f2;
+  --violet:#6a4cc0; --violet-soft:#ebe5f8;
+  --term:#14181f; --term-fg:#d8dce3; --term-dim:#7d8594;
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --bg:#0e1116; --bg-2:#161a21; --bg-3:#1b2029; --line:#2a2f38; --line-soft:#20252d;
+  --fg:#f2f1ec; --fg-2:#c9cbd2; --fg-3:#8c92a0; --fg-4:#5d6370;
+  --ok:#45c27a; --ok-soft:#15291f; --bad:#f08a7e; --bad-soft:#331a17; --warn:#e9b44c; --warn-soft:#2c2412;
+  --accent:#c9a227; --accent-soft:#2a2415;
+  --blue:#6cb2e6; --blue-soft:#132433;
+  --teal:#4fc3d2; --teal-soft:#122a2e;
+  --violet:#a891ee; --violet-soft:#221c38;
+  --term:#0a0d12;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg:#0e1116; --bg-2:#161a21; --bg-3:#1b2029; --line:#2a2f38; --line-soft:#20252d;
+    --fg:#f2f1ec; --fg-2:#c9cbd2; --fg-3:#8c92a0; --fg-4:#5d6370;
+    --ok:#45c27a; --ok-soft:#15291f; --bad:#f08a7e; --bad-soft:#331a17; --warn:#e9b44c; --warn-soft:#2c2412;
+    --accent:#c9a227; --accent-soft:#2a2415;
+    --blue:#6cb2e6; --blue-soft:#132433;
+    --teal:#4fc3d2; --teal-soft:#122a2e;
+    --violet:#a891ee; --violet-soft:#221c38;
+    --term:#0a0d12;
+    color-scheme:dark;
+  }
+}
+:root {
+  --sans:'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --display:'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing:border-box; }
+html, body { background:var(--bg-2); }
+body { margin:0; color:var(--fg-2); font:400 15px/23px var(--sans); -webkit-font-smoothing:antialiased; }
+main { max-width:1180px; margin:0 auto; padding:24px 16px 64px; }
+h1 { margin:0 0 6px; font:700 30px/36px var(--display); letter-spacing:-.02em; color:var(--fg); }
+h2 { margin:0 0 4px; font:700 21px/28px var(--display); letter-spacing:-.01em; color:var(--fg); }
+h3 { margin:0 0 6px; font:700 16px/22px var(--display); color:var(--fg); }
+p { margin:0 0 10px; }
+.lede { margin:0; max-width:78ch; font-size:17px; line-height:26px; }
+.sub { margin:0 0 14px; max-width:82ch; color:var(--fg-3); }
+section { margin-top:22px; padding:20px; background:var(--bg); border:1px solid var(--line); border-radius:12px; }
+.num { display:inline-grid; place-items:center; width:26px; height:26px; margin-right:8px; border-radius:50%; background:var(--fg); color:var(--bg); font:700 14px/1 var(--display); vertical-align:2px; }
+svg { display:block; width:100%; height:auto; }
+svg text { font-family:var(--sans); }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:start; }
+.tag { display:inline-block; padding:1px 8px; border-radius:999px; font:600 11.5px/18px var(--mono); vertical-align:2px; white-space:nowrap; }
+.tag.built { background:var(--bg-2); color:var(--fg-2); }
+.tag.decided { background:var(--blue-soft); color:var(--blue); }
+.tag.person { background:var(--ok-soft); color:var(--ok); }
+.tag.prop { background:var(--accent-soft); color:var(--accent); }
+.tag.open { background:var(--warn-soft); color:var(--warn); }
+.legend { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:12px; font-size:13.5px; color:var(--fg-3); }
+.legend span { display:inline-flex; align-items:center; gap:6px; }
+table { width:100%; border-collapse:collapse; font-size:14px; line-height:20px; }
+th, td { text-align:left; vertical-align:top; padding:7px 10px; border-bottom:1px solid var(--line-soft); }
+th { font:600 12px/16px var(--mono); letter-spacing:.04em; text-transform:uppercase; color:var(--fg-3); }
+td b { color:var(--fg); }
+code { font:500 13px/18px var(--mono); }
+.snap { border:1px solid var(--line); border-radius:10px; overflow:hidden; background:var(--bg-3); }
+.snap + .snap { margin-top:12px; }
+.snap-h { display:flex; align-items:center; gap:8px; padding:6px 10px; border-bottom:1px solid var(--line-soft); font:600 11px/16px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--fg-3); }
+.snap-h .k { padding:0 6px; border-radius:4px; background:var(--bg-2); color:var(--fg-2); letter-spacing:.02em; text-transform:none; }
+.snap-h .st { margin-left:auto; }
+pre { margin:0; padding:12px 14px; overflow-x:auto; font:400 12.5px/19px var(--mono); color:var(--fg-2); }
+pre .c { color:var(--fg-4); }
+pre .k { color:var(--teal); }
+pre .s { color:var(--accent); }
+pre .hl { background:var(--accent-soft); color:var(--accent); border-radius:3px; padding:0 2px; font-weight:600; }
+.ui { padding:12px; background:var(--bg); }
+.bd-eyebrow { font:500 10px/14px var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--fg-3); }
+.ch { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; padding:8px 10px; background:var(--bg); border:1px solid var(--line); border-radius:6px; }
+.ch + .ch { margin-top:6px; }
+.ch .cn { font:700 14px/18px var(--display); color:var(--fg); min-width:56px; }
+.ch .ver { font:500 13px/18px var(--mono); color:var(--fg); }
+.ch .end { margin-left:auto; }
+.ch .how { flex-basis:100%; font-size:12px; line-height:17px; color:var(--fg-3); }
+.bd-chip { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 7px; font:400 10.5px/1 var(--mono); color:var(--fg-2); background:var(--bg-3); border:1px solid var(--line); border-radius:999px; white-space:nowrap; }
+.bd-chip.run { color:var(--ok); border-color:var(--ok); background:var(--ok-soft); }
+.bd-chip.w { color:var(--warn); border-color:var(--warn); background:var(--warn-soft); }
+.meter { flex-basis:100%; height:8px; margin-top:4px; border-radius:999px; background:var(--bg-2); overflow:hidden; }
+.meter i { display:block; height:100%; width:65%; background:var(--warn); border-radius:999px; }
+.req { display:flex; align-items:center; gap:8px; padding:6px 2px; border-bottom:1px solid var(--line-soft); font-size:13px; }
+.req:last-child { border-bottom:0; }
+.req .m { margin-left:auto; font:400 11.5px/16px var(--mono); color:var(--fg-3); }
+.ok-dot, .wait-dot { width:10px; height:10px; border-radius:50%; flex:none; }
+.ok-dot { background:var(--ok); } .wait-dot { border:2px solid var(--warn); }
+.calls { display:grid; gap:10px; }
+.call { display:grid; grid-template-columns:34px 1fr; gap:4px 10px; padding:12px 14px; border:1px solid var(--line-soft); border-radius:10px; background:var(--bg-3); }
+.call .n { font:700 22px/26px var(--display); color:var(--fg-4); }
+.call b { color:var(--fg); }
+.call .q { grid-column:2; color:var(--fg-3); font-size:13.5px; }
+.cite { font:400 12px/18px var(--mono); color:var(--fg-3); overflow-wrap:anywhere; }
+.pending { padding:18px; border:2px dashed var(--warn); border-radius:10px; background:var(--warn-soft); color:var(--warn); font-weight:600; }
+/* svg classes */
+.s-box { fill:var(--bg-3); stroke:var(--line); stroke-width:1.5; }
+.s-box.wait { fill:var(--accent-soft); stroke:var(--accent); stroke-width:2; }
+.s-box.copy { fill:var(--teal-soft); stroke:var(--teal); stroke-width:2; }
+.s-box.cloud { fill:var(--blue-soft); stroke:var(--blue); stroke-width:2; }
+.s-box.ok { fill:var(--ok-soft); stroke:var(--ok); stroke-width:2; }
+.s-box.bad { fill:var(--bad-soft); stroke:var(--bad); stroke-width:2; }
+.s-box.violet { fill:var(--violet-soft); stroke:var(--violet); stroke-width:2; }
+.s-big { font:700 19px/1 var(--display); fill:var(--fg); }
+.s-mid { font:600 14px/1 var(--sans); fill:var(--fg); }
+.s-sm { font:400 12.5px/1 var(--sans); fill:var(--fg-3); }
+.s-mono { font:600 13px/1 var(--mono); fill:var(--accent); }
+.s-mono.teal { fill:var(--teal); }
+.s-line { stroke:var(--fg-3); stroke-width:2; fill:none; }
+.s-line.acc { stroke:var(--accent); stroke-width:3; }
+.s-line.blue { stroke:var(--blue); stroke-width:2.5; }
+.s-line.ok { stroke:var(--ok); stroke-width:2.5; }
+.s-line.bad { stroke:var(--bad); stroke-width:2.5; }
+.s-line.dash { stroke-dasharray:6 5; }
+.s-head { fill:var(--fg-3); }
+.s-head.acc { fill:var(--accent); } .s-head.blue { fill:var(--blue); } .s-head.ok { fill:var(--ok); }
+.s-axis { stroke:var(--line); stroke-width:2; }
+.s-bar { fill:var(--teal); opacity:.85; }
+.s-bar.ended { fill:var(--fg-4); opacity:.6; }
+.s-dot { fill:var(--blue); }
+.s-x { stroke:var(--bad); stroke-width:3; }
+@media (max-width:860px) {
+  .two { grid-template-columns:1fr; }
+  h1 { font-size:24px; line-height:30px; } section { padding:14px; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<h1>How a version soaks on an installation</h1>
+<p class="lede">A version <b>soaks</b> when one installation runs it for a set time with nothing undone: no failed deploy and no move back. Four places wait on a soak. They share one shape: <b>the side that waits names the installation and the time</b>, with one key, <code>soak_time</code>.</p>
+<p class="cite">Research talk, 2026-12-14. Examples use a sample publisher, acme/web, and a follower, beta-co/app. The full text: 2026-12-14-how-a-version-soaks-on-an-installation.md.</p>
+<div class="legend">
+  <span><i class="tag built">built</i> on GitHub main</span>
+  <span><i class="tag decided">decided</i> accepted in Boom, not built</span>
+  <span><i class="tag person">you chose</i> in this talk</span>
+  <span><i class="tag prop">my proposal</i></span>
+  <span><i class="tag open">open</i></span>
+</div>
+
+<!-- 1 ─────────────────────────────────────────── -->
+<section id="shape">
+<h2><span class="num">1</span>One shape, four places</h2>
+<p class="sub">Each arrow is a soak: the installation on the left runs the version for <code>soak_time</code>, then the side on the right moves. Kargo's <code>requiredSoakTime</code> has the same shape.</p>
+<svg viewBox="0 0 1120 300" role="img" aria-label="Four soaks: staging to stable, the first installation to the rest, beta to stable in the library, the publisher's production to the follower">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="s-head acc"/></marker>
+  </defs>
+  <!-- column 1 -->
+  <text x="140" y="26" text-anchor="middle" class="s-mid">The publisher's channel</text>
+  <rect x="40" y="48" width="200" height="56" rx="10" class="s-box copy"/><text x="140" y="83" text-anchor="middle" class="s-big">staging</text>
+  <line x1="140" y1="106" x2="140" y2="186" class="s-line acc" marker-end="url(#ah)"/>
+  <text x="152" y="152" class="s-mono">48h</text>
+  <rect x="40" y="190" width="200" height="56" rx="10" class="s-box wait"/><text x="140" y="225" text-anchor="middle" class="s-big">stable</text>
+  <text x="140" y="276" text-anchor="middle" class="s-sm">timber's file</text>
+  <!-- column 2 -->
+  <text x="420" y="26" text-anchor="middle" class="s-mid">A canary</text>
+  <rect x="320" y="48" width="200" height="56" rx="10" class="s-box copy"/><text x="420" y="83" text-anchor="middle" class="s-big">first</text>
+  <line x1="420" y1="106" x2="420" y2="186" class="s-line acc" marker-end="url(#ah)"/>
+  <text x="432" y="140" class="s-mono">smoke</text><text x="432" y="160" class="s-mono">+ 1h</text>
+  <rect x="320" y="190" width="200" height="56" rx="10" class="s-box wait"/><text x="420" y="225" text-anchor="middle" class="s-big">the rest</text>
+  <text x="420" y="276" text-anchor="middle" class="s-sm">timber's file · library's deploy</text>
+  <!-- column 3 -->
+  <text x="700" y="26" text-anchor="middle" class="s-mid">The policy library</text>
+  <rect x="600" y="48" width="200" height="56" rx="10" class="s-box copy" style="stroke-dasharray:6 5"/><text x="700" y="83" text-anchor="middle" class="s-big">beta's</text>
+  <line x1="700" y1="106" x2="700" y2="186" class="s-line acc" marker-end="url(#ah)"/>
+  <text x="712" y="140" class="s-mono">at least</text><text x="712" y="160" class="s-mono">2d</text>
+  <rect x="600" y="190" width="200" height="56" rx="10" class="s-box wait"/><text x="700" y="225" text-anchor="middle" class="s-big">stable</text>
+  <text x="700" y="276" text-anchor="middle" class="s-sm">a minimum Boom checks</text>
+  <!-- column 4 -->
+  <text x="980" y="26" text-anchor="middle" class="s-mid">A following drive</text>
+  <rect x="880" y="48" width="200" height="56" rx="10" class="s-box copy"/><text x="980" y="76" text-anchor="middle" class="s-big">acme's</text><text x="980" y="96" text-anchor="middle" class="s-sm">production</text>
+  <line x1="980" y1="106" x2="980" y2="186" class="s-line acc" marker-end="url(#ah)"/>
+  <text x="992" y="152" class="s-mono">2d</text>
+  <rect x="880" y="190" width="200" height="56" rx="10" class="s-box wait"/><text x="980" y="225" text-anchor="middle" class="s-big">beta-co</text>
+  <text x="980" y="276" text-anchor="middle" class="s-sm">the follower's rule</text>
+</svg>
+</section>
+
+<!-- 2 ─────────────────────────────────────────── -->
+<section id="words">
+<h2><span class="num">2</span>The words in each file</h2>
+<p class="sub"><span class="tag person">you chose</span> One key, <code>soak_time</code>, everywhere a wait sits: a whole number and <code>m</code>, <code>h</code> or <code>d</code>. The library's format 1 takes it in place of <code>ran_for</code>, before its first release. The cloud's long load test, which it calls a soak today, takes another name.</p>
+<div class="two">
+  <div>
+    <div class="snap"><div class="snap-h"><span class="k">acme/web: .config/timber.toml</span><span class="st"><i class="tag prop">my proposal</i></span></div>
+<pre><span class="c"># stable waits until staging has run the version 48h</span>
+[channels.stable]
+require = [
+  { kind = <span class="s">"report"</span>, installation = <span class="s">"staging"</span>,
+    <span class="hl">soak_time</span> = <span class="s">"48h"</span>, signers = [<span class="s">"deployer"</span>] },
+]
+
+<span class="c"># a canary: eu takes stable after us (after: built),</span>
+<span class="c"># once us has run it 1h and its smoke check passed</span>
+[installations.us]
+channel = <span class="s">"stable"</span>
+
+[installations.eu]
+channel   = <span class="s">"stable"</span>
+after     = [<span class="s">"us"</span>]
+<span class="hl">soak_time</span> = <span class="s">"1h"</span>
+require   = [{ kind = <span class="s">"test"</span>, suite = <span class="s">"smoke"</span>, installation = <span class="s">"us"</span> }]</pre>
+    </div>
+  </div>
+  <div>
+    <div class="snap"><div class="snap-h"><span class="k">boomdrive/recommended, format 1</span><span class="st"><i class="tag person">you chose</i></span></div>
+<pre>[tier.critical.stable]
+policy    = <span class="s">"manual"</span>
+require   = [<span class="s">"#check-ui"</span>]
+<span class="hl">soak_time</span> = <span class="s">"2d"</span>   <span class="c"># beta ran it, nothing undone</span>
+
+[tier.critical.deploy]
+canary    = true       <span class="c"># one installation first</span>
+require   = [<span class="s">"#check-smoke"</span>]</pre>
+    </div>
+    <div class="snap"><div class="snap-h"><span class="k">acme/policies: a team's deploy</span><span class="st"><i class="tag person">you chose</i></span></div>
+<pre>[tier.critical.deploy]
+canary    = true
+<span class="hl">soak_time</span> = <span class="s">"1h"</span>   <span class="c"># the rest wait this long too</span>
+require   = [<span class="s">"#check-smoke"</span>]</pre>
+    </div>
+    <div class="snap"><div class="snap-h"><span class="k">beta-co: the drive's weir policy</span><span class="st"><i class="tag prop">my proposal</i></span></div>
+<pre><span class="c"># update once acme's production has run it 2 days</span>
+[[rules]]
+name = <span class="s">"acme-web-after-production"</span>
+when = { all = [
+  { fact = <span class="s">"source"</span>, is = <span class="s">"publish"</span> },
+  { installation = <span class="s">"production"</span>, <span class="hl">soak_time</span> = <span class="s">"2d"</span> },
+] }
+kind = <span class="s">"update"</span></pre>
+    </div>
+  </div>
+</div>
+<table style="margin-top:14px">
+  <tr><th>Word</th><th>Where it comes from</th><th>Kept here as</th></tr>
+  <tr><td><code>soak_time</code></td><td>Kargo <code>requiredSoakTime</code>; your 12-09 test-policy page's "soak"</td><td>the one key for the wait</td></tr>
+  <tr><td><code>canary</code></td><td>Argo Rollouts, Flagger, Spinnaker, AWS CodeDeploy</td><td>the library's deploy, one installation first</td></tr>
+  <tr><td><code>after</code></td><td>timber, built</td><td>how the rest name the first installation</td></tr>
+  <tr><td>Not taken</td><td>Amazon's bake time; Renovate's and pnpm's <code>minimumReleaseAge</code>; <code>ran_for</code></td><td></td></tr>
+</table>
+</section>
+
+<!-- 3 ─────────────────────────────────────────── -->
+<section id="pipeline">
+<h2><span class="num">3</span>The publisher's channel, end to end</h2>
+<p class="sub"><span class="tag person">you chose</span> The cloud keeps the time. Nothing polls: the cloud already starts update jobs and their retries from one timer.</p>
+<svg viewBox="0 0 1120 330" role="img" aria-label="staging reports, the store syncs to the cloud, the cloud keeps a timer row, the row starts the timber job, timber follow judges, stable moves, production updates">
+  <defs>
+    <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="s-head"/></marker>
+    <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="s-head blue"/></marker>
+    <marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="s-head ok"/></marker>
+  </defs>
+  <!-- row -->
+  <rect x="10" y="40" width="150" height="70" rx="10" class="s-box copy"/>
+  <text x="85" y="72" text-anchor="middle" class="s-big">staging</text><text x="85" y="94" text-anchor="middle" class="s-sm">timber apply</text>
+  <line x1="162" y1="75" x2="206" y2="75" class="s-line" marker-end="url(#ah2)"/>
+  <text x="184" y="64" text-anchor="middle" class="s-sm">report</text>
+
+  <rect x="210" y="40" width="150" height="70" rx="10" class="s-box"/>
+  <text x="285" y="72" text-anchor="middle" class="s-mid">timber's store</text><text x="285" y="94" text-anchor="middle" class="s-sm">v1.Reported</text>
+  <line x1="362" y1="75" x2="406" y2="75" class="s-line" marker-end="url(#ah2)"/>
+  <text x="384" y="64" text-anchor="middle" class="s-sm">sync</text>
+
+  <rect x="410" y="30" width="200" height="90" rx="10" class="s-box cloud"/>
+  <text x="510" y="60" text-anchor="middle" class="s-mid">Boomdrive Cloud</text>
+  <rect x="430" y="74" width="160" height="32" rx="6" class="s-box wait"/>
+  <text x="510" y="95" text-anchor="middle" class="s-mono">run start + 48h</text>
+  <line x1="612" y1="75" x2="666" y2="75" class="s-line blue" marker-end="url(#ahb)"/>
+  <text x="639" y="64" text-anchor="middle" class="s-sm">due</text>
+
+  <rect x="670" y="40" width="200" height="70" rx="10" class="s-box"/>
+  <text x="770" y="68" text-anchor="middle" class="s-mid">acme/web timber job</text><text x="770" y="92" text-anchor="middle" class="s-mono teal">timber follow</text>
+  <line x1="872" y1="75" x2="916" y2="75" class="s-line ok" marker-end="url(#aho)"/>
+
+  <rect x="920" y="40" width="180" height="70" rx="10" class="s-box ok"/>
+  <text x="1010" y="72" text-anchor="middle" class="s-big">stable moves</text><text x="1010" y="94" text-anchor="middle" class="s-sm">production updates</text>
+
+  <!-- status row -->
+  <text x="85" y="142" text-anchor="middle" class="s-sm" style="fill:var(--fg-2);font-weight:600">built</text>
+  <text x="285" y="142" text-anchor="middle" class="s-sm" style="fill:var(--fg-2);font-weight:600">built</text>
+  <text x="510" y="142" text-anchor="middle" class="s-sm" style="fill:var(--ok);font-weight:600">you chose</text>
+  <text x="770" y="142" text-anchor="middle" class="s-sm" style="fill:var(--accent);font-weight:600">judge: my proposal</text>
+  <text x="1010" y="142" text-anchor="middle" class="s-sm" style="fill:var(--fg-2);font-weight:600">built</text>
+
+  <!-- no cloud path -->
+  <rect x="410" y="190" width="200" height="56" rx="10" class="s-box" style="stroke-dasharray:6 5"/>
+  <text x="510" y="214" text-anchor="middle" class="s-mid">no cloud</text><text x="510" y="234" text-anchor="middle" class="s-sm">the repository's hourly schedule</text>
+  <path d="M612,218 C650,218 650,100 668,95" class="s-line dash" marker-end="url(#ah2)"/>
+
+  <!-- the move back -->
+  <rect x="10" y="190" width="350" height="56" rx="10" class="s-box bad"/>
+  <text x="185" y="214" text-anchor="middle" class="s-mid">another version · a move back · a refused apply</text>
+  <text x="185" y="234" text-anchor="middle" class="s-sm">ends the run: the cloud drops the row</text>
+  <path d="M362,218 C390,218 400,120 430,108" class="s-line bad dash"/>
+
+  <text x="560" y="300" text-anchor="middle" class="s-sm">The judge reads the reports again when the row is due, so a stale row moves nothing.</text>
+</svg>
+<table style="margin-top:10px">
+  <tr><th>Step</th><th>What does it</th><th>Stands</th></tr>
+  <tr><td>Report</td><td><code>timber apply</code> signs what an installation runs, with when it converged</td><td><i class="tag built">built</i> event <code>v1.Reported</code></td></tr>
+  <tr><td>Carry</td><td>timber's store syncs to the cloud; planning reads it live</td><td><i class="tag built">built</i> <code>planning/timber.ts</code></td></tr>
+  <tr><td>Keep the time</td><td>one row at run start + <code>soak_time</code> under the cloud's one alarm; the cloud's copy of the policy carries <code>soak_time</code> in a new version of its declared event</td><td><i class="tag person">you chose</i> the row; <i class="tag prop">my proposal</i> the event</td></tr>
+  <tr><td>Start the job</td><td>a workflow dispatch, as the cloud starts update jobs</td><td><i class="tag built">built</i> for updates, <code>applies.ts</code></td></tr>
+  <tr><td>Judge</td><td><code>timber follow</code> with no version: the run, its time, nothing undone</td><td><i class="tag built">built</i> command; <i class="tag prop">my proposal</i> the soak test, in timber's held change</td></tr>
+  <tr><td>Move</td><td>stable moves, signed by main's CI job</td><td><i class="tag built">built</i></td></tr>
+</table>
+</section>
+
+<!-- 4 ─────────────────────────────────────────── -->
+<section id="run">
+<h2><span class="num">4</span>A run and its timer</h2>
+<p class="sub"><span class="tag prop">my proposal</span>, from timber's held change. A run starts at the first report of a version on an installation. It ends at a report of another version, a move back of the installation's channel, or a refused apply. Only a whole run counts.</p>
+<svg viewBox="0 0 1120 250" role="img" aria-label="A timeline: 1.4.0 runs from Monday, a move back on Tuesday ends it and its timer; 1.4.1 runs from Tuesday afternoon, its timer fires Thursday and stable moves">
+  <line x1="40" y1="150" x2="1090" y2="150" class="s-axis"/>
+  <!-- day ticks: Mon 09:00 at x=80; 1h = 10px*? scale: 72h -> 900px => 12.5px/h -->
+  <g class="s-sm">
+    <text x="80" y="176" text-anchor="middle">Mon 09:00</text>
+    <text x="442" y="176" text-anchor="middle">Tue 14:00</text>
+    <text x="455" y="196" text-anchor="middle">Tue 15:00</text>
+    <text x="680" y="176" text-anchor="middle">Wed 09:00</text>
+    <text x="1055" y="176" text-anchor="middle">Thu 15:00</text>
+  </g>
+  <!-- run 1: Mon 09:00 -> Tue 14:00 (29h => 362px) -->
+  <rect x="80" y="70" width="362" height="34" rx="6" class="s-bar ended"/>
+  <text x="96" y="93" class="s-mid" style="fill:var(--bg)">1.4.0 on staging</text>
+  <!-- its timer at Wed 09:00 (48h => 600px) -->
+  <line x1="680" y1="60" x2="680" y2="114" class="s-line dash"/>
+  <circle cx="680" cy="56" r="7" class="s-dot" style="opacity:.35"/>
+  <line x1="672" y1="48" x2="688" y2="64" class="s-x"/><line x1="688" y1="48" x2="672" y2="64" class="s-x"/>
+  <text x="696" y="60" class="s-sm">row dropped</text>
+  <!-- move back -->
+  <line x1="442" y1="40" x2="442" y2="150" class="s-line bad"/>
+  <text x="430" y="34" text-anchor="end" class="s-mid" style="fill:var(--bad)">move back</text>
+  <!-- run 2: Tue 15:00 -> on (Thu 15:00 is +48h = 600px => x=1055) -->
+  <rect x="455" y="112" width="600" height="30" rx="6" class="s-bar"/>
+  <text x="470" y="132" class="s-mid" style="fill:var(--bg)">1.4.1 on staging: 48h, nothing undone</text>
+  <circle cx="1055" cy="100" r="9" class="s-dot"/>
+  <text x="1040" y="84" text-anchor="end" class="s-mid" style="fill:var(--blue)">row due: job starts, stable moves to 1.4.1</text>
+  <text x="560" y="232" text-anchor="middle" class="s-sm">Each run has at most one row. A newer run replaces the row; an ended run drops it.</text>
+</svg>
+</section>
+
+<!-- 5 ─────────────────────────────────────────── -->
+<section id="library">
+<h2><span class="num">5</span>The library sets a minimum</h2>
+<p class="sub">The library can't name an installation, because it doesn't know which installations a repository has. <span class="tag decided">decided</span> Boom checks each repository's files against its policy. <span class="tag prop">my proposal</span> For a soak, that check means each stable must wait on the installation that beta updates for at least the library's time.</p>
+<svg viewBox="0 0 1120 210" role="img" aria-label="The library says 2 days; Boom checks timber's file; staging 48 hours passes, staging 24 hours is refused">
+  <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="s-head"/></marker></defs>
+  <rect x="20" y="60" width="240" height="80" rx="10" class="s-box violet"/>
+  <text x="140" y="92" text-anchor="middle" class="s-mid">library, critical tier</text>
+  <text x="140" y="120" text-anchor="middle" class="s-mono">soak_time = "2d"</text>
+  <line x1="262" y1="100" x2="376" y2="100" class="s-line" marker-end="url(#ah3)"/>
+  <circle cx="440" cy="100" r="58" class="s-box cloud"/>
+  <text x="440" y="96" text-anchor="middle" class="s-big">Boom</text><text x="440" y="118" text-anchor="middle" class="s-sm">checks</text>
+  <line x1="500" y1="80" x2="636" y2="50" class="s-line ok" marker-end="url(#ah3)"/>
+  <line x1="500" y1="120" x2="636" y2="150" class="s-line bad" marker-end="url(#ah3)"/>
+  <rect x="640" y="22" width="300" height="56" rx="10" class="s-box ok"/>
+  <text x="790" y="47" text-anchor="middle" class="s-mono teal">staging · soak_time = "48h"</text><text x="790" y="66" text-anchor="middle" class="s-sm">2 days or more: passes</text>
+  <rect x="640" y="122" width="300" height="56" rx="10" class="s-box bad"/>
+  <text x="790" y="147" text-anchor="middle" class="s-mono teal">staging · soak_time = "24h"</text><text x="790" y="166" text-anchor="middle" class="s-sm">less than 2 days: refused, naming the line</text>
+  <text x="1030" y="105" text-anchor="middle" class="s-sm">timber's file</text>
+</svg>
+</section>
+
+<!-- 6 ─────────────────────────────────────────── -->
+<section id="follow">
+<h2><span class="num">6</span>A following drive</h2>
+<p class="sub"><span class="tag decided">decided</span> A rule can wait until the publisher has run a version for a time, and reads where and since when as facts. Not built: the cloud's read of a publisher's releases carries no installation yet. <span class="tag person">you chose</span> <b>The timer goes where the soak time is written.</b> The follower's rule holds it, so the follower's millpond keeps the row, and nothing waits in the cloud.</p>
+<svg viewBox="0 0 1120 330" role="img" aria-label="First capture: weir answers holds at Wednesday; millpond keeps a row; at Wednesday headwater reads the run again, a new capture, weir takes it and the update starts; if production moved back the row ends">
+  <defs>
+    <marker id="ah6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="s-head"/></marker>
+    <marker id="ah6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="s-head blue"/></marker>
+    <marker id="ah6o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="s-head ok"/></marker>
+  </defs>
+  <text x="14" y="24" class="s-sm" style="font-weight:600;fill:var(--fg-2)">Mon 09:00 · acme publishes 1.4.1, production takes it</text>
+  <rect x="10" y="40" width="170" height="64" rx="10" class="s-box copy"/>
+  <text x="95" y="68" text-anchor="middle" class="s-mid">acme production</text><text x="95" y="88" text-anchor="middle" class="s-sm">report</text>
+  <line x1="182" y1="72" x2="226" y2="72" class="s-line" marker-end="url(#ah6)"/>
+  <rect x="230" y="40" width="170" height="64" rx="10" class="s-box cloud"/>
+  <text x="315" y="68" text-anchor="middle" class="s-mid">Boomdrive Cloud</text><text x="315" y="88" text-anchor="middle" class="s-sm">where · since when</text>
+  <line x1="402" y1="72" x2="446" y2="72" class="s-line" marker-end="url(#ah6)"/>
+  <rect x="450" y="40" width="170" height="64" rx="10" class="s-box"/>
+  <text x="535" y="68" text-anchor="middle" class="s-mid">headwater</text><text x="535" y="88" text-anchor="middle" class="s-sm">capture</text>
+  <line x1="622" y1="72" x2="666" y2="72" class="s-line" marker-end="url(#ah6)"/>
+  <rect x="670" y="40" width="200" height="64" rx="10" class="s-box"/>
+  <text x="770" y="66" text-anchor="middle" class="s-mid">weir reads the rule</text><text x="770" y="88" text-anchor="middle" class="s-mono">holds at Wed 09:00</text>
+  <line x1="872" y1="72" x2="916" y2="72" class="s-line" marker-end="url(#ah6)"/>
+  <rect x="920" y="40" width="180" height="64" rx="10" class="s-box wait"/>
+  <text x="1010" y="68" text-anchor="middle" class="s-mid">millpond</text><text x="1010" y="88" text-anchor="middle" class="s-mono">row: Wed 09:00</text>
+
+  <path d="M1010,106 L1010,150 L560,150 L560,182" class="s-line blue" marker-end="url(#ah6b)"/>
+  <text x="790" y="142" text-anchor="middle" class="s-sm" style="fill:var(--blue);font-weight:600">due: the once-a-minute tick finds it</text>
+
+  <text x="14" y="176" class="s-sm" style="font-weight:600;fill:var(--fg-2)">Wed 09:00</text>
+  <rect x="450" y="186" width="220" height="64" rx="10" class="s-box"/>
+  <text x="560" y="212" text-anchor="middle" class="s-mid">headwater reads the run again</text><text x="560" y="234" text-anchor="middle" class="s-sm">fresh, one version</text>
+  <line x1="672" y1="208" x2="756" y2="208" class="s-line ok" marker-end="url(#ah6o)"/>
+  <rect x="760" y="186" width="340" height="44" rx="10" class="s-box ok"/>
+  <text x="930" y="213" text-anchor="middle" class="s-mid">still runs: new capture → update</text>
+  <line x1="672" y1="236" x2="756" y2="270" class="s-line bad" marker-end="url(#ah6)"/>
+  <rect x="760" y="250" width="340" height="44" rx="10" class="s-box bad"/>
+  <text x="930" y="277" text-anchor="middle" class="s-mid">moved back: no update, the row ends</text>
+  <text x="225" y="222" text-anchor="middle" class="s-sm">nothing waits in the cloud;</text>
+  <text x="225" y="240" text-anchor="middle" class="s-sm">an idle drive costs nothing</text>
+</svg>
+<h3 style="margin-top:16px">From the row to the work</h3>
+<p class="sub">The row only makes headwater due once more, for one version. From there the path is the one every release already takes: the capture's rule makes an item, and the item's send is a <code>flume launch</code> of an update place in the follower's repository. While the rule waits, the first capture's signal waits on it, so curation doesn't count it as unmoved. The new capture has its own key, and weir reads only the waiting rule for it, so no other rule matches the release twice.</p>
+<svg viewBox="0 0 1120 250" role="img" aria-label="Row due, tick runs headwater for one version, capture, weir's rule moves, millpond's item, send: flume launch update, an agent updates the pin and sluice lands it">
+  <defs><marker id="ah7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="s-head"/></marker></defs>
+  <rect x="10" y="40" width="140" height="70" rx="10" class="s-box wait"/>
+  <text x="80" y="70" text-anchor="middle" class="s-mid">row due</text><text x="80" y="92" text-anchor="middle" class="s-mono">Wed 09:00</text>
+  <line x1="152" y1="75" x2="176" y2="75" class="s-line" marker-end="url(#ah7)"/>
+  <rect x="180" y="40" width="150" height="70" rx="10" class="s-box"/>
+  <text x="255" y="70" text-anchor="middle" class="s-mid">tick</text><text x="255" y="92" text-anchor="middle" class="s-sm">runs headwater</text>
+  <line x1="332" y1="75" x2="356" y2="75" class="s-line" marker-end="url(#ah7)"/>
+  <rect x="360" y="40" width="150" height="70" rx="10" class="s-box"/>
+  <text x="435" y="70" text-anchor="middle" class="s-mid">capture</text><text x="435" y="92" text-anchor="middle" class="s-sm">1.4.1, run fresh</text>
+  <line x1="512" y1="75" x2="536" y2="75" class="s-line" marker-end="url(#ah7)"/>
+  <rect x="540" y="40" width="150" height="70" rx="10" class="s-box"/>
+  <text x="615" y="70" text-anchor="middle" class="s-mid">weir</text><text x="615" y="92" text-anchor="middle" class="s-sm">rule moves</text>
+  <line x1="692" y1="75" x2="716" y2="75" class="s-line" marker-end="url(#ah7)"/>
+  <rect x="720" y="40" width="150" height="70" rx="10" class="s-box"/>
+  <text x="795" y="70" text-anchor="middle" class="s-mid">millpond item</text><text x="795" y="92" text-anchor="middle" class="s-sm">sent at its window</text>
+  <line x1="872" y1="75" x2="896" y2="75" class="s-line ok" marker-end="url(#ah7)"/>
+  <rect x="900" y="30" width="210" height="90" rx="10" class="s-box ok"/>
+  <text x="1005" y="58" text-anchor="middle" class="s-mono teal">flume launch update</text>
+  <text x="1005" y="80" text-anchor="middle" class="s-sm">an agent bumps the pin</text>
+  <text x="1005" y="100" text-anchor="middle" class="s-sm">sluice lands it</text>
+  <text x="80" y="138" text-anchor="middle" class="s-sm" style="fill:var(--accent);font-weight:600">my proposal</text>
+  <text x="255" y="138" text-anchor="middle" class="s-sm" style="fill:var(--fg-2);font-weight:600">built</text>
+  <text x="435" y="138" text-anchor="middle" class="s-sm" style="fill:var(--accent);font-weight:600">one-version read: proposal</text>
+  <text x="615" y="138" text-anchor="middle" class="s-sm" style="fill:var(--fg-2);font-weight:600">built</text>
+  <text x="795" y="138" text-anchor="middle" class="s-sm" style="fill:var(--fg-2);font-weight:600">built</text>
+  <text x="1005" y="146" text-anchor="middle" class="s-sm" style="fill:var(--fg-2);font-weight:600">built</text>
+  <rect x="10" y="176" width="500" height="56" rx="10" class="s-box cloud"/>
+  <text x="260" y="200" text-anchor="middle" class="s-mid">publisher's channel, for comparison</text>
+  <text x="260" y="220" text-anchor="middle" class="s-sm">cloud row due → GitHub workflow dispatch → timber follow</text>
+  <text x="560" y="210" class="s-sm">The tick runs on the follower's host each minute. A host that slept runs the row once when it wakes.</text>
+</svg>
+<table style="margin-top:12px">
+  <tr><th>Design</th><th>Keeps the time</th><th>Reads fresh when due</th><th>A wait per rule</th><th>Fits our rules</th></tr>
+  <tr><td><b>Rule answers "holds at" a time, millpond keeps a row</b> <i class="tag person">you chose</i></td><td>a row in millpond, its tick</td><td>yes</td><td>yes</td><td>yes</td></tr>
+  <tr><td>Wait on the follow, headwater checks on its schedule</td><td>headwater's schedule</td><td>yes</td><td>no</td><td>yes, but changes the accepted follow</td></tr>
+  <tr><td>Cloud row per follow, pushed to the follower</td><td>the cloud's alarm</td><td>yes</td><td>no</td><td>yes, but needs a push path to the host</td></tr>
+  <tr><td>A Cloudflare Workflow per version, sleeping 2 days</td><td>Workflows</td><td>yes</td><td>no</td><td>no: a timer outside the one alarm</td></tr>
+  <tr><td>weir reads the rule again over time</td><td>millpond's tick</td><td>no, the capture is fixed</td><td>yes</td><td>no: a rule is read once, at take; can take a version that moved back</td></tr>
+</table>
+<div class="two" style="margin-top:14px">
+  <div class="snap"><div class="snap-h"><span class="k">a wait per kind of update</span><span class="st">like Dependabot's cooldown</span></div>
+<pre>[[rules]]
+name = <span class="s">"acme-patches"</span>
+when = { all = [
+  { fact = <span class="s">"level"</span>, in = [<span class="s">"patch"</span>, <span class="s">"minor"</span>] },
+  { installation = <span class="s">"production"</span>, <span class="hl">soak_time</span> = <span class="s">"1d"</span> },
+] }
+
+[[rules]]
+name = <span class="s">"acme-majors"</span>
+when = { all = [
+  { fact = <span class="s">"level"</span>, is = <span class="s">"major"</span> },
+  { installation = <span class="s">"production-us"</span>, <span class="hl">soak_time</span> = <span class="s">"7d"</span> },
+  { installation = <span class="s">"production-eu"</span>, <span class="hl">soak_time</span> = <span class="s">"7d"</span> },
+] }</pre>
+  </div>
+  <div>
+    <div class="snap"><div class="snap-h"><span class="k">beta-co · what waits</span><span class="st"><i class="tag prop">my proposal</i></span></div>
+      <div class="ui">
+        <div class="ch"><span class="cn">acme/web</span><span class="ver">1.4.1</span><span class="bd-chip w end">soaking</span>
+          <span class="how">production has run it 1 day 5 hours of 2 days · update about Wed 09:00</span>
+          <span class="meter"><i style="width:60%"></i></span></div>
+        <div class="ch"><span class="cn">acme/web</span><span class="ver">1.4.0</span><span class="bd-chip end">moved back</span>
+          <span class="how">production moved back · waits for a new run</span></div>
+      </div>
+    </div>
+    <p class="sub" style="margin-top:10px">The installation names come from the publisher. A public repository shows its followers only the installations it marks. <span class="tag decided">decided</span></p>
+  </div>
+</div>
+</section>
+
+<!-- 6b ─────────────────────────────────────────── -->
+<section id="busy">
+<h2><span class="num">7</span>When beta moves faster than the soak</h2>
+<p class="sub"><span class="tag person">you chose</span> option a. A run ends at the next version. A repository that lands every day never gives staging 48 hours on one version, so stable would never move.</p>
+<svg viewBox="0 0 1120 200" role="img" aria-label="Versions land daily; each run on staging lasts one day; none reaches 48 hours">
+  <line x1="40" y1="120" x2="1090" y2="120" class="s-axis"/>
+  <g class="s-sm"><text x="80" y="146" text-anchor="middle">Mon</text><text x="380" y="146" text-anchor="middle">Tue</text><text x="680" y="146" text-anchor="middle">Wed</text><text x="980" y="146" text-anchor="middle">Thu</text></g>
+  <rect x="80" y="80" width="296" height="30" rx="6" class="s-bar"/><text x="94" y="100" class="s-mid" style="fill:var(--bg)">1.4.1 · 24h</text>
+  <rect x="380" y="80" width="296" height="30" rx="6" class="s-bar"/><text x="394" y="100" class="s-mid" style="fill:var(--bg)">1.4.2 · 24h</text>
+  <rect x="680" y="80" width="296" height="30" rx="6" class="s-bar"/><text x="694" y="100" class="s-mid" style="fill:var(--bg)">1.4.3 · 24h</text>
+  <line x1="680" y1="40" x2="680" y2="120" class="s-line acc s-line dash"/>
+  <text x="690" y="50" class="s-mono">48h after 1.4.1</text>
+  <text x="560" y="186" text-anchor="middle" class="s-sm">No run reaches 48h. Kargo's soak time has the same gap.</text>
+</svg>
+<div class="calls" style="margin-top:10px">
+  <div class="call"><span class="n">a</span><div><b>A version soaks when staging ran it, and the versions after it, for the time with nothing undone.</b> Each later version holds the earlier one's code, so its code kept running. Stable moves to the newest version that qualifies. <i class="tag person">you chose</i></div></div>
+  <div class="call"><span class="n">b</span><div><b>Staging holds a version until its soak ends; newer ones wait.</b> Amazon's pipelines work this way: one change per stage at a time. Staging tests newer versions up to 2 days late.</div></div>
+  <div class="call"><span class="n">c</span><div><b>Leave it.</b> Stable moves only after a quiet stretch with no landing.</div></div>
+</div>
+</section>
+
+<!-- 7 ─────────────────────────────────────────── -->
+<section id="see">
+<h2><span class="num">8</span>Where you see it</h2>
+<p class="sub"><span class="tag built">built</span> Operation's channel drawer: Runs on, Versions, What happened. <span class="tag decided">decided</span>, queued: the list of what a move waits on. <span class="tag prop">my proposal</span> A soak shows its time and when the timer is due.</p>
+<div class="two">
+  <div class="snap"><div class="snap-h"><span class="k">Operation · acme/web</span><span class="st">channels</span></div>
+    <div class="ui">
+      <div class="ch"><span class="cn">beta</span><span class="ver">1.4.1</span><span class="bd-chip run end">staging · since Tue 15:00</span></div>
+      <div class="ch"><span class="cn">stable</span><span class="ver">1.3.2</span><span class="bd-chip w end">waits on a soak</span>
+        <span class="how">1.4.1 moves Thu 15:00 · staging has run it 31h of 48h</span>
+        <span class="meter"><i></i></span></div>
+      <div class="ch"><span class="cn">eu</span><span class="ver">1.3.2</span><span class="bd-chip end">after us · 1h</span></div>
+    </div>
+  </div>
+  <div class="snap"><div class="snap-h"><span class="k">stable · what its move waits on</span><span class="st">1.4.1</span></div>
+    <div class="ui">
+      <div class="req"><span class="ok-dot"></span>e2e passed on staging<span class="m">qa · Tue 16:10</span></div>
+      <div class="req"><span class="wait-dot"></span>staging runs it 48h, nothing undone<span class="m">31h · due Thu 15:00</span></div>
+      <div class="req"><span class="wait-dot"></span>a person's yes<span class="m">critical tier</span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 8 ─────────────────────────────────────────── -->
+<section id="decisions">
+<h2><span class="num">9</span>Decisions</h2>
+<div class="calls">
+  <div class="call"><span class="n">1</span><div><b>The cloud wakes the publisher's channel.</b> One row at run start + <code>soak_time</code> starts the repository's timber job. A repository with no cloud runs the job on its own schedule.</div><span class="q">You, 2026-12-14: "Cloud timer"</span></div>
+  <div class="call"><span class="n">2</span><div><b>One key, <code>soak_time</code>,</b> in timber's file, the policy library and the follow. Format 1 takes it in place of <code>ran_for</code>.</div><span class="q">You, 2026-12-14: "soak_time"</span></div>
+  <div class="call"><span class="n">3</span><div><b><code>canary</code> stays.</b> The rest wait for the first installation's smoke check and, where <code>soak_time</code> is set, until it has run the version that long.</div><span class="q">You, 2026-12-14: "Smoke, plus optional time"</span></div>
+  <div class="call"><span class="n">4</span><div><b>A following drive's wait lives in its rule.</b> weir answers "holds at" a time, millpond keeps one row, and when it is due headwater reads the run again and takes a new capture.</div><span class="q">You, 2026-12-14: "I think I'm okay with the Mill Pond recommendation", asking how the row becomes work: section 6, "From the row to the work"</span></div>
+  <div class="call"><span class="n">5</span><div><b>A soak counts the versions after it.</b> A version soaks when staging ran it and the versions after it for the time, with nothing undone.</div><span class="q">You, 2026-12-14: "I'm happy with your recommendation for Section 7"</span></div>
+</div>
+</section>
+
+</main>
+</body>
+</html>
