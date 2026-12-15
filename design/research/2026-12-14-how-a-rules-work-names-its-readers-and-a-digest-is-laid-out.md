@@ -116,7 +116,11 @@ related to this part undecided and/or proposed only." The person asks
 the designer to have a working prototype built of its configs and
 formats.
 
-The prototype starts from what the talk weighed:
+The whole design is proposed in Boom, in the narrative
+`how-a-report-is-written` and its nine claims, and the person holds it
+unaccepted. The person, 2026-12-14: "I still want it in Boom. I just
+don't want to accept it in Boom. I don't want to lose all the work that
+you did." The prototype starts from it:
 
 - The person chose json-render (Vercel Labs, Apache-2.0, 0.24.0 when
   read) for the cloud's parts: a list of parts with their fields, which
@@ -223,7 +227,7 @@ window   = "0 6 * * *"
 | A repository's own file says which packages it takes; the drive's rules say when | the person | chose it; "I don't even understand and still don't understand your explanation there or the pinning concept." |
 | Inbox rules keep their windows | the person | "I kind of thought we wanted to be able to do certain checks only once a day." |
 | A later marketplace in the cloud installs a plugin by the same change its setup skill makes | the person asked that the design allow it; not built | "Eventually there's going to be a use case where there's a marketplace" |
-| How a report is written, built and checked waits for a working prototype | the person | "Let's put a pin in this" |
+| How a report is written, built and checked waits for a working prototype; its design is proposed in Boom and held unaccepted | the person | "Let's put a pin in this"; "I still want it in Boom. I just don't want to accept it in Boom." |
 | A plugin's report names no team; a drive extends one by name and version | the researcher, from how a plugin gives policies | Not taken: a plugin that names teams |
 | The offer's event is `CaptureOffered`, millpond's word | the researcher, on the person's question | Not taken: `WordsOffered` |
 <!-- vale Blueprints.Hedges = YES -->
