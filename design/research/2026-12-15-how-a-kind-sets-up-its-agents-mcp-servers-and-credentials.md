@@ -1,0 +1,295 @@
+# How a kind sets up its agents, their MCP servers and their credentials
+
+A research talk, 2026-12-15, held with the person by the design agent's
+researcher.
+
+## What this designs
+
+flume starts every agent from a kind: flume's recipe for a piece of
+work, with its steps and the agent that each step starts. The talk of
+2026-12-09 to 2026-12-14 decided what each phase may reach and where the
+vendor sign-ins live: in the drive's gateway in Boomdrive Cloud. This
+page designs the rest. It shows how an agent's MCP servers and
+credentials come together when flume starts it, from six levels: the
+agent's own Claude setup, the host, the repository, the kind and its
+steps, the phase, and the drive's gateway. It says what each level owns,
+which one wins where two name the same server, and how a kind's servers
+meet the gateway.
+
+## Where things stand
+
+Read on 2026-12-15 at GitHub's main of flume (`1c49a216`),
+boomdrive-cloud (`598f94c8`), boomdrive (`b6f8f1a7`) and crew
+(`850f8370`), in Boom, and on deneb in this agent's own environment.
+
+| What | State | Where it was read |
+|---|---|---|
+| flume starts Claude Code with flume's own plugin, the step's model and instructions, and the host user's login environment with the Claude account's variables over it | built | flume `openspec/specs/agent-profile`; Boom: `an-agent-gets-only-its-prompts-settings-identity-and-place-in-its-login-environment` |
+| Each setting of an agent comes whole from the first of eight levels that gives it: the launch, then the host's settings for the repository, the kind, the stream and every agent, then the repository's, then the kind's | built | Boom: `an-agents-settings-are-resolved-at-its-start-from-the-layers-in-order`; flume's statement, clause 32 |
+| A level may give Claude Code's own settings. flume writes them to a file that `--settings` names, and refuses a key that the account, flume or a person owns, and any value shaped like a credential | built | flume `openspec/specs/own-settings`, `crates/flume/src/profiles/agent/claude/settings.rs` |
+| That list of refused keys holds none of Claude Code's keys for MCP servers, so a kind or a repository can turn on every server of a repository's `.mcp.json` for its agents | built; my reading | the same file |
+| A Claude account is a folder and the variables that the host's settings name for it. The folder holds the Claude sign-in, your settings, your plugins, your instructions, the claude.ai connectors of the sign-in, and each vendor sign-in made in it | built | your host's flume settings; `~/.claude-sub-amadden` on deneb |
+| Agents and your own Claude sessions share those folders. Every agent gets your plugins, such as Plannotator and Crit, your Gmail, Drive and Calendar connectors, your own instructions, and the Cloudflare, WorkOS and Stripe sign-ins that you made in the folder | built | the same; boomdrive-cloud `devenv.nix` |
+| Plugins reach an agent four ways: flume's own, the install's, crew's, and a list of folders in the account's variables | built | the talk of 2026-12-09; your host's flume settings |
+| A repository's devenv writes `.mcp.json` and approves each server that it names; the account's settings approve every repository's servers | built | `devenv.nix` of boomdrive and boomdrive-cloud; Boom: `boomdrives-devenv-declares-its-mcp-servers`; the account's `enableAllProjectMcpServers` |
+| A host may name its MCP servers and the phases that may have each one, and no kind adds a server | decided, not built; flume's own list of clauses holds it back until the question of how a host's servers reach an agent is answered | Boom: `an-mcp-server-reaches-only-the-labels-it-names`; flume `crates/flume-conformance/src/clauses.rs` |
+| Each phase has one default for every connection of a drive, and a kind never grants itself access | decided by you, 2026-12-14 | Boom: `access-is-granted-by-phase`, `the-drive-keeps-what-each-phase-gets` |
+| A kind may declare its phase, and the host's settings may give it another | built | flume's statement, clause 180 |
+| On a host that the cloud serves, agents run as two users of their own. Each phase's work runs as its user, in a clone of that user's | decided by you, 2026-12-14; the parts for flume proposed on 2026-12-15 | Boom: `agents-run-as-two-users-of-their-own`, `each-place-runs-as-its-phases-user-in-that-users-own-clone`, `a-hosts-users-name-the-labels-whose-places-run-as-them` |
+| The drive's gateway serves four tools. An agent reaches it as one HTTP MCP server, and the server's headers carry an identity that the cloud issued for the agent's drive and phase | decided by you, 2026-12-14; proven by the spike, not built | Boom: `the-gateway-runs-agents-code-in-code-mode`, `an-agents-identity-names-its-drive-phase-and-place`; boomdrive-cloud `design/research/2026-12-14-code-mode-gateway-spike` |
+| On a host with no cloud, SecretSpec reads an MCP server's key by name when the program that names it runs | decided by you, 2026-12-14 | Boom: `secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server` |
+| Given `--strict-mcp-config` and a list, Claude Code loads the servers of that list alone: the claude.ai connectors and a plugin's own servers drop out. Tools that a plugin adds through its hooks module stay | read | Claude Code 2.1.327 on deneb, three runs on 2026-12-15 |
+
+## 1. Today: six levels add to an agent, and none takes away
+
+```mermaid
+flowchart LR
+  folder["your Claude folder<br/>plugins · connectors · vendor sign-ins"] --> agent["agent"]
+  plugins["plugins<br/>four ways"] --> agent
+  repo["repository<br/>.mcp.json"] --> agent
+  host["host settings"] --> agent
+  kind["kind and its steps"] --> agent
+  flume["flume"] --> agent
+  classDef risk fill:#fde2e1,stroke:#c0392b,color:#000
+  classDef ok fill:#e3f4e8,stroke:#2e7d32,color:#000
+  class folder,plugins,repo risk
+  class host,kind,flume ok
+```
+
+Each level adds servers and settings; no level removes one. An agent
+that builds a change in boomdrive-cloud holds your WorkOS, Stripe and
+Cloudflare sign-ins and your Gmail, whatever its phase. Your host's
+settings ask each building agent, in words, never to post to
+Plannotator's inbox, which a plugin in your folder offers every agent.
+The agent holding this talk got that plugin's instruction with its
+first prompt.
+
+## 2. The design: flume writes each agent's whole list
+
+When flume starts an agent, it writes one list of the agent's MCP
+servers and starts Claude Code with that list alone
+(`--strict-mcp-config --mcp-config <the list>`). No server reaches the
+agent from anywhere else.
+
+```mermaid
+flowchart LR
+  subgraph levels["each level"]
+    drive["drive<br/>phase defaults · gateway"]
+    host["host<br/>its servers · users · accounts"]
+    repo["repository<br/>servers with no sign-in"]
+    kind["kind<br/>what each step needs"]
+  end
+  levels --> flume["flume, at the start<br/>writes one list"]
+  flume --> list["the agent's list"]
+  list --> agent["agent<br/>loads the list alone"]
+  folder["agent's Claude folder<br/>sign-in · install's plugins"] --> agent
+  classDef ok fill:#e3f4e8,stroke:#2e7d32,color:#000
+  class flume,list ok
+```
+
+The list holds, in this order:
+
+1. flume's own server.
+2. The drive's gateway, where the drive has one: one HTTP server, whose
+   headers come from flume host for this agent alone.
+3. The host's servers that the agent's phase may have.
+4. The repository's servers.
+
+The file flume writes for a construction agent in boomdrive-cloud:
+
+```json
+{
+  "mcpServers": {
+    "flume": { "command": "/Library/Application Support/Boomdrive/flume", "args": ["mcp"] },
+    "drive": {
+      "type": "http",
+      "url": "<the drive's gateway>/mcp",
+      "headersHelper": "/Library/Application Support/Boomdrive/flume identity --headers"
+    },
+    "mcp.devenv.sh": { "type": "http", "url": "https://mcp.devenv.sh" },
+    "cloudflare-docs": { "type": "http", "url": "https://docs.mcp.cloudflare.com/mcp" }
+  }
+}
+```
+
+### What each level owns
+
+| Level | Owns | Never gives |
+|---|---|---|
+| The agent's Claude folder | the Claude sign-in; the install's plugins | your plugins, connectors, settings or vendor sign-ins |
+| The host | its Claude accounts and agent users; its own servers, each with the phases that may have it; where SecretSpec reads | a vendor's key to a drive that has a gateway |
+| The drive | its connections and their sign-ins; each phase's default and exceptions; its gateway | anything that runs on a host |
+| The repository | its tools, and the MCP servers that its devenv names | a sign-in or a key |
+| The kind and its steps | the program, model, mode, prompts and Claude Code's own settings; the servers each step cannot work without | a server, a sign-in, a key or its own phase |
+| The phase | what each agent reaches, from the drive's defaults and exceptions | |
+
+A repository's server is one of the repository's tools. An agent can
+already run any program of the repository and reach any address from its
+shell, so a server that holds no sign-in gives it nothing new. What
+gives access is a sign-in, and the agent's Claude folder holds none
+apart from Claude's own. A repository's server that needs a vendor
+sign-in finds none, and the agent reaches that vendor through the
+gateway instead.
+
+A kind's step may name the servers it cannot work without. Where the
+agent's list lacks one, the step waits before its agent starts, and
+flume's status names the server and the phase that does not give it.
+
+```toml
+# a kind's declaration: an operation step that acts in a vendor
+[[kinds.roll-out.stages]]
+name  = "roll-out"
+needs = ["drive"]
+```
+
+## 3. Which level wins
+
+| Where two levels give | The one that wins |
+|---|---|
+| a setting: the model, mode, instructions, or a key of Claude Code's own settings | the first level that gives it, whole, as flume does today |
+| a server of one name | flume's own, then the drive's gateway, then the host's, then the repository's; flume drops the later one and its status names it |
+| what an agent reaches | its phase alone; a host's server names the phases that may have it, and no level below the drive gives a phase more |
+| the phase of a piece of work | the host's settings alone, which the install writes for each kind and the cloud sends for the drive; a kind's own word sets only its share of the stream's agents |
+| Claude Code's own keys for MCP servers | flume's list: a level that writes one of them is refused, as a level that writes the model or the environment is |
+
+A kind's word cannot set its phase because a repository declares its
+own kinds, and any branch can change that declaration. A branch that
+declared its kind an operation kind would then run as the operation
+user, with an operation agent's access.
+
+## 4. How a kind's servers meet the gateway
+
+The gateway is one server in the agent's list. Its four tools are the
+only vendor tools the agent sees, however many vendors the drive
+connects. The kind's and the repository's servers are tools that hold no
+sign-in, so they never meet a vendor.
+
+```mermaid
+sequenceDiagram
+  participant F as flume host
+  participant A as agent, as the construction user
+  participant H as headers helper
+  participant C as Boomdrive Cloud
+  participant G as drive's gateway
+  F->>F: the work's phase is construction, from the host's settings
+  F->>A: start, with the list: flume, drive, the repository's servers
+  A->>H: connect to drive
+  H->>F: my identity, with the start's own secret
+  F->>C: an identity for this drive, construction, this work and task, signed with the host's key
+  C-->>F: a token for ten minutes
+  F-->>H: Authorization header
+  H-->>A: the header
+  A->>G: a codemode run, with the header
+  G->>G: construction reads each connection
+```
+
+The host's key stays with flume host, which runs as the host user. The
+agent's user gets a token for its own phase that lasts ten minutes, and
+a program that the agent runs as that user can get no other phase's
+token.
+
+## 5. The agent's own Claude setup
+
+On a host with agent users, each Claude account has a folder for each
+agent user, in that user's home. The install makes it and writes the
+install's plugins into it by Claude Code's own commands
+(`the-set-installs-its-plugins-into-claude-code-only-by-claude-codes-own-commands`).
+It holds the Claude sign-in and nothing of yours. Plugins then reach an
+agent one way, the install's, with flume's own plugin beside it.
+
+On your own computer with no cloud, agents run as you and use your
+folders, as Claude Code does
+(`a-persons-own-mac-with-no-cloud-runs-agents-as-the-person`). flume's
+list still decides the servers: your claude.ai connectors and your
+plugins' servers drop out. Your plugins' hooks still reach the agents.
+
+## 6. A host with no cloud
+
+A host with no cloud has no gateway. Each vendor server is the host's
+own, with the phases that may have it, and SecretSpec reads its key
+when the agent connects to it.
+
+```toml
+# flume's host settings (sketch)
+[mcp.stripe]
+url    = "https://mcp.stripe.com"
+key    = "stripe.sandbox"     # a SecretSpec name; flume never holds the value
+labels = ["operation"]
+```
+
+flume gives the server a headers helper that asks SecretSpec for the
+key, so no file and no variable of the agent holds it.
+
+## Questions for this talk
+
+### How an agent gets its MCP servers
+
+| | A. flume writes the whole list | B. flume adds to what is there | C. Claude Code's machine policy |
+|---|---|---|---|
+| What reaches an agent | the list alone | the list, your folder's servers, the plugins' and the repository's | what a policy file of the machine allows |
+| Status shows | every server, with the level it came from | flume's servers alone | flume's servers alone |
+| Costs | flume lists its own server, which its plugin gives today | your connectors and sign-ins stay with every agent | the policy binds every user of the machine, you too, and cannot differ by phase |
+
+My recommendation: A. It is the one way in which status shows every
+server an agent has, and in which the phase decides it.
+
+### What a repository's servers are
+
+| | A. Its tools | B. Each needs the drive's yes | C. None reach an agent |
+|---|---|---|---|
+| Costs | none new: an agent runs the repository's programs already | a list to keep for each docs server | each repository's docs servers move to each host |
+
+My recommendation: A. The sign-in gives access, and no agent's folder
+holds one.
+
+### Where the phase comes from
+
+| | A. The host's settings alone | B. The kind's, unless the host's settings give another |
+|---|---|---|
+| Costs | the install writes a phase for each kind; a kind that none names runs in no phase and reaches no connection | a branch that changes its repository's kind picks its own access |
+
+My recommendation: A.
+
+### Where an agent's Claude setup comes from
+
+| | A. Folders of the agent users' own; yours on your own computer | B. Folders of the agents' own everywhere | C. Your folders, shared |
+|---|---|---|---|
+| Costs | you sign each Claude account in once for each agent user | the same, and one more sign-in for each account on your own computer | every agent keeps your plugins, connectors and sign-ins |
+
+My recommendation: A. A third way keeps each account's sign-in as a
+token for a year in the host's credential store, which flume hands to
+Claude Code at each start. It needs one sign-in for each account, but
+flume would carry the token through herdr to each agent.
+
+## What the talk settled
+
+Waiting on your answers.
+
+## Where I read it, 2026-12-15
+
+- Boom: `access-is-granted-by-phase`,
+  `an-mcp-server-reaches-only-the-labels-it-names`,
+  `the-drive-keeps-what-each-phase-gets`,
+  `the-gateway-runs-agents-code-in-code-mode`,
+  `vendor-sign-ins-live-in-the-drives-gateway`,
+  `a-connection-says-whose-sign-in-it-holds`,
+  `an-agents-identity-names-its-drive-phase-and-place`,
+  `agents-run-as-two-users-of-their-own`,
+  `a-persons-own-mac-with-no-cloud-runs-agents-as-the-person`,
+  `secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server`,
+  `an-agents-settings-are-resolved-at-its-start-from-the-layers-in-order`,
+  `the-set-installs-its-plugins-into-claude-code-only-by-claude-codes-own-commands`,
+  and the proposals of 2026-12-15 `each-place-runs-as-its-phases-user-in-that-users-own-clone`
+  and `a-hosts-users-name-the-labels-whose-places-run-as-them`.
+- flume main: `openspec/specs/agent-profile`, `own-settings`;
+  `crates/flume/src/profiles/agent/claude/mod.rs`, `settings.rs`,
+  `withheld.rs`; `plugins/claude/.mcp.json`;
+  `crates/flume-conformance/src/clauses.rs`.
+- flume's statement in this repository: clauses 29, 32, 144, 180, 183
+  and 195.
+- boomdrive-cloud main: `design/research/2026-12-14-code-mode-gateway-spike`,
+  its README and `host/`; `devenv.nix`.
+- boomdrive main: `devenv.nix`.
+- deneb: flume's host settings, the Claude folder
+  `~/.claude-sub-amadden`, and Claude Code 2.1.327, run three times with
+  and without `--strict-mcp-config` and flume's plugin.
