@@ -114,6 +114,29 @@ svg .ln.acc{stroke:var(--ap-accent);stroke-width:2}
 svg .life{stroke:var(--ap-line);stroke-width:1.5;stroke-dasharray:4 5}
 svg .ah{fill:var(--ap-fg-3)}
 svg .ah.bad{fill:var(--ap-bad)} svg .ah.ok{fill:var(--ap-ok)} svg .ah.acc{fill:var(--ap-accent)}
+
+/* the drawer mockup */
+.drawer{padding:14px 16px;background:var(--card)}
+.drawer .dhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--ap-line-soft);margin-bottom:6px}
+.drawer .run{padding:12px 0;border-bottom:1px solid var(--ap-line-soft)}
+.drawer .run:last-child{border-bottom:0}
+.drawer .runhead{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.drawer .mark{display:inline-flex;width:22px;height:22px;border-radius:6px;background:#fbeee8;align-items:center;justify-content:center}
+.drawer .mark svg{width:15px;height:15px}
+.drawer .agentline{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0 30px}
+.drawer .agentline span{font:500 12px var(--mono);border:1px solid var(--ap-line);border-radius:999px;padding:1px 8px;color:var(--ap-fg-1);background:var(--ap-bg-3)}
+.drawer .agentline.sub span{color:var(--ap-fg-3)}
+.drawer .agentline em{font-style:normal;color:var(--ap-fg-4)}
+.drawer details{margin:10px 0 0 30px}
+.drawer summary{cursor:pointer;font:600 13px var(--sans);color:var(--ap-fg-1)}
+.drawer .count{font:500 11px var(--mono);border-radius:999px;padding:0 6px;background:var(--ap-bg-2);color:var(--ap-fg-2);margin-left:4px}
+.drawer .count.ok{color:var(--ap-ok)}
+.drawer .srv{margin-top:8px;font-size:13px}
+.drawer .srv th,.drawer .srv td{padding:5px 8px}
+.drawer .dropped{font-size:12.5px;color:var(--ap-warn);margin:6px 0 0}
+.muted{color:var(--ap-fg-3);font-size:13px}
+.pill{font:500 11px var(--mono);border-radius:999px;padding:1px 8px;border:1px solid var(--ap-line)}
+.pill.run{border-color:var(--ap-ok);color:var(--ap-ok)}
 </style>
 </head>
 <body>
@@ -261,9 +284,9 @@ svg .ah.bad{fill:var(--ap-bad)} svg .ah.ok{fill:var(--ap-ok)} svg .ah.acc{fill:v
   "mcp.devenv.sh"        = { type = "http"; url = "https://mcp.devenv.sh"; };
   cloudflare-docs        = { type = "http"; url = "https://docs.mcp.cloudflare.com/mcp"; };
   cloudflare-agents-docs = { type = "http"; url = "https://agents.cloudflare.com/mcp"; };
-<span class="x">  cloudflare-api = …;   # a sign-in: becomes the drive's connection cloudflare</span>
-<span class="x">  workos         = …;   # a sign-in: becomes workos.staging, workos.production</span>
-<span class="x">  stripe         = …;   # a sign-in: becomes stripe.sandbox</span>
+<span class="x">  cloudflare-api = …;   # a sign-in: becomes a connection, with a key of its account</span>
+<span class="x">  workos         = …;   # becomes workos.staging and workos.production, a key each</span>
+<span class="x">  stripe         = …;   # becomes stripe.sandbox, with a restricted key</span>
 };</pre>
 
 <!-- ───────────────────────────────────────────── 2b -->
@@ -303,6 +326,7 @@ servers = <span class="s">"account"</span>   <span class="c"># the default is "l
 
 <h3>How a connection is named</h3>
 <p><span class="tag decided">decided</span> A connection is one vendor account or environment, such as WorkOS Staging. <span class="tag talk">this talk</span> Its name has two parts: the vendor, from the gateway's catalog of vendors, and the environment, which the drive names when it adds the connection, as timber names its installations. So WorkOS is the vendor, and <code>workos.staging</code> and <code>workos.production</code> are two connections of it.</p>
+<p><span class="tag talk">this talk</span> Each connection holds a key that reaches its own environment alone, such as a WorkOS key made in the Staging environment. So the vendor itself refuses a call past the connection's environment, and no agent reaches production through a staging connection, whatever the gateway's code does. A connection is what its key reaches.</p>
 <figure>
 <div class="svgwrap">
 <svg viewBox="0 0 960 300" role="img" aria-label="workos.staging: the vendor from the catalog, the environment from the drive">
@@ -317,12 +341,12 @@ servers = <span class="s">"account"</span>   <span class="c"># the default is "l
   <text x="510" y="150" class="t acct">the environment</text>
   <text x="510" y="170" class="s">the drive's name for this account,</text>
   <text x="510" y="188" class="s">as its timber installation</text>
-  <rect x="40"  y="214" width="280" height="68" rx="8" class="box"/><text x="56" y="238" class="ms">sign-in</text><text x="56" y="262" class="s">the drive's, shared with workos.production</text>
+  <rect x="40"  y="214" width="280" height="68" rx="8" class="box"/><text x="56" y="238" class="ms">key</text><text x="56" y="262" class="s">made in WorkOS Staging; reaches it alone</text>
   <rect x="340" y="214" width="280" height="68" rx="8" class="box"/><text x="356" y="238" class="ms">its acts pass</text><text x="356" y="262" class="s">installation control-plane.staging</text>
   <rect x="640" y="214" width="280" height="68" rx="8" class="box"/><text x="656" y="238" class="ms">the most it gives a phase</text><text x="656" y="262" class="s">act</text>
 </svg>
 </div>
-<figcaption>One WorkOS sign-in reaches every environment of the team, so both WorkOS connections share it, and the gateway pins each call to its connection's environment. A Stripe sign-in reaches one account, so <code>stripe.sandbox</code> and <code>stripe.live</code> each hold a sign-in of their own.</figcaption>
+<figcaption>WorkOS's own sign-in reaches every environment of the team, so no connection holds it. Each WorkOS connection holds a key made in its environment, which WorkOS refuses anywhere else. Stripe's restricted keys work the same way: one for the sandbox, one for live.</figcaption>
 </figure>
 
 <div class="grid2">
@@ -330,19 +354,22 @@ servers = <span class="s">"account"</span>   <span class="c"># the default is "l
     <p class="file">the drive's connections, as Boomdrive Cloud keeps them (sketch)</p>
 <pre><span class="k">[connections."workos.staging"]</span>
 vendor       = <span class="s">"workos"</span>                   <span class="c"># the catalog's</span>
-sign-in      = <span class="s">"drive"</span>                    <span class="c"># or a member's</span>
+key          = <span class="s">"…"</span>                        <span class="c"># made in WorkOS Staging; kept encrypted</span>
+acts-as      = <span class="s">"drive"</span>                    <span class="c"># or a member</span>
 installation = <span class="s">"control-plane.staging"</span>    <span class="c"># timber's</span>
 most         = <span class="s">"act"</span>
 
 <span class="k">[connections."workos.production"]</span>
 vendor       = <span class="s">"workos"</span>
-sign-in      = <span class="s">"drive"</span>                    <span class="c"># the same WorkOS sign-in</span>
+key          = <span class="s">"…"</span>                        <span class="c"># made in WorkOS Production</span>
+acts-as      = <span class="s">"drive"</span>
 installation = <span class="s">"control-plane.production"</span> <span class="c"># manual: your yes</span>
 most         = <span class="s">"act"</span>
 
 <span class="k">[connections."stripe.live"]</span>
 vendor       = <span class="s">"stripe"</span>
-sign-in      = <span class="s">"drive"</span>                    <span class="c"># a sign-in of its own</span>
+key          = <span class="s">"…"</span>                        <span class="c"># a restricted key of live mode</span>
+acts-as      = <span class="s">"drive"</span>
 installation = <span class="s">"control-plane.production"</span>
 most         = <span class="s">"read"</span></pre>
   </div>
@@ -350,11 +377,11 @@ most         = <span class="s">"read"</span></pre>
     <p class="file">the console's Connections page</p>
     <div class="mock"><div class="chrome"><span class="dots"><i></i><i></i><i></i></span>Boomdrive Cloud · boomdrive · Access · Connections</div><div class="body">
       <table>
-        <tr><th>Vendor</th><th>Connection</th><th>Acts as</th><th>Most</th></tr>
-        <tr><td><b>WorkOS</b></td><td><code>workos.staging</code></td><td>the drive</td><td>act</td></tr>
-        <tr><td></td><td><code>workos.production</code></td><td>the drive</td><td>act, your yes</td></tr>
-        <tr><td><b>Stripe</b></td><td><code>stripe.sandbox</code></td><td>the drive</td><td>act</td></tr>
-        <tr><td></td><td><code>stripe.live</code></td><td>the drive</td><td>read</td></tr>
+        <tr><th>Vendor</th><th>Connection</th><th>Key</th><th>Most</th></tr>
+        <tr><td><b>WorkOS</b></td><td><code>workos.staging</code></td><td>made in Staging</td><td>act</td></tr>
+        <tr><td></td><td><code>workos.production</code></td><td>made in Production</td><td>act, your yes</td></tr>
+        <tr><td><b>Stripe</b></td><td><code>stripe.sandbox</code></td><td>sandbox, restricted</td><td>act</td></tr>
+        <tr><td></td><td><code>stripe.live</code></td><td>live, restricted</td><td>read</td></tr>
       </table>
     </div></div>
     <p class="file" style="margin-top:16px">what a construction agent writes in a codemode run</p>
@@ -545,7 +572,7 @@ label = <span class="x">"operation"</span>   <span class="c"># counts for its sh
       <tr><th>Credential</th><th>Where an agent gets it</th></tr>
       <tr><td>Claude's own sign-in</td><td>its Claude folder</td></tr>
       <tr><td>its identity</td><td>the headers helper, through flume host</td></tr>
-      <tr><td>a vendor's sign-in</td><td>never: the gateway holds it</td></tr>
+      <tr><td>a vendor's key</td><td>never: the gateway holds it</td></tr>
       <tr><td>GitHub, AWS</td><td>from the same identity: every phase reads, operation acts <span class="tag decided">decided</span></td></tr>
       <tr><td>a key a tool needs on the host</td><td>SecretSpec, by name, as the tool starts <span class="tag decided">decided</span></td></tr>
       <tr><td>your sign-ins</td><td>never, on a host the cloud serves</td></tr>
@@ -660,8 +687,81 @@ labels = [<span class="s">"operation"</span>]</pre>
 </div></div>
 <p class="small" style="margin-top:8px">The gateway gives the name of each vendor it connects. So a repository's server named for a vendor, such as <code>stripe</code>, drops where the drive's gateway connects that vendor, and the agent reaches Stripe through the gateway.</p>
 
+<!-- ───────────────────────────────────────────── UI -->
+<h2>10. What the page shows of each agent</h2>
+<p><span class="tag talk">this talk</span> flume knows each agent's program, model, effort, mode, the user it runs as, its phase and its whole list of servers. The drive's page shows them in each run of a piece of work's drawer: the program by its icon, the model beside it, and the servers behind one click.</p>
+
+<div class="grid2">
+  <div>
+    <p class="file">the drawer of a piece of work, on the drive's page</p>
+    <div class="mock"><div class="chrome"><span class="dots"><i></i><i></i><i></i></span>Boomdrive Cloud · boomdrive · sign-up-flow</div><div class="body drawer">
+      <div class="dhead"><b>sign-up-flow</b><span class="muted">flume/change@2 · boomdrive-cloud · change/sign-up-flow</span><span class="pill run">code running</span></div>
+      <div class="run">
+        <div class="runhead"><span class="mark" title="Claude Code"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#d97757" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="2.5" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="21.5" y2="12"/><line x1="5.3" y1="5.3" x2="18.7" y2="18.7"/><line x1="18.7" y1="5.3" x2="5.3" y2="18.7"/></g></svg></span><b>code</b><span class="muted">run 1 · started 14:02 · running</span></div>
+        <div class="agentline"><span>Claude Code</span><span>Opus 5.5</span><span>effort high</span><span>mode full</span></div>
+        <div class="agentline sub"><span>construction <em>from the host's settings</em></span><span>runs as _boomdrive-build</span><span>account studio</span></div>
+        <details open><summary>Servers <span class="count">4</span> <span class="muted">· flume's list</span></summary>
+          <table class="srv">
+            <tr><th>Server</th><th>From</th><th>Reaches</th></tr>
+            <tr><td><code>flume</code></td><td>flume</td><td>this piece of work</td></tr>
+            <tr><td><code>gateway</code></td><td>the drive</td><td>reads <code>workos.staging</code>, <code>workos.production</code>, <code>stripe.sandbox</code></td></tr>
+            <tr><td><code>mcp.devenv.sh</code></td><td>the repository</td><td>no key</td></tr>
+            <tr><td><code>cloudflare-docs</code></td><td>the repository</td><td>no key</td></tr>
+          </table>
+          <p class="dropped">Left out: <code>stripe</code>, the repository's: the gateway gives stripe.</p>
+        </details>
+        <details><summary>Needs <span class="count ok">1 met</span></summary>
+          <p class="muted" style="margin:6px 0 0"><code>workos</code>: met by <code>workos.staging</code>, <code>workos.production</code></p>
+        </details>
+      </div>
+      <div class="run">
+        <div class="runhead"><span class="mark" title="Claude Code"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#d97757" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="2.5" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="21.5" y2="12"/><line x1="5.3" y1="5.3" x2="18.7" y2="18.7"/><line x1="18.7" y1="5.3" x2="5.3" y2="18.7"/></g></svg></span><b>construct</b><span class="muted">run 1 · 13:20 to 13:58 · delivered</span></div>
+        <div class="agentline"><span>Claude Code</span><span>Opus 5.5</span><span>effort xhigh</span><span>mode full</span></div>
+        <details><summary>Servers <span class="count">3</span> <span class="muted">· flume's list</span></summary></details>
+      </div>
+    </div></div>
+  </div>
+  <div>
+    <p class="file">the same run, on your own computer with your own setup</p>
+    <div class="mock"><div class="chrome"><span class="dots"><i></i><i></i><i></i></span>Boomdrive · my-app · fix-login</div><div class="body drawer">
+      <div class="run">
+        <div class="runhead"><span class="mark" title="Claude Code"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#d97757" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="2.5" x2="12" y2="21.5"/><line x1="2.5" y1="12" x2="21.5" y2="12"/><line x1="5.3" y1="5.3" x2="18.7" y2="18.7"/><line x1="18.7" y1="5.3" x2="5.3" y2="18.7"/></g></svg></span><b>code</b><span class="muted">run 1 · running</span></div>
+        <div class="agentline"><span>Claude Code</span><span>Sonnet 5.5</span><span>mode full</span></div>
+        <div class="agentline sub"><span>runs as you</span><span>your Claude as you set it up</span></div>
+        <details open><summary>Servers <span class="count">2 and yours</span></summary>
+          <table class="srv">
+            <tr><th>Server</th><th>From</th><th>Reaches</th></tr>
+            <tr><td><code>flume</code></td><td>flume</td><td>this piece of work</td></tr>
+            <tr><td><code>stripe.sandbox</code></td><td>the host</td><td>its key, through SecretSpec</td></tr>
+            <tr><td colspan="3" class="muted">and the servers and connectors of your own Claude, which flume does not list</td></tr>
+          </table>
+        </details>
+      </div>
+    </div></div>
+
+    <p class="file" style="margin-top:18px">what flume tells the drive at each start: a new event of flume's store (sketch)</p>
+<pre><span class="k">AgentStarted</span> {
+  place, stage: <span class="s">"code"</span>, run: 1,
+  program: <span class="s">"claude"</span>, model: <span class="s">"claude-opus-5-5"</span>,
+  effort: <span class="s">"high"</span>, mode: <span class="s">"full"</span>,
+  user: <span class="s">"_boomdrive-build"</span>, account: <span class="s">"studio"</span>,
+  phase: { name: <span class="s">"construction"</span>, from: <span class="s">"host"</span> },
+  servers: <span class="s">"listed"</span>,
+  list: [
+    { name: <span class="s">"flume"</span>,   from: <span class="s">"flume"</span> },
+    { name: <span class="s">"gateway"</span>, from: <span class="s">"drive"</span>,
+      connections: [{ name: <span class="s">"workos.staging"</span>, gets: <span class="s">"read"</span> }, …] },
+    { name: <span class="s">"mcp.devenv.sh"</span>, from: <span class="s">"repository"</span> }, …
+  ],
+  needs:   [{ name: <span class="s">"workos"</span>, met_by: [<span class="s">"workos.staging"</span>, <span class="s">"workos.production"</span>] }],
+  dropped: [{ name: <span class="s">"stripe"</span>, from: <span class="s">"repository"</span>, by: <span class="s">"drive"</span> }]
+}</pre>
+    <p class="small" style="margin-top:8px">It holds names and where each came from: never a key, a header, a command's output or an address with a token in it. <code>flume status</code> reads the same facts.</p>
+  </div>
+</div>
+
 <!-- ───────────────────────────────────────────── 9 -->
-<h2>10. What the talk settled</h2>
+<h2>11. What the talk settled</h2>
 <div class="tablewrap"><table>
   <tr><th>Question</th><th>Your answer</th><th>What it settles</th></tr>
   <tr><td>How an agent gets its MCP servers</td><td>"I think flume writes the list although we want to maybe have some flexibility here… I think the default needs to maybe be the flume-controlled list"</td><td>flume writes each agent's whole list, by default on every host</td></tr>
@@ -671,11 +771,13 @@ labels = [<span class="s">"operation"</span>]</pre>
   <tr><td>Where an agent's Claude setup comes from</td><td>Agent users' own folders</td><td>yours stay yours; on your own computer, agents use yours</td></tr>
   <tr><td>What a step says</td><td>"the step needs to name the servers it can't live without"</td><td>a step's start waits where its phase lacks one</td></tr>
   <tr><td>Identity around connections</td><td>A name for each server</td><td>one name for each server and connection, everywhere</td></tr>
+  <tr><td>A sign-in that reaches staging and production</td><td>"If I had one sign-in, that sign-in would have to access staging and production and then I'd be giving agents access to both"; then a key per environment</td><td>each connection holds a key that reaches its environment alone; the cloud may keep such a key</td></tr>
+  <tr><td>What the page shows of each agent</td><td>"since we know the agent type, the model setting, and the MCP servers, we should make these all disclosable in the UI. Maybe have a Claude icon for Claude and then be able to drill in somewhere and see the details of the servers"</td><td>each run in a piece of work's drawer shows its agent and opens to its servers</td></tr>
 </table></div>
 <p class="small" style="margin-top:8px">All decided by you, 2026-12-15. The order of names, the headers helper and flume's hold on Claude Code's MCP keys are my choices.</p>
 
 <!-- ───────────────────────────────────────────── 10 -->
-<h2>11. What I will propose to Boom</h2>
+<h2>12. What I will propose to Boom</h2>
 <p>Once you accept this page: these claims, and one narrative, <code>how-a-kind-sets-up-its-agents</code>, which includes them. Drafts of their statements:</p>
 
 <div class="claimdraft"><span class="nm">flume-gives-each-agent-only-the-servers-it-lists</span><span class="kd">invariant · flume</span>
@@ -694,6 +796,12 @@ labels = [<span class="s">"operation"</span>]</pre>
 <p>Where two levels give a server of one name, flume takes flume's own, then the drive's gateway with the name of each vendor it connects, then the host's, then the repository's, and status names each one it drops.</p></div>
 <div class="claimdraft"><span class="nm">the-gateways-headers-come-from-flume-host-for-each-agent</span><span class="kd">decision · flume, boomdrive-cloud</span>
 <p>The gateway is one server in each agent's list, whose headers helper asks flume host for that agent's identity; the host's key never leaves the host user.</p></div>
+<div class="claimdraft"><span class="nm">vendor-sign-ins-live-in-the-drives-gateway</span><span class="kd">decision · boomdrive-cloud · a new version</span>
+<p>Each drive's vendor keys and sign-ins live in its gateway, added once by a person in the browser, and an agent reaches a vendor only through the gateway, by its own identity; each connection is one vendor account or environment, and holds a key or sign-in that reaches that environment alone.</p></div>
+<div class="claimdraft"><span class="nm">the-control-plane-keeps-no-customers-credential</span><span class="kd">invariant · boomdrive-cloud · a new version</span>
+<p>It adds one thing the cloud may keep: a key that reaches one vendor environment alone, which a person adds for a connection, kept encrypted as a grant's token is and deleted when the connection goes.</p></div>
+<div class="claimdraft"><span class="nm">the-page-shows-each-runs-agent-and-its-servers</span><span class="kd">decision · boomdrive-cloud, flume</span>
+<p>Each run in a piece of work's drawer shows its agent's program by its icon, its model, effort and mode, and opens to its servers, each with where it came from and what it reaches; flume tells the drive these facts in an event at each start, which holds no key, header or address with a token.</p></div>
 <div class="claimdraft"><span class="nm">an-agent-users-claude-folders-hold-its-sign-in-and-the-installs-plugins</span><span class="kd">decision · boomdrive, flume</span>
 <p>On a host with agent users, the install makes a Claude folder for each account and agent user, which the person signs in once, holding the install's plugins and nothing of the person's.</p></div>
 
