@@ -115,7 +115,8 @@ laid out for review.
 | Key | Does |
 |---|---|
 | ↑ ↓, or j k | moves to the paragraph before or after, and marks it |
-| Enter | opens a note under the marked paragraph, with the cursor in its box, to type or dictate |
+| → or l, ← or h | steps into an item, or out to the list that holds it, as in the cloud's book |
+| Enter, or n | opens a note under the marked paragraph, with the cursor in its box, to type or dictate |
 | ⌘ Enter, or Ctrl Enter | saves the note and goes back to the paragraph |
 | Esc | closes the box, and keeps its words there as a draft |
 | y | accept |
@@ -127,7 +128,15 @@ A note is on a whole paragraph, on every page. A person who means a few
 words quotes them in the note. A dictation program types into the box
 that Enter opens, so the page needs nothing more for it.
 
-Decided by the person: the map, and the whole paragraph.
+In the cloud's drawer, the cursor walks the rail, then the item, then
+its paragraphs, as it walks the book's tree
+(`the-book-is-read-by-one-cursor-on-one-tree`). Up and down walk the
+rail only while the cursor is on the rail. The book's `n` for a note
+stays beside Enter.
+
+Decided by the person: the map, and the whole paragraph. The
+researcher's: the cursor's levels in the drawer and the book's `n`,
+which keep the person's book design of 2026-12-12.
 
 ### 4. One touch, at the end of the review
 
