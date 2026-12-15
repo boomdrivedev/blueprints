@@ -11,7 +11,27 @@ each fact was read, and when.
 
 ## What the talk settled
 
-Nothing yet. The questions at the end wait on the person.
+The person decided each of these on 2026-12-15, by picking it from the
+researcher's options. Their words that day: "set up a trial drive in the
+cloud and test it there before moving ... That works fine and then
+moving to D works."
+
+1. **crew keeps the boomdrive drive as it is.** crew's code and its way
+   of planning stay unchanged. The pieces Rollway lacks are built as
+   ordinary work of the boomdrive drive, planned by crew.
+2. **Rollway is proved on a trial drive in Boomdrive Cloud.** The trial
+   drive is a new drive on app.boomdrive.dev beside the boomdrive drive,
+   and deneb takes its work.
+3. **The trial drive plans one new small repository,** made for the
+   trial, with a few real rules in Boom, so its work touches nothing of
+   the boomdrive drive.
+4. **The trial grows in slices.** It starts once you can ask for work on
+   the drive page and a bolt runs end to end: a planning agent, your
+   yes, a host builds, the bolt lands. Boom's reconciliation of each
+   rule in each repository joins when it is built. You try each slice
+   on the trial drive.
+5. **The boomdrive drive then moves whole (way D below),** on your word,
+   with crew finishing the bolts it started.
 
 ## Rollway today, shown
 
