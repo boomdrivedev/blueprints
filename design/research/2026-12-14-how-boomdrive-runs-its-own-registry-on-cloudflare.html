@@ -182,7 +182,7 @@ q { font-style:italic; color:var(--ap-fg-1); }
 <header class="top">
   <div class="eyebrow">Research talk · 2026-12-14 · held with the person by the design agent's researcher</div>
   <h1>Timber's registry on Cloudflare</h1>
-  <p class="lede"><code>registry.timber.dev</code> runs Cloudflare's serverless-registry, copied into boomdrive-cloud as its own Worker, on R2. Each drive of an account has a registry of its own, kept apart and encrypted under its own key. The cloud speaks only the registry protocol, and timber on each host speaks npm, Cargo and Docker.</p>
+  <p class="lede"><code>registry.timber.dev</code> runs Cloudflare's serverless-registry, copied into boomdrive-cloud as its own Worker, on R2. Each drive of an account has a registry of its own, kept apart and encrypted under its own key, with a Durable Object that counts what it holds. The cloud speaks only the registry protocol, and timber on each host speaks npm, Cargo and Docker.</p>
   <div class="bar">
     <div class="legend">
       <span class="chip built">built</span> on main today
@@ -196,7 +196,7 @@ q { font-style:italic; color:var(--ap-fg-1); }
     </div>
   </div>
   <nav class="toc" aria-label="Sections">
-    <a href="#picture">The picture</a><a href="#options">Options</a><a href="#protocol">One protocol</a><a href="#signin">Sign-in</a><a href="#drives">A registry per drive</a><a href="#keys">Keys</a><a href="#files">Large files</a><a href="#code">The code</a><a href="#stages">Stages</a><a href="#bill">What Cloudflare bills</a><a href="#off">Off Cloudflare</a><a href="#move">The move</a><a href="#decided">Decisions</a><a href="#work">Work</a>
+    <a href="#picture">The picture</a><a href="#options">Options</a><a href="#protocol">One protocol</a><a href="#signin">Sign-in</a><a href="#drives">A registry per drive</a><a href="#object">The object</a><a href="#access">Access</a><a href="#sharing">Sharing</a><a href="#one">One to one</a><a href="#meter">Metering</a><a href="#keys">Keys</a><a href="#files">Large files</a><a href="#code">The code</a><a href="#stages">Stages</a><a href="#bill">What Cloudflare bills</a><a href="#off">Off Cloudflare</a><a href="#move">The move</a><a href="#decided">Decisions</a><a href="#work">Work</a>
   </nav>
 </header>
 
@@ -228,7 +228,7 @@ q { font-style:italic; color:var(--ap-fg-1); }
     <rect class="hot" x="370" y="150" width="232" height="96" rx="12"/>
     <text class="big mono" x="486" y="186" text-anchor="middle">registry.timber.dev</text>
     <text class="sm dim" x="486" y="208" text-anchor="middle">Worker · serverless-registry's code</text>
-    <text class="xs dim" x="486" y="228" text-anchor="middle">checks the token against the path</text>
+    <text class="xs dim" x="486" y="228" text-anchor="middle">an object for each drive</text>
     <!-- app -->
     <rect class="box" x="690" y="30" width="254" height="70" rx="12"/>
     <text class="big mono" x="817" y="60" text-anchor="middle">app.timber.dev</text>
@@ -418,7 +418,7 @@ q { font-style:italic; color:var(--ap-fg-1); }
 <pre><span class="k">permissions:</span>
   <span class="k">id-token:</span> write            <span class="c"># GitHub's token for this repository, for the helper</span>
 <span class="k">env:</span>
-  <span class="k">TIMBER_REGISTRY:</span> registry.timber.dev/boomdrive/boomdrive</pre></div>
+  <span class="k">TIMBER_DRIVE:</span> ${{ vars.TIMBER_DRIVE }}   <span class="c"># the sign-in gives back registry.timber.dev/boomdrive/boomdrive</span></pre></div>
   </div>
 
   <h3>Public repositories <span class="chip person">chosen</span></h3>
@@ -471,9 +471,9 @@ q { font-style:italic; color:var(--ap-fg-1); }
 
   <div class="two">
     <div class="pane"><h4>Stays with the account</h4>
-      <ul><li>the ledger: one object for the account, which holds every drive's grants and keys (<code>timbers-ledger-is-one-object-for-each-account</code> <span class="chip decided">decided</span>)</li><li>the bill, and the sign-in for its people</li><li>one Worker and one bucket for each stage</li></ul></div>
+      <ul><li>the ledger: one object for the account, which holds every drive's grants and keys (<code>timbers-ledger-is-one-object-for-each-account</code> <span class="chip decided">decided</span>)</li><li>the plan and its allowance, in the Account object (<code>hold-plans-as-one-definition-the-account-enforces-and-keep-pricing-off-public-repositories</code> <span class="chip decided">decided</span>)</li><li>the bill, and the sign-in for its people</li><li>one Worker and one bucket for each stage</li></ul></div>
     <div class="pane"><h4>Goes to each drive <span class="chip proposed">proposed</span></h4>
-      <ul><li>where its bytes are: its own prefix in R2</li><li>its key, kept in the account's ledger</li><li>who may pull and push: the token's repository is checked against the drive's grants</li><li>its bytes held, added up on the account's bill</li></ul></div>
+      <ul><li>its registry object (section 6)</li><li>where its bytes are: its own prefix in R2</li><li>its key, kept in the account's ledger</li><li>who may download and upload: the drive's grants, hosts, repositories and follows (section 7)</li><li>its bytes held, counted by its object (section 10)</li></ul></div>
   </div>
 
   <h3>The path</h3>
@@ -493,14 +493,15 @@ q { font-style:italic; color:var(--ap-fg-1); }
     <text class="xs dim" x="400" y="88" text-anchor="middle">the drive · fixed</text>
     <text class="xs dim" x="557" y="88" text-anchor="middle">the repository</text>
     <text class="xs dim" x="776" y="88" text-anchor="middle">timber's, as now</text>
-    <path class="ln a" d="M346,100 V130" marker-end="url(#aa)"/>
-    <text class="sm dim" x="16" y="124">the R2 key</text>
+    <path class="ln a" d="M400,100 V130" marker-end="url(#aa)"/>
+    <text class="xs dim" x="410" y="120">shop's id, never its name</text>
+    <text class="sm dim" x="16" y="164">the R2 key</text>
     <rect class="acme" x="246" y="138" width="460" height="40" rx="8"/>
-    <text class="md mono" x="262" y="164"><tspan class="t-acme" font-weight="600">acme/shop/</tspan>acme-inc/checkout/blobs/sha256:…</text>
+    <text class="md mono" x="262" y="164"><tspan class="t-acme" font-weight="600">7c2e9a…/</tspan>acme-inc/checkout/blobs/sha256:…</text>
     <text class="sm" x="722" y="164">🔒 shop's key</text>
   </svg>
   </div>
-  <p class="note">The account's name fixed once it holds a package <span class="chip person">chosen</span> · the drive's the same way <span class="chip proposed">proposed</span></p>
+  <p class="note">The account's name fixed once it holds a package <span class="chip person">chosen</span> · the drive's the same way, and the R2 key by the drive's id, so a later drive of the same name never reads it <span class="chip proposed">proposed</span></p>
 
   <h3>Three ways, weighed</h3>
   <div class="mwrap">
@@ -534,35 +535,297 @@ q { font-style:italic; color:var(--ap-fg-1); }
 
   <h3>How timber reaches its drive's registry</h3>
   <div class="cfgs">
-    <div class="cfg"><div class="hd">a drive's publish job <span class="chip built">built</span></div>
+    <div class="cfg"><div class="hd">a drive's publish job, now <span class="chip built">built</span></div>
 <pre><span class="k">env:</span>
   <span class="k">TIMBER_DRIVE:</span> ${{ vars.TIMBER_DRIVE }}
   <span class="k">TIMBER_REGISTRY:</span> ${{ vars.TIMBER_REGISTRY }}
-<span class="c"># the repository's variables; the registry
-# becomes registry.timber.dev/acme/shop</span></pre></div>
-    <div class="cfg"><div class="hd">a drive's registry, in the cloud <span class="chip proposed">proposed</span></div>
-<pre>registry = <span class="s">"registry.timber.dev/acme/shop"</span>
-<span class="c"># the default; or any standard registry:
-# "ghcr.io/acme-inc", an install's own</span></pre></div>
+<span class="c"># the repository's variables</span></pre></div>
+    <div class="cfg"><div class="hd">a drive's publish job, after <span class="chip proposed">proposed</span></div>
+<pre><span class="k">env:</span>
+  <span class="k">TIMBER_DRIVE:</span> ${{ vars.TIMBER_DRIVE }}
+<span class="c"># no registry setting: the job's sign-in
+# gives back registry.timber.dev/acme/shop</span></pre></div>
     <div class="cfg wide"><div class="hd">a host that holds two drives <span class="chip proposed">proposed</span></div>
 <pre>checkout   <span class="c">drive shop</span>       →  registry.timber.dev/acme/shop
 ui-kit     <span class="c">drive platform</span>   →  registry.timber.dev/acme/platform
-notes      <span class="c">local</span>            →  [store] in ~/.config/timber/config.toml
+notes      <span class="c">local</span>            →  &lt;[store] root&gt;/local
 <span class="c"># timber binds the registry of each checkout's drive, as it binds
 # the drive's records now (--drive, else TIMBER_DRIVE: built)</span></pre></div>
-  </div>
-
-  <div class="two" style="margin-top:14px">
-    <div class="pane"><h4>Counting <span class="chip proposed">proposed</span></h4>
-      <ul><li>each file put or deleted changes its drive's bytes held, in the Account object, beside its plan</li><li>signed records are never counted</li><li>the account's bill adds its drives; Stripe meters what passes a plan's allowance</li></ul></div>
-    <div class="pane"><h4>Clean-up <span class="chip proposed">proposed</span></h4>
-      <ul><li>Boomdrive's own, one drive at a time</li><li>never removes a tag, a name or a signed record (<code>a-registry-lifecycle-rule-never-expires-an-accepted-versions-attestations</code>)</li><li>serverless-registry's "untagged" clean-up never runs</li></ul></div>
   </div>
 </section>
 
 <!-- 6 -->
+<section id="object">
+  <h2><span class="n">6</span>Each drive's registry object</h2>
+  <p class="sub">The person asked whether Durable Objects improve the design. They do: one object for each drive's registry, beside the Worker <span class="chip proposed">proposed</span>. The Worker still carries every byte to R2. The object keeps what the registry knows about the bytes, so the registry counts right and calls no account-wide object on each request.</p>
+  <div class="fig">
+  <svg viewBox="0 0 900 310" role="img" aria-label="A host, a job or anyone calls the registry Worker. The Worker sends uploads, manifests and tags to the drive's own object, and carries the bytes to R2 under the drive's key. Shop's object takes shop's key from acme's ledger when it wakes, and reports its bytes held to acme's Account each hour.">
+    <rect class="group" x="16" y="40" width="170" height="216" rx="12"/>
+    <rect class="box" x="34" y="66" width="134" height="40" rx="8"/><text class="md" x="101" y="91" text-anchor="middle">a host</text>
+    <rect class="box" x="34" y="128" width="134" height="40" rx="8"/><text class="md" x="101" y="153" text-anchor="middle">a job</text>
+    <rect class="box" x="34" y="190" width="134" height="40" rx="8"/><text class="md" x="101" y="215" text-anchor="middle">anyone</text>
+    <path class="ln" d="M168,86 L250,136" marker-end="url(#ah)"/>
+    <path class="ln" d="M168,148 H250" marker-end="url(#ah)"/>
+    <path class="ln" d="M168,210 L250,162" marker-end="url(#ah)"/>
+    <rect class="hot" x="250" y="100" width="210" height="96" rx="12"/>
+    <text class="big mono" x="355" y="134" text-anchor="middle">registry.timber.dev</text>
+    <text class="sm dim" x="355" y="156" text-anchor="middle">Worker · checks the token</text>
+    <text class="xs dim" x="355" y="176" text-anchor="middle">carries every byte</text>
+    <text class="xs dim" x="540" y="16">an object for each drive</text>
+    <rect class="acme" x="540" y="24" width="170" height="44" rx="8"/><text class="md t-acme" x="625" y="51" text-anchor="middle" font-weight="600">shop's object</text>
+    <rect class="acme" x="540" y="76" width="170" height="44" rx="8"/><text class="md t-acme" x="625" y="103" text-anchor="middle">platform's object</text>
+    <rect class="acme" x="540" y="128" width="170" height="44" rx="8"/><text class="md t-acme" x="625" y="155" text-anchor="middle">data's object</text>
+    <path class="ln" d="M460,124 H500 V46 H540" marker-end="url(#ah)"/>
+    <text class="xs" x="494" y="96" text-anchor="end">uploads · manifests · tags</text>
+    <path class="box" d="M540,214 a85,10 0 0 0 170,0 v66 a85,10 0 0 1 -170,0 z"/><ellipse class="box" cx="625" cy="214" rx="85" ry="10"/>
+    <text class="big" x="625" y="244" text-anchor="middle">R2</text>
+    <rect class="acme" x="556" y="252" width="138" height="24" rx="5"/><text class="xs mono t-acme" x="625" y="268" text-anchor="middle">7c2e9a…/ 🔒</text>
+    <path class="ln a" d="M460,180 H500 V250 H540" marker-end="url(#aa)"/>
+    <text class="sm t-acc" x="494" y="292" text-anchor="end">bytes · shop's key</text>
+    <rect class="acme" x="786" y="20" width="104" height="52" rx="8"/><text class="sm" x="838" y="50" text-anchor="middle" font-weight="600">acme's ledger</text>
+    <path class="ln" d="M710,40 H786" marker-end="url(#ah)"/><text class="xs dim" x="748" y="32" text-anchor="middle">shop's key</text>
+    <rect class="acme" x="786" y="96" width="104" height="52" rx="8"/><text class="sm" x="838" y="126" text-anchor="middle" font-weight="600">acme's Account</text>
+    <path class="ln" d="M710,58 L786,110" marker-end="url(#ah)"/>
+    <path class="ln" d="M710,100 L786,120" marker-end="url(#ah)"/>
+    <path class="ln" d="M710,150 L786,134" marker-end="url(#ah)"/>
+    <text class="xs dim" x="838" y="166" text-anchor="middle">bytes held</text>
+    <text class="xs dim" x="838" y="180" text-anchor="middle">each hour</text>
+  </svg>
+  </div>
+
+  <div class="cfgs">
+    <div class="cfg"><div class="hd">what shop's object keeps <span class="chip proposed">proposed</span></div>
+<pre><span class="k">blobs</span>         digest · size · held since
+              named by a package?
+<span class="k">manifests</span>     digest · repository · type
+              subject · tags
+<span class="k">uploads</span>       id · repository · R2's upload
+              parts · started
+<span class="k">repositories</span>  name · public?
+<span class="c">in memory     shop's key, unlocked</span></pre></div>
+    <div class="cfg"><div class="hd">which requests reach the object <span class="chip proposed">proposed</span></div>
+<pre><span class="k">download by digest</span>   no: the Worker keeps
+                     shop's key 5 minutes
+<span class="k">download by tag</span>      the tag's digest
+<span class="k">upload a file</span>        its start, parts, end
+<span class="k">put a manifest</span>       it names its files
+<span class="k">tags, referrers</span>      from its tables
+<span class="k">clean-up</span>             its alarm, each day</pre></div>
+  </div>
+
+  <h3>Three ways, weighed</h3>
+  <div class="mwrap">
+  <table class="matrix">
+    <thead><tr>
+      <th></th>
+      <th>The Worker alone<small>as serverless-registry runs</small></th>
+      <th class="pick">An object for each drive, beside the Worker <span class="chip proposed">recommended</span><small>the Worker carries the bytes</small></th>
+      <th>An object in front of the bytes<small>every byte through the object</small></th>
+    </tr></thead>
+    <tbody>
+      <tr><th>A file pushed again counts once</th>
+        <td><span class="g n">✕</span>a count at each put counts it twice</td>
+        <td class="pick"><span class="g y">✓</span>by its digest</td>
+        <td><span class="g y">✓</span></td></tr>
+      <tr><th>A signed record's files count nothing</th>
+        <td><span class="g n">✕</span>a file comes before the manifest that says what it is</td>
+        <td class="pick"><span class="g y">✓</span>the manifest names its files</td>
+        <td><span class="g y">✓</span></td></tr>
+      <tr><th>No request waits on one object for the whole account</th>
+        <td><span class="g n">✕</span>the ledger for each key, the Account for each count</td>
+        <td class="pick"><span class="g y">✓</span>one object for each drive</td>
+        <td><span class="g y">✓</span></td></tr>
+      <tr><th>Clean-up and referrers</th>
+        <td><span class="g m">~</span>by listing R2, at $4.50 for each million lists</td>
+        <td class="pick"><span class="g y">✓</span>from its tables</td>
+        <td><span class="g y">✓</span></td></tr>
+      <tr><th>Where the bytes go</th>
+        <td><span class="g y">✓</span>from the nearest Worker to R2</td>
+        <td class="pick"><span class="g y">✓</span>from the nearest Worker to R2</td>
+        <td><span class="g n">✕</span>through the one place the object runs, its time billed</td></tr>
+      <tr><th>Requests a second for one drive</th>
+        <td><span class="g y">✓</span>no limit of its own</td>
+        <td class="pick"><span class="g m">~</span>about 1,000 for uploads and tags; downloads by digest skip it</td>
+        <td><span class="g n">✕</span>about 1,000 for everything</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Cloudflare's published prices for Durable Objects on Workers Paid, read 2026-12-14: $0.15 for each million requests past 1 million a month · $12.50 for each million GB-seconds past 400,000 · $1.00 for each million rows written past 50 million · $0.20 a GB-month past 5 GB · 10 GB at most in one object · a soft limit of 1,000 requests a second for one object, fewer for calls that write. An object for each drive also follows <code>each-store-of-a-drive-is-one-durable-object</code> <span class="chip decided">decided</span>: no object holds two drives. It is not a store: no host syncs it.</p>
+  <div class="two" style="margin-top:14px">
+    <div class="pane"><h4>Clean-up <span class="chip proposed">proposed</span></h4>
+      <ul><li>each drive's object, by its alarm, once a day</li><li>removes a file older than one day that no manifest of the drive names, and an upload not finished in a day</li><li>never removes a tag, a name or a signed record (<code>a-registry-lifecycle-rule-never-expires-an-accepted-versions-attestations</code>)</li><li>serverless-registry's "untagged" clean-up never runs</li></ul></div>
+    <div class="pane"><h4>The key <span class="chip proposed">proposed</span></h4>
+      <ul><li>shop's object unlocks shop's key from the ledger when it wakes, and holds it while awake</li><li>each Worker keeps it 5 minutes, so a download by digest calls no object</li><li>the ledger is read once for each wake, never for each request</li></ul></div>
+  </div>
+</section>
+
+<!-- 7 -->
+<section id="access">
+  <h2><span class="n">7</span>Who reaches a drive's registry</h2>
+  <p class="sub">The person's need: access for teams and for each person. The registry keeps no list of its own. A drive's Access page gives a team or a person a role (<code>a-drives-access-page-lists-its-teams-and-people-side-by-side</code> <span class="chip decided">decided</span>), and the token service reads that grant from the ledger. Uploading is a machine's: no person's role carries it, as no role carries <code>timber.publish</code> (<code>timbers-permissions-are-a-hosts-alone</code> <span class="chip decided">decided</span>).</p>
+  <div class="fig">
+  <svg viewBox="0 0 900 300" role="img" aria-label="Four kinds of caller and what each may do. A team or a person on shop downloads through their role and never uploads. A host of shop and main's publish job download and upload. A host or job of a following drive downloads the followed repositories only. Anyone downloads a public repository only.">
+    <text class="sm dim" x="712" y="22" text-anchor="middle">download</text>
+    <text class="sm dim" x="822" y="22" text-anchor="middle">upload</text>
+    <rect class="acme" x="16" y="36" width="250" height="50" rx="10"/><text class="md t-acme" x="141" y="66" text-anchor="middle" font-weight="600">a team or a person on shop</text>
+    <path class="ln" d="M266,61 H640" marker-end="url(#ah)"/><text class="sm" x="453" y="53" text-anchor="middle">a role on shop's Access page</text>
+    <circle class="ok" cx="712" cy="61" r="13"/><text class="md t-ok" x="712" y="66" text-anchor="middle">✓</text>
+    <circle class="bad" cx="822" cy="61" r="13"/><text class="md t-bad" x="822" y="66" text-anchor="middle">✕</text>
+    <rect class="hot" x="16" y="104" width="250" height="50" rx="10"/><text class="md" x="141" y="134" text-anchor="middle" font-weight="600">a host of shop · the publish job</text>
+    <path class="ln a" d="M266,129 H640" marker-end="url(#aa)"/><text class="sm t-acc" x="453" y="121" text-anchor="middle">its computer key · GitHub's token</text>
+    <circle class="ok" cx="712" cy="129" r="13"/><text class="md t-ok" x="712" y="134" text-anchor="middle">✓</text>
+    <circle class="ok" cx="822" cy="129" r="13"/><text class="md t-ok" x="822" y="134" text-anchor="middle">✓</text>
+    <rect class="box" x="16" y="172" width="250" height="50" rx="10"/><text class="md" x="141" y="202" text-anchor="middle">a host or job of a drive that follows</text>
+    <path class="ln" d="M266,197 H640" marker-end="url(#ah)"/><text class="sm" x="453" y="189" text-anchor="middle">a follow of the repository</text>
+    <circle class="ok" cx="712" cy="197" r="13"/><text class="md t-ok" x="712" y="202" text-anchor="middle">✓</text>
+    <text class="xs dim" x="712" y="230" text-anchor="middle">the followed only</text>
+    <circle class="bad" cx="822" cy="197" r="13"/><text class="md t-bad" x="822" y="202" text-anchor="middle">✕</text>
+    <rect class="group" x="16" y="240" width="250" height="50" rx="10"/><text class="md" x="141" y="270" text-anchor="middle">anyone</text>
+    <path class="ln d" d="M266,265 H640" marker-end="url(#ah)"/><text class="sm" x="453" y="257" text-anchor="middle">no sign-in</text>
+    <circle class="ok" cx="712" cy="265" r="13"/><text class="md t-ok" x="712" y="270" text-anchor="middle">✓</text>
+    <text class="xs dim" x="712" y="294" text-anchor="middle">a public repository</text>
+    <circle class="bad" cx="822" cy="265" r="13"/><text class="md t-bad" x="822" y="270" text-anchor="middle">✕</text>
+  </svg>
+  </div>
+  <p class="note">A team's member reaches what the team's role carries while they are on the team; a person can hold a role of their own beside it (<code>a-member-reaches-a-drive-only-through-a-grant</code> <span class="chip decided">decided</span>). A drive's other CI jobs download and never upload; main's publish job uploads (<code>a-ci-job-reaches-its-drives-timber-store-by-its-forge-identity</code> <span class="chip decided">decided</span>).</p>
+
+  <div class="cfgs">
+    <div class="cfg"><div class="hd">the permissions each token names <span class="chip proposed">proposed</span></div>
+<pre><span class="k">boomdrive.read</span>     <span class="c">download · every role carries it</span>
+<span class="k">registry.push</span>      <span class="c">upload · a host's set and the
+                   publish job's; no role</span>
+<span class="k">registry.public</span>    <span class="c">mark a repository public · owner</span>
+<span class="k">registry.delete</span>    <span class="c">delete a version · owner</span></pre></div>
+    <div class="cfg"><div class="hd">a person's own machine <span class="chip proposed">proposed</span></div>
+<pre><span class="k">$</span> timber login
+<span class="c">opens app.timber.dev in the browser</span>
+signed in to acme · download from shop, platform
+<span class="k">$</span> docker pull registry.timber.dev/acme/shop/acme-inc/checkout:1.4.2
+<span class="c"># the helper answers with the person's sign-in,
+# kept in the system's keychain; downloads only</span></pre></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section id="sharing">
+  <h2><span class="n">8</span>Sharing between drives</h2>
+  <p class="sub">Drives share packages by a follow, never by sharing a registry. Who may follow is set by the repository's visibility (<code>who-may-follow-a-repository-is-set-by-its-visibility</code> <span class="chip decided">decided</span>). A follow lets the following drive's hosts and jobs download the followed repositories from the publisher's registry <span class="chip proposed">proposed</span>. The bytes stay once, under the publisher's key, on the publisher's count.</p>
+  <div class="fig">
+  <svg viewBox="0 0 900 250" role="img" aria-label="A host of shop downloads acme-inc/ui-kit from platform's registry under a follow. It cannot download acme-inc/billing, which shop does not follow, and cannot upload.">
+    <rect class="hot" x="16" y="96" width="180" height="56" rx="10"/><text class="md" x="106" y="122" text-anchor="middle" font-weight="600">a host of shop</text><text class="xs dim" x="106" y="140" text-anchor="middle">shop follows ui-kit</text>
+    <rect class="acme" x="520" y="20" width="364" height="212" rx="12"/>
+    <text class="md t-acme" x="702" y="46" text-anchor="middle" font-weight="600">platform's registry</text>
+    <text class="xs mono dim" x="702" y="64" text-anchor="middle">registry.timber.dev/acme/platform/…</text>
+    <rect class="ok" x="544" y="80" width="316" height="40" rx="8"/><text class="md mono" x="702" y="105" text-anchor="middle">acme-inc/ui-kit</text>
+    <rect class="bad" x="544" y="134" width="316" height="40" rx="8"/><text class="md mono" x="702" y="159" text-anchor="middle">acme-inc/billing</text>
+    <text class="xs dim" x="702" y="210" text-anchor="middle">bytes once · platform's key · platform's count</text>
+    <path class="ln a" d="M196,112 H360 V100 H544" marker-end="url(#aa)"/><text class="sm t-acc" x="370" y="90" text-anchor="middle">download ✓ · a follow's token</text>
+    <path class="ln r" d="M196,136 H360 V154 H524" marker-end="url(#ah)"/><text class="sm t-bad" x="370" y="178" text-anchor="middle">✕ not followed</text>
+  </svg>
+  </div>
+  <div class="twrap">
+  <table class="plain">
+    <thead><tr><th>The followed repository</th><th>Who downloads it</th><th>Who uploads</th></tr></thead>
+    <tbody>
+      <tr><td>private</td><td>the hosts and jobs of each drive that the publisher names under "Who can follow", in the same account <span class="chip decided">decided</span></td><td>the publisher's own hosts and publish job alone</td></tr>
+      <tr><td>public</td><td>the hosts and jobs of any drive, of any account <span class="chip decided">decided</span></td><td>the publisher's own hosts and publish job alone</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">A follow removed stops at the next token, in 5 minutes at most. This adds the followed repositories' packages to what a follow reads, which changes <code>a-follow-reads-releases-and-nothing-else-of-the-drive</code> <span class="chip decided">decided</span>: its words name timber's store alone.</p>
+</section>
+
+<!-- 9 -->
+<section id="one">
+  <h2><span class="n">9</span>One drive, one registry</h2>
+  <p class="sub">The person asked how a drive and a registry stay one to one. A registry is not a thing of its own: no one makes, names or moves one <span class="chip proposed">proposed</span>. A drive's start makes its registry, and its retirement ends it. Each part is named by the drive's id.</p>
+  <div class="fig">
+  <svg viewBox="0 0 900 270" role="img" aria-label="Shop's start makes shop's object, its R2 prefix and its key, each named by shop's id. Shop's retirement deletes the key, which makes the bytes unreadable at once, then clean-up empties the prefix and the object is deleted. A later drive named shop gets a new id, object, prefix and key, and never the old bytes.">
+    <rect class="ok" x="16" y="28" width="170" height="44" rx="22"/><text class="md t-ok" x="101" y="55" text-anchor="middle" font-weight="600">shop starts</text>
+    <path class="ln a" d="M186,50 H250" marker-end="url(#aa)"/>
+    <rect class="acme" x="250" y="28" width="190" height="44" rx="8"/><text class="md t-acme" x="345" y="55" text-anchor="middle">shop's object</text>
+    <rect class="acme" x="460" y="28" width="190" height="44" rx="8"/><text class="md mono t-acme" x="555" y="55" text-anchor="middle">7c2e9a…/ in R2</text>
+    <rect class="acme" x="670" y="28" width="190" height="44" rx="8"/><text class="md t-acme" x="765" y="55" text-anchor="middle">🔑 shop's key</text>
+    <text class="xs dim" x="555" y="92" text-anchor="middle">each named by shop's id, 7c2e9a…</text>
+    <rect class="bad" x="16" y="118" width="170" height="44" rx="22"/><text class="md t-bad" x="101" y="145" text-anchor="middle" font-weight="600">shop retires</text>
+    <path class="ln r" d="M186,140 H250" marker-end="url(#ah)"/>
+    <rect class="bad" x="250" y="118" width="270" height="44" rx="8"/><text class="md t-bad" x="385" y="145" text-anchor="middle">key deleted · bytes unreadable</text>
+    <path class="ln" d="M520,140 H560" marker-end="url(#ah)"/>
+    <rect class="group" x="560" y="118" width="300" height="44" rx="8"/><text class="md dim" x="710" y="145" text-anchor="middle">prefix emptied · object deleted</text>
+    <rect class="box" x="16" y="208" width="170" height="44" rx="22"/><text class="md" x="101" y="235" text-anchor="middle">a new "shop"</text>
+    <path class="ln a" d="M186,230 H250" marker-end="url(#aa)"/>
+    <rect class="acme" x="250" y="208" width="400" height="44" rx="8"/><text class="md t-acme" x="450" y="235" text-anchor="middle">new id 91ad… · new object, prefix and key</text>
+    <text class="md t-ok" x="670" y="235">never the old bytes</text>
+  </svg>
+  </div>
+  <div class="twrap">
+  <table class="plain">
+    <thead><tr><th>A drive on</th><th>Its registry</th><th>Kept one to one by</th></tr></thead>
+    <tbody>
+      <tr><td>timber's pro plan and above</td><td class="num">registry.timber.dev/acme/shop</td><td>the cloud makes it with the drive <span class="chip proposed">proposed</span></td></tr>
+      <tr><td>timber's free plan</td><td class="num">the owner's own: ghcr.io/acme-inc/shop</td><td>the cloud refuses a registry that another drive's is, holds or lies under <span class="chip proposed">proposed</span></td></tr>
+      <tr><td>a host alone</td><td class="num">&lt;[store] root&gt;/&lt;drive&gt;</td><td>the drive's name under the host file's root <span class="chip proposed">proposed</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="two" style="margin-top:14px">
+    <div class="pane"><h4>What holds it <span class="chip proposed">proposed</span></h4>
+      <ul><li>the token service gives a scope under <code>acme/shop/</code> only from shop's grants, hosts, repositories and follows</li><li>no setting names a cloud drive's registry: timber takes it from the drive, and a job from its sign-in, so <code>TIMBER_REGISTRY</code> goes</li><li>no registry holds two drives, and no drive two registries</li></ul></div>
+    <div class="pane"><h4>Not offered</h4>
+      <ul><li>one registry shared by two drives: a follow does that job, with downloads alone</li><li>a registry moved to another drive: its bytes are under its own drive's key</li><li>a drive's name changed once its registry holds a package</li></ul></div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section id="meter">
+  <h2><span class="n">10</span>Metering</h2>
+  <p class="sub">The person's need: cover the claims that say how a plan meters. Five accepted claims bind the registry <span class="chip decided">decided</span>. Each drive's object counts, the Account meters, and Stripe bills <span class="chip proposed">proposed</span>. No number of Boomdrive's own is on this page.</p>
+  <div class="fig">
+  <svg viewBox="0 0 900 250" role="img" aria-label="Shop's, platform's and data's objects report their bytes held each hour to acme's Account, which keeps the plan and its allowance. The Account sends Stripe's storage meter each day's peak past the allowance. Downloads, signed records and unfinished uploads are never counted.">
+    <rect class="acme" x="16" y="24" width="190" height="40" rx="8"/><text class="md t-acme" x="111" y="49" text-anchor="middle">shop · 41 GB</text>
+    <rect class="acme" x="16" y="76" width="190" height="40" rx="8"/><text class="md t-acme" x="111" y="101" text-anchor="middle">platform · 12 GB</text>
+    <rect class="acme" x="16" y="128" width="190" height="40" rx="8"/><text class="md t-acme" x="111" y="153" text-anchor="middle">data · 7 GB</text>
+    <path class="ln" d="M206,44 L300,84" marker-end="url(#ah)"/>
+    <path class="ln" d="M206,96 H300" marker-end="url(#ah)"/>
+    <path class="ln" d="M206,148 L300,108" marker-end="url(#ah)"/>
+    <text class="xs dim" x="253" y="186" text-anchor="middle">each hour</text>
+    <rect class="acme" x="300" y="44" width="230" height="104" rx="12"/>
+    <text class="big" x="415" y="76" text-anchor="middle">acme's Account</text>
+    <text class="sm dim" x="415" y="98" text-anchor="middle">the plan · its allowance</text>
+    <text class="sm dim" x="415" y="118" text-anchor="middle">60 GB at today's peak</text>
+    <path class="ln a" d="M530,96 H640" marker-end="url(#aa)"/>
+    <text class="xs t-acc" x="585" y="86" text-anchor="middle">each day's peak</text>
+    <text class="xs t-acc" x="585" y="112" text-anchor="middle">past the allowance</text>
+    <rect class="box" x="640" y="56" width="244" height="80" rx="12"/>
+    <text class="md" x="762" y="88" text-anchor="middle" font-weight="600">Stripe · storage meter</text>
+    <text class="xs dim" x="762" y="110" text-anchor="middle">bills the month's average</text>
+    <rect class="group" x="16" y="204" width="868" height="38" rx="8"/>
+    <text class="sm dim" x="450" y="228" text-anchor="middle">never counted: a download · a signed record and the files only signed records name · an upload not finished</text>
+  </svg>
+  </div>
+  <div class="twrap">
+  <table class="plain">
+    <thead><tr><th>Accepted claim</th><th>How the registry meets it</th></tr></thead>
+    <tbody>
+      <tr><td><code>timbers-free-plan-hosts-no-packages</code></td><td>A free account's drive gets no registry object, prefix or key; it names its own registry. Pro and above get the cloud's registry and the pull-through cache. The allowance is for each person, pooled across the account; Stripe meters the bytes past it by the month.</td></tr>
+      <tr><td><code>timber-reads-public-packages-through-a-pull-through-cache</code></td><td>A public package that a host keeps through the cache counts as the drive's; the record of where it came from counts nothing.</td></tr>
+      <tr><td><code>a-plan-hides-and-meters-and-never-authorizes</code></td><td>Grants decide each request. Past the allowance, an upload goes on and is metered, never refused or slowed. The free plan hides the registry.</td></tr>
+      <tr><td><code>hold-plans-as-one-definition-the-account-enforces-and-keep-pricing-off-public-repositories</code></td><td>The Account object keeps the plan and the allowance, from the plans' one definition. The drives' objects report bytes; the Account meters.</td></tr>
+      <tr><td><code>the-program-declares-each-plans-stripe-product-features-and-prices</code></td><td>The Alchemy program declares the storage meter and its price beside the seat meter.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="two" style="margin-top:14px">
+    <div class="pane"><h4>What counts <span class="chip proposed">proposed</span></h4>
+      <ul><li>each file and manifest that a package names, once by its digest</li><li>a public package kept through the cache</li><li>the same file in two drives, once in each: two copies, under two keys</li></ul></div>
+    <div class="pane"><h4>A move to the free plan <span class="chip proposed">proposed</span></h4>
+      <ul><li>the registry stays, and downloads go on</li><li>an upload is refused, with its reason and an attention line</li><li>nothing is deleted and nothing is billed; an owner deletes or exports the packages</li></ul></div>
+  </div>
+</section>
+
+<!-- 11 -->
 <section id="keys">
-  <h2><span class="n">6</span>Each drive's own key</h2>
+  <h2><span class="n">11</span>Each drive's own key</h2>
   <p class="sub">Decided by the person: the cloud makes the key. One key for each drive, so each drive's bytes are apart from every other drive's <span class="chip proposed">proposed</span>. R2 encrypts every read and write with a key the Worker passes it, and keeps no copy (Cloudflare: "Server-Side Encryption with Customer-Provided Keys", read 2026-12-14).</p>
   <div class="fig">
   <svg viewBox="0 0 900 250" role="img" aria-label="The stage's key unlocks shop's key, which encrypts each R2 read and write under acme/shop. Deleting shop's key makes shop's bytes unreadable.">
@@ -586,14 +849,15 @@ notes      <span class="c">local</span>            →  [store] in ~/.config/tim
   <ul>
     <li>The registry checks a file's digest before it writes, since the protocol names a file by the digest of its plain bytes.</li>
     <li>Every read takes the key, so every download passes through the Worker: one Worker request, no R2 egress.</li>
+    <li>Shop's object unlocks the key when it wakes, and each Worker keeps it 5 minutes (section 6).</li>
     <li>An account closed deletes each of its drives' keys.</li>
     <li>A buyer's own key, from their own key service, can come later in the place of the cloud's.</li>
   </ul>
 </section>
 
-<!-- 7 -->
+<!-- 12 -->
 <section id="files">
-  <h2><span class="n">7</span>Large files</h2>
+  <h2><span class="n">12</span>Large files</h2>
   <p class="sub">A Worker on a Free or Pro zone takes a request body of at most 100 MB (Cloudflare's Workers limits). timber sends each file in one request today. So timber sends a larger file in parts <span class="chip proposed">proposed</span>, which the protocol allows and serverless-registry takes.</p>
   <div class="fig">
   <svg viewBox="0 0 900 200" role="img" aria-label="A 340 MB file fails as one request over the 100 MB line, and passes as four parts under it.">
@@ -612,9 +876,9 @@ notes      <span class="c">local</span>            →  [store] in ~/.config/tim
   </div>
 </section>
 
-<!-- 8 -->
+<!-- 13 -->
 <section id="code">
-  <h2><span class="n">8</span>Where the code lives</h2>
+  <h2><span class="n">13</span>Where the code lives</h2>
   <p class="sub">Decided by the person: serverless-registry's code is copied in. It is a Worker app with no library to import, and the changes reach inside it: its sign-in, and the 44 places that call R2.</p>
   <div class="cfgs">
     <div class="cfg wide"><div class="hd">boomdrive-cloud <span class="chip proposed">proposed</span></div>
@@ -624,6 +888,7 @@ notes      <span class="c">local</span>            →  [store] in ~/.config/tim
     NOTICE              <span class="c">serverless-registry a73605d, Apache-2.0</span>
     src/
       drive-bucket.ts   <span class="c">each R2 call: the drive's prefix and key</span>
+      drive-registry.ts <span class="c">the object for each drive: its tables, key and count</span>
       auth.ts           <span class="c">the cloud's token, checked against the path</span>
       registry/r2.ts    <span class="c">serverless-registry's, given the drive's bucket</span>
   alchemy.run.ts        <span class="c">both Workers</span></pre></div>
@@ -632,6 +897,7 @@ notes      <span class="c">local</span>            →  [store] in ~/.config/tim
   main: <span class="s">"workers/registry/src/index.ts"</span>,
   bindings: {
     BLOBS: <span class="k">Cloudflare.R2.Bucket</span>(<span class="s">"RegistryBlobs"</span>),
+    DRIVES: <span class="k">Cloudflare.DurableObject</span>(<span class="s">"DriveRegistry"</span>, { className: <span class="s">"DriveRegistry"</span> }),
     STAGE_KEY,           <span class="c">// unlocks each drive's key</span>
     TOKEN_PUBLIC_KEY,    <span class="c">// checks app.timber.dev's tokens</span>
   },
@@ -640,9 +906,9 @@ notes      <span class="c">local</span>            →  [store] in ~/.config/tim
   </div>
 </section>
 
-<!-- 9 -->
+<!-- 14 -->
 <section id="stages">
-  <h2><span class="n">9</span>Stages</h2>
+  <h2><span class="n">14</span>Stages</h2>
   <p class="sub">Each stage runs its own registry, in its own Cloudflare account, as the cloud does now (<code>staging-and-production-each-run-in-a-cloudflare-account-of-their-own</code> <span class="chip decided">decided</span>).</p>
   <div class="twrap">
   <table class="plain">
@@ -658,9 +924,9 @@ notes      <span class="c">local</span>            →  [store] in ~/.config/tim
   </div>
 </section>
 
-<!-- 10 -->
+<!-- 15 -->
 <section id="bill">
-  <h2><span class="n">10</span>What Cloudflare bills</h2>
+  <h2><span class="n">15</span>What Cloudflare bills</h2>
   <p class="sub">Cloudflare's published prices, read 2026-12-14. Boomdrive's own prices are kept elsewhere.</p>
   <div class="twrap">
   <table class="plain">
@@ -674,14 +940,18 @@ notes      <span class="c">local</span>            →  [store] in ~/.config/tim
       <tr><td>R2 egress and deletes</td><td class="num">free</td><td>every download</td></tr>
       <tr><td>R2 free each month</td><td class="num">10 GB-month · 1 M writes · 10 M reads</td><td></td></tr>
       <tr><td>R2 buckets</td><td class="num">free to 100,000 · then $0.10 / month each</td><td></td></tr>
+      <tr><td>Durable Object requests</td><td class="num">1 M included · then $0.15 / M</td><td>an upload, a manifest, a tag</td></tr>
+      <tr><td>Durable Object time</td><td class="num">400,000 GB-s included · then $12.50 / M GB-s</td><td>while the object is awake</td></tr>
+      <tr><td>Durable Object rows written</td><td class="num">50 M included · then $1.00 / M</td><td>a push</td></tr>
+      <tr><td>Durable Object storage</td><td class="num">5 GB-month included · then $0.20 / GB-month</td><td>the drives' tables</td></tr>
     </tbody>
   </table>
   </div>
 </section>
 
-<!-- 11 -->
+<!-- 16 -->
 <section id="off">
-  <h2><span class="n">11</span>Off Cloudflare</h2>
+  <h2><span class="n">16</span>Off Cloudflare</h2>
   <p class="sub">The Enterprise plan plans for an install in a customer's own environment (the person); a talk of its own settles what that install holds. timber reaches any standard registry by the address its drive names, or its host's settings for a drive kept on one machine, as it does now with GitHub's registry and ECR.</p>
   <div class="fig">
   <svg viewBox="0 0 900 190" role="img" aria-label="timber writes to the hosted registry or to a customer's own registry, by the address in its settings.">
@@ -711,23 +981,23 @@ notes      <span class="c">local</span>            →  [store] in ~/.config/tim
   </div>
 </section>
 
-<!-- 12 -->
+<!-- 17 -->
 <section id="move">
-  <h2><span class="n">12</span>Moving from GitHub's registry</h2>
+  <h2><span class="n">17</span>Moving from GitHub's registry</h2>
   <p class="sub">No drive keeps a package on GitHub's registry, so nothing is copied (found 2026-12-14: boomdrive run 49181693378 ran with no registry set).</p>
   <div class="two">
     <div class="cfg"><div class="hd">each drive's publish job, now</div>
 <pre><span class="k">TIMBER_REGISTRY:</span> <span class="c">(empty: the job stops)</span></pre></div>
     <div class="cfg"><div class="hd">each drive's publish job, after <span class="chip proposed">proposed</span></div>
-<pre><span class="k">TIMBER_REGISTRY:</span> registry.timber.dev/boomdrive/boomdrive
-<span class="c"># each drive its own: …/boomdrive/&lt;drive&gt;</span></pre></div>
+<pre><span class="k">TIMBER_DRIVE:</span> ${{ vars.TIMBER_DRIVE }}
+<span class="c"># the sign-in gives back …/boomdrive/&lt;drive&gt;</span></pre></div>
   </div>
   <p class="note">The 52 packages under boomdrivedev on GitHub's registry are all <code>timber-tools-check/…</code>, left by timber's hand-run checks. They can be deleted.</p>
 </section>
 
-<!-- 13 -->
+<!-- 18 -->
 <section id="decided">
-  <h2><span class="n">13</span>What was decided</h2>
+  <h2><span class="n">18</span>What was decided</h2>
   <p class="sub">Asked of the person on 2026-12-13 and 2026-12-14. The research page beside this one, <code>2026-12-14-how-boomdrive-runs-its-own-registry-on-cloudflare.md</code>, keeps each one with the person's words.</p>
   <div class="twrap">
   <table class="plain">
@@ -747,6 +1017,12 @@ notes      <span class="c">local</span>            →  [store] in ~/.config/tim
       <tr><td>The family's drives publish to production under Boomdrive's own account</td><td>the person</td></tr>
       <tr><td>A big organization keeps more than one registry under one account</td><td>the person, in Crit</td></tr>
       <tr><td>Each drive has its own registry and its own key; the drive's name in the path is fixed once it holds a package</td><td>the researcher</td></tr>
+      <tr><td>Access for teams and for each person, sharing between drives, and one registry for each drive, defined</td><td>the person, 12-14</td></tr>
+      <tr><td>The plans' metering claims are covered</td><td>the person, 12-14</td></tr>
+      <tr><td>An object for each drive's registry, beside the Worker, which counts by digest and runs clean-up</td><td>the researcher, on the person's question</td></tr>
+      <tr><td>Uploading is a machine's; a person downloads through their role; a follow downloads the followed repositories</td><td>the researcher</td></tr>
+      <tr><td>A drive's object, prefix and key are named by its id; no setting names a cloud drive's registry</td><td>the researcher</td></tr>
+      <tr><td>Each day's peak past the allowance goes to Stripe; a move to the free plan keeps the registry and refuses uploads</td><td>the researcher</td></tr>
       <tr><td>timber sends a file larger than a Worker takes in parts</td><td>the researcher</td></tr>
       <tr><td>Boomdrive's own clean-up, one drive at a time; serverless-registry's never runs</td><td>the researcher</td></tr>
       <tr><td>Staging's registry at <code>registry.codecorral.dev</code></td><td>the researcher</td></tr>
@@ -755,9 +1031,9 @@ notes      <span class="c">local</span>            →  [store] in ~/.config/tim
   </div>
 </section>
 
-<!-- 14 -->
+<!-- 19 -->
 <section id="work">
-  <h2><span class="n">14</span>The work it asks for</h2>
+  <h2><span class="n">19</span>The work it asks for</h2>
   <p class="sub">Once Boom holds the claims this talk settles.</p>
   <div class="work">
     <div class="pane"><h4>boomdrive-cloud</h4><ul>
@@ -765,17 +1041,21 @@ notes      <span class="c">local</span>            →  [store] in ~/.config/tim
       <li>the drive's view of the bucket: prefix and key on each R2 call</li>
       <li>the token exchange at app.timber.dev, from the ledger's grants</li>
       <li>each drive's key, made and locked</li>
-      <li>each drive's registry in its settings, the cloud's by default</li>
+      <li>the object for each drive: its tables, its count by digest, its clean-up</li>
+      <li>the permissions <code>registry.push</code>, <code>registry.public</code> and <code>registry.delete</code></li>
+      <li>a follow's token for the followed repositories</li>
+      <li>the drive's registry given back with a job's sign-in</li>
+      <li>a free drive's own registry, refused where it overlaps another's</li>
+      <li>the storage meter: each hour's report, each day's peak to Stripe</li>
       <li>public repositories</li>
-      <li>bytes held, counted for each drive</li>
-      <li>the clean-up</li>
       <li>both stages' addresses and buckets</li></ul></div>
     <div class="pane"><h4>timber</h4><ul>
       <li>a file larger than 100 MB sent in parts</li>
-      <li>the credential helper: the computer key on a host, GitHub's token in a job</li>
+      <li>the credential helper: the computer key on a host, GitHub's token in a job, a person's sign-in</li>
+      <li><code>timber login</code></li>
       <li>the registry of each checkout's drive, on a host that holds more than one</li></ul></div>
     <div class="pane"><h4>each drive</h4><ul>
-      <li><code>TIMBER_REGISTRY</code> set to <code>registry.timber.dev/boomdrive/&lt;drive&gt;</code></li>
+      <li><code>TIMBER_REGISTRY</code> removed from its publish job</li>
       <li><code>id-token: write</code> on its publish job</li>
       <li>the 52 check packages deleted from GitHub's registry</li></ul></div>
   </div>

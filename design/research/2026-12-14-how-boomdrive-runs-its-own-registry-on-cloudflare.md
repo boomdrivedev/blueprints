@@ -43,7 +43,12 @@ documentation, on 2026-12-14.
 | timber keeps each drive's records in that drive's own store, by `--drive`, else `TIMBER_DRIVE` | built | timber `crates/timber/src/lib.rs`, `crates/timber/src/bindings/mod.rs` |
 | A drive's publish job names its drive and its registry by the repository's variables `TIMBER_DRIVE` and `TIMBER_REGISTRY` | built | boomdrive `.github/workflows/publish.yml` |
 | A person or a machine reaches a drive only through a grant | decided, accepted | Boom: `a-member-reaches-a-drive-only-through-a-grant` |
-| A drive follows another drive's releases, and a private repository's only inside one account | decided, accepted | Boom: `how-a-drive-follows-another-drives-releases`, `a-follow-reads-releases-and-nothing-else-of-the-drive` |
+| A drive follows another drive's releases, and a private repository's only inside one account | decided, accepted | Boom: `how-a-drive-follows-another-drives-releases`, `a-follow-reads-releases-and-nothing-else-of-the-drive`, `who-may-follow-a-repository-is-set-by-its-visibility` |
+| A drive's Access page gives a team or a person a role, by an owner's signed entry in the ledger | decided, accepted | Boom: `a-drives-access-page-lists-its-teams-and-people-side-by-side`, `the-ledger-holds-each-grant-and-workos-keeps-a-copy` |
+| Every role carries `boomdrive.read`; no role carries timber's permissions, which a host's set and a CI job's set hold | built; decided, accepted | boomdrive-cloud `workers/control-plane/src/permissions/definition.ts`, `src/timber-store/permissions.ts`; Boom: `timbers-permissions-are-a-hosts-alone` |
+| Each store of a drive is one Durable Object, and no object holds two drives | decided, accepted | Boom: `each-store-of-a-drive-is-one-durable-object` |
+| The Account object keeps the plan; a plan hides and meters and never authorizes; no public repository holds a price | decided, accepted | Boom: `hold-plans-as-one-definition-the-account-enforces-and-keep-pricing-off-public-repositories`, `a-plan-hides-and-meters-and-never-authorizes`, `no-public-repository-holds-a-price` |
+| serverless-registry keeps an upload's state as an object in R2, and lists R2 for its clean-up | built, upstream | serverless-registry a73605d `src/registry/r2.ts`, `src/registry/garbage-collector.ts` |
 | The control plane runs on Cloudflare alone, and the open tools are what a customer runs themselves | decided, accepted | Boom: `the-control-plane-runs-on-cloudflare-alone` |
 | The Enterprise plan plans for an install in a customer's own environment | decided by the person, 2026-12-14; what it covers is for a talk of its own | relayed by the design agent, 2026-12-14 |
 
@@ -166,18 +171,18 @@ registry.timber.dev/<account>/<drive>/<owner>/<name>/…
 
 How timber reaches a drive's registry:
 
-- **In a job** (built). A drive's publish job names its drive and its
-  registry by the repository's variables, `TIMBER_DRIVE` and
-  `TIMBER_REGISTRY`. The registry becomes
-  `registry.timber.dev/acme/shop`.
+- **In a job.** A drive's publish job names its drive and its registry
+  by the repository's variables, `TIMBER_DRIVE` and `TIMBER_REGISTRY`
+  (built). The job names its drive alone, and its sign-in gives back the
+  drive's registry (proposed, section 7).
 - **On a host that holds more than one drive** (proposed). timber binds
   the registry of each checkout's drive, as it binds the drive's records
   now, by `--drive`, else `TIMBER_DRIVE` (built). The host's `[store]`
   in `~/.config/timber/config.toml` names one registry for the whole
-  host today, and stays the store of a drive kept on one machine.
-- **The drive's registry** (proposed). The cloud keeps it in the drive's
-  settings: `registry.timber.dev/<account>/<drive>` by default, or any
-  standard registry the drive names.
+  host today. It becomes the root under which each drive kept on the
+  host alone has its own registry.
+- **The drive's registry** (proposed). The cloud gives each drive one
+  registry, and no setting names a hosted drive's (section 7).
 
 The registry is its own Worker in boomdrive-cloud's Alchemy program,
 with an R2 bucket of its own in each stage. Its code is serverless-
@@ -192,6 +197,7 @@ boomdrive-cloud/
   workers/registry/         registry.timber.dev
     NOTICE                  serverless-registry a73605d, Apache-2.0
     src/drive-bucket.ts     each R2 call: the drive's prefix and key
+    src/drive-registry.ts   the object for each drive: tables, key, count
     src/auth.ts             checks the cloud's token against the path
 ```
 
@@ -226,17 +232,234 @@ Each a change to the copy of serverless-registry:
   only a grant uploads. The family's own tools ship `install.sh` and
   `versions.json` this way. Each download costs one Worker request and
   is never metered.
-- **Storage.** Every R2 key starts with the account and the drive. No
-  file is shared between drives, and a copy from another repository
-  works only inside one drive.
-- **Counting.** Each file put or deleted changes its drive's count of
-  bytes, kept in the Account object beside the plan. The account's bill
-  adds its drives. Signed records are not counted.
-- **Clean-up.** Runs for one drive at a time, and never removes a tag, a
-  package's name or a signed record. serverless-registry's "untagged"
-  clean-up would remove those, so it is never run.
+- **Storage.** Every R2 key starts with the drive's id, never its name,
+  so a later drive of the same name never reads it. No file is shared
+  between drives, and a copy from another repository works only inside
+  one drive.
+- **The drive's object** (section 4) keeps the uploads, the manifests,
+  the tags and the count, and runs the clean-up.
 
-## 4. Each drive's own key
+## 4. Each drive's registry object
+
+The person asked, on 2026-12-14: "Would the design be improved if we
+fronted with durable objects?" It would, with one object for each
+drive's registry, beside the Worker (proposed). The Worker still carries
+every byte to R2. The object keeps what the registry knows about the
+bytes.
+
+```mermaid
+flowchart LR
+  C["a host · a job · anyone"] --> W["registry.timber.dev<br/>Worker"]
+  W -->|"uploads, manifests, tags"| O["shop's object"]
+  W -->|"bytes, under shop's key"| R[("R2: 7c2e9a…/")]
+  O -->|"shop's key, once at wake"| L[("acme's ledger")]
+  O -->|"bytes held, each hour"| A["acme's Account"]
+```
+
+Without an object, the registry has three faults. serverless-registry
+keeps an upload's state as an object in R2, and finds what to clean up
+by listing R2, at $4.50 for each million lists. A count at each put
+counts a file twice when a second tag pushes it again. And a file comes
+before the manifest that says what it is, so a count at the put cannot
+leave out a signed record's files. The first design also read the
+ledger for the key of each request, and wrote the Account for each
+count, so every drive of a big account waited on the same two objects.
+
+What shop's object keeps, in its own SQLite:
+
+```text
+blobs         digest · size · held since · named by a package?
+manifests     digest · repository · type · subject · tags
+uploads       id · repository · R2's upload · parts · started
+repositories  name · public?
+in memory     shop's key, unlocked
+```
+
+Which requests reach it:
+
+| Request | The object's part |
+|---|---|
+| Download by digest | none: the Worker keeps shop's key 5 minutes |
+| Download by tag | gives the tag's digest |
+| Upload a file | records its start, its parts and its end |
+| Put a manifest | records it, and marks each file that it names |
+| List tags or referrers | answers from its tables |
+| Clean-up | its alarm, once a day |
+
+| | The Worker alone | An object for each drive, beside the Worker (recommended) | An object in front of the bytes |
+|---|---|---|---|
+| A file pushed again counts once | no | yes, by its digest | yes |
+| A signed record's files count nothing | no | yes | yes |
+| No request waits on one object for the whole account | no | yes | yes |
+| Clean-up and referrers | by listing R2 | from its tables | from its tables |
+| Where the bytes go | the nearest Worker to R2 | the nearest Worker to R2 | through the one place the object runs, with its time billed |
+| Requests a second for one drive | no limit of its own | about 1,000 for uploads and tags; downloads by digest skip it | about 1,000 for everything |
+
+Cloudflare's published prices for Durable Objects on Workers Paid are in
+section 11 (read 2026-12-14). Requests cost $0.15 for each million past
+1 million a month, and rows written $1.00 for each million past 50
+million. One object
+holds 10 GB at most. One object takes about 1,000 requests a second,
+and fewer for calls that write.
+
+An object for each drive follows `each-store-of-a-drive-is-one-durable-object`
+(decided): no object holds two drives. It is not a store, and no host
+syncs it.
+
+- **The key.** Shop's object unlocks shop's key from the ledger when it
+  wakes, and holds it while it is awake. Each Worker keeps the key 5
+  minutes, so a download by digest calls no object. The ledger is read
+  once for each wake.
+- **Clean-up.** Each drive's object, by its alarm, once a day. It
+  removes a file older than one day that no manifest of the drive
+  names, and an upload not finished in a day. It never removes a tag, a
+  package's name or a signed record
+  (`a-registry-lifecycle-rule-never-expires-an-accepted-versions-attestations`).
+  serverless-registry's "untagged" clean-up would remove those, so it
+  never runs.
+
+## 5. Who reaches a drive's registry
+
+The person, 2026-12-14: "I think we also need to define team and
+individual member access to registries." The registry keeps no list of
+its own. A drive's Access page gives a team or a person a role
+(`a-drives-access-page-lists-its-teams-and-people-side-by-side`,
+decided), and the token service reads that grant from the ledger.
+Uploading is a machine's: no person's role carries it, as no role
+carries `timber.publish` (`timbers-permissions-are-a-hosts-alone`,
+decided). A person who wants a new version lands it, and the publish
+job uploads it.
+
+| Who | Signs in with | Downloads | Uploads |
+|---|---|---|---|
+| A team on shop's Access page | each member's own sign-in | yes, with any role | no |
+| A person on shop's Access page | their own sign-in | yes, with any role | no |
+| A host that serves shop | its computer key | yes | yes |
+| Main's publish job of a repository of shop | GitHub's token | yes | yes |
+| Another CI job of a repository of shop | GitHub's token | yes | no |
+| A host or job of a drive that follows | its computer key, or GitHub's token | the followed repositories alone | no |
+| Anyone | nothing | a public repository alone | no |
+
+A team's member reaches what the team's role carries while they are on
+the team, and a person can hold a role of their own beside it
+(`a-member-reaches-a-drive-only-through-a-grant`, decided). The token
+names one permission for each action (proposed):
+
+```text
+boomdrive.read     download · every role carries it
+registry.push      upload · a host's set and the publish job's; no role
+registry.public    mark a repository public · owner
+registry.delete    delete a version · owner
+```
+
+A person signs in on their own machine with `timber login`, and the
+credential helper then answers with the person's sign-in, kept in the
+system's keychain. It downloads only (proposed):
+
+```console
+$ timber login
+opens app.timber.dev in the browser
+signed in to acme · download from shop, platform
+$ docker pull registry.timber.dev/acme/shop/acme-inc/checkout:1.4.2
+```
+
+## 6. Sharing between drives
+
+The person, 2026-12-14: "as well as registry sharing between drives."
+Drives share packages by a follow, never by sharing a registry. The
+repository's visibility sets who may follow
+(`who-may-follow-a-repository-is-set-by-its-visibility`, decided). A
+follow lets the following drive's hosts and jobs download the followed
+repositories from the publisher's registry (proposed). The bytes stay
+once, under the publisher's key, on the publisher's count.
+
+```mermaid
+flowchart LR
+  H["a host of shop"] -->|"download · a follow's token"| U["acme/platform/acme-inc/ui-kit"]
+  H -.->|"refused: not followed"| B["acme/platform/acme-inc/billing"]
+```
+
+| The followed repository | Who downloads it | Who uploads |
+|---|---|---|
+| private | the hosts and jobs of each drive that the publisher names under "Who can follow", in the same account (decided) | the publisher's own hosts and publish job alone |
+| public | the hosts and jobs of any drive, of any account (decided) | the publisher's own hosts and publish job alone |
+
+A follow removed stops at the next token, in 5 minutes at most. This
+adds the followed repositories' packages to what a follow reads. So it
+changes `a-follow-reads-releases-and-nothing-else-of-the-drive`
+(decided), whose words name timber's store alone.
+
+## 7. One drive, one registry
+
+The person, 2026-12-14: "It's not clear how we keep a one-to-one
+relationship between drives and registries." A registry is not a thing
+of its own: no one makes, names or moves one (proposed). A drive's
+start makes its registry, and its retirement ends it. Each part is
+named by the drive's id.
+
+```mermaid
+flowchart LR
+  S["shop starts"] --> O["shop's object"] & P["prefix 7c2e9a…/"] & K["shop's key"]
+  X["shop retires"] --> D["key deleted:<br/>bytes unreadable"] --> E["prefix emptied,<br/>object deleted"]
+  N["a new drive named shop"] --> I["new id 91ad…:<br/>new object, prefix, key"]
+```
+
+| A drive on | Its registry | Kept one to one by |
+|---|---|---|
+| timber's pro plan and above | `registry.timber.dev/acme/shop` | the cloud makes it with the drive |
+| timber's free plan | the owner's own, such as `ghcr.io/acme-inc/shop` | the cloud refuses a registry that another drive's is, holds or lies under |
+| a host alone | `<[store] root>/<drive>` | the drive's name under the host file's root |
+
+- The token service gives a scope under `acme/shop/` only from shop's
+  grants, hosts, repositories and follows.
+- No setting names a hosted drive's registry. timber takes it from the
+  drive, and a job from its sign-in, so `TIMBER_REGISTRY` goes.
+- No registry holds two drives, and no drive has two registries.
+- Not offered: one registry shared by two drives, since a follow does
+  that job with downloads alone. A registry moved to another drive,
+  since its bytes are under its own drive's key. A drive's name changed
+  once its registry holds a package.
+
+## 8. Metering
+
+The person, 2026-12-14: "We've got to make sure that we cover the
+claims related to metering usage." Five accepted claims bind the
+registry (decided). Each drive's object counts, the Account meters, and
+Stripe bills (proposed). No number of Boomdrive's own is on this page
+(`no-public-repository-holds-a-price`).
+
+```mermaid
+flowchart LR
+  S["shop's object"] -->|"bytes held, each hour"| A["acme's Account<br/>the plan, its allowance"]
+  P["platform's object"] --> A
+  D["data's object"] --> A
+  A -->|"each day's peak past the allowance"| M["Stripe's storage meter<br/>bills the month's average"]
+```
+
+| Accepted claim | How the registry meets it |
+|---|---|
+| `timbers-free-plan-hosts-no-packages` | A free account's drive gets no registry object, prefix or key, and names its own registry. Pro and above get the cloud's registry and the pull-through cache. The allowance is for each person, pooled across the account, and Stripe meters the bytes past it by the month. |
+| `timber-reads-public-packages-through-a-pull-through-cache` | A public package that a host keeps through the cache counts as the drive's. The record of where it came from counts nothing. |
+| `a-plan-hides-and-meters-and-never-authorizes` | Grants decide each request. Past the allowance, an upload goes on and is metered, never refused or slowed. The free plan hides the registry. |
+| `hold-plans-as-one-definition-the-account-enforces-and-keep-pricing-off-public-repositories` | The Account object keeps the plan and the allowance, from the plans' one definition. The drives' objects report bytes, and the Account meters. |
+| `the-program-declares-each-plans-stripe-product-features-and-prices` | The Alchemy program declares the storage meter and its price beside the seat meter. |
+
+What counts (proposed):
+
+- each file and manifest that a package names, once by its digest;
+- a public package kept through the cache;
+- the same file in two drives, once in each, since each drive holds its
+  own copy under its own key.
+
+What never counts: a download, a signed record and the files that only
+signed records name, and an upload not finished.
+
+A move to the free plan (proposed): the registry stays, and downloads go
+on. An upload is refused, with its reason and an attention line.
+Nothing is deleted and nothing is billed, and an owner deletes or
+exports the packages.
+
+## 9. Each drive's own key
 
 Decided by the person: the cloud makes the key. One key for each drive,
 so that each drive's bytes are apart from every other drive's
@@ -248,13 +471,15 @@ of the key.
 ```mermaid
 flowchart LR
   M["stage's key<br/>(1Password)"] -->|unlocks| K["shop's key<br/>(acme's ledger)"]
-  K -->|every read and write| R[("R2: acme/shop/…")]
+  K -->|every read and write| R[("R2: 7c2e9a…/")]
 ```
 
 - The registry checks a file's digest before it writes, since the
   protocol names a file by the digest of its plain bytes.
 - Every read takes the key, so every download passes through the
   Worker. A download costs one Worker request and no R2 egress.
+- Shop's object unlocks the key when it wakes, and each Worker keeps it
+  5 minutes (section 4).
 - The cloud makes a drive's key when the drive first uses the registry,
   and locks it with the stage's key.
 - Deleting a drive's key makes all of its bytes unreadable at once.
@@ -262,17 +487,17 @@ flowchart LR
 - A buyer's own key, from their own key service, can come later in
   place of the cloud's.
 
-## 5. Instances
+## 10. Instances
 
 More than one instance means an install off the hosted cloud, in a
-customer's own environment (section 8). The hosted cloud runs one
+customer's own environment (section 13). The hosted cloud runs one
 registry for each stage, in that stage's own Cloudflare account, as the
 cloud does now: `registry.timber.dev` for production, and
 `registry.codecorral.dev` for staging (proposed), beside
 `staging.codecorral.dev`. One Worker answers everywhere, so no copy
 near users takes any work.
 
-## 6. What Cloudflare bills
+## 11. What Cloudflare bills
 
 Cloudflare's published prices, read 2026-12-14.
 
@@ -285,6 +510,10 @@ Cloudflare's published prices, read 2026-12-14.
 | R2 egress and deletes | free |
 | R2 free each month | 10 GB-month, 1 million writes, 10 million reads |
 | Extra R2 buckets | free up to 100,000; $0.10 a month each after that |
+| Durable Object requests | 1 million a month included; then $0.15 a million |
+| Durable Object time | 400,000 GB-seconds included; then $12.50 a million GB-seconds |
+| Durable Object rows written | 50 million included; then $1.00 a million |
+| Durable Object storage | 5 GB-month included; then $0.20 a GB-month |
 | Containers (for zot) | $0.0000025 a GiB-second of memory and $0.000020 a vCPU-second past what is included; $0.025 a GB out past 1 TB a month, writes to R2 included |
 
 A Worker on a Free or Pro zone takes a request body of at most 100 MB.
@@ -292,18 +521,19 @@ timber sends each file in one request, so timber must send large files
 in parts before any file passes 100 MB. The family's files today are a
 few kilobytes.
 
-## 7. Moving the drives from GitHub's registry
+## 12. Moving the drives from GitHub's registry
 
 The family's drives publish to production, under an account of
-Boomdrive's own, like any customer (decided by the person). Each
-drive has its own registry under it, `registry.timber.dev/boomdrive/<drive>`. Their public repositories serve each tool's
-install. No drive keeps a package on GitHub's registry, so nothing is
-copied. The move is the address in each drive's publish job,
-`TIMBER_REGISTRY`, set to `registry.timber.dev/boomdrive/<drive>`:
-`registry.timber.dev/boomdrive/boomdrive` for the boomdrive drive. The 52 packages that timber's
-tests left under boomdrivedev can be deleted.
+Boomdrive's own, like any customer (decided by the person). Each drive
+has its own registry under it, `registry.timber.dev/boomdrive/<drive>`.
+Their public repositories serve each tool's install. No drive keeps a
+package on GitHub's registry, so nothing is copied. Each drive's
+publish job loses `TIMBER_REGISTRY`, and its sign-in gives back
+`registry.timber.dev/boomdrive/<drive>`:
+`registry.timber.dev/boomdrive/boomdrive` for the boomdrive drive. The
+52 packages that timber's tests left under boomdrivedev can be deleted.
 
-## 8. An install off Cloudflare
+## 13. An install off Cloudflare
 
 The Enterprise plan plans for an install in a customer's own
 environment. A talk of its own settles what that install holds. This
@@ -333,8 +563,9 @@ What each option costs an install that runs off Cloudflare:
 So the recommendation holds, and the install off Cloudflare makes A of
 section 2 stronger. Four rules keep the way open (proposed):
 
-- **timber names no registry.** Each drive names its own;
-  `registry.timber.dev/<account>/<drive>` is the hosted cloud's default.
+- **timber names no registry.** Each drive has one: the hosted cloud's
+  `registry.timber.dev/<account>/<drive>`, or a standard registry that
+  the drive names on the free plan or an install (section 7).
 - **timber needs only the standard protocol.** The hosted registry
   speaks it and its standard token sign-in, and anything more stays
   inside the registry, where timber never depends on it.
@@ -394,6 +625,12 @@ Asked of the person on 2026-12-14, in the talk.
 | timber sends a file larger than a Worker takes in parts | the researcher | Not taken: a Business zone, which takes 200 MB and still has a limit |
 | The registry's clean-up is Boomdrive's own, one drive at a time, and never removes a tag, a name or a signed record; serverless-registry's untagged clean-up never runs | the researcher, from `a-registry-lifecycle-rule-never-expires-an-accepted-versions-attestations` | Not taken: serverless-registry's own clean-up |
 | Staging's registry answers at registry.codecorral.dev | the researcher, beside staging.codecorral.dev | |
+| The design defines access for teams and for each person, sharing between drives, and how a drive and its registry stay one to one | the person, 2026-12-14, after the accept was offered | "I think we also need to define team and individual member access to registries, as well as registry sharing between drives. It's not clear how we keep a one-to-one relationship between drives and registries" |
+| The design covers the accepted claims on metering | the person, 2026-12-14 | "Also we have other [Boom] claims that have to do with how the pricing works. We've got to make sure that we cover the claims related to metering usage" |
+| One Durable Object for each drive's registry, beside the Worker: it keeps the uploads, manifests and tags, counts by digest, holds the drive's key while awake and runs the clean-up | the researcher, on the person's questions "How are the durable objects partitioned for the registry?" and "Would the design be improved if we fronted with durable objects?" | Not taken: the Worker alone, which counts a file twice and cannot leave out a signed record's files; an object in front of the bytes, which sends every byte through one place |
+| Uploading is a machine's; a team or a person downloads through their role; a follow downloads the followed repositories alone | the researcher, from `timbers-permissions-are-a-hosts-alone` and `who-may-follow-a-repository-is-set-by-its-visibility` | Not taken: a role that uploads |
+| A drive's id names its registry object, prefix and key; no setting names a hosted drive's registry; a drive's own registry may not overlap another drive's | the researcher | Not taken: a registry setting for each drive, which lets two drives name one registry |
+| Each day's peak past the allowance goes to Stripe; a move to the free plan keeps the registry, refuses uploads and bills nothing | the researcher, from the accepted claims on metering | Not taken: a count at each put, in the Account object |
 
 <!-- vale Blueprints.Hedges = YES -->
 
