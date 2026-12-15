@@ -660,7 +660,7 @@ The person approved this page's second round in Crit on 2026-12-14.
 The talk proposed two narratives and the claims that each includes,
 for the person to accept.
 
-- `how-boomdrive-runs-its-own-registry-on-cloudflare@158a98bf70a3`, for
+- `how-boomdrive-runs-its-own-registry-on-cloudflare@907b3b5ef1a9`, for
   boomdrive-cloud, with
   `boomdrive-runs-its-own-registry-on-cloudflare@8ee81e6a619f`,
   `the-cloud-registry-speaks-only-the-registry-protocol@a25c286d4d29`,
