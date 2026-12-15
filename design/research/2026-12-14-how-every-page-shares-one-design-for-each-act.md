@@ -37,6 +37,144 @@ progress was read at boom `accabb468dd2`, which is not on main.
 | `timber serve` draws a status page on the host, with no form and no script | built | timber `crates/timber/src/commands/serve/page.rs` |
 | crew writes a board page on the host, with a search field and a word field | built | crew `plugin/lib/page.html` |
 
+## What the talk decided
+
+The person decided each point below in the talk's interview on
+2026-12-14, choosing among the options that the researcher drew. Where
+the researcher filled in a detail that the person's answer left open,
+the point says so. The drawn version is
+[the page of this talk](2026-12-14-how-every-page-shares-one-design-for-each-act.html).
+
+### 1. One act, one design, in one open package
+
+An act that more than one page offers has one design: one look, one set
+of words for each of its states, and one key. Today the cloud's note box
+is a copy of boom page's, made by hand, and boom page has colors of its
+own.
+
+The design lives in site-theme, which is public and under MIT or
+Apache-2.0. The cloud's design system can't hold it, since
+boomdrive-cloud is private and boom, Rollway and timber are open. The
+package keeps three parts:
+
+| Part | Holds | Who reads it |
+|---|---|---|
+| `tokens.css` | the family's colors, type and space, as today | every site and page |
+| `acts.css` | each act's parts: the walked paragraph, the note, the wait for a key, the round's three answers, a refusal | the cloud's design system, and each tool's own page |
+| `acts.json` | each act's name, label, key, fields with their labels, and its words while it waits, once it fails and what to do next | the same, and a terminal page such as one sluice may add |
+
+timber publishes the package twice from the same files: for npm, which
+the cloud's design system imports, and as a Rust crate, which boom page,
+Rollway's page and timber's status page take. The cloud's catalogue of
+acts, which its drawer and its MCP server read, takes its labels and
+keys from `acts.json`. The package also carries one browser test for each
+act, which each page's own suite runs against that page.
+
+```json
+{
+  "note": {
+    "label": "Note",
+    "key": "Enter",
+    "fields": [{ "name": "words", "label": "Your note on ¶{n}" }],
+    "save": { "key": "Mod+Enter", "label": "Save" },
+    "close": { "key": "Escape", "words": "Your words stay here as a draft." }
+  },
+  "accept": {
+    "label": "accept",
+    "key": "y",
+    "signs": true,
+    "waits": "Touch {key} to accept.",
+    "fails": {
+      "timeout": ["The signature timed out.", "Try again, then touch your key when it blinks."],
+      "no-key": ["Boom couldn't reach {key}.", "Check that it's plugged in, then try again."]
+    }
+  }
+}
+```
+
+Decided by the person: the open package. The researcher's: its three
+files, and timber publishing it for npm and as a crate.
+
+### 2. Each open tool keeps its own page, and Boomdrive Local is the cloud's app
+
+Boom, Rollway and timber each serve a page of their own on a host: plain,
+standalone, and built from the shared parts. sluice may add a page or a
+terminal page, which takes the same words and keys. Boomdrive Local's
+console is the cloud's app, run on the host against the host's stores,
+for one view of the whole drive there. The trial build of that console
+had not been looked at when the talk was held.
+
+Decided by the person.
+
+### 3. A person walks a review by keys
+
+Every page that shows a version for review walks it by keys. The person
+asked for this to come first: fast, keyboard-first, with the content
+laid out for review.
+
+| Key | Does |
+|---|---|
+| ↑ ↓, or j k | moves to the paragraph before or after, and marks it |
+| Enter | opens a note under the marked paragraph, with the cursor in its box, to type or dictate |
+| ⌘ Enter, or Ctrl Enter | saves the note and goes back to the paragraph |
+| Esc | closes the box, and keeps its words there as a draft |
+| y | accept |
+| b | send back, with the open notes |
+| d | drop |
+| ? | shows every key |
+
+A note is on a whole paragraph, on every page. A person who means a few
+words quotes them in the note. A dictation program types into the box
+that Enter opens, so the page needs nothing more for it.
+
+Decided by the person: the map, and the whole paragraph.
+
+### 4. One touch, at the end of the review
+
+A note is kept when the person saves it, in their name, with no touch.
+One touch signs the end of the review: accept, send back with the open
+notes, or drop. Today boom page asks for a touch for each note.
+
+Decided by the person.
+
+### 5. The key signs where it is, and the page says the same on each
+
+On a host, the person's security key signs through the host, as the
+commands do. In the cloud, the person's passkey signs in the browser.
+Boomdrive Local signs through the host too, since a passkey made on a
+page at `localhost` was ruled out (`a-local-trust-domain-is-made-by-timber-init-and-joins-by-a-mapping-both-sign`).
+
+One part shows the wait at the act, the same on every page: what to do,
+the key's name as timber lists it, the time left, and Cancel. Once the
+wait fails, the same part says why in the person's words, what to do
+next, and the program's own words under them.
+
+Decided by the person. The researcher's: the part's four lines.
+
+### 6. timber's key store decides which key signs, with an SSH key as the fallback
+
+Every page and command signs with a key that timber's key store holds
+for the person: on a host with no account, the store that `timber init`
+makes; with an account, the account's. Boom, Rollway and sluice keep no
+list of keys of their own.
+
+The open tools also work with no timber. Then a tool signs with an SSH
+key named in its settings, and checks each signature against an
+allowed-signers file, the format that git uses to check signed commits.
+A YubiKey's SSH key and a plain SSH key both work. Each act records
+whether a touch signed it, and the page says so at the wait. A key with
+no touch can be used by any program that runs as the person. A gate can
+refuse an act that no touch signed.
+
+```toml
+# ~/.config/boom/config.toml, with no timber
+key = { path = "~/.ssh/id_ed25519_sk" }
+allowed_signers = "~/.config/git/allowed_signers"
+```
+
+Decided by the person: timber's store by default, and any SSH key,
+marked, with no timber.
+
 ## What the page check found
 
 Each page that a tool serves was read against the five rules. boom
@@ -75,21 +213,15 @@ page's fix in progress mends the narrative page's reload, its note
 form, the key's name while it waits, and the end of the signing program
 at the bound.
 
-## Questions with the person
 
-The first round, asked on 2026-12-14, with the researcher's
-recommendation for each:
+## The work it asks for, by repository
 
-1. Where one act's design lives. Recommended: an open shared package,
-   grown from site-theme, that holds the colors and type and each act's
-   look, words and states, which the cloud's design system and each
-   tool's own page both take.
-2. What a tool's page on a host is. Recommended: boom page and timber's
-   status page stay each tool's own page, built from the shared parts,
-   and the console on a host is the cloud's app against the host's
-   stores.
-3. How signing reads the same. Recommended: the key signs where it
-   already works, on the host or in the browser, and one shared part
-   says the same words in the same place on both.
-4. Whether a note is on a whole paragraph or on selected words.
-   Recommended: a whole paragraph on every page.
+| Repository | Work |
+|---|---|
+| site-theme | add `acts.css`, `acts.json`, a small script that walks a review by keys for pages drawn on a server, and a browser test for each act; publish them for npm and as a Rust crate through timber |
+| boom | boom page takes the crate on each page that offers an act, and drops its own colors; the review keys; a note on a whole paragraph, so the fix in progress drops its selection; a note with no touch; signing through timber's key store, with the SSH key and allowed-signers fallback; and the breaks that the page check found |
+| timber | publish the package; give each key in its store a name that a page shows; `timber serve`'s status page takes the crate and gets a browser test |
+| Rollway | its page, when it is built, takes the crate |
+| boomdrive-cloud | the design system takes the package's colors and act parts; the catalogue of acts reads `acts.json`; the drawer walks a review by keys and takes a note on a whole paragraph; the wait for a key is the shared part; Boomdrive Local signs through the host; and the breaks that the page check found |
+| crew | the breaks that the page check found, should its page stay |
+| sluice | a page or a terminal page, when it is added, takes the words and keys of `acts.json` |
