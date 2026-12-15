@@ -112,6 +112,27 @@ The file flume writes for a construction agent in boomdrive-cloud:
 }
 ```
 
+A headers helper is a setting of Claude Code for a server that it
+reaches over the network: a command that Claude Code runs each time it
+connects to that server, which prints the headers that Claude Code then
+sends with each request. flume's command asks flume host for this
+agent's identity and prints it as the `Authorization` header. So no file
+and no variable of the agent holds the token, and a fresh one comes at
+each connection. The gateway spike reached its gateway this way.
+
+```
+$ flume identity --headers
+{"Authorization": "Bearer eyJhbGciOiJFUzI1NiIs…"}
+```
+
+Each step of a kind gives its own model, mode, instructions and Claude
+Code settings, as flume does today, and names its own needs, so one step
+may need the gateway and the next none. The phase holds for the whole
+piece of work. It picks the user that the work runs as and that user's
+copy of the repository, and both stay the same from step to step. A
+step that needs to act asks the operation phase, as every other agent
+does.
+
 Claude Code's own settings for MCP servers become flume's:
 `enableAllProjectMcpServers`, `enabledMcpjsonServers`,
 `disabledMcpjsonServers`, `allowedMcpServers` and `deniedMcpServers`.
@@ -156,13 +177,48 @@ apart from Claude's own. A repository's server that needs a vendor
 sign-in finds none, and the agent reaches that vendor through the
 gateway instead.
 
-## 3. One name for each server
+## 3. One name for each server and connection
 
 Each MCP server and each connection has one name, the same on every host
-and drive. A vendor's name is the one that the gateway's catalog of
-vendors gives it, such as `workos` or `stripe`. A family tool's server
-takes the tool's name, such as `flume`. A host that runs a vendor's
-server names it by the catalog's name. A repository's servers keep the
+and drive.
+
+A connection is one vendor account or environment, such as WorkOS
+Staging (`vendor-sign-ins-live-in-the-drives-gateway`). Its name has two
+parts: the vendor, from the gateway's catalog of vendors, and the
+environment, which the drive names when it adds the connection, as
+timber names its installations. So WorkOS is the vendor, and
+`workos.staging` and `workos.production` are two connections of it.
+One WorkOS sign-in reaches every environment of the team, so the two
+share it, and the gateway pins each call to its connection's
+environment. A Stripe sign-in reaches one account, so `stripe.sandbox`
+and `stripe.live` each hold a sign-in of their own.
+
+```toml
+# the drive's connections, as Boomdrive Cloud keeps them (sketch)
+[connections."workos.staging"]
+vendor       = "workos"                    # the catalog's
+sign-in      = "drive"                     # or a member's
+installation = "control-plane.staging"     # timber's
+most         = "act"
+
+[connections."workos.production"]
+vendor       = "workos"
+sign-in      = "drive"                     # the same WorkOS sign-in
+installation = "control-plane.production"  # manual: the person's yes
+most         = "act"
+```
+
+The connection's name is the object that the agent calls in a codemode
+run:
+
+```js
+const users = await workos.staging.list_users();
+await workos.production.update_organization(…);  // refused: construction reads
+```
+
+A family tool's server takes the tool's name, such as `flume`. A host
+with no cloud names its vendor servers as the drive names its
+connections, such as `stripe.sandbox`. A repository's servers keep the
 names its devenv gives them, and only that repository's own kinds name
 them.
 
@@ -172,7 +228,8 @@ flume meets each need before the agent starts:
 | The step needs | flume meets it with |
 |---|---|
 | `flume` | flume's own server |
-| a vendor, such as `workos` | a connection of that vendor that the agent's phase gets through the gateway; on a host with no cloud, the host's server of that name, where the phase may have it |
+| a vendor, such as `workos` | any connection of that vendor that the agent's phase gets through the gateway; on a host with no cloud, the host's servers of that vendor that the phase may have |
+| one connection, such as `workos.production` | that connection alone, where the phase gets it |
 | a repository's server | the server of that name in the repository's list |
 
 ```toml
@@ -192,7 +249,7 @@ its phase gives.
 | Where two levels give | The one that wins |
 |---|---|
 | a setting: the model, mode, instructions, or a key of Claude Code's own settings | the first level that gives it, whole, as flume does today |
-| a server of one name | flume's own, then the drive's gateway, then the host's, then the repository's; flume drops the later one, and its status names it |
+| a server of one name | flume's own, then the drive's gateway with the name of each vendor it connects, then the host's, then the repository's; flume drops the later one, and its status names it |
 | what an agent reaches | its phase alone; a host's server names the phases that may have it, and no level below the drive gives a phase more |
 | the phase of a piece of work | the host's settings alone, which the install writes for each kind and the cloud sends for the drive; a kind's own word sets only its share of the stream's agents |
 | Claude Code's own keys for MCP servers | flume's list |
@@ -272,12 +329,12 @@ person's own setup.
 ## 7. A host with no cloud
 
 A host with no cloud has no gateway. Each vendor server is the host's
-own, under the vendor's name, with the phases that may have it, and
+own, named as a connection is, with the phases that may have it, and
 SecretSpec reads its key when the agent connects to it.
 
 ```toml
 # flume's host settings (sketch)
-[mcp.stripe]
+[mcp."stripe.sandbox"]
 url    = "https://mcp.stripe.com"
 key    = "stripe.sandbox"     # a SecretSpec name; flume never holds the value
 labels = ["operation"]
@@ -342,6 +399,8 @@ drive.
 | Where an agent's Claude setup comes from | Folders of the agent users' own | you, 2026-12-15 | Section 6. |
 | What a step says | Names what it needs; "Yeah the step needs to name the servers it can't live without and we need to have a concept of identity, I guess, around those connections" | you, 2026-12-15 | Section 3: a step's start waits where its phase lacks a server it needs. |
 | What identity a connection has | A name for each server | you, 2026-12-15 | Section 3: one name for each server and connection, the same on every host and drive. |
+| How a connection is named | on the page's review: "I am not understanding how the connection is called WorkOS yet there are staging and production" | the researcher, on your note, 2026-12-15 | Section 3: a connection is named for its vendor and its environment, as `workos.staging`; a need names a vendor or one connection. |
+| Whether a step's needs vary within a kind | on the page's review: "Can vary by stage within the kind too, right?" | the researcher, on your question, 2026-12-15 | Section 2: each step names its own needs; the phase holds for the whole piece of work. |
 | The order of names, the gateway's headers helper, and flume's hold on Claude Code's keys for MCP servers | my choices, cheap to change | the researcher | Sections 2, 4 and 5. |
 
 ## Where I read it, 2026-12-15
