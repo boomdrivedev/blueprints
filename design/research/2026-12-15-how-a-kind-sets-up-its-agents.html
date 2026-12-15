@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Each agent's servers</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,600;1,400&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* The family's tokens, as site-theme's src/tokens.css gives them, with
+   Boomdrive's brass accent. Light first; dark under the reader's setting
+   or data-theme. */
+:root{
+  --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
+  --ap-fg:#0e1116; --ap-fg-1:#1b1f27; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
+  --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b;
+  --ok-soft:#e3f4e8; --bad-soft:#fde2e1;
+  --ap-accent:#7d6110; --ap-accent-soft:#efe5c8; --on-accent:#fff;
+  --card:#ffffff;
+  --sans:'IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace; --display:'Space Grotesk','IBM Plex Sans',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e;
+  --ok-soft:#15291d; --bad-soft:#3a1d1b;
+  --ap-accent:#c9a227; --ap-accent-soft:#2e2814; --on-accent:#0e1116;
+  --card:#161a21; color-scheme:dark;}}
+:root[data-theme="dark"]{
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-1:#e6e5e0; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e;
+  --ok-soft:#15291d; --bad-soft:#3a1d1b;
+  --ap-accent:#c9a227; --ap-accent-soft:#2e2814; --on-accent:#0e1116;
+  --card:#161a21; color-scheme:dark;}
+
+*{box-sizing:border-box}
+html{background:var(--ap-bg)}
+body{margin:0;background:var(--ap-bg);color:var(--ap-fg-1);font:15px/1.55 var(--sans)}
+main{max-width:72rem;margin:0 auto;padding:40px 16px 96px}
+@media (min-width:50rem){main{padding:56px 24px 120px}}
+h1,h2,h3{font-family:var(--display);letter-spacing:-0.015em;color:var(--ap-fg);font-weight:700}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:0 0 12px}
+h2{font-size:26px;margin:72px 0 6px;padding-top:24px;border-top:1px solid var(--ap-line)}
+h3{font-size:18px;margin:28px 0 8px;font-weight:500}
+p{max-width:45rem;margin:0 0 12px;color:var(--ap-fg-2)}
+.lede{font-size:18px;color:var(--ap-fg-2);max-width:44rem}
+.eyebrow{font:500 11.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ap-fg-3);margin:0 0 10px}
+.tag{display:inline-block;font:500 11px var(--mono);padding:1px 7px;border-radius:4px;border:1px solid var(--ap-line);color:var(--ap-fg-3);vertical-align:middle;margin-left:6px;white-space:nowrap}
+.tag.built{border-color:var(--ap-ok);color:var(--ap-ok)}
+.tag.decided{border-color:var(--ap-accent);color:var(--ap-accent)}
+.tag.talk{background:var(--ap-accent);border-color:var(--ap-accent);color:var(--on-accent)}
+.tag.mine{border-style:dashed}
+code,pre{font-family:var(--mono);font-size:13px}
+code{background:var(--ap-bg-2);padding:1px 5px;border-radius:4px;color:var(--ap-fg-1)}
+pre{background:var(--card);border:1px solid var(--ap-line);border-radius:8px;padding:14px 16px;overflow-x:auto;line-height:1.5;color:var(--ap-fg-1);margin:0}
+pre .c{color:var(--ap-fg-3)} pre .k{color:var(--ap-accent);font-weight:500} pre .s{color:var(--ap-ok)} pre .x{color:var(--ap-bad)}
+.file{font:500 11.5px var(--mono);color:var(--ap-fg-3);margin:14px 0 4px}
+.grid2{display:grid;gap:18px;grid-template-columns:1fr}
+.grid3{display:grid;gap:16px;grid-template-columns:1fr}
+@media (min-width:52rem){.grid2{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr 1fr}}
+.grid2>*,.grid3>*{min-width:0}
+figure{margin:20px 0}
+figcaption{font:13px var(--sans);color:var(--ap-fg-3);margin-top:8px}
+.svgwrap{background:var(--card);border:1px solid var(--ap-line);border-radius:12px;padding:12px;overflow-x:auto}
+.svgwrap svg{display:block;width:100%;height:auto;min-width:620px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--ap-line-soft);vertical-align:top}
+th{font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ap-fg-3)}
+td code{font-size:12px}
+.tablewrap{overflow-x:auto;background:var(--card);border:1px solid var(--ap-line);border-radius:10px}
+.term{background:#0e1116;color:#e6e5e0;border-radius:8px;padding:14px 16px;font:13px/1.55 var(--mono);overflow-x:auto;border:1px solid #2a2f38;white-space:pre;margin:0}
+.term .pr{color:#c9a227}.term .dim{color:#8c92a0}.term .ok{color:#45c27a}.term .wn{color:#e9b44c}.term .bd{color:#f08a7e}
+.mock{background:var(--ap-bg-3);border:1px solid var(--ap-line);border-radius:12px;overflow:hidden}
+.mock .chrome{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--ap-line);background:var(--ap-bg-2);font:500 12px var(--mono);color:var(--ap-fg-3)}
+.mock .dots{display:flex;gap:5px}.mock .dots i{width:9px;height:9px;border-radius:50%;background:var(--ap-line);display:block}
+.mock .body{padding:0}
+.mock .term{border:0;border-radius:0}
+.card{background:var(--card);border:1px solid var(--ap-line);border-radius:10px;padding:16px}
+.card h3{margin:0 0 6px}
+.card .owns{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ap-ok);margin:10px 0 2px}
+.card .never{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ap-bad);margin:10px 0 2px}
+.card ul{margin:0;padding-left:18px;color:var(--ap-fg-2);font-size:14px}
+.card li{margin:2px 0}
+.claimdraft{background:var(--card);border:1px solid var(--ap-line);border-left:4px solid var(--ap-accent);border-radius:8px;padding:12px 14px;margin:10px 0}
+.claimdraft .nm{font:500 12.5px var(--mono);color:var(--ap-fg)}
+.claimdraft .kd{font:500 11px var(--mono);color:var(--ap-fg-3);margin-left:8px}
+.claimdraft p{margin:6px 0 0;font-size:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--ap-fg-3);margin-top:10px;align-items:center}
+.small{font-size:13px;color:var(--ap-fg-3)}
+
+/* diagrams */
+svg text{font-family:var(--sans);fill:var(--ap-fg-1)}
+svg .t{font:600 15px var(--sans);fill:var(--ap-fg)}
+svg .s{font:13px var(--sans);fill:var(--ap-fg-3)}
+svg .m{font:500 13px var(--mono);fill:var(--ap-fg-1)}
+svg .ms{font:500 12px var(--mono);fill:var(--ap-fg-3)}
+svg .big{font:700 18px var(--display);fill:var(--ap-fg)}
+svg .acct{fill:var(--ap-accent)}
+svg .okt{fill:var(--ap-ok)}
+svg .badt{fill:var(--ap-bad)}
+svg .box{fill:var(--card);stroke:var(--ap-line);stroke-width:1.5}
+svg .box.bad{fill:var(--bad-soft);stroke:var(--ap-bad)}
+svg .box.ok{fill:var(--ok-soft);stroke:var(--ap-ok)}
+svg .box.acc{fill:var(--ap-accent-soft);stroke:var(--ap-accent);stroke-width:2}
+svg .box.dash{stroke-dasharray:6 5}
+svg .panel{fill:var(--ap-bg-3);stroke:var(--ap-line);stroke-width:1}
+svg .ln{stroke:var(--ap-fg-3);stroke-width:1.6;fill:none}
+svg .ln.bad{stroke:var(--ap-bad)}
+svg .ln.ok{stroke:var(--ap-ok)}
+svg .ln.acc{stroke:var(--ap-accent);stroke-width:2}
+svg .life{stroke:var(--ap-line);stroke-width:1.5;stroke-dasharray:4 5}
+svg .ah{fill:var(--ap-fg-3)}
+svg .ah.bad{fill:var(--ap-bad)} svg .ah.ok{fill:var(--ap-ok)} svg .ah.acc{fill:var(--ap-accent)}
+</style>
+</head>
+<body>
+<main>
+
+<p class="eyebrow">Research talk · 2026-12-15 · blueprints</p>
+<h1>How a kind sets up its agents, their MCP servers and their credentials</h1>
+<p class="lede">flume starts every agent from a kind: flume's recipe for a piece of work, with its steps and the agent each step starts. This page shows how the agent's MCP servers and credentials come together when flume starts it, what each level owns, which level wins, and how a kind's servers meet the drive's gateway.</p>
+<div class="legend">
+  <span><span class="tag built">built</span> on main today</span>
+  <span><span class="tag decided">decided</span> accepted in Boom, not built</span>
+  <span><span class="tag talk">this talk</span> you chose it today</span>
+  <span><span class="tag mine">my choice</span> cheap to change</span>
+</div>
+
+<!-- ───────────────────────────────────────────── 1 -->
+<h2>1. Today: six levels add, none removes</h2>
+<p><span class="tag built">built</span> Read on deneb and at flume's main. Every level adds servers and settings to an agent, and no level takes one away. So an agent that builds a change holds your WorkOS, Stripe and Cloudflare sign-ins and your Gmail, whatever its phase.</p>
+<figure>
+<div class="svgwrap">
+<svg viewBox="0 0 960 372" role="img" aria-label="Six levels each add to the agent; three of them carry your sign-ins">
+  <defs>
+    <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+    <marker id="a1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah bad"/></marker>
+  </defs>
+  <text x="470" y="26" class="ms">each adds · none removes</text>
+  <rect x="20" y="20"  width="320" height="48" rx="8" class="box bad"/><text x="36" y="41" class="t">Your Claude folder</text><text x="36" y="59" class="s">your plugins · Gmail · WorkOS, Stripe sign-ins</text>
+  <rect x="20" y="78"  width="320" height="48" rx="8" class="box bad"/><text x="36" y="99" class="t">Plugins, four ways</text><text x="36" y="117" class="s">flume's · the install's · crew's · a folder list</text>
+  <rect x="20" y="136" width="320" height="48" rx="8" class="box bad"/><text x="36" y="157" class="t">The repository's .mcp.json</text><text x="36" y="175" class="s">your settings approve every server it names</text>
+  <rect x="20" y="194" width="320" height="48" rx="8" class="box"/><text x="36" y="215" class="t">The host's settings</text><text x="36" y="233" class="s">accounts · model · mode · instructions</text>
+  <rect x="20" y="252" width="320" height="48" rx="8" class="box"/><text x="36" y="273" class="t">The kind and its steps</text><text x="36" y="291" class="s">prompts · model · Claude Code's own settings</text>
+  <rect x="20" y="310" width="320" height="48" rx="8" class="box"/><text x="36" y="331" class="t">flume</text><text x="36" y="349" class="s">its own plugin and server</text>
+  <path d="M340,44 C470,44 500,170 640,180" class="ln bad" marker-end="url(#a1b)"/>
+  <path d="M340,102 C470,102 500,176 640,184" class="ln bad" marker-end="url(#a1b)"/>
+  <path d="M340,160 C470,160 520,186 640,188" class="ln bad" marker-end="url(#a1b)"/>
+  <path d="M340,218 C470,218 520,194 640,192" class="ln" marker-end="url(#a1)"/>
+  <path d="M340,276 C470,276 500,200 640,196" class="ln" marker-end="url(#a1)"/>
+  <path d="M340,334 C470,334 500,206 640,200" class="ln" marker-end="url(#a1)"/>
+  <rect x="644" y="140" width="290" height="100" rx="10" class="box"/>
+  <text x="664" y="174" class="big">The agent</text>
+  <text x="664" y="198" class="s">gets the sum of all six:</text>
+  <text x="664" y="218" class="s">your sign-ins included, in every phase</text>
+</svg>
+</div>
+<figcaption>Your host's settings ask each building agent, in words, never to post to Plannotator's inbox, which a plugin in your folder offers every agent. The agent holding this talk got that plugin's instruction with its first prompt.</figcaption>
+</figure>
+
+<!-- ───────────────────────────────────────────── 2 -->
+<h2>2. The design: flume writes each agent's whole list</h2>
+<p><span class="tag talk">this talk</span> When flume starts an agent, it writes one list of the agent's MCP servers and starts Claude Code with that list alone. Nothing else adds a server. This is every host's default.</p>
+<figure>
+<div class="svgwrap">
+<svg viewBox="0 0 960 400" role="img" aria-label="Each level feeds flume, which writes one list; the agent loads the list alone">
+  <defs>
+    <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+    <marker id="a2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah acc"/></marker>
+    <marker id="a2o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ok"/></marker>
+  </defs>
+  <rect x="20" y="20"  width="230" height="54" rx="8" class="box"/><text x="36" y="43" class="t">Drive</text><text x="36" y="62" class="s">phase defaults · gateway</text>
+  <rect x="20" y="86"  width="230" height="54" rx="8" class="box"/><text x="36" y="109" class="t">Host</text><text x="36" y="128" class="s">its servers · each kind's phase</text>
+  <rect x="20" y="152" width="230" height="54" rx="8" class="box"/><text x="36" y="175" class="t">Repository</text><text x="36" y="194" class="s">its servers, as its tools</text>
+  <rect x="20" y="218" width="230" height="54" rx="8" class="box"/><text x="36" y="241" class="t">Kind</text><text x="36" y="260" class="s">what each step needs</text>
+  <path d="M250,47 C285,47 280,140 300,148" class="ln" marker-end="url(#a2)"/>
+  <path d="M250,113 C280,113 285,150 300,152" class="ln" marker-end="url(#a2)"/>
+  <path d="M250,179 C280,179 285,160 300,158" class="ln" marker-end="url(#a2)"/>
+  <path d="M250,245 C285,245 280,170 300,164" class="ln" marker-end="url(#a2)"/>
+  <rect x="304" y="108" width="170" height="96" rx="10" class="box acc"/>
+  <text x="322" y="142" class="t">flume, at the start</text>
+  <text x="322" y="164" class="s">writes one list,</text>
+  <text x="322" y="182" class="s">checks each need</text>
+  <path d="M474,156 L514,156" class="ln acc" marker-end="url(#a2a)"/>
+  <rect x="518" y="34" width="210" height="244" rx="10" class="box acc"/>
+  <text x="536" y="62" class="t">The agent's list</text>
+  <text x="536" y="98"  class="m">1  flume</text><text x="566" y="116" class="ms">flume's own</text>
+  <text x="536" y="146" class="m">2  gateway</text><text x="566" y="164" class="ms">the drive's, by phase</text>
+  <text x="536" y="194" class="m">3  host's servers</text><text x="566" y="212" class="ms">the phase may have</text>
+  <text x="536" y="242" class="m">4  repository's</text><text x="566" y="260" class="ms">its devenv names</text>
+  <path d="M728,156 L768,156" class="ln ok" marker-end="url(#a2o)"/>
+  <rect x="772" y="108" width="168" height="96" rx="10" class="box ok"/>
+  <text x="790" y="142" class="big">The agent</text>
+  <text x="790" y="166" class="s">loads the list alone</text>
+  <rect x="518" y="306" width="210" height="62" rx="8" class="box"/>
+  <text x="536" y="331" class="t">Agent's Claude folder</text><text x="536" y="351" class="s">sign-in · install's plugins</text>
+  <path d="M728,337 C790,337 840,260 852,208" class="ln" marker-end="url(#a2)"/>
+  <rect x="20" y="306" width="300" height="62" rx="8" class="box bad dash"/>
+  <text x="36" y="331" class="t">Your folder's servers, connectors</text><text x="36" y="351" class="s">and the plugins' own servers</text>
+  <path d="M320,337 L370,337" class="ln bad"/>
+  <text x="376" y="344" class="big badt">✕</text>
+  <text x="400" y="342" class="s">never reach it</text>
+</svg>
+</div>
+<figcaption>Claude Code 2.1.327 does this with <code>--strict-mcp-config --mcp-config &lt;the list&gt;</code>. Read on deneb, 2026-12-15: under it, your claude.ai connectors and a plugin's own servers drop out. Tools that a plugin adds through its hooks module stay.</figcaption>
+</figure>
+
+<h3>The file flume writes for a construction agent in boomdrive-cloud</h3>
+<p class="file">&lt;the start's own folder&gt;/mcp.json</p>
+<pre>{
+  <span class="k">"mcpServers"</span>: {
+    <span class="k">"flume"</span>: { "command": "/Library/Application Support/Boomdrive/flume", "args": ["mcp"] },
+    <span class="k">"gateway"</span>: {
+      "type": "http",
+      "url": "&lt;the drive's gateway&gt;/mcp",
+      "headersHelper": "/Library/Application Support/Boomdrive/flume identity --headers"
+    },
+    <span class="k">"mcp.devenv.sh"</span>:   { "type": "http", "url": "https://mcp.devenv.sh" },
+    <span class="k">"cloudflare-docs"</span>: { "type": "http", "url": "https://docs.mcp.cloudflare.com/mcp" }
+  }
+}</pre>
+<p class="small" style="margin-top:8px">The command flume runs: <code>claude --strict-mcp-config --mcp-config &lt;the file&gt; --settings &lt;own-settings.json&gt; --plugin-dir &lt;flume's plugin&gt; …</code></p>
+
+<h3>What each level owns</h3>
+<div class="grid3">
+  <div class="card"><h3>The agent's Claude folder</h3>
+    <div class="owns">owns</div><ul><li>the Claude sign-in</li><li>the install's plugins</li></ul>
+    <div class="never">never gives</div><ul><li>your plugins, connectors, settings or vendor sign-ins</li></ul></div>
+  <div class="card"><h3>The host</h3>
+    <div class="owns">owns</div><ul><li>its Claude accounts and agent users</li><li>each kind's phase</li><li>its own servers, with the phases that may have each</li><li>where SecretSpec reads</li><li>whether agents that run as you keep your setup</li></ul>
+    <div class="never">never gives</div><ul><li>a vendor's key to a drive that has a gateway</li></ul></div>
+  <div class="card"><h3>The drive</h3>
+    <div class="owns">owns</div><ul><li>its connections and their sign-ins</li><li>each phase's default and exceptions</li><li>its gateway</li></ul>
+    <div class="never">never gives</div><ul><li>anything that runs on a host</li></ul></div>
+  <div class="card"><h3>The repository</h3>
+    <div class="owns">owns</div><ul><li>its tools, and the MCP servers its devenv names</li></ul>
+    <div class="never">never gives</div><ul><li>a sign-in, a key or a phase</li></ul></div>
+  <div class="card"><h3>The kind and its steps</h3>
+    <div class="owns">owns</div><ul><li>program, model, mode, prompts</li><li>Claude Code's own settings</li><li>the servers each step can't work without</li></ul>
+    <div class="never">never gives</div><ul><li>a server, a sign-in, a key, or its own phase</li></ul></div>
+  <div class="card"><h3>The phase</h3>
+    <div class="owns">owns</div><ul><li>what each agent reaches, from the drive's defaults and exceptions</li></ul>
+    <div class="never">never gives</div><ul><li>more than the drive gives it</li></ul></div>
+</div>
+
+<h3>A repository's servers are its tools <span class="tag talk">this talk</span></h3>
+<p>An agent already runs every program of the repository and reaches any address from its shell, so a server that holds no sign-in gives it nothing new. The sign-in gives the access, and no agent's folder holds one apart from Claude's own. A repository's server that needs a vendor's sign-in finds none, and the agent goes through the gateway for that vendor.</p>
+<p class="file">boomdrive-cloud/devenv.nix: what moves, once the drive has its gateway</p>
+<pre>claude.code.mcpServers = {
+  "mcp.devenv.sh"        = { type = "http"; url = "https://mcp.devenv.sh"; };
+  cloudflare-docs        = { type = "http"; url = "https://docs.mcp.cloudflare.com/mcp"; };
+  cloudflare-agents-docs = { type = "http"; url = "https://agents.cloudflare.com/mcp"; };
+<span class="x">  cloudflare-api = …;   # a sign-in: becomes the drive's connection cloudflare</span>
+<span class="x">  workos         = …;   # a sign-in: becomes workos.staging, workos.production</span>
+<span class="x">  stripe         = …;   # a sign-in: becomes stripe.sandbox</span>
+};</pre>
+
+<!-- ───────────────────────────────────────────── 2b -->
+<h2>3. Your own setup, where agents run as you</h2>
+<p><span class="tag talk">this talk</span> Someone trying Boomdrive on their own computer with no Boomdrive Cloud may want Claude to work as they set it up. A host setting turns that on, and only where the host's agents run as its person.</p>
+<div class="grid2">
+  <div>
+    <p class="file">flume's host settings, on your own computer with no cloud</p>
+<pre><span class="k">[agents]</span>
+servers = <span class="s">"account"</span>   <span class="c"># the default is "listed"</span></pre>
+    <div class="tablewrap" style="margin-top:12px"><table>
+      <tr><th></th><th>"listed"</th><th>"account"</th></tr>
+      <tr><td>your folder's servers and connectors</td><td>no</td><td>yes</td></tr>
+      <tr><td>your plugins' servers</td><td>no</td><td>yes</td></tr>
+      <tr><td>the repository's servers</td><td>yes</td><td>as your settings approve</td></tr>
+      <tr><td>the host's servers for the phase</td><td>yes</td><td>yes, added by flume</td></tr>
+      <tr><td>flume's own</td><td>yes</td><td>yes</td></tr>
+    </table></div>
+  </div>
+  <div>
+    <p class="file">the same setting on a host whose agents run as users of their own</p>
+    <div class="mock"><div class="chrome"><span class="dots"><i></i><i></i><i></i></span>flume launch</div><div class="body">
+<pre class="term"><span class="pr">$</span> flume launch change --brief "…"
+<span class="bd">refused:</span> agents.servers = "account" in the host's settings
+  this host's agents run as users of their own
+  (_boomdrive-build, _boomdrive-operation), whose
+  Claude folders hold nothing of a person's, and
+  this drive reaches its vendors through its gateway
+  alone. Give "listed", or take the key out.</pre>
+    </div></div>
+  </div>
+</div>
+
+<!-- ───────────────────────────────────────────── 3 -->
+<h2>4. One name for each server</h2>
+<p><span class="tag talk">this talk</span> Each MCP server and each connection has one name, the same on every host and drive. A step names the servers it can't work without by these names, so a kind from crew means the same thing on every host.</p>
+<div class="tablewrap"><table>
+  <tr><th>A server of</th><th>Its name</th><th>Example</th></tr>
+  <tr><td>a vendor</td><td>the name in the gateway's catalog of vendors; a host that runs the vendor's server uses the same name</td><td><code>workos</code>, <code>stripe</code>, <code>cloudflare</code></td></tr>
+  <tr><td>a family tool</td><td>the tool's name</td><td><code>flume</code>, <code>gateway</code></td></tr>
+  <tr><td>a repository</td><td>the name its devenv gives; only that repository's own kinds name it</td><td><code>cloudflare-docs</code></td></tr>
+</table></div>
+
+<figure>
+<div class="svgwrap">
+<svg viewBox="0 0 960 330" role="img" aria-label="A step's need for workos is met by the gateway's connections or by the host's server of that name">
+  <defs>
+    <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+    <marker id="a3o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ok"/></marker>
+    <marker id="a3b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah bad"/></marker>
+  </defs>
+  <rect x="20" y="120" width="230" height="86" rx="10" class="box"/>
+  <text x="38" y="150" class="t">A construction step</text>
+  <text x="38" y="178" class="m">needs = ["workos"]</text>
+  <path d="M250,163 L300,163" class="ln" marker-end="url(#a3)"/>
+  <rect x="304" y="140" width="120" height="46" rx="23" class="box acc"/>
+  <text x="331" y="169" class="m">workos</text>
+  <text x="300" y="214" class="ms">one name, everywhere</text>
+  <path d="M424,155 C480,120 500,80 540,76" class="ln ok" marker-end="url(#a3o)"/>
+  <path d="M424,172 C480,210 500,250 540,254" class="ln bad" marker-end="url(#a3b)"/>
+  <rect x="544" y="20" width="396" height="120" rx="10" class="panel"/>
+  <text x="562" y="46" class="t">With Boomdrive Cloud: the drive's gateway</text>
+  <text x="562" y="76" class="m">workos.staging</text><text x="736" y="76" class="s">construction reads</text><text x="900" y="76" class="t okt">✓</text>
+  <text x="562" y="102" class="m">workos.production</text><text x="736" y="102" class="s">construction reads</text><text x="900" y="102" class="t okt">✓</text>
+  <text x="562" y="126" class="ms">met: the phase gets a connection of workos</text>
+  <rect x="544" y="196" width="396" height="120" rx="10" class="panel"/>
+  <text x="562" y="222" class="t">With no cloud: the host's servers</text>
+  <text x="562" y="252" class="m">[mcp.workos]</text><text x="736" y="252" class="s">labels = ["operation"]</text>
+  <text x="562" y="278" class="ms">construction may not have it:</text>
+  <text x="562" y="300" class="ms badt">the step waits, and status says why</text>
+</svg>
+</div>
+</figure>
+
+<div class="grid2">
+  <div>
+    <p class="file">crew's kind: an operation step that rolls a release out</p>
+<pre><span class="k">[[kinds.roll-out.stages]]</span>
+name  = <span class="s">"roll-out"</span>
+needs = [<span class="s">"flume"</span>, <span class="s">"cloudflare"</span>]</pre>
+    <p class="small" style="margin-top:8px">The step gets every other server its phase gives too. A need checks; it never adds.</p>
+  </div>
+  <div>
+    <p class="file">a step whose phase lacks a server it needs</p>
+    <div class="mock"><div class="chrome"><span class="dots"><i></i><i></i><i></i></span>flume status</div><div class="body">
+<pre class="term">fix--pay-out-retries · fix@1 · code · <span class="wn">waits</span>
+  phase operation <span class="dim">(the host's settings, for fix)</span>
+  <span class="wn">waits:</span> the step needs stripe, and this
+    drive connects no stripe in its gateway
+  its agent starts once the drive connects
+    stripe, or a retry after the kind changes</pre>
+    </div></div>
+  </div>
+</div>
+
+<!-- ───────────────────────────────────────────── 4 -->
+<h2>5. Which level wins</h2>
+<figure>
+<div class="svgwrap">
+<svg viewBox="0 0 960 300" role="img" aria-label="A server name given twice: the higher level wins. The phase comes from the host's settings alone.">
+  <defs>
+    <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+    <marker id="a4o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ok"/></marker>
+  </defs>
+  <text x="30" y="30" class="t">A server name given twice</text>
+  <rect x="30"  y="48"  width="300" height="44" rx="8" class="box acc"/><text x="46" y="76" class="m">1  flume's own</text>
+  <rect x="60"  y="104" width="300" height="44" rx="8" class="box"/><text x="76" y="132" class="m">2  the drive's gateway</text>
+  <rect x="90"  y="160" width="300" height="44" rx="8" class="box"/><text x="106" y="188" class="m">3  the host's</text>
+  <rect x="120" y="216" width="300" height="44" rx="8" class="box"/><text x="136" y="244" class="m">4  the repository's</text>
+  <path d="M440,60 L440,250" class="ln" marker-end="url(#a4)"/>
+  <text x="452" y="150" class="s">a later one of</text>
+  <text x="452" y="168" class="s">the same name is</text>
+  <text x="452" y="186" class="s">dropped; status</text>
+  <text x="452" y="204" class="s">names it</text>
+  <text x="600" y="30" class="t">A piece of work's phase</text>
+  <rect x="600" y="48" width="160" height="58" rx="8" class="box ok"/><text x="614" y="72" class="t">host's settings</text><text x="614" y="92" class="s">kind → phase</text>
+  <path d="M760,77 L800,77" class="ln ok" marker-end="url(#a4o)"/>
+  <rect x="804" y="48" width="140" height="58" rx="8" class="box"/><text x="818" y="72" class="s">user · servers</text><text x="818" y="92" class="s">connections</text>
+  <rect x="600" y="140" width="160" height="58" rx="8" class="box"/><text x="614" y="164" class="t">kind's own word</text><text x="614" y="184" class="s">label = "…"</text>
+  <path d="M760,169 L800,169" class="ln" marker-end="url(#a4)"/>
+  <rect x="804" y="140" width="140" height="58" rx="8" class="box"/><text x="818" y="164" class="s">its share of</text><text x="818" y="184" class="s">agents only</text>
+  <text x="600" y="236" class="s">A kind the host's settings give no phase</text>
+  <text x="600" y="256" class="s">runs in none, and reaches no connection.</text>
+</svg>
+</div>
+</figure>
+
+<div class="tablewrap"><table>
+  <tr><th>Where two levels give</th><th>The one that wins</th><th></th></tr>
+  <tr><td>a setting: model, mode, instructions, a key of Claude Code's own settings</td><td>the first level that gives it, whole</td><td><span class="tag built">built</span></td></tr>
+  <tr><td>a server of one name</td><td>flume's own, then the gateway and the name of each vendor it connects, then the host's, then the repository's</td><td><span class="tag mine">my choice</span></td></tr>
+  <tr><td>what an agent reaches</td><td>its phase alone; no level below the drive gives a phase more</td><td><span class="tag decided">decided</span></td></tr>
+  <tr><td>the phase of a piece of work</td><td>the host's settings alone</td><td><span class="tag talk">this talk</span></td></tr>
+  <tr><td>Claude Code's own keys for MCP servers: <code>enableAllProjectMcpServers</code>, <code>enabledMcpjsonServers</code>, <code>disabledMcpjsonServers</code>, <code>allowedMcpServers</code>, <code>deniedMcpServers</code></td><td>flume's list: a level that writes one is refused, as one that writes the model is</td><td><span class="tag mine">my choice</span></td></tr>
+</table></div>
+
+<div class="grid2" style="margin-top:18px">
+  <div>
+    <p class="file">flume's host settings: each kind's phase, as the install writes it</p>
+<pre><span class="k">[kinds.research]</span>
+label = <span class="s">"inception"</span>
+
+<span class="k">[kinds.change]</span>
+label = <span class="s">"construction"</span>
+
+<span class="k">[kinds.fix]</span>
+label = <span class="s">"operation"</span></pre>
+  </div>
+  <div>
+    <p class="file">why a kind's own word can't set it: a branch changes its repository's kind</p>
+<pre><span class="c"># .config/flume.toml, on any branch</span>
+<span class="k">[kinds.research]</span>
+label = <span class="x">"operation"</span>   <span class="c"># counts for its share of agents;</span>
+                      <span class="c"># the host's "inception" picks its user,</span>
+                      <span class="c"># its servers and its connections</span></pre>
+  </div>
+</div>
+
+<!-- ───────────────────────────────────────────── 5 -->
+<h2>6. How a kind's servers meet the gateway</h2>
+<p><span class="tag decided">decided</span> The gateway, its four tools and the agent's identity were decided on 2026-12-14 and proven by the spike. <span class="tag mine">my choice</span> The headers helper, which asks flume host, is how flume's part works. The gateway is one server in the list, and its four tools are the only vendor tools an agent sees, however many vendors the drive connects.</p>
+<figure>
+<div class="svgwrap">
+<svg viewBox="0 0 960 520" role="img" aria-label="The agent's headers helper asks flume host, which asks the cloud for a ten-minute identity; the gateway checks the phase">
+  <defs>
+    <marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+    <marker id="a5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah acc"/></marker>
+  </defs>
+  <rect x="30"  y="16" width="140" height="48" rx="8" class="box acc"/><text x="46" y="38" class="t">flume host</text><text x="46" y="56" class="ms">host user</text>
+  <rect x="215" y="16" width="150" height="48" rx="8" class="box"/><text x="231" y="38" class="t">the agent</text><text x="231" y="56" class="ms">_boomdrive-build</text>
+  <rect x="410" y="16" width="140" height="48" rx="8" class="box"/><text x="426" y="38" class="t">headers helper</text><text x="426" y="56" class="ms">_boomdrive-build</text>
+  <rect x="595" y="16" width="150" height="48" rx="8" class="box ok"/><text x="611" y="38" class="t">Boomdrive Cloud</text><text x="611" y="56" class="ms">identity</text>
+  <rect x="790" y="16" width="150" height="48" rx="8" class="box ok"/><text x="806" y="38" class="t">the gateway</text><text x="806" y="56" class="ms">the drive's</text>
+  <line x1="100" y1="64" x2="100" y2="510" class="life"/>
+  <line x1="290" y1="64" x2="290" y2="510" class="life"/>
+  <line x1="480" y1="64" x2="480" y2="510" class="life"/>
+  <line x1="670" y1="64" x2="670" y2="510" class="life"/>
+  <line x1="865" y1="64" x2="865" y2="510" class="life"/>
+  <text x="112" y="98" class="s">phase: construction (host's settings)</text>
+  <text x="112" y="126" class="s">needs workos: construction reads workos.staging ✓</text>
+  <path d="M100,156 L288,156" class="ln" marker-end="url(#a5)"/><text x="110" y="148" class="ms">start, with the list</text>
+  <path d="M290,196 L478,196" class="ln" marker-end="url(#a5)"/><text x="300" y="188" class="ms">connect to gateway</text>
+  <path d="M480,236 L102,236" class="ln" marker-end="url(#a5)"/><text x="190" y="228" class="ms">my identity, with the start's own secret</text>
+  <path d="M100,276 L668,276" class="ln acc" marker-end="url(#a5a)"/><text x="190" y="268" class="ms">identity for this drive, construction, this work and task · host's key</text>
+  <path d="M670,316 L102,316" class="ln" marker-end="url(#a5)"/><text x="300" y="308" class="ms">a token for ten minutes</text>
+  <path d="M100,356 L478,356" class="ln" marker-end="url(#a5)"/><text x="190" y="348" class="ms">Authorization header</text>
+  <path d="M480,396 L292,396" class="ln" marker-end="url(#a5)"/><text x="330" y="388" class="ms">the header</text>
+  <path d="M290,436 L863,436" class="ln" marker-end="url(#a5)"/><text x="300" y="428" class="ms">codemode run, with the header</text>
+  <text x="700" y="476" class="s">construction reads</text>
+  <text x="700" y="496" class="s">each connection</text>
+</svg>
+</div>
+<figcaption>The host's key stays with flume host, which runs as the host user. The agent's user gets a token for its own phase that lasts ten minutes. A program the agent runs as that user can get no other phase's token.</figcaption>
+</figure>
+
+<div class="grid2">
+  <div>
+    <p class="file">the token, read</p>
+<pre>{
+  <span class="k">"iss"</span>:   "&lt;the cloud's issuer&gt;",
+  <span class="k">"sub"</span>:   "drive:&lt;drive&gt;:construction",
+  <span class="k">"aud"</span>:   "&lt;the drive's gateway&gt;",
+  <span class="k">"place"</span>: "change--sign-up-flow",
+  <span class="k">"task"</span>:  "check the new sign-up flow",
+  <span class="k">"exp"</span>:   <span class="c">ten minutes after it was issued</span>
+}</pre>
+  </div>
+  <div>
+    <p class="file">the same identity, beside the servers</p>
+    <div class="tablewrap"><table>
+      <tr><th>Credential</th><th>Where an agent gets it</th></tr>
+      <tr><td>Claude's own sign-in</td><td>its Claude folder</td></tr>
+      <tr><td>its identity</td><td>the headers helper, through flume host</td></tr>
+      <tr><td>a vendor's sign-in</td><td>never: the gateway holds it</td></tr>
+      <tr><td>GitHub, AWS</td><td>from the same identity: every phase reads, operation acts <span class="tag decided">decided</span></td></tr>
+      <tr><td>a key a tool needs on the host</td><td>SecretSpec, by name, as the tool starts <span class="tag decided">decided</span></td></tr>
+      <tr><td>your sign-ins</td><td>never, on a host the cloud serves</td></tr>
+    </table></div>
+  </div>
+</div>
+
+<!-- ───────────────────────────────────────────── 6 -->
+<h2>7. The agent's own Claude setup</h2>
+<p><span class="tag talk">this talk</span> On a host with agent users, each Claude account has a folder for each agent user, in that user's home. The install makes it, and you sign each account in to it once, at setup. Plugins reach an agent one way: the install's, with flume's own beside it.</p>
+<figure>
+<div class="svgwrap">
+<svg viewBox="0 0 960 360" role="img" aria-label="A host the cloud serves has three users; your own computer runs agents as you">
+  <rect x="10" y="10" width="610" height="340" rx="12" class="panel"/>
+  <text x="28" y="38" class="t">A host Boomdrive Cloud serves</text>
+  <rect x="28"  y="56" width="180" height="276" rx="8" class="box"/>
+  <text x="42" y="82" class="t">host user</text>
+  <text x="42" y="110" class="s">flume host</text><text x="42" y="130" class="s">sluice host</text><text x="42" y="150" class="s">the host's key</text><text x="42" y="170" class="s">the host's clone</text>
+  <text x="42" y="210" class="ms">runs no branch's code</text>
+  <rect x="222" y="56" width="186" height="276" rx="8" class="box ok"/>
+  <text x="236" y="82" class="t">_boomdrive-build</text>
+  <text x="236" y="104" class="ms">inception, construction</text>
+  <text x="236" y="138" class="s">Claude folders:</text>
+  <text x="236" y="158" class="s">· the sign-in</text><text x="236" y="178" class="s">· the install's plugins</text>
+  <text x="236" y="212" class="s">servers: flume's list</text>
+  <text x="236" y="246" class="s">gateway: reads</text>
+  <rect x="422" y="56" width="186" height="276" rx="8" class="box acc"/>
+  <text x="436" y="82" class="t">_boomdrive-operation</text>
+  <text x="436" y="104" class="ms">operation</text>
+  <text x="436" y="138" class="s">Claude folders:</text>
+  <text x="436" y="158" class="s">· the sign-in</text><text x="436" y="178" class="s">· the install's plugins</text>
+  <text x="436" y="212" class="s">servers: flume's list</text>
+  <text x="436" y="246" class="s">gateway: acts, with your</text><text x="436" y="266" class="s">yes in production</text>
+  <rect x="640" y="10" width="310" height="340" rx="12" class="panel"/>
+  <text x="658" y="38" class="t">Your own computer, no cloud</text>
+  <rect x="658" y="56" width="274" height="276" rx="8" class="box"/>
+  <text x="672" y="82" class="t">you</text>
+  <text x="672" y="104" class="ms">every phase</text>
+  <text x="672" y="138" class="s">your Claude folders, as today</text>
+  <text x="672" y="172" class="s">servers: flume's list, by default</text>
+  <text x="672" y="192" class="s">or yours, with servers = "account"</text>
+  <text x="672" y="226" class="s">vendors: the host's servers,</text>
+  <text x="672" y="246" class="s">their keys through SecretSpec</text>
+  <text x="672" y="280" class="s">your plugins' hooks still reach</text>
+  <text x="672" y="300" class="s">the agents</text>
+</svg>
+</div>
+</figure>
+
+<div class="grid2">
+  <div>
+    <p class="file">one Claude account's folder for one agent user (sketch)</p>
+<pre>~_boomdrive-build/.claude-agents/&lt;account&gt;/
+├── <span class="c">the Claude sign-in        made once, at setup</span>
+├── settings.json            <span class="c">the install's</span>
+└── plugins/                 <span class="c">the install's: boom, sluice, crew</span></pre>
+    <p class="small" style="margin-top:8px">flume's host settings name it as the account's folder for that user. What the agents learn stays in their folders, apart from yours.</p>
+  </div>
+  <div>
+    <p class="file">the install's setup, once for each account and agent user</p>
+    <div class="mock"><div class="chrome"><span class="dots"><i></i><i></i><i></i></span>Boomdrive setup</div><div class="body">
+<pre class="term">Agents on this Mac run as two users of their own.
+Sign each Claude account in for each of them.
+Each opens your browser once.
+
+  studio     _boomdrive-build       <span class="ok">signed in</span>
+  studio     _boomdrive-operation   <span class="ok">signed in</span>
+  personal   _boomdrive-build       <span class="wn">opening your browser…</span>
+  personal   _boomdrive-operation   <span class="dim">next</span></pre>
+    </div></div>
+  </div>
+</div>
+
+<!-- ───────────────────────────────────────────── 7 -->
+<h2>8. A host with no cloud</h2>
+<p><span class="tag decided">decided</span> A host with no cloud has no gateway. Each vendor's server is the host's own, under the vendor's name, with the phases that may have it, and SecretSpec reads its key when the agent connects.</p>
+<div class="grid2">
+  <div>
+    <p class="file">flume's host settings (sketch)</p>
+<pre><span class="k">[mcp.stripe]</span>
+url    = <span class="s">"https://mcp.stripe.com"</span>
+key    = <span class="s">"stripe.sandbox"</span>   <span class="c"># a SecretSpec name; flume never holds the value</span>
+labels = [<span class="s">"operation"</span>]</pre>
+  </div>
+  <div>
+    <p class="file">what flume writes into an operation agent's list</p>
+<pre><span class="k">"stripe"</span>: {
+  "type": "http",
+  "url": "https://mcp.stripe.com",
+  "headersHelper": "flume key --headers stripe.sandbox"
+}</pre>
+    <p class="small" style="margin-top:8px">The helper asks SecretSpec at each connection, so no file and no variable of the agent holds the key.</p>
+  </div>
+</div>
+
+<!-- ───────────────────────────────────────────── 8 -->
+<h2>9. What status shows</h2>
+<p>Every server of an agent's list, with the level it came from, the phase and where the phase came from, each need and whether it is met, and each server dropped.</p>
+<div class="mock"><div class="chrome"><span class="dots"><i></i><i></i><i></i></span>flume status change--sign-up-flow</div><div class="body">
+<pre class="term">change--sign-up-flow · change@1 · code · run 1 · working
+  user _boomdrive-build, account studio
+  phase construction <span class="dim">(the host's settings, for change)</span>
+  servers <span class="dim">(flume's list, the host's default)</span>
+    flume              <span class="dim">flume's own</span>
+    gateway            <span class="dim">the drive's: reads workos.staging, workos.production, stripe.sandbox, cloudflare</span>
+    mcp.devenv.sh      <span class="dim">the repository's</span>
+    cloudflare-docs    <span class="dim">the repository's</span>
+  needs
+    workos             <span class="ok">met</span> <span class="dim">by the gateway: workos.staging, workos.production</span>
+  dropped
+    stripe             <span class="wn">the repository's; the gateway gives stripe</span></pre>
+</div></div>
+<p class="small" style="margin-top:8px">The gateway gives the name of each vendor it connects. So a repository's server named for a vendor, such as <code>stripe</code>, drops where the drive's gateway connects that vendor, and the agent reaches Stripe through the gateway.</p>
+
+<!-- ───────────────────────────────────────────── 9 -->
+<h2>10. What the talk settled</h2>
+<div class="tablewrap"><table>
+  <tr><th>Question</th><th>Your answer</th><th>What it settles</th></tr>
+  <tr><td>How an agent gets its MCP servers</td><td>"I think flume writes the list although we want to maybe have some flexibility here… I think the default needs to maybe be the flume-controlled list"</td><td>flume writes each agent's whole list, by default on every host</td></tr>
+  <tr><td>Where agents may keep your own setup</td><td>Only where agents run as you</td><td>a host setting; refused on a host with agent users</td></tr>
+  <tr><td>What a repository's servers are</td><td>Its tools</td><td>every step of its work gets them; a sign-in comes from the gateway or the host</td></tr>
+  <tr><td>Where the phase comes from</td><td>The host's settings alone</td><td>a kind's own word sets only its share of agents</td></tr>
+  <tr><td>Where an agent's Claude setup comes from</td><td>Agent users' own folders</td><td>yours stay yours; on your own computer, agents use yours</td></tr>
+  <tr><td>What a step says</td><td>"the step needs to name the servers it can't live without"</td><td>a step's start waits where its phase lacks one</td></tr>
+  <tr><td>Identity around connections</td><td>A name for each server</td><td>one name for each server and connection, everywhere</td></tr>
+</table></div>
+<p class="small" style="margin-top:8px">All decided by you, 2026-12-15. The order of names, the headers helper and flume's hold on Claude Code's MCP keys are my choices.</p>
+
+<!-- ───────────────────────────────────────────── 10 -->
+<h2>11. What I will propose to Boom</h2>
+<p>Once you accept this page: these claims, and one narrative, <code>how-a-kind-sets-up-its-agents</code>, which includes them. Drafts of their statements:</p>
+
+<div class="claimdraft"><span class="nm">flume-gives-each-agent-only-the-servers-it-lists</span><span class="kd">invariant · flume</span>
+<p>At each start flume writes the agent's whole list of MCP servers, and its program loads that list alone; no Claude folder, plugin or repository adds a server outside it.</p></div>
+<div class="claimdraft"><span class="nm">agents-that-run-as-their-person-may-keep-that-persons-claude-setup</span><span class="kd">decision · flume</span>
+<p>A host whose agents run as its person may give them that person's own servers and connectors in place of flume's list; flume refuses the setting on a host whose agents run as users of their own.</p></div>
+<div class="claimdraft"><span class="nm">a-repositorys-mcp-servers-are-its-tools</span><span class="kd">decision · flume, boomdrive</span>
+<p>The MCP servers that a repository's devenv names reach every step of that repository's work, as its programs do; none of them holds a sign-in or a key.</p></div>
+<div class="claimdraft"><span class="nm">a-places-phase-comes-from-the-hosts-settings-alone</span><span class="kd">invariant · flume</span>
+<p>The phase that picks a piece of work's user, servers and connections is the one the host's settings give its kind; a kind's own word sets only its share of its stream's agents.</p></div>
+<div class="claimdraft"><span class="nm">each-server-and-connection-has-one-name-everywhere</span><span class="kd">invariant · the whole system</span>
+<p>Each MCP server and each connection has one name on every host and drive: a vendor's from the gateway's catalog, a tool's own, or the one a repository's devenv gives.</p></div>
+<div class="claimdraft"><span class="nm">a-step-names-the-servers-it-cannot-work-without</span><span class="kd">decision · flume</span>
+<p>A kind's step may name the servers it cannot work without; where its phase gives none of a name, the step waits before its agent starts, and status names the server and the phase.</p></div>
+<div class="claimdraft"><span class="nm">a-server-name-comes-from-the-first-level-that-gives-it</span><span class="kd">invariant · flume</span>
+<p>Where two levels give a server of one name, flume takes flume's own, then the drive's gateway with the name of each vendor it connects, then the host's, then the repository's, and status names each one it drops.</p></div>
+<div class="claimdraft"><span class="nm">the-gateways-headers-come-from-flume-host-for-each-agent</span><span class="kd">decision · flume, boomdrive-cloud</span>
+<p>The gateway is one server in each agent's list, whose headers helper asks flume host for that agent's identity; the host's key never leaves the host user.</p></div>
+<div class="claimdraft"><span class="nm">an-agent-users-claude-folders-hold-its-sign-in-and-the-installs-plugins</span><span class="kd">decision · boomdrive, flume</span>
+<p>On a host with agent users, the install makes a Claude folder for each account and agent user, which the person signs in once, holding the install's plugins and nothing of the person's.</p></div>
+
+<h2>Where I read it, 2026-12-15</h2>
+<ul class="small">
+  <li>Boom: <code>access-is-granted-by-phase</code>, <code>an-mcp-server-reaches-only-the-labels-it-names</code>, <code>the-drive-keeps-what-each-phase-gets</code>, <code>the-gateway-runs-agents-code-in-code-mode</code>, <code>vendor-sign-ins-live-in-the-drives-gateway</code>, <code>a-connection-says-whose-sign-in-it-holds</code>, <code>an-agents-identity-names-its-drive-phase-and-place</code>, <code>agents-run-as-two-users-of-their-own</code>, <code>a-persons-own-mac-with-no-cloud-runs-agents-as-the-person</code>, <code>secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server</code>, and the proposals of 2026-12-15 on each phase's user.</li>
+  <li>flume main <code>1c49a216</code>: the agent profile, own settings, <code>settings.rs</code>, <code>withheld.rs</code>, its plugin's <code>.mcp.json</code>; flume's statement, clauses 29, 32, 144, 180, 183, 195.</li>
+  <li>boomdrive-cloud main <code>598f94c8</code>: the gateway spike and <code>devenv.nix</code>; boomdrive main <code>b6f8f1a7</code>: <code>devenv.nix</code>.</li>
+  <li>deneb: flume's host settings, a Claude folder, and Claude Code 2.1.327 run three times with and without <code>--strict-mcp-config</code>.</li>
+  <li>The page beside this one: <code>2026-12-15-how-a-kind-sets-up-its-agents-mcp-servers-and-credentials.md</code>.</li>
+</ul>
+
+</main>
+</body>
+</html>
