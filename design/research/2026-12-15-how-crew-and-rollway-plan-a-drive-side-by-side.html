@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rollway Trial Drive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f6f2;--bg2:#e9e7e0;--bg3:#f2f1ec;--line:#c9c7bf;--soft:#dedbd2;
+  --fg:#0e1116;--fg2:#2f343d;--fg3:#5d6370;--fg4:#8c92a0;
+  --ok:#1f8a4c;--okS:#e3f1e8;--warn:#8a5a00;--warnS:#f6ead2;--bad:#c0392b;--badS:#fbebe8;
+  --acc:#7d6110;--accS:#f0e7cc;--crew:#2f5597;--crewS:#e3eaf6;--flume:#2f6e7a;--sluice:#1f8a4c;
+  --card:#fbfaf7;--shadow:0 10px 30px rgba(14,17,22,.12);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1116;--bg2:#161a21;--bg3:#1b2029;--line:#2a2f38;--soft:#20252d;
+  --fg:#f2f1ec;--fg2:#c9cbd2;--fg3:#8c92a0;--fg4:#5d6370;
+  --ok:#45c27a;--okS:#15291f;--warn:#e9b44c;--warnS:#2c2412;--bad:#f08a7e;--badS:#2e1b1a;
+  --acc:#c9a227;--accS:#2a2415;--crew:#8fb0ea;--crewS:#18223a;--flume:#7fb8c4;--sluice:#45c27a;
+  --card:#161a21;--shadow:0 10px 30px rgba(0,0,0,.5);
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1116;--bg2:#161a21;--bg3:#1b2029;--line:#2a2f38;--soft:#20252d;
+  --fg:#f2f1ec;--fg2:#c9cbd2;--fg3:#8c92a0;--fg4:#5d6370;
+  --ok:#45c27a;--okS:#15291f;--warn:#e9b44c;--warnS:#2c2412;--bad:#f08a7e;--badS:#2e1b1a;
+  --acc:#c9a227;--accS:#2a2415;--crew:#8fb0ea;--crewS:#18223a;--flume:#7fb8c4;--sluice:#45c27a;
+  --card:#161a21;--shadow:0 10px 30px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:40px 16px 80px}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;letter-spacing:-.01em;line-height:1.15}
+h1{font-size:40px;margin:0 0 8px}
+h2{font-size:28px;margin:72px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:28px 0 8px}
+p{max-width:72ch;color:var(--fg2)}
+.lede{font-size:19px;color:var(--fg2);max-width:70ch}
+.mono,code{font-family:"IBM Plex Mono",monospace;font-size:.9em}
+.kicker{font:500 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--fg3)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:18px 0 0;font-size:14px}
+nav a{color:var(--acc);text-decoration:none}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;margin:18px 0;overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto;min-width:760px}
+.cap{font-size:14px;color:var(--fg3);margin:8px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--fg3);margin:6px 0 0}
+.sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.sw.b{background:var(--okS);border:1.5px solid var(--ok)}
+.sw.w{background:var(--accS);border:1.5px solid var(--acc)}
+.sw.d{background:var(--warnS);border:1.5px dashed var(--warn)}
+.sw.n{background:var(--badS);border:1.5px dashed var(--bad)}
+/* svg shared */
+svg text{font-family:"IBM Plex Sans",sans-serif;fill:var(--fg)}
+svg .t-big{font:600 15px "Space Grotesk",sans-serif}
+svg .t-sm{font-size:12px;fill:var(--fg3)}
+svg .t-mono{font:12px "IBM Plex Mono",monospace;fill:var(--fg3)}
+svg .t-num{font:700 13px "Space Grotesk",sans-serif;fill:var(--bg)}
+.st-b{fill:var(--okS);stroke:var(--ok);stroke-width:1.5}
+.st-w{fill:var(--accS);stroke:var(--acc);stroke-width:1.5}
+.st-d{fill:var(--warnS);stroke:var(--warn);stroke-width:1.5;stroke-dasharray:5 4}
+.st-n{fill:var(--badS);stroke:var(--bad);stroke-width:1.5;stroke-dasharray:5 4}
+.st-crew{fill:var(--crewS);stroke:var(--crew);stroke-width:1.5}
+.st-plain{fill:var(--bg3);stroke:var(--line);stroke-width:1.2}
+.st-roll{fill:var(--accS);stroke:var(--acc);stroke-width:2.5}
+.ar{stroke:var(--fg3);stroke-width:1.6;fill:none;marker-end:url(#ah)}
+.ar-acc{stroke:var(--acc);stroke-width:2.2;fill:none;marker-end:url(#aha)}
+.ar-dot{stroke:var(--fg4);stroke-width:1.4;fill:none;stroke-dasharray:3 4;marker-end:url(#ah)}
+.ar-crew{stroke:var(--crew);stroke-width:2;fill:none;marker-end:url(#ahc)}
+.zone{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:2 5}
+.dot{fill:var(--acc)}
+/* decisions */
+.decs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:18px 0}
+.dec{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;font-size:14.5px}
+.dec b{display:block;font-family:"Space Grotesk";font-size:15.5px;margin-bottom:2px}
+.dec .who{font:12px "IBM Plex Mono",monospace;color:var(--fg3)}
+.dec.mine{border-style:dashed}
+/* status pill */
+.pill{display:inline-block;font:500 11.5px "IBM Plex Mono",monospace;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.pill.b{background:var(--okS);color:var(--ok)}
+.pill.w{background:var(--accS);color:var(--acc)}
+.pill.d{background:var(--warnS);color:var(--warn)}
+.pill.n{background:var(--badS);color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--soft)}
+th{font:500 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--fg3);border-bottom:1px solid var(--line)}
+.wrap{overflow-x:auto}
+/* slices */
+.slices{display:grid;gap:14px;margin:18px 0}
+.slice{display:grid;grid-template-columns:110px 1fr;border:1px solid var(--line);border-radius:6px;background:var(--card);overflow:hidden}
+.slice .sn{background:var(--accS);color:var(--acc);font:700 15px "Space Grotesk";padding:14px;border-right:1px solid var(--line)}
+.slice .sn span{display:block;font:500 12px "IBM Plex Mono";color:var(--fg3);margin-top:4px}
+.slice .body{padding:12px 16px}
+.slice .you{font-size:15px;margin:0 0 8px;color:var(--fg)}
+.slice ul{margin:0;padding:0;list-style:none;font-size:14px}
+.slice li{display:flex;gap:10px;align-items:baseline;padding:3px 0;border-top:1px dotted var(--soft)}
+.slice li:first-child{border-top:0}
+.slice li .pill{min-width:92px;text-align:center}
+/* mock page */
+.mock{border:1px solid var(--line);border-radius:8px;background:var(--bg);box-shadow:var(--shadow);overflow:hidden;margin:18px 0;font-size:14px}
+.mock .bar{display:flex;align-items:center;gap:12px;padding:9px 14px;background:var(--bg2);border-bottom:1px solid var(--line);font:500 13px "IBM Plex Mono"}
+.mock .bar .logo{width:18px;height:18px;border-radius:4px;background:var(--fg);display:inline-block}
+.mock .bar .crumbs{color:var(--fg3)}
+.mock .bar .crumbs b{color:var(--fg);font-weight:500}
+.mock .bar .sp{flex:1}
+.mock .grid{display:grid;grid-template-columns:1fr 300px;min-height:300px}
+.mock .lanes{padding:14px;display:grid;gap:12px;border-right:1px solid var(--line)}
+.lane-h{font:500 11.5px "IBM Plex Mono";text-transform:uppercase;letter-spacing:.07em;color:var(--fg3);display:flex;justify-content:space-between}
+.qcol{padding:12px;background:var(--bg3);display:grid;gap:10px;align-content:start}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.qcard.focus{outline:2px solid var(--acc);outline-offset:1px}
+.qcard .meta{font:12px "IBM Plex Mono";color:var(--fg3)}
+.qcard .title{font:600 14.5px "Space Grotesk";margin:3px 0 8px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btn{font:500 12.5px "IBM Plex Sans";padding:4px 10px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.btn kbd{font:11px "IBM Plex Mono";opacity:.7;margin-left:4px}
+/* ledger */
+.ledger{border:1px solid var(--line);background:var(--card);font:12.5px "IBM Plex Mono"}
+.ledger .lh{display:flex;justify-content:space-between;padding:6px 10px;border-bottom:1px solid var(--line)}
+.ledger .lh b{font:600 13.5px "Space Grotesk";color:var(--fg)}
+.ledger .chain{display:flex;align-items:stretch;gap:0;padding:8px 10px;flex-wrap:wrap}
+.u{border:1px solid var(--line);padding:5px 8px;min-width:150px;background:var(--bg)}
+.u.m{background:var(--okS);border-color:var(--ok)}
+.u.bd{background:var(--accS);border-color:var(--acc);flex:1}
+.u.ns{border-style:dashed;color:var(--fg3)}
+.u small{display:block;color:var(--fg3);font-size:11px}
+.arrow{align-self:center;padding:0 6px;color:var(--fg4)}
+.loose{border:1px dashed var(--line);padding:6px 10px;font:12.5px "IBM Plex Mono";color:var(--fg2);display:flex;justify-content:space-between}
+/* drawer & dialog */
+.drawer{border-left:1px solid var(--line);background:var(--card);padding:14px 16px}
+.sheet{font:12.5px "IBM Plex Mono";line-height:1.7;color:var(--fg2)}
+.sheet .repo{color:var(--fg);font-weight:500;margin-top:6px}
+.sheet .bolt{color:var(--fg)}
+.sheet .add{color:var(--ok)}
+.sheet .rule{color:var(--acc)}
+.dialog{max-width:520px;margin:26px auto;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:16px 18px}
+.dialog h4{font:600 17px "Space Grotesk";margin:0 0 10px}
+.field{margin:10px 0}
+.field label{display:block;font:500 12px "IBM Plex Mono";color:var(--fg3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.select{border:1px solid var(--line);border-radius:5px;padding:6px 10px;background:var(--bg);font:13px "IBM Plex Mono"}
+.check{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dotted var(--soft);font-size:13.5px}
+.box{width:15px;height:15px;border:1.5px solid var(--fg3);border-radius:3px;flex:none;margin-top:2px}
+.box.on{background:var(--acc);border-color:var(--acc)}
+.check .v{font:11.5px "IBM Plex Mono";color:var(--fg4)}
+.term{background:#0e1116;color:#e6e5e0;border-radius:6px;padding:14px 16px;font:12.5px/1.6 "IBM Plex Mono",monospace;overflow-x:auto;white-space:pre;margin:14px 0}
+.term .c{color:#8c92a0}.term .p{color:#c9a227}.term .g{color:#45c27a}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.note{border-left:3px solid var(--acc);background:var(--accS);padding:10px 14px;border-radius:0 6px 6px 0;font-size:14.5px;color:var(--fg2);max-width:80ch}
+.sources{font-size:13.5px;color:var(--fg3)}
+.sources li{margin:3px 0}
+@media (max-width:760px){
+  h1{font-size:30px}.mock .grid{grid-template-columns:1fr}.two{grid-template-columns:1fr}
+  .slice{grid-template-columns:1fr}.slice .sn{border-right:0;border-bottom:1px solid var(--line)}
+}
+</style>
+</head>
+<body>
+<main>
+
+<div class="kicker">Research talk · 2026-12-15 · boomdrive-design's researcher with the person</div>
+<h1>How crew and Rollway plan side by side</h1>
+<p class="lede">crew keeps planning the boomdrive drive exactly as it does today. Rollway proves itself on a trial drive in Boomdrive Cloud, one slice at a time. When you say so, the boomdrive drive moves to Rollway whole, and crew finishes the bolts it already started.</p>
+<nav>
+  <a href="#settled">What's settled</a><a href="#system">The whole system</a><a href="#flows">What flows into Rollway</a>
+  <a href="#drives">Two drives</a><a href="#slices">The trial, in slices</a><a href="#you">What you see and do</a>
+  <a href="#move">The move</a><a href="#compare">crew and Rollway compared</a><a href="#work">The work it takes</a><a href="#read">Where this was read</a>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="settled">What's settled</h2>
+<p>You decided the first eight on 2026-12-15, picking from the researcher's options. The last one is the researcher's own design call, and you can overturn it in this review.</p>
+<div class="decs">
+  <div class="dec"><b>crew keeps the boomdrive drive</b>Unchanged. Rollway's missing pieces are built as ordinary crew work.<div class="who">you</div></div>
+  <div class="dec"><b>A trial drive in the cloud</b>A new drive on app.boomdrive.dev, beside the boomdrive drive. deneb takes its work.<div class="who">you</div></div>
+  <div class="dec"><b>One new small repository</b>Made for the trial, with a few real rules in Boom, so its work is real but touches nothing else.<div class="who">you</div></div>
+  <div class="dec"><b>The trial grows in slices</b>It starts as soon as asking for work and landing a bolt work end to end. Boom's automatic check joins once it's built.<div class="who">you</div></div>
+  <div class="dec"><b>Then the whole drive moves</b>On your word, every new bolt starts from Rollway, and crew finishes the bolts it started.<div class="who">you</div></div>
+  <div class="dec"><b>You ask for work by naming rules</b>On the drive page you pick a repository and the rules you want to hold there.<div class="who">you</div></div>
+  <div class="dec"><b>One-tap approval is a must</b>The one crew habit Rollway must keep before the boomdrive drive moves.<div class="who">you</div></div>
+  <div class="dec"><b>Your word alone moves it</b>No set number of bolts. You decide from trying it.<div class="who">you</div></div>
+  <div class="dec mine"><b>The page draws bolts from Rollway</b>Work outside any plan stands on its own, with no bolt around it. The page stops working bolts out from branches.<div class="who">researcher's call</div></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="system">The whole system, one loop</h2>
+<p>A rule you accept in Boom becomes work, the work merges, and Boom checks again. Each box is colored by how far along it is.</p>
+<div class="fig">
+<svg viewBox="0 0 1060 490" role="img" aria-label="The planning loop from Boom to a landed bolt">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--fg3)"/></marker>
+    <marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--acc)"/></marker>
+    <marker id="ahc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--crew)"/></marker>
+  </defs>
+  <!-- zones -->
+  <rect class="zone" x="8" y="8" width="1044" height="200" rx="10"/>
+  <text x="22" y="30" class="t-mono">BOOMDRIVE CLOUD · app.boomdrive.dev</text>
+  <rect class="zone" x="8" y="232" width="1044" height="250" rx="10"/>
+  <text x="22" y="254" class="t-mono">A HOST · deneb</text>
+
+  <!-- 1 accept -->
+  <rect class="st-b" x="30" y="56" width="150" height="70" rx="8"/>
+  <circle cx="50" cy="56" r="12" class="dot"/><text x="50" y="61" text-anchor="middle" class="t-num">1</text>
+  <text x="105" y="88" text-anchor="middle" class="t-big">You accept</text>
+  <text x="105" y="108" text-anchor="middle" class="t-sm">a rule in Boom</text>
+
+  <!-- 2 boom checks -->
+  <rect class="st-d" x="220" y="56" width="170" height="70" rx="8"/>
+  <circle cx="240" cy="56" r="12" class="dot"/><text x="240" y="61" text-anchor="middle" class="t-num">2</text>
+  <text x="305" y="88" text-anchor="middle" class="t-big">Boom checks</text>
+  <text x="305" y="108" text-anchor="middle" class="t-sm">what doesn't hold, per repo</text>
+
+  <!-- ask -->
+  <rect class="st-n" x="220" y="146" width="170" height="44" rx="8"/>
+  <text x="305" y="173" text-anchor="middle" class="t-big">or: you ask</text>
+
+  <!-- 3 cloud starts planning -->
+  <rect class="st-d" x="430" y="80" width="170" height="80" rx="8"/>
+  <circle cx="450" cy="80" r="12" class="dot"/><text x="450" y="85" text-anchor="middle" class="t-num">3</text>
+  <text x="515" y="114" text-anchor="middle" class="t-big">Cloud starts</text>
+  <text x="515" y="133" text-anchor="middle" class="t-sm">a planning agent</text>
+
+  <!-- 5 you approve -->
+  <rect class="st-w" x="640" y="56" width="170" height="70" rx="8"/>
+  <circle cx="660" cy="56" r="12" class="dot"/><text x="660" y="61" text-anchor="middle" class="t-num">5</text>
+  <text x="725" y="88" text-anchor="middle" class="t-big">You approve</text>
+  <text x="725" y="108" text-anchor="middle" class="t-sm">one tap, on the page</text>
+
+  <!-- 6 cloud hands out -->
+  <rect class="st-n" x="850" y="56" width="180" height="70" rx="8"/>
+  <circle cx="870" cy="56" r="12" class="dot"/><text x="870" y="61" text-anchor="middle" class="t-num">6</text>
+  <text x="940" y="88" text-anchor="middle" class="t-big">Cloud hands out</text>
+  <text x="940" y="108" text-anchor="middle" class="t-sm">each unit whose turn came</text>
+
+  <!-- 7 lands -->
+  <rect class="st-d" x="860" y="420" width="170" height="44" rx="8"/>
+  <circle cx="880" cy="420" r="12" class="dot"/><text x="880" y="425" text-anchor="middle" class="t-num">7</text>
+  <text x="950" y="448" text-anchor="middle" class="t-big">The bolt lands</text>
+
+  <!-- 4 planning agent on host -->
+  <rect class="st-b" x="400" y="290" width="230" height="100" rx="8"/>
+  <circle cx="420" cy="290" r="12" class="dot"/><text x="420" y="295" text-anchor="middle" class="t-num">4</text>
+  <text x="515" y="320" text-anchor="middle" class="t-big">Planning agent</text>
+  <text x="515" y="340" text-anchor="middle" class="t-sm">code → small model → code</text>
+  <text x="515" y="358" text-anchor="middle" class="t-sm">writes a proposal</text>
+
+  <!-- Rollway -->
+  <rect class="st-roll" x="660" y="290" width="160" height="100" rx="8"/>
+  <text x="740" y="330" text-anchor="middle" class="t-big">Rollway</text>
+  <text x="740" y="350" text-anchor="middle" class="t-sm">the plan, on the host</text>
+  <text x="740" y="366" text-anchor="middle" class="t-sm">copied to the cloud</text>
+
+  <!-- flume sluice -->
+  <rect class="st-b" x="860" y="290" width="170" height="44" rx="8"/>
+  <text x="945" y="317" text-anchor="middle" class="t-big">flume builds</text>
+  <rect class="st-b" x="860" y="346" width="170" height="44" rx="8"/>
+  <text x="945" y="373" text-anchor="middle" class="t-big">sluice merges</text>
+
+  <!-- arrows -->
+  <path class="ar" d="M180,91 L218,91"/>
+  <path class="ar" d="M390,91 L428,106"/>
+  <path class="ar" d="M390,168 L428,140"/>
+  <path class="ar" d="M515,160 L515,288"/>
+  <path class="ar-acc" d="M630,340 L658,340"/>
+  <path class="ar" d="M740,290 L728,128"/>
+  <path class="ar" d="M810,91 L848,91"/>
+  <path class="ar" d="M940,126 L940,288"/>
+  <path class="ar" d="M945,334 L945,344"/>
+  <path class="ar" d="M860,372 L822,360"/>
+  <path class="ar" d="M945,390 L945,418"/>
+  <path class="ar-dot" d="M860,442 L200,442 L200,110 L218,110"/>
+  <text x="420" y="462" class="t-mono">landed → Boom checks again</text>
+</svg>
+<div class="legend"><span><i class="sw b"></i>built</span><span><i class="sw w"></i>being built now</span><span><i class="sw d"></i>decided, not started</span><span><i class="sw n"></i>no work planned yet</span></div>
+<p class="cap">Rollway's own pieces (4, and the plan) are built. Most of what's missing is in the cloud: starting the planning agent (3), handing units to hosts (6), and landing the bolt (7). Boom's automatic check (2) is also missing.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="flows">What flows into Rollway, and what never does</h2>
+<p>Rollway holds the plan and nothing else. Five things come into it. Two things go out. Boom never reads Rollway, and Rollway never writes to Boom: it only names Boom's rules, by version.</p>
+<div class="fig">
+<svg viewBox="0 0 1060 400" role="img" aria-label="Inputs and outputs of Rollway">
+  <defs>
+    <marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--fg3)"/></marker>
+  </defs>
+  <rect class="st-roll" x="420" y="140" width="220" height="120" rx="10"/>
+  <text x="530" y="190" text-anchor="middle" class="t-big" style="font-size:22px">Rollway</text>
+  <text x="530" y="214" text-anchor="middle" class="t-sm">proposals · bolts · units</text>
+  <text x="530" y="232" text-anchor="middle" class="t-sm">order · your answers</text>
+
+  <!-- inputs left -->
+  <g>
+    <rect class="st-plain" x="20" y="20" width="300" height="56" rx="8"/>
+    <text x="36" y="44" class="t-big">① Planning agent's proposal</text>
+    <text x="36" y="63" class="t-sm">from what Boom says is due, or your ask</text>
+    <rect class="st-plain" x="20" y="96" width="300" height="56" rx="8"/>
+    <text x="36" y="120" class="t-big">② Your answers</text>
+    <text x="36" y="139" class="t-sm">approve · send back · drop · your edits</text>
+    <rect class="st-plain" x="20" y="172" width="300" height="56" rx="8"/>
+    <text x="36" y="196" class="t-big">③ Each unit's progress</text>
+    <text x="36" y="215" class="t-sm">started · merged · dropped, from flume</text>
+    <rect class="st-plain" x="20" y="248" width="300" height="56" rx="8"/>
+    <text x="36" y="272" class="t-big">④ Who owns new bolts</text>
+    <text x="36" y="291" class="t-sm">from the drive's settings</text>
+    <rect class="st-plain" x="20" y="324" width="300" height="56" rx="8"/>
+    <text x="36" y="348" class="t-big">⑤ An agent's own proposal</text>
+    <text x="36" y="367" class="t-sm">a hand-written file: the move from crew</text>
+  </g>
+  <path d="M320,48 C380,48 380,170 418,180" stroke="var(--fg3)" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
+  <path d="M320,124 C370,124 380,190 418,195" stroke="var(--fg3)" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
+  <path d="M320,200 L418,200" stroke="var(--fg3)" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
+  <path d="M320,276 C370,276 380,215 418,212" stroke="var(--fg3)" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
+  <path d="M320,352 C380,352 380,235 418,228" stroke="var(--fg3)" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
+
+  <!-- outputs right -->
+  <rect class="st-plain" x="740" y="80" width="300" height="56" rx="8"/>
+  <text x="756" y="104" class="t-big">Units ready to build →</text>
+  <text x="756" y="123" class="t-sm">the cloud hands each to a host</text>
+  <rect class="st-plain" x="740" y="160" width="300" height="56" rx="8"/>
+  <text x="756" y="184" class="t-big">The plan, to see →</text>
+  <text x="756" y="203" class="t-sm">the drive page draws every bolt from it</text>
+  <path d="M640,180 C690,180 700,108 738,108" stroke="var(--fg3)" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
+  <path d="M640,195 L738,188" stroke="var(--fg3)" stroke-width="1.6" fill="none" marker-end="url(#ah2)"/>
+
+  <!-- Boom -->
+  <rect class="st-plain" x="740" y="270" width="300" height="70" rx="8"/>
+  <text x="756" y="296" class="t-big">Boom</text>
+  <text x="756" y="316" class="t-sm">rules · decisions · intents · what holds</text>
+  <path d="M640,245 C690,260 700,300 738,302" stroke="var(--fg4)" stroke-width="1.4" stroke-dasharray="3 4" fill="none" marker-end="url(#ah2)"/>
+  <text x="560" y="292" class="t-mono">names rules</text>
+  <text x="560" y="308" class="t-mono">by version</text>
+  <text x="756" y="360" class="t-mono">Boom keeps nothing of Rollway</text>
+</svg>
+<p class="cap">① is the designed way in. ⑤ is how a person or agent proposes by hand, which the move from crew uses. The draft file in this talk's first demo was ⑤.</p>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="drives">Two drives, side by side</h2>
+<p>Both drives live on app.boomdrive.dev, and deneb does both drives' work. Each drive has one planner, so no repository is ever planned by two tools at once.</p>
+<div class="fig">
+<svg viewBox="0 0 1060 330" role="img" aria-label="The boomdrive drive planned by crew beside the trial drive planned by Rollway">
+  <defs>
+    <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--fg3)"/></marker>
+  </defs>
+  <rect class="st-crew" x="20" y="20" width="490" height="190" rx="10" style="fill-opacity:.45"/>
+  <text x="40" y="48" class="t-big" style="font-size:18px">the boomdrive drive</text>
+  <text x="40" y="68" class="t-mono">18 repositories · planned by crew · unchanged</text>
+  <rect class="st-crew" x="40" y="90" width="130" height="50" rx="6"/><text x="105" y="120" text-anchor="middle" class="t-big">crew's plan</text>
+  <rect class="st-crew" x="200" y="90" width="130" height="50" rx="6"/><text x="265" y="120" text-anchor="middle" class="t-big">Pending You</text>
+  <rect class="st-crew" x="360" y="90" width="130" height="50" rx="6"/><text x="425" y="120" text-anchor="middle" class="t-big">the runner</text>
+  <path d="M170,115 L198,115" stroke="var(--crew)" stroke-width="2" fill="none" marker-end="url(#ah3)"/>
+  <path d="M330,115 L358,115" stroke="var(--crew)" stroke-width="2" fill="none" marker-end="url(#ah3)"/>
+  <text x="40" y="180" class="t-sm">The page shows its work; crew's board groups it into bolts.</text>
+
+  <rect class="st-roll" x="550" y="20" width="490" height="190" rx="10" style="fill-opacity:.6;stroke-width:1.5"/>
+  <text x="570" y="48" class="t-big" style="font-size:18px">the trial drive</text>
+  <text x="570" y="68" class="t-mono">1 new repository · planned by Rollway</text>
+  <rect class="st-w" x="570" y="90" width="130" height="50" rx="6"/><text x="635" y="120" text-anchor="middle" class="t-big">Rollway</text>
+  <rect class="st-w" x="730" y="90" width="130" height="50" rx="6"/><text x="795" y="120" text-anchor="middle" class="t-big">drive page</text>
+  <rect class="st-w" x="890" y="90" width="130" height="50" rx="6"/><text x="955" y="120" text-anchor="middle" class="t-big">the cloud</text>
+  <path d="M700,115 L728,115" stroke="var(--acc)" stroke-width="2" fill="none" marker-end="url(#ah3)"/>
+  <path d="M860,115 L888,115" stroke="var(--acc)" stroke-width="2" fill="none" marker-end="url(#ah3)"/>
+  <text x="570" y="180" class="t-sm">The page draws its bolts from Rollway's plan.</text>
+
+  <rect class="st-b" x="300" y="250" width="460" height="60" rx="10"/>
+  <text x="530" y="276" text-anchor="middle" class="t-big">deneb · flume builds · sluice merges</text>
+  <text x="530" y="296" text-anchor="middle" class="t-sm">the same for both drives</text>
+  <path d="M425,140 L470,248" stroke="var(--crew)" stroke-width="2" fill="none" marker-end="url(#ah3)"/>
+  <path d="M955,140 L640,248" stroke="var(--acc)" stroke-width="2" fill="none" marker-end="url(#ah3)"/>
+</svg>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="slices">The trial, in slices</h2>
+<p>Each slice is something you can try on the trial drive. Nothing moves on the boomdrive drive while the slices go in.</p>
+<div class="slices">
+  <div class="slice"><div class="sn">Set up<span>before slice 1</span></div><div class="body">
+    <p class="you">You make the trial drive on the page and attach deneb. The design agent proposes a few rules for the new repository, and you accept them.</p>
+    <ul>
+      <li><span class="pill b">built</span>Making a drive and attaching a host on the page</li>
+      <li><span class="pill w">being built</span>Rollway released and installed on deneb</li>
+      <li><span class="pill w">being built</span>Production accepting Rollway's plan in its current format</li>
+    </ul></div></div>
+  <div class="slice"><div class="sn">Slice 1<span>ask → proposal</span></div><div class="body">
+    <p class="you">You ask for work on the repository, naming rules. A proposal appears in the page's questions column.</p>
+    <ul>
+      <li><span class="pill n">not planned</span>The page's "Ask for work": a repository and the rules to make hold</li>
+      <li><span class="pill d">decided</span>The cloud starts a planning agent on a host with what's due</li>
+      <li><span class="pill b">built</span>The planning agent writes the proposal into Rollway</li>
+      <li><span class="pill b">built</span>The proposal copies to the cloud</li>
+    </ul></div></div>
+  <div class="slice"><div class="sn">Slice 2<span>yes → built</span></div><div class="body">
+    <p class="you">You approve with one tap. The bolt's units build on deneb and merge into the bolt.</p>
+    <ul>
+      <li><span class="pill w">being built</span>Approving a proposal on the page</li>
+      <li><span class="pill d">decided</span>The bolt's branch made at your yes</li>
+      <li><span class="pill n">not planned</span>The cloud hands each unit whose turn has come to a host</li>
+      <li><span class="pill b">built</span>flume builds; sluice merges</li>
+      <li><span class="pill n">not planned</span>The cloud marks each unit started and merged in Rollway's plan</li>
+    </ul></div></div>
+  <div class="slice"><div class="sn">Slice 3<span>see → land</span></div><div class="body">
+    <p class="you">You watch the bolt on the page, and it lands: by itself once proven, or when you press Land if you set it to wait.</p>
+    <ul>
+      <li><span class="pill w">held</span>The page draws each bolt from Rollway's plan (its change waits on this talk)</li>
+      <li><span class="pill b">built</span>Each bolt's setting: lands by itself, or waits for you</li>
+      <li><span class="pill d">decided</span>Landing a bolt from the page</li>
+    </ul></div></div>
+  <div class="slice"><div class="sn">Slice 4<span>Boom finds work</span></div><div class="body">
+    <p class="you">You accept a new rule and do nothing else. After the next merge, Boom finds that it doesn't hold, and a proposal arrives by itself.</p>
+    <ul>
+      <li><span class="pill d">decided</span>Boom checks each rule in each repository after each merge</li>
+      <li><span class="pill d">decided</span>The cloud starts planning when a repository's list changes</li>
+    </ul></div></div>
+</div>
+<div class="note">Rollway's own unit being built now, "Rollway asks flume to run each unit whose turn has come", serves a drive with no cloud. The trial drive is in the cloud, so the cloud does the handing out (slice 2) and that unit isn't on the trial's path.</div>
+
+<!-- ============================================================ -->
+<h2 id="you">What you see and do</h2>
+
+<h3>Slice 1 · Ask for work</h3>
+<div class="mock">
+  <div class="bar"><span class="logo"></span><span class="crumbs">MadSwan / <b>trial</b> / trial-repo</span><span class="sp"></span><span>deneb ● connected</span></div>
+  <div class="dialog">
+    <h4>Ask for work</h4>
+    <div class="field"><label>Repository</label><span class="select">boomdrivedev/trial-repo ▾</span></div>
+    <div class="field"><label>Rules to make hold · accepted in Boom</label>
+      <div class="check"><span class="box on"></span><div>The greeting names the person who reads it<div class="v">rule · v 3a91…</div></div></div>
+      <div class="check"><span class="box on"></span><div>The page shows the greeting with the name<div class="v">rule · v 8c02…</div></div></div>
+      <div class="check"><span class="box"></span><div>The README says how to run it<div class="v">decision · v 51fd…</div></div></div>
+    </div>
+    <div class="btns" style="justify-content:flex-end;margin-top:12px"><span class="btn">Cancel</span><span class="btn pri">Ask <kbd>↵</kbd></span></div>
+  </div>
+</div>
+<p class="cap">The repository name is a stand-in until you name the trial's repository. The list holds only rules you've accepted that bind this repository.</p>
+
+<h3>Slice 2 · Approve in one tap</h3>
+<div class="mock">
+  <div class="bar"><span class="logo"></span><span class="crumbs">MadSwan / <b>trial</b></span><span class="sp"></span><span>1 waits for you</span></div>
+  <div class="grid">
+    <div class="drawer">
+      <div class="lane-h"><span>Proposal · 1 repository</span><span>due: you asked</span></div>
+      <div class="sheet">
+        <div class="repo">boomdrivedev/trial-repo</div>
+        <div class="bolt">  bolt a greeting names its reader        new</div>
+        <div class="add">    + the greeting takes a name           2 pts</div>
+        <div>        makes hold <span class="rule">The greeting names the person who reads it</span></div>
+        <div class="add">    + the page shows the named greeting   1 pt</div>
+        <div>        waits for the unit above</div>
+        <div>        makes hold <span class="rule">The page shows the greeting with the name</span></div>
+        <div style="margin-top:8px;color:var(--fg3)">each unit opens to its rule in Boom, why it's due, and the planning agent's run</div>
+      </div>
+    </div>
+    <div class="qcol">
+      <div class="lane-h"><span>approve</span><span>1</span></div>
+      <div class="qcard focus">
+        <div class="meta">proposal · trial-repo · 2 units</div>
+        <div class="title">a greeting names its reader</div>
+        <div class="btns"><span class="btn pri">Approve <kbd>y</kbd></span><span class="btn">Send back <kbd>r</kbd></span><span class="btn">Later</span><span class="btn">Drop</span></div>
+      </div>
+      <div class="lane-h" style="margin-top:6px"><span>land</span><span>0</span></div>
+    </div>
+  </div>
+</div>
+<p class="cap">Approve signs with your passkey in the same tap. That's the one crew habit you said Rollway must keep.</p>
+
+<h3>Slice 3 · Watch it build and land</h3>
+<div class="mock">
+  <div class="bar"><span class="logo"></span><span class="crumbs">MadSwan / <b>trial</b> / board</span><span class="sp"></span><span>deneb ● 1 building</span></div>
+  <div class="grid">
+    <div class="lanes">
+      <div class="lane-h"><span>Bolt plan · from Rollway</span><span>0 waiting</span></div>
+      <div class="lane-h"><span>Construction · from Rollway, progress from flume</span><span>1 bolt</span></div>
+      <div class="ledger">
+        <div class="lh"><b>a greeting names its reader</b><span>trial-repo · lands by itself</span></div>
+        <div class="chain">
+          <div class="u m">the greeting takes a name<small>merged · 2 pts</small></div>
+          <div class="arrow">→</div>
+          <div class="u bd">the page shows the named greeting<small>building on deneb · checks 3 of 5</small></div>
+        </div>
+      </div>
+      <div class="lane-h"><span>Work outside any plan</span><span>1</span></div>
+      <div class="loose"><span>fix of main · a flaky test</span><span>merged 2h ago</span></div>
+    </div>
+    <div class="qcol">
+      <div class="lane-h"><span>land</span><span>1</span></div>
+      <div class="qcard">
+        <div class="meta">bolt · trial-repo · waits for you</div>
+        <div class="title">a readme for the greeter</div>
+        <div class="btns"><span class="btn pri">Land <kbd>L</kbd></span><span class="btn">Hold</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<p class="cap">A bolt set to land by itself lands once proven. One set to wait shows up under "land" for you. Work that no plan holds, like a fix of main, sits on its own row.</p>
+
+<h3>For an agent or the operator, at deneb</h3>
+<div class="two">
+<div class="term"><span class="c"># what Rollway holds for the trial drive (command built; answer sketched)</span>
+<span class="p">$</span> rollway plan --drive &lt;trial&gt;
+boomdrivedev/trial-repo
+  bolt a-greeting-names-its-reader   open   auto
+    <span class="g">✓</span> the-greeting-takes-a-name          merged
+    ▸ the-page-shows-the-named-greeting  started
+<span class="p">$</span> rollway proposals --drive &lt;trial&gt; --all</div>
+<div class="term"><span class="c"># what flume runs for it (command built; answer sketched)</span>
+<span class="p">$</span> flume list
+  change--the-page-shows-the-named-greeting
+     trial · building · checks 3/5
+<span class="c"># read the design you accepted (built)</span>
+<span class="p">$</span> boom page rollway-the-familys-planning-tool</div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="move">The move, when you say so</h2>
+<p>Nothing stops for the move. The day you give the word, every new bolt starts from Rollway, and crew's started bolts run to the end in crew.</p>
+<div class="fig">
+<svg viewBox="0 0 1060 250" role="img" aria-label="Timeline of the boomdrive drive's move">
+  <defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--fg3)"/></marker></defs>
+  <line x1="30" y1="120" x2="1030" y2="120" stroke="var(--line)" stroke-width="2"/>
+  <!-- crew band -->
+  <rect class="st-crew" x="30" y="60" width="420" height="40" rx="6"/>
+  <text x="44" y="85" class="t-big">crew plans and starts the boomdrive drive's bolts</text>
+  <rect class="st-crew" x="450" y="60" width="300" height="40" rx="6" style="fill-opacity:.35;stroke-dasharray:5 4"/>
+  <text x="464" y="85" class="t-sm">crew finishes the bolts it started</text>
+  <!-- rollway band -->
+  <rect class="st-w" x="30" y="140" width="420" height="40" rx="6" style="fill-opacity:.5"/>
+  <text x="44" y="165" class="t-big">Rollway runs the trial drive, slice by slice</text>
+  <rect class="st-roll" x="450" y="140" width="580" height="40" rx="6"/>
+  <text x="464" y="165" class="t-big">Rollway starts every new boomdrive bolt</text>
+  <!-- marks -->
+  <circle cx="450" cy="120" r="9" fill="var(--acc)"/>
+  <text x="450" y="38" text-anchor="middle" class="t-big">your word</text>
+  <line x1="450" y1="44" x2="450" y2="110" stroke="var(--acc)" stroke-width="1.5"/>
+  <circle cx="750" cy="120" r="7" fill="var(--crew)"/>
+  <text x="750" y="216" text-anchor="middle" class="t-sm">crew's last bolt lands:</text>
+  <text x="750" y="234" text-anchor="middle" class="t-sm">crew no longer plans this drive</text>
+  <line x1="750" y1="128" x2="750" y2="200" stroke="var(--crew)" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <text x="450" y="216" text-anchor="middle" class="t-sm">an agent proposes crew's unstarted</text>
+  <text x="450" y="234" text-anchor="middle" class="t-sm">work in Rollway; you approve it</text>
+</svg>
+</div>
+<ol>
+  <li>You give the word. crew's planner starts no new bolt from then on.</li>
+  <li>An agent writes crew's planned and queued work, whatever is still wanted, into one Rollway proposal by hand. That's input ⑤, the draft file from the first demo. You approve it on the page.</li>
+  <li>Rollway starts new bolts right away. crew's started bolts merge and land in crew, as they would have.</li>
+  <li>Once crew's last bolt has landed, crew no longer plans the boomdrive drive. crew's code never changes.</li>
+</ol>
+<p>This amends the accepted decision <code>a-crew-drive-moves-into-rollway-by-hand</code>: a drive moves on your word instead of once all its work in flight has merged.</p>
+
+<!-- ============================================================ -->
+<h2 id="compare">crew and Rollway compared</h2>
+<div class="wrap"><table>
+<tr><th>With crew today</th><th>With Rollway</th><th>In Rollway</th><th>Before the move</th></tr>
+<tr><td>You approve a proposal with one tap on a Pending You card</td><td>One tap on the drive page, signed by your passkey</td><td><span class="pill w">being built</span></td><td><b>must keep</b> · your pick</td></tr>
+<tr><td>The planner keeps at most four bolts building at once</td><td>Rollway hands out each unit whose turn has come; flume's limit for each drive holds the rest</td><td><span class="pill b">flume's limit built</span></td><td>not required</td></tr>
+<tr><td>A proven bolt lands by itself; one marked to stay waits for your send</td><td>Each bolt lands by itself or waits for you</td><td><span class="pill b">setting built</span></td><td>not required</td></tr>
+<tr><td>crew refuses a proposal naming a decision you haven't accepted</td><td>Each unit names the rules it makes hold; nothing checks they're accepted</td><td><span class="pill n">no check</span></td><td>not required</td></tr>
+<tr><td>The planner proposes new bolts every hour</td><td>A planning agent proposes when Boom finds work due, or when you ask</td><td><span class="pill d">decided</span></td><td>not required</td></tr>
+<tr><td>One proposal can hold bolts of several repositories</td><td>The same; it also splits into one part for each owner, each with its own yes</td><td><span class="pill b">built</span></td><td>—</td></tr>
+<tr><td>crew's board, and crew's page</td><td>The drive page on Boomdrive Cloud</td><td><span class="pill w">being built</span></td><td>—</td></tr>
+</table></div>
+
+<!-- ============================================================ -->
+<h2 id="work">The work it takes</h2>
+<p>All of this is ordinary work of the boomdrive drive, planned by crew. Work that's already planned keeps its name. New work gets a name when the design agent queues it, once you've accepted the rules below.</p>
+<div class="wrap"><table>
+<tr><th>Slice</th><th>Work</th><th>Repository</th><th>Where it stands</th></tr>
+<tr><td>set up</td><td>Rollway released through timber, and carried to deneb</td><td>rollway, boomdrive</td><td><span class="pill w">in a started bolt</span></td></tr>
+<tr><td>set up</td><td>Production accepts Rollway's plan in its current format</td><td>rollway, boomdrive-cloud</td><td><span class="pill w">in a started bolt</span></td></tr>
+<tr><td>1</td><td>The drive page's "Ask for work", naming a repository and its rules</td><td>boomdrive-cloud</td><td><span class="pill n">new</span></td></tr>
+<tr><td>1</td><td>The cloud starts a planning agent with what's due</td><td>boomdrive-cloud</td><td><span class="pill d">planned, not started</span></td></tr>
+<tr><td>2</td><td>Approving a proposal on the page</td><td>boomdrive-cloud</td><td><span class="pill w">in a started bolt</span></td></tr>
+<tr><td>2</td><td>The cloud hands each ready unit to a host, and marks each start and merge in Rollway's plan</td><td>boomdrive-cloud</td><td><span class="pill n">new</span></td></tr>
+<tr><td>3</td><td>The page draws each bolt from Rollway's plan, and work outside any plan on its own</td><td>boomdrive-cloud</td><td><span class="pill w">held for this talk</span></td></tr>
+<tr><td>3</td><td>Landing a bolt from the page</td><td>boomdrive-cloud</td><td><span class="pill d">decided</span></td></tr>
+<tr><td>4</td><td>Boom checks each rule in each repository after each merge</td><td>boom</td><td><span class="pill d">decided</span></td></tr>
+<tr><td>—</td><td>The trial drive, its repository and its first rules</td><td>your acts, and the design agent</td><td><span class="pill b">possible today</span></td></tr>
+</table></div>
+
+<h3>What goes to Boom once you approve this page</h3>
+<ul>
+  <li>A new version of <code>a-crew-drive-moves-into-rollway-by-hand</code>: a drive moves on your word, and crew finishes what it started.</li>
+  <li>A decision: Rollway is proved on a trial drive in Boomdrive Cloud before any crew drive moves.</li>
+  <li>A decision: a member asks for work on the page by naming a repository and the accepted rules to make hold.</li>
+  <li>A decision: the page draws each bolt and unit from Rollway's plan, and work outside any plan on its own, never from branches.</li>
+  <li>A decision: the cloud hands each unit whose turn has come to a host, and marks its start and merge in Rollway's plan.</li>
+  <li>A narrative that tells all of this with these diagrams, for you to read on its Boom page and accept.</li>
+</ul>
+
+<!-- ============================================================ -->
+<h2 id="read">Where this was read</h2>
+<ul class="sources">
+  <li>All read 2026-12-15, on GitHub's main of each repository unless the line says otherwise.</li>
+  <li>Rollway: its README, its planning agent's spec (<code>openspec/specs/planning-kind</code>), its rules; release v0.2.2, run on a throwaway drive.</li>
+  <li>Boomdrive Cloud: Rollway's plan held in every stage (<code>workers/control-plane/src/rollway-store.ts</code>); the page opening the drive's copy of it (<code>packages/ui/src/views/drive.tsx</code>); bolts worked out from branches (<code>packages/ui/src/components/bolts.ts</code>); <code>design/from-crew-to-boomdrive.html</code>.</li>
+  <li>deneb's attachment to app.boomdrive.dev and its drives: deneb's flume settings.</li>
+  <li>crew's plan for the boomdrive drive: <code>crew bolts --label boomdrive</code>: 125 bolts, 50 started, 70 planned, 56 units queued.</li>
+  <li>Boom: <code>rollway-the-familys-planning-tool</code>, <code>a-crew-drive-moves-into-rollway-by-hand</code>, <code>each-drive-has-one-broker-that-hands-its-work-to-its-machines</code>, <code>boom-judges-each-claim-in-each-repository-it-binds-after-each-merge</code>, <code>a-planning-launch-reads-the-drive-only-through-its-brief</code>, <code>a-planning-run-is-one-kind-whose-stages-climb-the-ladder</code>, <code>flume-never-names-a-bolt</code>, <code>every-drive-lives-on-production-and-staging-holds-test-drives</code>.</li>
+  <li>The talk's text page: <code>design/research/2026-12-15-how-crew-and-rollway-plan-a-drive-side-by-side.md</code>.</li>
+</ul>
+</main>
+</body>
+</html>
