@@ -1,0 +1,1189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reports, updates and the palette</title>
+<style>
+<style>
+/* Tokens and component styles from the Boomdrive Cloud design system, as 2026-12-12-boomdrive-and-timber-consoles.html beside this file copies them. The page makes no external request. */
+:root, [data-theme="light"] {
+  --ap-bg:#f7f6f2; --ap-bg-2:#e9e7e0; --ap-bg-3:#f2f1ec; --ap-line:#c9c7bf; --ap-line-soft:#dedbd2;
+  --ap-fg:#0e1116; --ap-fg-2:#2f343d; --ap-fg-3:#5d6370; --ap-fg-4:#8c92a0;
+  --ap-ok:#1f8a4c; --ap-warn:#8a5a00; --ap-bad:#c0392b; --ap-accent:#7d6110;
+  --page:var(--ap-bg); --ground:var(--ap-bg-2); --card:var(--ap-bg); --raised:var(--ap-bg); --well:var(--ap-bg-3);
+  --control:#80868f; --on-accent:var(--ap-bg); --accent-soft:#f0e7cc; --ok-soft:#e3f1e8; --warn-soft:#f6ead2; --bad-soft:#f7e1de;
+  --blue:#1565c0; --blue-soft:#e3f2fd; --orange:#b35400; --orange-soft:#fff3e0; --green-soft:#e8f5e9;
+  --shadow-float:0 10px 30px rgba(14,17,22,.16); --chrome:#dcd9d0;
+  color-scheme:light;
+}
+[data-theme="dark"] {
+  --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+  --ap-fg:#f2f1ec; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+  --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+  --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+  --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412; --bad-soft:#2e1a18;
+  --blue:#7fb3f0; --blue-soft:#14243a; --orange:#f0a35e; --orange-soft:#2e2112; --green-soft:#15291f;
+  --shadow-float:0 10px 30px rgba(0,0,0,.5); --chrome:#07090c;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ap-bg:#0e1116; --ap-bg-2:#161a21; --ap-bg-3:#1b2029; --ap-line:#2a2f38; --ap-line-soft:#20252d;
+    --ap-fg:#f2f1ec; --ap-fg-2:#c9cbd2; --ap-fg-3:#8c92a0; --ap-fg-4:#5d6370;
+    --ap-ok:#45c27a; --ap-warn:#e9b44c; --ap-bad:#f08a7e; --ap-accent:#c9a227;
+    --page:var(--ap-bg); --ground:var(--ap-bg); --card:var(--ap-bg-3); --raised:var(--ap-bg-2); --well:var(--ap-bg-2);
+    --control:#646b78; --on-accent:var(--ap-bg); --accent-soft:#2a2415; --ok-soft:#15291f; --warn-soft:#2c2412; --bad-soft:#2e1a18;
+    --blue:#7fb3f0; --blue-soft:#14243a; --orange:#f0a35e; --orange-soft:#2e2112; --green-soft:#15291f;
+    --shadow-float:0 10px 30px rgba(0,0,0,.5); --chrome:#07090c;
+    color-scheme:dark;
+  }
+}
+:root {
+  --radius-xs:3px; --radius-sm:6px; --radius-md:8px; --radius-lg:12px; --radius-pill:999px;
+  --font-sans:'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display:'Space Grotesk', 'IBM Plex Sans', system-ui, sans-serif;
+}
+*, *::before, *::after { box-sizing:border-box; }
+html { background:var(--ground); }
+body { margin:0; background:var(--ground); color:var(--ap-fg-2); font:400 13.5px/20px var(--font-sans); -webkit-font-smoothing:antialiased; }
+a { color:var(--ap-accent); }
+code { font:400 12px/18px var(--font-mono); color:var(--ap-fg); }
+button, select { font:inherit; color:inherit; }
+:focus-visible { outline:2px solid var(--ap-accent); outline-offset:2px; }
+
+/* the document around the mockups */
+.doc { max-width:1120px; margin:0 auto; padding:28px 24px 80px; }
+.doc > header h1 { margin:0 0 6px; font:700 30px/36px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.lede { max-width:72ch; margin:0 0 6px; font-size:15px; line-height:23px; color:var(--ap-fg-2); }
+.meta { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); }
+.toc { display:flex; flex-wrap:wrap; gap:6px; margin:16px 0 0; }
+.toc a { display:inline-flex; height:26px; align-items:center; padding:0 10px; border:1px solid var(--ap-line); border-radius:var(--radius-pill); background:var(--card); font-size:12.5px; text-decoration:none; color:var(--ap-fg-2); }
+.toc a:hover { border-color:var(--ap-accent); color:var(--ap-fg); }
+section.s { margin-top:44px; }
+section.s > h2 { margin:0 0 4px; font:700 21px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+section.s > p.sub { max-width:76ch; margin:0 0 16px; color:var(--ap-fg-3); }
+.eyebrow { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.pp { display:inline-flex; align-items:center; height:16px; padding:0 5px; margin-left:6px; font:500 9px/1 var(--font-mono); letter-spacing:.07em; text-transform:uppercase; color:var(--ap-warn); border:1px dashed var(--ap-warn); border-radius:3px; white-space:nowrap; vertical-align:2px; }
+.who { display:inline-flex; align-items:center; height:18px; padding:0 7px; font:500 10.5px/1 var(--font-mono); border-radius:var(--radius-pill); white-space:nowrap; border:1px solid var(--ap-line); color:var(--ap-fg-2); background:var(--well); }
+.who.you { color:var(--ap-accent); border-color:var(--ap-accent); background:var(--accent-soft); }
+.who.res { color:var(--ap-fg-3); }
+
+/* three questions */
+.three { display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
+.q { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); padding:16px 16px 14px; }
+.q .ask { font:500 12px/16px var(--font-mono); color:var(--ap-fg-3); }
+.q .ans { margin:6px 0 8px; font:700 22px/28px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.q .where { font-size:12.5px; color:var(--ap-fg-3); }
+.q.a { border-top:4px solid var(--blue); }
+.q.o { border-top:4px solid var(--orange); }
+.q.t { border-top:4px solid var(--ap-ok); }
+.never { margin-top:10px; font-size:13px; color:var(--ap-fg-3); }
+
+/* simple flow diagrams */
+.flows { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.flow { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); padding:14px 16px; }
+.flow h3 { margin:0 0 10px; font:600 14px/20px var(--font-sans); color:var(--ap-fg); }
+.lane { display:flex; align-items:center; gap:8px; margin:8px 0; flex-wrap:wrap; }
+.node { display:inline-flex; align-items:center; height:30px; padding:0 10px; border:1px solid var(--ap-line); border-radius:var(--radius-xs); background:var(--well); font:500 12.5px/1 var(--font-sans); color:var(--ap-fg); }
+.node.p { border-radius:50%; width:44px; height:44px; justify-content:center; padding:0; font:600 12px/1 var(--font-mono); }
+.node.or { background:var(--orange-soft); border-color:var(--orange); }
+.node.bl { background:var(--blue-soft); border-color:var(--blue); }
+.node.gr { background:var(--green-soft); border-color:var(--ap-ok); }
+.arr { color:var(--ap-fg-4); font:400 16px/1 var(--font-mono); }
+.cap { margin-top:8px; font-size:12.5px; color:var(--ap-fg-3); }
+
+/* browser frame and product chrome */
+.frame { margin:14px 0 6px; border:1px solid var(--ap-line); border-radius:10px; overflow:hidden; background:var(--page); box-shadow:0 1px 0 var(--ap-line-soft); }
+.addr { display:flex; align-items:center; gap:10px; height:34px; padding:0 12px; background:var(--chrome); }
+.dots { display:inline-flex; gap:6px; }
+.dots i { width:10px; height:10px; border-radius:50%; background:var(--ap-fg-4); opacity:.5; }
+.url { flex:0 1 560px; min-width:0; display:flex; align-items:center; height:22px; padding:0 12px; border-radius:var(--radius-pill); background:var(--page); font:400 11.5px/1 var(--font-mono); color:var(--ap-fg-3); white-space:nowrap; overflow:hidden; }
+.url b { color:var(--ap-fg); font-weight:500; }
+.bd-top { display:flex; align-items:center; gap:10px; height:46px; padding:0 14px; background:var(--page); border-bottom:1px solid var(--ap-line); }
+.bd-top .mk { width:18px; height:18px; flex:none; border-radius:50%; border:3px solid var(--ap-accent); }
+.bd-top .name { font:700 15px/20px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.bd-top .acct { font:400 11px/1 var(--font-mono); padding:4px 7px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); color:var(--ap-fg-3); }
+.bd-top .grow { flex:1; }
+.me { display:inline-grid; place-items:center; width:28px; height:28px; border:1px solid var(--control); border-radius:50%; font:600 11px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--card); }
+.shell { display:grid; grid-template-columns:200px 1fr; min-height:360px; }
+.side { border-right:1px solid var(--ap-line); padding:16px 10px; background:var(--page); }
+.side .k { display:block; padding:0 8px 6px; }
+.side a { display:block; padding:6px 8px; border-radius:var(--radius-sm); font-size:13px; color:var(--ap-fg-2); text-decoration:none; }
+.side a.on { background:var(--accent-soft); color:var(--ap-fg); font-weight:600; }
+.main { padding:20px 24px 24px; background:var(--ground); }
+.main h3 { margin:0 0 2px; font:700 19px/26px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.main .hsub { margin:0 0 14px; font-size:13px; color:var(--ap-fg-3); max-width:70ch; }
+.row-h { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+.row-h .grow { flex:1; }
+.bd-btn { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); color:var(--ap-fg-2); font:600 12.5px/1 var(--font-sans); white-space:nowrap; cursor:default; }
+.bd-btn.primary { background:var(--ap-accent); border-color:var(--ap-accent); color:var(--on-accent); }
+.bd-btn.yes { border-color:var(--ap-accent); color:var(--ap-accent); background:var(--accent-soft); }
+.bd-btn.sm { height:24px; padding:0 8px; font-size:12px; }
+.bd-btn.ghost { border-color:transparent; background:transparent; color:var(--ap-fg-3); }
+.search { flex:1; max-width:320px; height:28px; padding:0 10px; display:flex; align-items:center; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--card); font-size:12.5px; color:var(--ap-fg-4); }
+.panel { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); overflow:hidden; }
+.panel + .panel { margin-top:14px; }
+.panel .ph { display:flex; align-items:center; gap:10px; padding:10px 14px; border-bottom:1px solid var(--ap-line); background:var(--well); }
+.panel .ph h4 { margin:0; font:600 13.5px/20px var(--font-sans); color:var(--ap-fg); }
+.panel .ph .grow { flex:1; }
+.panel .ph .n { font:400 11.5px/1 var(--font-mono); color:var(--ap-fg-3); }
+table.t { width:100%; border-collapse:collapse; }
+table.t th { text-align:left; padding:8px 14px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); border-bottom:1px solid var(--ap-line-soft); white-space:nowrap; }
+table.t td { padding:10px 14px; border-bottom:1px solid var(--ap-line-soft); vertical-align:middle; }
+table.t tr:last-child td { border-bottom:0; }
+.tn { font:600 13.5px/20px var(--font-mono); color:var(--ap-fg); }
+.tn .at { color:var(--ap-fg-3); }
+.sm3 { font-size:12px; color:var(--ap-fg-3); }
+.av { display:inline-grid; place-items:center; width:24px; height:24px; margin-right:-6px; border:2px solid var(--card); border-radius:50%; background:var(--ap-bg-2); font:600 9.5px/1 var(--font-mono); color:var(--ap-fg-2); }
+.person { display:flex; align-items:center; gap:10px; }
+.person .av { margin:0; width:28px; height:28px; border-width:1px; border-color:var(--ap-line); font-size:10.5px; }
+.person b { display:block; font-weight:600; color:var(--ap-fg); }
+.person small { display:block; font-size:11.5px; color:var(--ap-fg-3); }
+.teamicon { display:inline-grid; place-items:center; width:28px; height:28px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--well); font:600 13px/1 var(--font-mono); color:var(--ap-fg-3); }
+.chip { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 7px; margin:1px 3px 1px 0; font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-2); background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-pill); white-space:nowrap; }
+.chip.wait { color:var(--ap-warn); border-color:var(--ap-warn); background:var(--warn-soft); }
+.chip.ok { color:var(--ap-ok); border-color:var(--ap-ok); background:var(--ok-soft); }
+.chip.ch { color:var(--ap-accent); border-color:var(--ap-accent); background:var(--accent-soft); }
+.sel { display:inline-flex; align-items:center; gap:8px; height:26px; padding:0 8px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); font-size:12.5px; color:var(--ap-fg); white-space:nowrap; }
+.sel::after { content:"▾"; font-size:10px; color:var(--ap-fg-3); }
+.note { margin:10px 0 0; padding:10px 12px; border:1px dashed var(--ap-line); border-radius:var(--radius-sm); font-size:12.5px; color:var(--ap-fg-3); background:var(--page); }
+.note b { color:var(--ap-fg-2); }
+.from { font:400 10.5px/1 var(--font-mono); color:var(--ap-fg-3); }
+.why { margin:6px 0 0; font-size:12.5px; color:var(--ap-fg-3); max-width:80ch; }
+
+/* cards in Pending You */
+.rail { max-width:560px; }
+.dc { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); padding:12px 14px; }
+.dc + .dc { margin-top:10px; }
+.dc.focus { border-color:var(--ap-accent); box-shadow:0 0 0 1px var(--ap-accent); }
+.dc .h { display:flex; align-items:baseline; gap:8px; margin-bottom:4px; }
+.dc .n { font:500 12px/1 var(--font-mono); color:var(--ap-fg-3); }
+.dc .kind { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-warn); }
+.dc .title { font:600 14px/20px var(--font-sans); color:var(--ap-fg); }
+.dc .tail { font:400 11.5px/18px var(--font-mono); color:var(--ap-fg-3); }
+.part { margin-top:10px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); }
+.part .phd { display:flex; align-items:center; gap:8px; padding:7px 10px; border-bottom:1px solid var(--ap-line-soft); }
+.part .phd b { color:var(--ap-fg); font-weight:600; }
+.part .phd .grow { flex:1; }
+.part.mine { border-left:3px solid var(--orange); }
+.part.amy { border-left:3px solid var(--blue); }
+.part.both { border-left:3px solid var(--ap-fg-4); }
+.bolt { display:flex; align-items:center; gap:8px; padding:6px 10px; font:400 12px/18px var(--font-mono); color:var(--ap-fg-2); }
+.bolt + .bolt { border-top:1px solid var(--ap-line-soft); }
+.bolt .repo { min-width:120px; color:var(--ap-fg-3); }
+.bolt .grow { flex:1; }
+.answers { display:flex; gap:6px; margin-top:10px; }
+.hatch { background:repeating-linear-gradient(135deg, var(--warn-soft) 0 6px, transparent 6px 12px); }
+
+/* tables of the document */
+table.doc-t { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); overflow:hidden; }
+table.doc-t th { text-align:left; padding:9px 12px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); background:var(--well); border-bottom:1px solid var(--ap-line); }
+table.doc-t td { padding:9px 12px; border-bottom:1px solid var(--ap-line-soft); vertical-align:top; }
+table.doc-t tr:last-child td { border-bottom:0; }
+pre.cfg { margin:0; padding:12px 14px; background:var(--well); border:1px solid var(--ap-line); border-radius:var(--radius-md); font:400 12px/18px var(--font-mono); color:var(--ap-fg); overflow-x:auto; }
+pre.cfg .c { color:var(--ap-fg-3); }
+pre.cfg .hl { background:var(--accent-soft); color:var(--ap-fg); }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+/* claims */
+.claims { display:grid; gap:8px; }
+.cl { display:grid; grid-template-columns:96px 1fr; gap:4px 14px; padding:12px 14px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.cl .k { grid-row:span 2; display:flex; flex-direction:column; gap:4px; }
+.cl .k .kind { font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.cl .nm { font:500 12px/18px var(--font-mono); color:var(--ap-fg); word-break:break-word; }
+.cl .nm span { color:var(--ap-fg-3); }
+.cl .st { font-size:13px; line-height:20px; color:var(--ap-fg-2); }
+.tag { display:inline-flex; align-items:center; height:16px; padding:0 5px; font:500 9px/1 var(--font-mono); letter-spacing:.07em; text-transform:uppercase; border-radius:3px; width:fit-content; }
+.tag.new { color:var(--ap-ok); border:1px solid var(--ap-ok); }
+.tag.amd { color:var(--ap-accent); border:1px solid var(--ap-accent); }
+.grp { margin:18px 0 8px; }
+.accept { margin-top:16px; padding:14px 16px; background:var(--card); border:1px solid var(--ap-accent); border-radius:var(--radius-md); }
+.accept pre { margin:8px 0 0; padding:10px 12px; background:var(--well); border-radius:var(--radius-sm); font:400 12px/18px var(--font-mono); color:var(--ap-fg); white-space:pre-wrap; word-break:break-all; }
+
+@media (max-width: 860px) {
+  .three, .flows, .two { grid-template-columns:1fr; }
+  .shell { grid-template-columns:1fr; }
+  .side { display:none; }
+  .doc { padding:20px 16px 60px; }
+  .cl { grid-template-columns:1fr; }
+  .cl .k { grid-row:auto; flex-direction:row; }
+  table.t th:nth-child(n+3), table.t td:nth-child(n+3) { display:none; }
+}
+
+/* lists in GitHub's form: a box, a header with the count and filters, and one row for each item */
+.gh-box { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-sm); overflow:hidden; }
+.gh-box + .gh-box { margin-top:14px; }
+.gh-hd { display:flex; align-items:center; gap:12px; min-height:48px; padding:8px 16px; background:var(--well); border-bottom:1px solid var(--ap-line); font-size:13.5px; color:var(--ap-fg); }
+.gh-hd .grow, .gh-row .grow, .team-h .grow { flex:1; }
+.gh-row { display:flex; align-items:center; gap:12px; min-height:60px; padding:10px 16px; border-top:1px solid var(--ap-line-soft); }
+.gh-hd + .gh-row { border-top:0; }
+.gh-row.waiting { background:repeating-linear-gradient(135deg, var(--warn-soft) 0 6px, transparent 6px 12px); }
+.gh-row.muted .gh-ttl { color:var(--ap-fg-2); }
+.gh-main { flex:1; min-width:0; }
+.gh-ttl { font:600 14px/20px var(--font-sans); color:var(--ap-fg); }
+.gh-desc { font-size:12.5px; line-height:18px; color:var(--ap-fg-3); }
+.gh-meta { font-size:12.5px; color:var(--ap-fg-3); white-space:nowrap; }
+.gh-av { display:inline-grid; place-items:center; flex:none; width:32px; height:32px; border-radius:50%; background:var(--ap-bg-2); border:1px solid var(--ap-line); font:600 11px/1 var(--font-mono); color:var(--ap-fg-2); }
+.gh-av.sq { border-radius:var(--radius-sm); background:var(--accent-soft); border-color:var(--ap-accent); color:var(--ap-accent); font:700 14px/1 var(--font-display); }
+.gh-av.sq.tool { background:var(--well); border-color:var(--ap-line); color:var(--ap-fg-3); font:600 12px/1 var(--font-mono); }
+.gh-av.lg { width:48px; height:48px; font-size:20px; }
+.gh-av.xs { width:22px; height:22px; font-size:8.5px; margin-left:-6px; border:2px solid var(--card); }
+.stack { display:inline-flex; padding-left:6px; }
+.gh-role { display:inline-flex; align-items:center; gap:6px; height:28px; padding:0 10px; border:1px solid var(--control); border-radius:var(--radius-sm); background:var(--card); font:600 12.5px/1 var(--font-sans); color:var(--ap-fg); white-space:nowrap; }
+.gh-role::after { content:"▾"; font-size:10px; color:var(--ap-fg-3); }
+.gh-filter { display:inline-flex; align-items:center; gap:4px; font-size:12.5px; color:var(--ap-fg-2); white-space:nowrap; }
+.gh-filter::after { content:"▾"; font-size:10px; color:var(--ap-fg-3); }
+.gh-label { display:inline-flex; align-items:center; height:20px; padding:0 8px; border:1px solid var(--ap-line); border-radius:var(--radius-pill); font:500 11.5px/1 var(--font-sans); color:var(--ap-fg-2); white-space:nowrap; }
+.gh-label.bad { color:var(--ap-bad); border-color:var(--ap-bad); }
+.cb { flex:none; width:14px; height:14px; border:1px solid var(--control); border-radius:3px; background:var(--card); }
+.cb.off { visibility:hidden; }
+.kebab, .trash { display:inline-grid; place-items:center; flex:none; width:28px; height:28px; border-radius:var(--radius-sm); color:var(--ap-fg-3); font:700 14px/1 var(--font-sans); }
+.trash { color:var(--ap-bad); }
+.search.sm { height:26px; max-width:220px; font-size:12px; }
+.team-h { display:flex; align-items:center; gap:14px; margin-bottom:14px; }
+.tabs-u { display:flex; gap:4px; margin:0 0 12px; border-bottom:1px solid var(--ap-line); }
+.tabs-u span { display:inline-flex; align-items:center; gap:6px; padding:8px 12px; font-size:13.5px; color:var(--ap-fg-3); border-bottom:2px solid transparent; margin-bottom:-1px; }
+.tabs-u span.on { color:var(--ap-fg); font-weight:600; border-bottom-color:var(--ap-accent); }
+.tabs-u i { font:500 11px/1 var(--font-mono); font-style:normal; padding:3px 6px; border-radius:var(--radius-pill); background:var(--ap-bg-2); color:var(--ap-fg-2); }
+.bd-top .mk.t { border-radius:3px; border-width:2px; background:repeating-linear-gradient(0deg, var(--ap-accent) 0 2px, transparent 2px 5px); }
+@media (max-width: 860px) { .gh-meta, .stack { display:none; } }
+
+/* this page */
+.h3 { margin:22px 0 8px; font:600 15px/22px var(--font-sans); color:var(--ap-fg); }
+.mermaid-like { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); padding:10px; }
+.mermaid-like svg { width:100%; height:auto; display:block; }
+.mermaid-like text { font:500 13px var(--font-sans); fill:var(--ap-fg); text-anchor:middle; }
+.mermaid-like text.big { font:700 17px var(--font-display); }
+.mermaid-like text.dim { font:400 11.5px var(--font-mono); fill:var(--ap-fg-3); }
+.mermaid-like .src rect, .mermaid-like .out rect { fill:var(--well); stroke:var(--ap-line); }
+.mermaid-like .src rect.later { stroke-dasharray:4 3; fill:transparent; }
+.mermaid-like .inbox rect { fill:var(--accent-soft); stroke:var(--ap-accent); stroke-width:1.5; }
+.mermaid-like .rule rect { fill:var(--blue-soft); stroke:var(--blue); stroke-width:1.5; }
+.mermaid-like .rep rect, .mermaid-like .out rect.o { fill:var(--orange-soft); stroke:var(--orange); stroke-width:1.5; }
+.mermaid-like .ln path { fill:none; stroke:var(--ap-fg-4); stroke-width:1.5; }
+.mermaid-like .ln path.dash { stroke-dasharray:5 4; }
+.mermaid-like .ah { fill:var(--ap-fg-4); }
+.steps { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; }
+.step { display:flex; flex-direction:column; gap:3px; padding:10px 12px; background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); }
+.step .k { font:500 11px/14px var(--font-mono); color:var(--ap-accent); }
+.step b { font:600 13px/18px var(--font-sans); color:var(--ap-fg); }
+.step span:last-child { font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+.parts { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+.pt { display:flex; flex-direction:column; gap:2px; padding:9px 12px; background:var(--green-soft); border:1px solid var(--ap-ok); border-radius:var(--radius-sm); }
+.pt b { font:600 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.pt span { font-size:12px; line-height:17px; color:var(--ap-fg-3); }
+.paper { background:var(--card); border:1px solid var(--ap-line); border-radius:var(--radius-md); padding:18px 22px 20px; box-shadow:var(--shadow-float); }
+.p-h { font:700 20px/26px var(--font-display); letter-spacing:-.015em; color:var(--ap-fg); }
+.p-sub { margin:2px 0 6px; font:400 11.5px/16px var(--font-mono); color:var(--ap-fg-3); }
+.p-drive { margin:16px 0 4px; padding-bottom:4px; border-bottom:2px solid var(--ap-accent); font:700 14px/20px var(--font-display); color:var(--ap-fg); }
+.p-sec { margin:10px 0 4px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.p-item { margin:3px 0; font-size:13.5px; line-height:20px; color:var(--ap-fg-2); }
+.p-item b { color:var(--ap-fg); }
+.p-item.quiet { color:var(--ap-fg-3); font-style:italic; }
+.says { display:inline-flex; align-items:center; height:17px; padding:0 6px; border-radius:var(--radius-pill); font:500 10px/1 var(--font-mono); border:1px solid var(--ap-line); }
+.says.d { color:var(--ap-ok); border-color:var(--ap-ok); background:var(--ok-soft); }
+.says.r { color:var(--blue); border-color:var(--blue); background:var(--blue-soft); }
+@media (max-width: 860px) { .steps, .parts { grid-template-columns:1fr; } }
+.steps.four { grid-template-columns:repeat(4, 1fr); }
+.mermaid-like .lane-bg { fill:var(--well); stroke:var(--ap-line-soft); }
+.mermaid-like text.lane-t { font:500 10px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; fill:var(--ap-fg-3); text-anchor:start; }
+.mermaid-like .out rect.g { fill:var(--green-soft); stroke:var(--ap-ok); }
+.mermaid-like .out rect.b { fill:var(--blue-soft); stroke:var(--blue); }
+.node.bad-n { background:var(--bad-soft); border-color:var(--ap-bad); }
+.key { display:inline-grid; place-items:center; min-width:18px; height:18px; padding:0 4px; margin-left:4px; border:1px solid var(--ap-line); border-radius:4px; background:var(--well); font:500 10px/1 var(--font-mono); color:var(--ap-fg-3); }
+.pal-scrim { padding:26px 22px 30px; background:rgba(14,17,22,.35); }
+.pal { max-width:520px; margin:0 auto; background:var(--raised); border:1px solid var(--ap-line); border-radius:var(--radius-lg); box-shadow:var(--shadow-float); overflow:hidden; }
+.pal-f { display:flex; align-items:center; gap:8px; padding:12px 14px; border-bottom:1px solid var(--ap-line-soft); }
+.pal-t { flex:1; font:400 15px/22px var(--font-sans); color:var(--ap-fg); }
+.pal-t b { color:var(--ap-accent); }
+.pal-t::after { content:""; display:inline-block; width:1px; height:17px; margin-left:1px; vertical-align:-3px; background:var(--ap-accent); }
+.pal-will { padding:6px 14px; font:500 11px/16px var(--font-mono); color:var(--ap-accent); background:var(--accent-soft); }
+.pal-g { padding:10px 14px 4px; font:500 10px/14px var(--font-mono); letter-spacing:.08em; text-transform:uppercase; color:var(--ap-fg-3); }
+.pal-r { display:flex; align-items:baseline; gap:8px; padding:7px 14px; font-size:13px; }
+.pal-r.on { background:var(--accent-soft); }
+.pal-r .c { font:600 12.5px/18px var(--font-mono); color:var(--ap-fg); }
+.pal-r .arg { font:400 12px/18px var(--font-mono); color:var(--ap-fg-4); }
+.pal-r .w { flex:1; color:var(--ap-fg-3); }
+.pal-foot { display:flex; gap:16px; padding:8px 14px; border-top:1px solid var(--ap-line-soft); font-size:11.5px; color:var(--ap-fg-3); }
+.hdr { display:flex; align-items:center; gap:10px; height:46px; padding:0 14px; background:var(--page); border:1px solid var(--ap-line); border-radius:var(--radius-md); color:var(--ap-fg); }
+.hdr .mk { width:16px; height:16px; border-radius:50%; border:3px solid var(--ap-accent); }
+.hdr .grow { flex:1; }
+.pal-mini { display:inline-flex; align-items:center; gap:6px; width:300px; height:28px; padding:0 8px 0 10px; border:1px solid var(--ap-line); border-radius:var(--radius-sm); background:var(--card); font-size:12.5px; color:var(--ap-fg-4); }
+.pal-mini .key { margin-left:auto; }
+@media (max-width: 860px) { .steps.four { grid-template-columns:1fr; } .pal-mini { width:auto; flex:1; } }
+.two > * { min-width:0; }
+.chain { display:grid; grid-template-columns:1fr 24px 1.25fr 24px 1fr; gap:6px; align-items:start; }
+.ch-box { display:flex; flex-direction:column; gap:6px; }
+.ch-arr { align-self:center; text-align:center; font:400 20px/1 var(--font-mono); color:var(--ap-fg-4); }
+table.doc-t.mini td { padding:6px 10px; font-size:12.5px; }
+table.doc-t.mini td:first-child { color:var(--ap-fg-3); font:400 11.5px/16px var(--font-mono); width:40%; }
+@media (max-width: 860px) { .chain { grid-template-columns:1fr; } .ch-arr { transform:rotate(90deg); } }
+.ch-box { min-width:0; }
+.p-more { margin-top:12px; padding-top:8px; border-top:1px dashed var(--ap-line); font:500 11.5px/16px var(--font-mono); color:var(--ap-accent); }
+</style>
+</head>
+<body>
+<div class="doc">
+<header>
+  <div class="eyebrow">Research talk · 2026-12-14 · blueprints</div>
+  <h1>Reports, updates and the palette</h1>
+  <p class="lede">How everything reaches a drive by one way in, how a drive tells its teams what happened, and how each repository keeps its packages up to date. Every example on this page is a proposal of the researcher's unless it is marked built or decided.</p>
+  <p class="meta">Read on 2026-12-14: weir main 4cb9ff6c · millpond main b7bbea3 · headwater main 30bee28 · boomdrive-cloud main 7ad0ce2af · boom main · Boom, the drive's store · Flywheel Next's ideas, boomdrive-cloud design/research/flywheel-next-ideas.md</p>
+  <nav class="toc">
+    <a href="#in">1 · One way in</a>
+    <a href="#palette">2 · The palette</a>
+    <a href="#two">3 · Rules and reports</a>
+    <a href="#settings">4 · The inbox's settings</a>
+    <a href="#made">5 · How a report's page is made</a>
+    <a href="#plugins">6 · What a plugin gives</a>
+    <a href="#updates">7 · Updates</a>
+    <a href="#names">8 · How a person is named</a>
+    <a href="#screens">9 · The screens</a>
+    <a href="#store">10 · The inbox's store</a>
+    <a href="#boom">11 · What changes in Boom</a>
+    <a href="#work">12 · The work</a>
+    <a href="#decided">13 · What was decided</a>
+  </nav>
+</header>
+
+<!-- 1 -->
+<section class="s" id="in">
+  <h2>1 · One way in</h2>
+  <p class="sub">A meeting's transcript, words your agent sends, and words you type all come in the same way: an offer to the drive's inbox, taken on a host as a capture with its signals. None of them starts work. Curation, rules and reports then read them alike.</p>
+
+  <div class="mermaid-like">
+  <svg viewBox="0 0 1060 360" role="img" aria-label="Diagram: three sources reach one capture in the inbox">
+    <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+    <g class="src">
+      <rect x="10" y="30"  width="190" height="56" rx="6"/><text x="105" y="54">a meeting</text><text x="105" y="74" class="dim">Wispr, through eddy</text>
+      <rect x="10" y="150" width="190" height="56" rx="6"/><text x="105" y="174">your agent</text><text x="105" y="194" class="dim">the cloud's MCP: capture</text>
+      <rect x="10" y="270" width="190" height="56" rx="6"/><text x="105" y="294">you, typing</text><text x="105" y="314" class="dim">the palette, ⌘K</text>
+    </g>
+    <g class="rule">
+      <rect x="260" y="30" width="190" height="56" rx="8"/><text x="355" y="54">eddy on a host</text><text x="355" y="74" class="dim">one offer a meeting</text>
+      <rect x="260" y="210" width="190" height="56" rx="8"/><text x="355" y="234">the cloud</text><text x="355" y="254" class="dim">kept till a host takes it</text>
+    </g>
+    <g class="ln">
+      <path d="M200,58 L258,58" marker-end="url(#a)"/>
+      <path d="M200,178 L258,228" marker-end="url(#a)"/>
+      <path d="M200,298 L258,248" marker-end="url(#a)"/>
+      <path d="M450,58 L528,150" marker-end="url(#a)"/>
+      <path d="M450,238 L528,180" marker-end="url(#a)"/>
+    </g>
+    <g class="inbox"><rect x="530" y="118" width="200" height="96" rx="10"/><text x="630" y="150" class="big">millpond</text><text x="630" y="172" class="dim">takes it on a host:</text><text x="630" y="192" class="dim">one capture, its signals</text></g>
+    <g class="ln">
+      <path d="M730,140 L838,62" marker-end="url(#a)"/>
+      <path d="M730,166 L838,166" marker-end="url(#a)"/>
+      <path d="M730,192 L838,272" marker-end="url(#a)"/>
+    </g>
+    <g class="out">
+      <rect x="840" y="36" width="210" height="52" rx="6"/><text x="945" y="58">curation</text><text x="945" y="76" class="dim">proposes an intent</text>
+      <rect x="840" y="140" width="210" height="52" rx="6"/><text x="945" y="162">rules</text><text x="945" y="180" class="dim">act, as you set them</text>
+      <rect x="840" y="246" width="210" height="52" rx="6" class="o"/><text x="945" y="268">reports</text><text x="945" y="286" class="dim">read it, on their windows</text>
+    </g>
+  </svg>
+  </div>
+
+  <table class="doc-t" style="margin-top:14px">
+    <thead><tr><th>Source</th><th>Its signals</th><th>Who it names</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td><b>A meeting</b>, through eddy</td><td>a reader reads the transcript into signals: decisions, asks, risks</td><td>the speakers</td><td><span class="chip ch">decided</span> <span class="sm3">eddy-is-millponds-adapter-for-recorded-meetings</span></td></tr>
+      <tr><td><b>Your agent</b>, by the cloud's MCP tool <code>capture</code></td><td>one signal: your words, as an ask</td><td>you, and the app that sent it</td><td><span class="pp">proposed</span> the tool; <span class="chip ch">decided</span> the offer, <span class="sm3">words-the-control-plane-takes-are-offered-to-the-inbox</span></td></tr>
+      <tr><td><b>You</b>, in the palette</td><td>one signal: your words, as an ask</td><td>you, and the palette</td><td><span class="chip ch">decided</span> <span class="sm3">one-command-palette-in-the-chats-grammar</span>; not built</td></tr>
+      <tr><td>millpond's intake on a host</td><td></td><td></td><td><span class="chip ok">built</span> <span class="sm3">millpond main, the intake</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 2 -->
+<section class="s" id="palette">
+  <h2>2 · The palette: a capture, or a command</h2>
+  <p class="sub">The page's one place to type. Plain words are a capture. A leading <code>/</code> is a command, which calls the same method as a control. A bare number answers that card. No model reads what you type. ⌘K, Ctrl+K or <code>/</code> opens it.</p>
+
+  <div class="two">
+    <div class="frame" style="margin-top:0">
+      <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>acme</b>/acme-web</span></div>
+      <div class="pal-scrim">
+        <div class="pal">
+          <div class="pal-f"><span class="pal-t">Globex wants orders exported as CSV</span><span class="key">esc</span></div>
+          <div class="pal-will">will send: a capture to acme-web's inbox · starts no work</div>
+          <div class="pal-g">Sent lately</div>
+          <div class="pal-r"><span class="c">capture</span><span class="w">Kim's note on the launch date</span><span class="sm3">2h</span></div>
+          <div class="pal-r"><span class="c">/intent</span><span class="w">Search orders by customer name</span><span class="sm3">yesterday</span></div>
+          <div class="pal-foot"><span><span class="key">↵</span> send</span><span><span class="key">/</span> command</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="frame" style="margin-top:0">
+      <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>acme</b>/acme-web</span></div>
+      <div class="pal-scrim">
+        <div class="pal">
+          <div class="pal-f"><span class="pal-t"><b>/</b>el</span><span class="key">esc</span></div>
+          <div class="pal-will">will run: /elaborate on the intents you pick</div>
+          <div class="pal-g">Commands</div>
+          <div class="pal-r on"><span class="c">/elaborate</span><span class="arg">intents…</span><span class="w">start an elaboration of the intents you pick</span></div>
+          <div class="pal-r"><span class="c">/intent</span><span class="arg">words</span><span class="w">a capture, marked as a new intent</span></div>
+          <div class="pal-r"><span class="c">/open</span><span class="arg">name</span><span class="w">open a bolt, an intent or a card</span></div>
+          <div class="pal-r"><span class="c">/invite</span><span class="arg">address</span><span class="w">invite a person to the account</span></div>
+          <div class="pal-foot"><span><span class="key">↑</span><span class="key">↓</span> pick</span><span><span class="key">↵</span> run</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="two" style="margin-top:14px">
+    <div>
+      <div class="eyebrow" style="margin-bottom:6px">The header, before</div>
+      <div class="hdr"><span class="mk"></span><b>acme-web</b><span class="grow"></span><span class="bd-btn primary">Start work</span><span class="me">CS</span></div>
+      <p class="why"><span class="chip ok">built</span> Start work opens a drawer form, a repository, a kind and a brief, and launches at once. Its brief is a second box that takes words, against <code>the-palette-is-the-one-place-to-type</code>, and its words never reach the inbox.</p>
+    </div>
+    <div>
+      <div class="eyebrow" style="margin-bottom:6px">The header, proposed</div>
+      <div class="hdr"><span class="mk"></span><b>acme-web</b><span class="grow"></span><span class="pal-mini">Capture, or / for a command<span class="key">⌘K</span></span><span class="me">CS</span></div>
+      <p class="why"><span class="pp">proposed</span> The design system's Palette, which no page uses yet, takes its place. An empty Inception says: "Nothing captured yet. Type what you want in the box above."</p>
+    </div>
+  </div>
+
+  <h3 class="h3">Your agent, through the cloud's MCP server</h3>
+<pre class="cfg"><span class="c">&gt;</span> Tell acme-web that Globex wants orders exported as CSV, as a new intent.
+
+<span class="c">⏺</span> boomdrive · capture
+    drive: "acme-web"
+    words: "Globex wants orders exported as CSV"
+    intent: true
+  <span class="c">⎿  Offered to acme-web's inbox under your name, from Claude Code, marked as a new intent.</span>
+<span class="c">     It starts no work. Curation proposes it as an intent for you to accept.</span></pre>
+  <p class="why"><span class="chip ok">built</span> the cloud's MCP server, signed in as you, with the tools drives, rail, pick, answer and add. <span class="pp">proposed</span> its tool <code>capture</code>, the same method the palette calls.</p>
+
+  <h3 class="h3">Work starts from an intent</h3>
+  <div class="steps four">
+    <div class="step"><span class="k">1</span><b>A capture comes in</b><span>from a meeting, your agent or the palette</span></div>
+    <div class="step"><span class="k">2</span><b>An intent is proposed</b><span>by curation, or at once where it was marked with /intent</span></div>
+    <div class="step"><span class="k">3</span><b>You accept it</b><span>on its card, with accept, reject or split</span></div>
+    <div class="step"><span class="k">4</span><b>Its elaboration and plan run</b><span>Rollway proposes the next one; /elaborate asks for one now</span></div>
+  </div>
+  <p class="why">No surface launches work from typed words. The accepted <code>a-member-asks-a-drive-to-launch-a-kind</code> is replaced, and the cloud's launch method goes with Start work.</p>
+
+  <h3 class="h3">What Flywheel Next said, and what holds now</h3>
+  <table class="doc-t">
+    <thead><tr><th>Its rows</th><th>The idea</th><th>Now</th></tr></thead>
+    <tbody>
+      <tr><td>100, 130, 131, 139</td><td>Typed words are a capture, offered to the inbox at once, with one ask signal; a capture raises no decision; one gesture from anywhere</td><td><span class="chip ch">holds</span> accepted in <code>words-the-control-plane-takes-are-offered-to-the-inbox</code>. The signal is made by millpond on a host, never by the page.</td></tr>
+      <tr><td>356, 1007</td><td>No model reads what is typed; plain text is a capture, <code>/</code> a command, a number an answer</td><td><span class="chip ch">holds</span> <code>one-command-palette-in-the-chats-grammar</code></td></tr>
+      <tr><td>970, 971</td><td>One place to type: the header's box is the palette's field</td><td><span class="chip ch">holds</span> <code>the-palette-is-the-one-place-to-type</code>; Start work breaks it today</td></tr>
+      <tr><td>972, 973, 976</td><td>At rest the last things sent; on <code>/</code> a fuzzy list; a line saying what Enter sends; a bottom sheet on a phone</td><td><span class="chip ok">built</span> in the design system's Palette</td></tr>
+      <tr><td>974, 979</td><td>An "intent" toggle on a capture, or <code>/intent</code> alone</td><td><span class="chip ch">decided</span> today: <code>/intent</code>, and <code>intent</code> on the MCP tool</td></tr>
+      <tr><td>975</td><td><code>412 yes</code> answers card 412; <code>/ask &lt;repository&gt; &lt;words&gt;</code> asks for work</td><td>the number holds; <code>/ask</code> goes, since work starts from an intent</td></tr>
+      <tr><td>185, 186</td><td><code>/elaborate</code> picks intents; each elaboration kind is a subcommand</td><td><span class="pp">proposed</span> as a command that asks Rollway for the picked intents' elaboration now, its kinds from the drive's plugins</td></tr>
+      <tr><td>1008 to 1011, 1013</td><td>Commands the caller's grants allow; each also a control; scoped to the open item; read-only without the capture permission</td><td><span class="chip ch">holds</span></td></tr>
+      <tr><td>1014, 1016</td><td>⌘K, Ctrl+K or <code>/</code> opens it; each key shown on its control</td><td><span class="chip ch">holds</span> <code>every-move-has-a-key-shown-on-its-control</code>; ⌘K chosen today over ⌘P, which browsers keep for Print</td></tr>
+      <tr><td>1033 to 1039</td><td>The host-rendered page, one axis, Cloudscape</td><td>left behind with the older design</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 3 -->
+<section class="s" id="two">
+  <h2>3 · Rules and reports</h2>
+  <p class="sub">Both gather what came in over a window you set, or act at once where you set none. A rule acts on what it gathered. A report reads and writes one page, and moves nothing, so the same release can start an update and be in the morning report.</p>
+
+  <table class="doc-t">
+    <thead><tr><th></th><th>A rule</th><th>A report</th></tr></thead>
+    <tbody>
+      <tr><td><b>Its window</b></td><td>none: at once · or gather, then act, such as daily at 6:00</td><td>gather since its last issue, then write, such as weekdays at 7:00</td></tr>
+      <tr><td><b>What it does</b></td><td>one act on what it gathered: start work of a kind, ask a person, or drop it</td><td>writes one page from its brief</td></tr>
+      <tr><td><b>Its kind of work</b></td><td>any: a command such as headwater's bump, or an agent's</td><td>the report kind, an agent's, with the report's brief</td></tr>
+      <tr><td><b>How many take one thing</b></td><td>the first rule that matches, only</td><td>every report that covers it</td></tr>
+      <tr><td><b>Who hears of it</b></td><td>the work's owner, on the rail</td><td>each member of the teams it names, as a card</td></tr>
+      <tr><td><b>State</b></td><td><span class="chip ok">built</span> window, kind, person, drop, priority</td><td><span class="pp">proposed</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="flows" style="margin-top:14px">
+    <div class="flow">
+      <h3>A report is one kind of work, of its own</h3>
+      <div class="lane"><span class="node or">a report's window closes</span><span class="arr">→</span><span class="node">flume runs the report kind</span><span class="arr">→</span><span class="node gr">a page, and a card each</span></div>
+      <p class="cap">It runs like any kind. It sits apart from rules for one reason: a rule takes each thing it matches, so the first rule that matches is the only one that sees it. A report reads and takes nothing, so a release can start an update and be in two reports.</p>
+    </div>
+    <div class="flow">
+      <h3>A rule's work reaches the rail as itself</h3>
+      <div class="lane"><span class="node bl">a rule starts an update</span><span class="arr">→</span><span class="node">Operation shows it</span><span class="arr">→</span><span class="node">a failed check is a card</span></div>
+      <p class="cap">No other kind writes a page for the rail, and no kind is asked to. Only the report kind's output is a page of parts. What a rule started shows by its own records, and a report gathers them when you want them read together.</p>
+    </div>
+  </div>
+
+  <h3 class="h3">One morning</h3>
+  <div class="steps">
+    <div class="step"><span class="k">overnight</span><b>tokio 1.43.0 and two patches arrive</b><span>routine-updates gathers them</span></div>
+    <div class="step"><span class="k">06:00</span><b>Its window closes</b><span>one update in each repository that takes them</span></div>
+    <div class="step"><span class="k">06:40</span><b>Both merged</b><span>each through its own checks</span></div>
+    <div class="step"><span class="k">07:00</span><b>Morning coffee is written</b><span>yesterday's meetings, deploys and the updates</span></div>
+    <div class="step"><span class="k">07:06</span><b>A card for each of @web-team</b><span>the same page for all four</span></div>
+  </div>
+</section>
+
+<!-- 4 -->
+<section class="s" id="settings">
+  <h2>4 · The inbox's settings</h2>
+  <p class="sub">One TOML text for the drive. Rules say how urgent each kind of release is and how often to act on it. Reports say when, what they read, which teams get them, and their brief.</p>
+
+<pre class="cfg"><span class="c"># acme-web's inbox settings</span>
+[[rules]]                                <span class="c"># at once: no window</span>
+name     = "security-updates"
+when     = { fact = "advisories", exists = true }
+kind     = "headwater/bump"
+priority = "high"
+
+[[rules]]                                <span class="c"># gathered, acted on once a day</span>
+name     = "routine-updates"
+when     = { fact = "level", in = ["patch", "minor"] }
+kind     = "headwater/bump"              <span class="c"># runs in each repository that takes the release</span>
+priority = "low"
+window   = { interval = "daily", time = "06:00" }
+
+[[rules]]                                <span class="c"># a person weighs each major, on Mondays</span>
+name     = "major-releases"
+when     = { fact = "level", is = "major" }
+person   = "a major version to weigh"
+priority = "normal"
+window   = { interval = "weekly", day = "monday", time = "09:00" }
+
+<span class="hl">[[reports]]                              </span><span class="c"># the drive's own, section 5</span><span class="hl">
+name     = "morning-coffee"
+title    = "Morning coffee"
+window   = { interval = "daily", time = "07:00" }
+send_to  = ["@web-team"]
+instructions = """ … """                 </span><span class="c"># its brief, section 5</span><span class="hl">
+
+[[reports]]                              </span><span class="c"># a plugin's, section 6</span><span class="hl">
+extends  = "headwater/release-newsletter@0.9"
+send_to  = ["@leads"]</span></pre>
+
+  <h3 class="h3">What recording them does</h3>
+  <div class="flows">
+    <div class="flow">
+      <div class="lane"><span class="node">inbox.toml, yours</span><span class="arr">→</span><span class="node gr">millpond settings --set</span><span class="arr">→</span><span class="node">one event in the drive's inbox store</span></div>
+      <div class="lane"><span class="arr">→</span><span class="node">every host reads the newest</span><span class="arr">+</span><span class="node or">the cloud's copy: Inbox › Rules and Reports</span></div>
+      <p class="cap"><span class="chip ok">built</span> the settings are recorded whole, as one event of millpond's store, and the newest stands; the cloud copies the store and the console reads the newest. <span class="pp">proposed</span> reports in them, and the check of each team against the account's.</p>
+    </div>
+<pre class="cfg"><span class="c">$</span> millpond settings --drive acme-web --set inbox.toml
+<span class="c">recorded acme-web's settings: 3 sources, 3 rules, 2 reports</span>
+
+<span class="c">$</span> millpond settings --drive acme-web --set inbox.toml
+<span class="c">refused: reports[1].send_to names @lead, which is no team of</span>
+<span class="c">acme; its teams are @leads, @web-team, @release</span>
+
+<span class="c">$</span> millpond report preview morning-coffee --drive acme-web
+<span class="c">covers since Monday 07:00: 2 meetings, 1 deploy, 3 releases</span>
+<span class="c">written and checked; sent to no one</span>
+<span class="c">page: ~/.local/state/millpond/acme-web/previews/morning-coffee.json</span></pre>
+  </div>
+</section>
+
+<!-- 5 -->
+<section class="s" id="made">
+  <h2>5 · A report is a brief</h2>
+  <p class="note" style="margin:0 0 12px"><b>Pinned, 2026-12-14.</b> How a report is written, built and checked waits for a working prototype of its configs and formats, which the designer schedules. This section is that prototype's starting point, and no claim of it is accepted.</p>
+  <p class="sub">A report is written the way you would brief a person: who reads it, and an outline in plain words. The cloud owns how every part looks, so each issue looks the same. The agent decides what to say and how much to condense. The check makes sure nothing that matters was left out.</p>
+
+  <div class="two">
+    <div>
+      <div class="eyebrow" style="margin-bottom:6px">The drive's own report · acme-web's inbox settings</div>
+<pre class="cfg">[[reports]]
+name    = "morning-coffee"
+title   = "Morning coffee"
+window  = { interval = "daily", time = "07:00" }
+send_to = ["@web-team"]
+instructions = """
+For the whole web team, read in two minutes before standup.
+
+## What matters
+Up to three things to know today, one sentence each.
+
+## Meetings
+Decisions and asks from each meeting, and who said them.
+
+## Deploys
+What went out and where. Anything that failed or was
+rolled back goes first.
+
+## Dependencies
+Security fixes first. Name updates still waiting;
+count the merged ones.
+
+## Asked for
+Every ask, from a meeting, the palette or an agent,
+and who has it.
+"""</pre>
+      <p class="cap">No <code>covers</code>: it reads everything that came in since its last issue.</p>
+    </div>
+    <div>
+      <div class="eyebrow" style="margin-bottom:6px">A plugin's report · headwater's plugin, reports/release-newsletter.md</div>
+<pre class="cfg">+++
+name   = "release-newsletter"
+title  = "Releases this week"
+window = { interval = "weekly", day = "monday", time = "08:00" }
+covers = { fact = "source", is = "publish" }
++++
+For leads who follow several drives and don't read code.
+
+## This week
+Three sentences at most: how much shipped, and what needs
+a lead: a major version, a version waiting on a yes, a
+version taken back.
+
+## By drive
+For each drive with a minor or major version: what changed,
+in a lead's words. Five at most, then count the rest. Count
+patches; don't list them. Drives with only patches share one
+line. Name quiet drives together at the end.</pre>
+      <div class="eyebrow" style="margin:12px 0 6px">The drive takes it · acme-exec's inbox settings</div>
+<pre class="cfg">[[reports]]
+extends = "headwater/release-newsletter@0.9"
+send_to = ["@leads"]
+window  = { interval = "weekly", day = "monday", time = "09:00" }
+notes   = "Billing first: Raj owns it."</pre>
+    </div>
+  </div>
+
+  <table class="doc-t" style="margin-top:14px">
+    <thead><tr><th>Key</th><th>Says</th><th>Where it comes from</th></tr></thead>
+    <tbody>
+      <tr><td><code>name</code>, <code>title</code></td><td>the report's name, and the heading of each issue; the cloud adds the date</td><td></td></tr>
+      <tr><td><code>window</code></td><td>when it is written: daily, weekly on a day, at a time; or a cron line</td><td>the rules' own word; Dependabot's <code>interval</code>, <code>day</code>, <code>time</code>, <code>timezone</code></td></tr>
+      <tr><td><code>covers</code></td><td>what it reads, in the rules' own <code>when</code> words; left out, everything</td><td>the rules' match</td></tr>
+      <tr><td><code>send_to</code></td><td>the account's teams that get it</td><td>approvers' <code>@team</code></td></tr>
+      <tr><td><code>instructions</code></td><td>who reads it, and an outline in plain words</td><td>a skill's or a prompt file's body; Granola's note templates</td></tr>
+      <tr><td><code>extends</code>, <code>notes</code></td><td>a plugin's report by name and version, and the drive's own lines after its instructions</td><td>a policy's <code>extends</code>, as ESLint and Renovate do</td></tr>
+    </tbody>
+  </table>
+
+  <h3 class="h3">How an issue is made</h3>
+  <div class="mermaid-like">
+  <svg viewBox="0 0 1060 400" role="img" aria-label="Diagram: how a report's issue is made, on the host and in the cloud">
+    <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+    <rect x="8" y="8" width="1044" height="112" rx="8" class="lane-bg"/><text x="24" y="30" class="lane-t">kept once</text>
+    <rect x="8" y="132" width="1044" height="128" rx="8" class="lane-bg"/><text x="24" y="154" class="lane-t">each issue, on a host: the report kind</text>
+    <rect x="8" y="272" width="1044" height="120" rx="8" class="lane-bg"/><text x="24" y="294" class="lane-t">each issue, in the cloud</text>
+    <g class="out">
+      <rect x="40" y="44" width="240" height="60" rx="6" class="g"/><text x="160" y="68">the parts and house rules</text><text x="160" y="88" class="dim">the cloud's</text>
+      <rect x="310" y="44" width="240" height="60" rx="6" class="b"/><text x="430" y="68">the report's brief</text><text x="430" y="88" class="dim">yours, or a plugin's</text>
+      <rect x="580" y="44" width="240" height="60" rx="6"/><text x="700" y="68">the last issue sent</text><text x="700" y="88" class="dim">the form to keep</text>
+      <rect x="40" y="186" width="200" height="60" rx="6"/><text x="140" y="210">1 · instructions</text><text x="140" y="230" class="dim">parts + brief + last issue</text>
+      <rect x="290" y="186" width="200" height="60" rx="6"/><text x="390" y="210">2 · the agent writes</text><text x="390" y="230" class="dim">a json-render page</text>
+      <rect x="540" y="186" width="200" height="60" rx="6"/><text x="640" y="210">3 · the check</text><text x="640" y="230" class="dim">parts, captures, nothing lost</text>
+      <rect x="790" y="186" width="230" height="60" rx="6"/><text x="905" y="210">4 · millpond keeps it</text><text x="905" y="230" class="dim">the issue, as written</text>
+      <rect x="790" y="316" width="230" height="60" rx="6"/><text x="905" y="340">5 · the cloud's copy</text><text x="905" y="360" class="dim">adds "and 14 more came in"</text>
+      <rect x="540" y="316" width="200" height="60" rx="6" class="g"/><text x="640" y="340">6 · &lt;Renderer&gt;</text><text x="640" y="360" class="dim">each part as its view</text>
+      <rect x="290" y="316" width="200" height="60" rx="6" class="o"/><text x="390" y="340">7 · the cards</text><text x="390" y="360" class="dim">one for each member</text>
+    </g>
+    <g class="ln">
+      <path d="M160,104 L150,184" marker-end="url(#b)"/>
+      <path d="M430,104 L190,184" marker-end="url(#b)"/>
+      <path d="M700,104 L220,184" marker-end="url(#b)" class="dash"/>
+      <path d="M240,216 L288,216" marker-end="url(#b)"/>
+      <path d="M490,216 L538,216" marker-end="url(#b)"/>
+      <path d="M740,216 L788,216" marker-end="url(#b)"/>
+      <path d="M905,246 L905,314" marker-end="url(#b)"/>
+      <path d="M790,346 L742,346" marker-end="url(#b)"/>
+      <path d="M540,346 L492,346" marker-end="url(#b)"/>
+      <path d="M640,186 C640,164 390,164 390,184" marker-end="url(#b)" class="dash"/>
+    </g>
+    <text x="515" y="172" class="dim">fails: back with what failed</text>
+  </svg>
+  </div>
+
+  <table class="doc-t" style="margin-top:14px">
+    <thead><tr><th>Who decides</th><th>What</th></tr></thead>
+    <tbody>
+      <tr><td><b>The cloud</b>: the parts, how each is drawn, and house rules every report follows</td><td>The look of every issue. House rules: a drive's section unless the brief says otherwise; drives may be merged, items counted rather than listed, an empty heading skipped; a security advisory or a major version is never left out.</td></tr>
+      <tr><td><b>The brief</b>: yours or a plugin's</td><td>Who it is for, the outline and its order, what goes first, what to count rather than list.</td></tr>
+      <tr><td><b>The last issue sent</b></td><td>The form to keep, so this week reads like last week. A plugin's example issue stands in for the first, and none is passed after the brief changes.</td></tr>
+      <tr><td><b>The agent</b></td><td>What to say, what matters most, how much to condense.</td></tr>
+      <tr><td><b>The check</b></td><td>Each part is on the cloud's list, with its fields. Each item names the captures it is about, and each is from this window and from a drive the report covers. Every advisory and every major version in the window is on the page. It never checks headings, their order or how many sections there are.</td></tr>
+      <tr><td><b>The cloud's copy</b></td><td>"and 14 more came in", from the captures the page names none of, linked to the inbox. Nothing goes missing without a word, and the agent counts nothing.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="two" style="margin-top:14px">
+    <div>
+      <div class="eyebrow" style="margin-bottom:6px">The parts, in boomdrive-cloud</div>
+<pre class="cfg">export const parts = defineCatalog(schema, {
+  components: {
+    DriveSection: {
+      props: z.object({ drives: z.array(z.string()) }),
+      slots: ["default"],
+      description: "One drive, or several merged; its items inside",
+    },
+    UpdateList: {
+      props: z.object({ heading: z.string(), items: z.array(z.object({
+        captures: z.array(z.string()),   <span class="c">// what it is about</span>
+        package: z.string(), version: z.string(),
+        repositories: z.array(z.string()), merged: z.boolean() })) }),
+      description: "Packages updated, where, and whether merged",
+    },
+    <span class="c">// Report, Summary, MeetingNotes, DeployList, ReleaseList, Count</span>
+  },
+});
+
+const instructions = parts.prompt({ customRules: houseRules });</pre>
+    </div>
+    <div>
+      <div class="eyebrow" style="margin-bottom:6px">Drawn on the page and in the card</div>
+<pre class="cfg">const registry = defineRegistry(parts, {
+  components: {
+    DriveSection: DriveSectionView,   <span class="c">// the design system's</span>
+    UpdateList:   UpdateListView,
+  },
+});
+
+&lt;Renderer spec={issue.page} registry={registry} /&gt;</pre>
+      <div class="eyebrow" style="margin:12px 0 6px">The check, the kind's last stage</div>
+<pre class="cfg"><span class="c">$</span> boomdrive report check page.json --report morning-coffee
+<span class="c">refused: release/cargo/tokio/1.43.1 names advisory</span>
+<span class="c">GHSA-rr8g-9fpq-6wmg and is on no part of the page</span>
+<span class="c">refused: elements.upd cites meeting/wispr/71c…,</span>
+<span class="c">which came in before this window</span></pre>
+    </div>
+  </div>
+
+  <h3 class="h3">Six drives, condensed</h3>
+  <div class="two">
+    <div class="paper">
+      <div class="p-h">Releases this week · 7 December</div>
+      <div class="p-sub">acme-exec · 6 drives it follows · for @leads</div>
+      <div class="p-sec">This week</div>
+      <div class="p-item">Six drives shipped 27 versions. Three need a lead: <b>infra 3.0.0</b> changes how the cut-over scripts are run; <b>billing 4.2.0</b> waits on a yes; <b>mobile 4.1.0</b> was taken back on Thursday.</div>
+      <div class="p-drive">acme-billing</div>
+      <div class="p-item"><b>billing 4.2.0</b>, minor. Invoices can be sent in the customer's currency. Waits on a yes.</div>
+      <div class="p-drive">acme-platform</div>
+      <div class="p-item"><b>infra 3.0.0</b>, major. The cut-over scripts take the region as a setting.</div>
+      <div class="p-item"><b>infra 2.9.0</b>, minor. Dry runs report each step's time.</div>
+      <div class="p-drive">acme-web, acme-mobile</div>
+      <div class="p-item">One minor each, and 11 patches between them. <b>mobile 4.1.0</b> was taken back.</div>
+      <div class="p-item quiet">Quiet: acme-data, acme-docs</div>
+      <div class="p-more">and 14 more came in · open the inbox</div>
+    </div>
+    <p class="why">Billing comes first because the drive's <code>notes</code> say so. Two drives share one section, quiet drives share a line, and patches are counted. The check passed: the major and the version taken back are on the page, and the cloud added the line for the rest.</p>
+  </div>
+  <p class="why"><span class="pp">proposed</span> json-render, Vercel Labs, Apache-2.0, at a pinned version; read on 2026-12-14 at 0.24.0. <code>defineCatalog</code>, <code>defineRegistry</code>, <code>prompt({ customRules })</code>, <code>validateSpec</code> and <code>&lt;Renderer&gt;</code> are its own.</p>
+</section>
+
+<!-- 6 -->
+<section class="s" id="plugins">
+  <h2>6 · What a plugin gives</h2>
+  <p class="sub">A report comes from a plugin the way a rule and a policy do. A plugin gives, at its version, whole reports: each a brief with its window and what it reads. A drive takes a report by name and version, and adds who gets it, since teams are the account's. A plugin never names a team.</p>
+
+  <table class="doc-t">
+    <thead><tr><th>A Boomdrive plugin gives, at one version</th><th>The drive or repository takes it by</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>its kinds, its adapter, its setup skill</td><td>turning the plugin on in one chore</td><td><span class="chip ch">decided</span> <span class="sm3">a-boomdrive-plugin-is-one-flake-across-the-tools, a-repository-turns-a-plugin-on-in-one-chore</span></td></tr>
+      <tr><td>default rules</td><td>the drive's policy takes or changes them</td><td><span class="chip ch">decided</span> <span class="sm3">headwaters-plugin-carries-the-whole-update-path-as-one-package</span></td></tr>
+      <tr><td>policies, which only add</td><td>a repository's policy file extends one by name and version</td><td><span class="chip ch">decided</span> <span class="sm3">a-policy-is-a-released-file-that-a-repository-extends</span></td></tr>
+      <tr><td><b>reports</b>: a Markdown file each, its brief under a few keys</td><td>a report extends one by name and version, adds <code>send_to</code>, and may change its window and add <code>notes</code></td><td><span class="pp">proposed</span></td></tr>
+    </tbody>
+  </table>
+
+  <p class="why">Section 5 shows headwater's <code>reports/release-newsletter.md</code> and the drive that takes it. A plugin's report names no team; the drive adds its own.</p>
+  <div class="flow" style="margin-top:14px">
+    <h3>Later: a marketplace in Boomdrive Cloud</h3>
+    <div class="lane"><span class="node">a page lists plugins</span><span class="arr">→</span><span class="node">you install one</span><span class="arr">→</span><span class="node gr">the same chore and settings its setup skill writes</span></div>
+    <p class="cap">Not built now. Installing from the cloud makes the change that turning the plugin on already makes: the chore that records its kinds and checks, and the inbox's settings with its rules and the reports you take from it, by name and version. Nothing here depends on how the plugin was chosen, so a marketplace adds a page and no mechanism.</p>
+  </div>
+  <p class="why">A plugin's new version changes no drive's report by itself. The drive takes it by changing the version it extends, and the answer says what the new version changes, as a policy's bump does.</p>
+</section>
+
+<!-- 7 -->
+<section class="s" id="updates">
+  <h2>7 · Updates: which packages, and when</h2>
+  <p class="sub">Two questions, two places. Which packages a repository takes, and from which release line, is the repository's own file, as in Dependabot. How urgent each release is and how often to act on it is the drive's rules (section 4).</p>
+
+  <div class="flows">
+    <div class="flow">
+      <h3>The repository's file: what it takes</h3>
+<pre class="cfg"><span class="c"># acme/web-app/.config/headwater.toml</span>
+[[timber]]                         <span class="c"># acme's own packages,</span>
+prefixes = ["pkg:github/acme/"]    <span class="c"># from their stable line</span>
+channel  = "stable"
+
+[updates]
+ignore = ["pkg:npm/left-pad"]      <span class="c"># never offered here</span></pre>
+      <p class="cap"><span class="chip ok">built</span> the release line, and the merge check that refuses a version the line never had. <span class="pp">proposed</span> <code>ignore</code>. A repository takes every package it uses unless its file leaves it out.</p>
+    </div>
+    <div class="flow">
+      <h3>The drive's rules: how urgent, how often</h3>
+      <div class="lane"><span class="node bad-n">advisory</span><span class="arr">→</span><span class="node">at once, high</span></div>
+      <div class="lane"><span class="node gr">patch, minor</span><span class="arr">→</span><span class="node">daily at 6:00, low</span></div>
+      <div class="lane"><span class="node or">major</span><span class="arr">→</span><span class="node">a person weighs it, Mondays</span></div>
+      <p class="cap">Each rule's bump runs in each repository that takes the release and uses an older version of it. web-app and infra use tokio; handbook does not, and gets nothing.</p>
+    </div>
+  </div>
+  <h3 class="h3">Where "advisory" comes from: two files, one release</h3>
+  <div class="chain">
+    <div class="ch-box">
+      <div class="eyebrow">1 · the repository's file</div>
+<pre class="cfg"><span class="c"># acme/web-app/.config/headwater.toml</span>
+[binding]
+advisory_lookups = ["osv"]   <span class="c"># ask OSV about</span>
+                             <span class="c"># each package</span></pre>
+      <p class="cap">Says which security databases headwater asks. <span class="chip ok">built</span></p>
+    </div>
+    <div class="ch-arr">→</div>
+    <div class="ch-box">
+      <div class="eyebrow">2 · the release headwater reports</div>
+<pre class="cfg">key   release/cargo/tokio/1.43.1
+facts level       = "patch"
+      advisories  = ["GHSA-rr8g-9fpq-6wmg"]
+      offered_to  = ["acme/web-app", "acme/infra"]</pre>
+      <p class="cap">Each release carries its facts, the advisories that name the version a repository uses among them. <span class="chip ch">decided</span> headwater's statement, 71</p>
+    </div>
+    <div class="ch-arr">→</div>
+    <div class="ch-box">
+      <div class="eyebrow">3 · the drive's inbox settings</div>
+<pre class="cfg"><span class="c"># acme-web's inbox.toml</span>
+[[rules]]
+name     = "security-updates"
+when     = { fact = "advisories",
+             exists = true }
+kind     = "headwater/bump"
+priority = "high"</pre>
+      <p class="cap">The rule matches that fact and acts at once. This file is the drive's, recorded with <code>millpond settings --set</code>, never in a repository.</p>
+    </div>
+  </div>
+
+  <p class="why">headwater's tiers set how often headwater looks at a group of packages when it runs on its own. Under Boomdrive the adapter's schedule runs the look, and the rules set when work runs, so the example sets no tier.</p>
+</section>
+
+<!-- 8 -->
+<section class="s" id="names">
+  <h2>8 · How a person is named, in every tool</h2>
+  <p class="sub">A member has an id the cloud makes, and an alias. Teams and members share one set of @ names in an account, so @raj and @leads can never be the same name. Files and settings name teams only.</p>
+  <table class="doc-t">
+    <thead><tr><th>Where</th><th>How a person is named</th><th>When the alias changes</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>A tool's records and events</td><td>the member id: <code>mbr_01JF8Q…</code></td><td>nothing changes</td><td><span class="chip ch">decided</span> <span class="sm3">every-member-is-named-by-a-minted-member-id</span></td></tr>
+      <tr><td>A repository's file, the inbox's settings</td><td>a team only: <code>@release</code>, <code>@leads</code></td><td>nothing changes</td><td><span class="chip ch">decided</span> for approvers; <span class="pp">proposed</span> for reports</td></tr>
+      <tr><td>Screens, cards, command output</td><td>name and alias: Raj Patel <span class="sm3">@raj</span></td><td>shows the new alias</td><td><span class="pp">proposed</span></td></tr>
+      <tr><td>The palette, a note, an answer</td><td><code>@raj</code> mentions Raj; kept as Raj's id</td><td>old notes show the new alias</td><td><span class="pp">proposed</span></td></tr>
+    </tbody>
+  </table>
+
+  <div class="frame" style="max-width:860px">
+    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>acme</b>/settings/teams</span></div>
+    <div class="main">
+      <div class="gh-box">
+        <div class="gh-hd"><b>3 teams</b><span class="grow"></span><span class="gh-filter">Named in</span></div>
+        <div class="gh-row"><span class="gh-av sq">W</span><div class="gh-main"><div class="gh-ttl">@web-team</div><div class="gh-desc">Named in 1 report · 1 gate</div></div><span class="stack"><span class="gh-av xs">RP</span><span class="gh-av xs">KL</span><span class="gh-av xs">SM</span><span class="gh-av xs">AS</span></span><span class="gh-meta">4 members</span><span class="kebab">⋯</span></div>
+        <div class="gh-row"><span class="gh-av sq">L</span><div class="gh-main"><div class="gh-ttl">@leads</div><div class="gh-desc">Named in 1 report</div></div><span class="stack"><span class="gh-av xs">RP</span><span class="gh-av xs">CS</span></span><span class="gh-meta">2 members</span><span class="kebab">⋯</span></div>
+        <div class="gh-row"><span class="gh-av sq">R</span><div class="gh-main"><div class="gh-ttl">@release</div><div class="gh-desc">Named in 3 gates</div></div><span class="stack"><span class="gh-av xs">CS</span></span><span class="gh-meta">1 member</span><span class="kebab">⋯</span></div>
+      </div>
+      <div class="gh-box">
+        <div class="gh-hd"><b>@leads</b><span class="grow"></span><span class="bd-btn sm">Add people</span></div>
+        <div class="gh-row"><span class="gh-av">RP</span><div class="gh-main"><div class="gh-ttl">Raj Patel <span class="sm3">@raj</span></div><div class="gh-desc">Member</div></div></div>
+        <div class="gh-row"><span class="gh-av">CS</span><div class="gh-main"><div class="gh-ttl">Chuck Swanberg <span class="sm3">@chuck</span></div><div class="gh-desc">Owner</div></div></div>
+        <div class="gh-row muted"><div class="gh-main"><div class="gh-desc"><b>Named in</b> · acme-exec: report release-newsletter</div></div></div>
+      </div>
+    </div>
+  </div>
+  <p class="why"><span class="chip ch">decided</span> the Teams page lists where each team is named (<code>the-accounts-teams-page-shows-each-team-and-where-it-is-named</code>). <span class="pp">proposed</span> reports among those places, and the alias beside each name.</p>
+</section>
+
+<!-- 9 -->
+<section class="s" id="screens">
+  <h2>9 · The screens</h2>
+
+  <h3 class="h3">Inbox › Reports</h3>
+  <div class="frame">
+    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>acme</b>/console/inbox/reports?drive=acme-web</span></div>
+    <div class="bd-top"><span class="mk"></span><span class="name">Boomdrive</span><span class="acct">acme</span><span class="grow"></span><span class="me">CS</span></div>
+    <div class="shell">
+      <nav class="side"><span class="k eyebrow">Inbox</span><a>Captures</a><a>Sources</a><a>Rules</a><a class="on">Reports</a><a>Projects</a><a>Dependencies</a><a>People</a></nav>
+      <div class="main">
+        <h3>Reports</h3>
+        <p class="hsub">Each report of acme-web, and every issue it sent. Change a report in the drive's inbox settings.</p>
+        <div class="gh-box">
+          <div class="gh-hd"><b>2 reports</b><span class="grow"></span><span class="gh-filter">Drive: acme-web</span><span class="gh-filter">From</span></div>
+          <div class="gh-row"><span class="gh-av sq tool">M</span><div class="gh-main"><div class="gh-ttl">morning-coffee</div><div class="gh-desc">the drive's own · weekdays 07:00</div></div><span class="gh-label">@web-team · 4</span><span class="gh-meta">today 07:06 · 31 issues</span><span class="kebab">⋯</span></div>
+          <div class="gh-row"><span class="gh-av sq tool">N</span><div class="gh-main"><div class="gh-ttl">release-newsletter</div><div class="gh-desc">from headwater's plugin 0.9.0 · Mondays 09:00 · skips a week with nothing new</div></div><span class="gh-label">@leads · 2</span><span class="gh-meta">Mon 09:11 · 6 issues</span><span class="kebab">⋯</span></div>
+        </div>
+        <div class="gh-box">
+          <div class="gh-hd"><b>morning-coffee</b><span class="sm3">· issues, newest first</span><span class="grow"></span><span class="bd-btn sm">Preview now</span></div>
+          <div class="gh-row"><div class="gh-main"><div class="gh-ttl">Tuesday 15 December</div><div class="gh-desc">2 meetings · 1 deploy · 3 updates · 1 ask</div></div><span class="gh-meta">07:06 · to 4</span><span class="bd-btn sm">Open</span></div>
+          <div class="gh-row"><div class="gh-main"><div class="gh-ttl">Monday 14 December</div><div class="gh-desc">1 meeting · nothing deployed</div></div><span class="gh-meta">07:05 · to 4</span><span class="bd-btn sm">Open</span></div>
+          <div class="gh-row waiting"><div class="gh-main"><div class="gh-ttl">Friday 11 December</div><div class="gh-desc">the page failed its check three times; no card was sent</div></div><span class="gh-label bad">not sent</span><span class="bd-btn sm">Open</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="h3">Inbox › Rules, each as a sentence</h3>
+  <div class="frame">
+    <div class="addr"><span class="dots"><i></i><i></i><i></i></span><span class="url">app.boomdrive.dev/<b>acme</b>/console/inbox/rules?drive=acme-web</span></div>
+    <div class="main">
+      <div class="gh-box">
+        <div class="gh-hd"><b>3 rules</b><span class="sm3">· the first that matches acts</span><span class="grow"></span></div>
+        <div class="gh-row"><span class="gh-av sq tool">1</span><div class="gh-main"><div class="gh-ttl">security-updates <span class="gh-label">from headwater's plugin</span></div><div class="gh-desc">When a release fixes an advisory, update it at once in each repository that takes it. High priority.</div></div><span class="gh-meta">this week: 1, merged</span></div>
+        <div class="gh-row"><span class="gh-av sq tool">2</span><div class="gh-main"><div class="gh-ttl">routine-updates <span class="gh-label">from headwater's plugin</span></div><div class="gh-desc">Gather new patch and minor versions, and each day at 6:00 update them in each repository that takes them. Low priority.</div></div><span class="gh-meta">this week: 9, 9 merged</span></div>
+        <div class="gh-row"><span class="gh-av sq tool">3</span><div class="gh-main"><div class="gh-ttl">major-releases</div><div class="gh-desc">Gather new major versions, and each Monday at 9:00 ask a person to weigh them.</div></div><span class="gh-meta">this week: 1 asked</span></div>
+      </div>
+    </div>
+  </div>
+
+  <h3 class="h3">The card, and the page it opens</h3>
+  <div class="two">
+    <div class="rail">
+      <div class="eyebrow" style="margin-bottom:6px">Kim Lee's rail · weekdays</div>
+      <div class="dc focus">
+        <div class="h"><span class="n">742</span><span class="kind" style="color:var(--ap-fg-3)">for @web-team · morning coffee</span></div>
+        <div class="title">Tuesday 15 December</div>
+        <div class="tail">2 meetings · 1 deploy · 3 updates · 1 ask</div>
+        <div class="answers"><span class="bd-btn sm">Open</span><span class="bd-btn sm ghost">Done</span></div>
+      </div>
+      <div class="dc" style="margin-top:10px">
+        <div class="h"><span class="n">731</span><span class="kind" style="color:var(--ap-fg-3)">for @leads · release newsletter</span></div>
+        <div class="title">Releases, week of 7 December</div>
+        <div class="tail">3 drives · 1 major and 2 minor shipped · 7 patches</div>
+        <div class="answers"><span class="bd-btn sm">Open</span><span class="bd-btn sm ghost">Done</span></div>
+      </div>
+      <p class="why">The card asks nothing. It closes when its member opens it, or at the report's next issue.</p>
+    </div>
+    <div class="paper">
+      <div class="p-h">Morning coffee, Tuesday 15 December</div>
+      <div class="p-sub">acme-web · since Monday 07:00</div>
+      <div class="p-drive">acme-web</div>
+      <div class="p-sec">Meetings</div>
+      <div class="p-item"><span class="says d">decision</span> <b>Globex weekly.</b> Launch moves to 12 January. <span class="sm3">Kim Lee</span></div>
+      <div class="p-item"><span class="says r">ask</span> <b>Globex weekly.</b> Globex wants orders exported as CSV. <span class="sm3">Globex</span></div>
+      <div class="p-sec">Deploys</div>
+      <div class="p-item"><b>web-app 2.3.1</b> reached production at 09:12. Checkout errors fell from 2.1% to 0.4%.</div>
+      <div class="p-sec">Dependencies</div>
+      <div class="p-item"><b>tokio 1.43.0</b> and 2 patches updated in web-app and infra. <span class="chip ok">all merged</span></div>
+      <div class="p-sec">Asked for</div>
+      <div class="p-item">Chuck asked for an intent: orders exported as CSV for Globex. <span class="sm3">from Claude Code</span></div>
+    </div>
+  </div>
+
+  <h3 class="h3">The newsletter: a section for each drive</h3>
+  <div class="paper" style="max-width:720px">
+    <div class="p-h">Releases, week of 7 December</div>
+    <div class="p-sub">acme-exec · the drives it follows · for @leads</div>
+    <div class="p-drive">acme-web</div>
+    <div class="p-sec">What shipped</div>
+    <div class="p-item"><b>web-app 2.3.0</b>, minor, 10 December. Orders can be searched by customer name.</div>
+    <div class="p-sec">Patches</div>
+    <div class="p-item">3 patches.</div>
+    <div class="p-drive">acme-platform</div>
+    <div class="p-sec">What shipped</div>
+    <div class="p-item"><b>infra 3.0.0</b>, major, 11 December. The cut-over scripts take the region as a setting. Anyone who runs them by hand needs the new flag.</div>
+    <div class="p-item"><b>infra 2.9.0</b>, minor, 8 December. Dry runs report each step's time.</div>
+    <div class="p-sec">Patches</div>
+    <div class="p-item">4 patches.</div>
+    <div class="p-drive">acme-mobile</div>
+    <div class="p-item quiet">Nothing new this week.</div>
+  </div>
+</section>
+
+<!-- store -->
+<section class="s" id="store">
+  <h2>10 · The inbox's store: its events and tables</h2>
+  <p class="sub">The inbox is millpond's store for the drive: a log of events that every host and the cloud keep a copy of. Tables are built from the events, the same way on a host, in the cloud and on the page. A new version of the store adds the events this design needs; the versions already released never change.</p>
+
+  <div class="mermaid-like">
+  <svg viewBox="0 0 1060 420" role="img" aria-label="Diagram: the inbox store's events and the tables built from them">
+    <defs><marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+    <text x="150" y="22" class="lane-t" style="text-anchor:middle">events · who writes them</text>
+    <text x="890" y="22" class="lane-t" style="text-anchor:middle">tables</text>
+    <g class="out">
+      <rect x="20" y="36"  width="260" height="40" rx="5"/><text x="150" y="61">SettingsSet · a person</text>
+      <rect x="20" y="86"  width="260" height="40" rx="5"/><text x="150" y="111">CaptureTaken · a host</text>
+      <rect x="20" y="136" width="260" height="40" rx="5"/><text x="150" y="161">CaptureRead · a reader</text>
+      <rect x="20" y="186" width="260" height="40" rx="5"/><text x="150" y="211">ItemClosed, ItemSent, SendLanded</text>
+      <rect x="20" y="246" width="260" height="40" rx="5" class="o"/><text x="150" y="271">CaptureOffered · the cloud</text>
+      <rect x="20" y="296" width="260" height="40" rx="5" class="o"/><text x="150" y="321">IssueStarted · a host</text>
+      <rect x="20" y="346" width="260" height="40" rx="5" class="o"/><text x="150" y="371">IssueWritten, IssueRefused</text>
+      <rect x="760" y="36"  width="260" height="40" rx="5" class="g"/><text x="890" y="61">the settings: read whole</text>
+      <rect x="760" y="86"  width="260" height="40" rx="5" class="g"/><text x="890" y="111">captures</text>
+      <rect x="760" y="136" width="260" height="40" rx="5" class="g"/><text x="890" y="161">signals, moves</text>
+      <rect x="760" y="186" width="260" height="40" rx="5" class="g"/><text x="890" y="211">items, sends</text>
+      <rect x="760" y="246" width="260" height="40" rx="5" class="o"/><text x="890" y="271">offers</text>
+      <rect x="760" y="321" width="260" height="40" rx="5" class="o"/><text x="890" y="346">issues, issue_captures</text>
+    </g>
+    <g class="ln">
+      <path d="M280,56 L758,56" marker-end="url(#c)"/>
+      <path d="M280,106 L758,106" marker-end="url(#c)"/>
+      <path d="M280,156 L758,156" marker-end="url(#c)"/>
+      <path d="M280,206 L758,206" marker-end="url(#c)"/>
+      <path d="M280,266 L758,266" marker-end="url(#c)"/>
+      <path d="M280,118 C520,118 520,256 758,262" marker-end="url(#c)" class="dash"/>
+      <path d="M280,316 L758,336" marker-end="url(#c)"/>
+      <path d="M280,366 L758,346" marker-end="url(#c)"/>
+    </g>
+    <text x="520" y="402" class="dim">green: built (versions 1 to 3) · orange: proposed, a new version</text>
+  </svg>
+  </div>
+
+  <div class="two" style="margin-top:14px">
+    <div>
+      <div class="eyebrow" style="margin-bottom:6px">Proposed events, the new version</div>
+<pre class="cfg"><b>CaptureOffered</b>   <span class="c"># the cloud, for the palette or the MCP tool</span>
+  delivery    "dlv_01JF9…"         <span class="c"># one offer for each delivery</span>
+  member      "mbr_01JF8Q…"
+  surface     "palette" | "mcp"
+  client      "Claude Code"         <span class="c"># for mcp</span>
+  words       "Globex wants orders exported as CSV"
+  new_intent  true                  <span class="c"># /intent, or intent on the tool</span>
+  at
+
+<b>IssueStarted</b>   <span class="c"># a host, at a report's window</span>
+  report      "morning-coffee"
+  issue       32
+  from, to    the window it covers
+  captures    ["meeting/wispr/8f2…", "release/cargo/tokio/1.43.0", …]
+  place       the report kind's place
+  at, host
+
+<b>IssueWritten</b>   <span class="c"># a host, once the check passes</span>
+  report, issue
+  page        the json-render page, whole
+  brief       "settings:7"       <span class="c"># the settings it came from, or a plugin's name@version</span>
+  last_issue  31                 <span class="c"># the issue passed as the form to keep, or none</span>
+  renderer    "json-render@0.24.0"
+  at, host
+
+<b>IssueRefused</b>   <span class="c"># a host, when the check fails past its bound</span>
+  report, issue, refusal, tries, at, host</pre>
+      <p class="cap">The intake's take of an offer is the built <code>CaptureTaken</code>, its key <code>palette/&lt;delivery&gt;</code> or <code>mcp/&lt;delivery&gt;</code>, which marks the offer taken.</p>
+    </div>
+    <div>
+      <div class="eyebrow" style="margin-bottom:6px">Proposed tables, with a row each</div>
+      <table class="doc-t mini">
+        <thead><tr><th colspan="2">offers</th></tr></thead>
+        <tbody>
+          <tr><td>delivery</td><td>dlv_01JF9…</td></tr>
+          <tr><td>member · surface</td><td>Chuck Swanberg · mcp, Claude Code</td></tr>
+          <tr><td>words</td><td>Globex wants orders exported as CSV</td></tr>
+          <tr><td>new_intent</td><td>yes</td></tr>
+          <tr><td>offered_at · taken_as</td><td>06:52 · mcp/dlv_01JF9…</td></tr>
+        </tbody>
+      </table>
+      <table class="doc-t mini" style="margin-top:10px">
+        <thead><tr><th colspan="2">issues</th></tr></thead>
+        <tbody>
+          <tr><td>report · issue</td><td>morning-coffee · 32</td></tr>
+          <tr><td>covers</td><td>Mon 07:00 to Tue 07:00 · 9 captures</td></tr>
+          <tr><td>started · written</td><td>07:00 · 07:06</td></tr>
+          <tr><td>brief · renderer</td><td>settings 7 · json-render 0.24.0</td></tr>
+          <tr><td>page</td><td>the page, whole</td></tr>
+          <tr><td>refused</td><td>none</td></tr>
+        </tbody>
+      </table>
+      <table class="doc-t mini" style="margin-top:10px">
+        <thead><tr><th colspan="2">issue_captures</th></tr></thead>
+        <tbody>
+          <tr><td>morning-coffee · 32</td><td>release/cargo/tokio/1.43.0</td></tr>
+          <tr><td>morning-coffee · 32</td><td>meeting/wispr/8f2…</td></tr>
+        </tbody>
+      </table>
+      <p class="cap">A report itself is no table: Inbox › Reports reads the reports from the newest settings with weir's own code, as Inbox › Rules reads the rules. The cards are the cloud's rail, raised from an <code>IssueWritten</code> for each member of the report's teams at that moment.</p>
+    </div>
+  </div>
+
+  <table class="doc-t" style="margin-top:14px">
+    <thead><tr><th>Piece</th><th>State</th><th>Where it was read</th></tr></thead>
+    <tbody>
+      <tr><td>Versions 1 to 3: SettingsSet, CaptureTaken, CapturesImported, CaptureRead, CursorMoved, ItemClosed, ItemSent, SendLanded, SendRead</td><td><span class="chip ok">built</span></td><td>millpond main, <code>crates/millpond/src/events</code>; boomdrive-cloud main, <code>packages/stores/src/millpond</code></td></tr>
+      <tr><td>Tables captures, signals, moves, items, sends, built the same wherever they are read</td><td><span class="chip ok">built</span></td><td>boomdrive-cloud main, <code>packages/store-tables/src/millpond.ts</code></td></tr>
+      <tr><td>The settings read whole from the newest SettingsSet, with weir's own code</td><td><span class="chip ch">decided</span></td><td>Boom: <code>the-console-joins-facts-with-weir-policys-own-code</code></td></tr>
+      <tr><td>CaptureOffered, IssueStarted, IssueWritten, IssueRefused; the tables offers, issues, issue_captures</td><td><span class="pp">proposed</span></td><td>this talk</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 10 -->
+<section class="s" id="boom">
+  <h2>11 · What changes in Boom</h2>
+  <table class="doc-t">
+    <thead><tr><th>Claim</th><th>Now</th><th>Becomes</th></tr></thead>
+    <tbody>
+      <tr><td><code>a-member-asks-a-drive-to-launch-a-kind</code></td><td>accepted</td><td>replaced: no surface launches work from typed words; work starts from an intent</td></tr>
+      <tr><td><code>words-the-control-plane-takes-are-offered-to-the-inbox</code></td><td>accepted</td><td>amended: the cloud's MCP <code>capture</code> among its surfaces, and an offer may be marked as a new intent</td></tr>
+      <tr><td><code>a-rule-aims-its-move-at-what-a-fact-names</code></td><td>accepted</td><td>replaced: a release's work runs in each repository that takes it; a rule names no readers</td></tr>
+      <tr><td><code>a-releases-capture-names-each-repository-of-the-drive-that-pins-it</code></td><td>accepted</td><td>amended: each repository whose own file takes the release and uses an older version, in the fact <code>offered_to</code></td></tr>
+      <tr><td><code>a-rules-item-sends-a-place-to-each-repository-that-pins-its-releases</code></td><td>accepted</td><td>amended to the same words</td></tr>
+      <tr><td><code>a-digest-kind-writes-one-page-from-a-windows-releases</code></td><td>accepted</td><td>replaced: one report kind writes a page from its report's brief</td></tr>
+      <tr><td><code>a-report-holds-a-section-for-each-project-of-its-reader</code></td><td>accepted</td><td>replaced: a section for each drive, one page for all its readers</td></tr>
+      <tr><td><code>a-digest-reaches-each-person-it-is-for-as-a-card</code></td><td>accepted</td><td>replaced: each issue reaches each member of its teams as a card</td></tr>
+      <tr><td><code>a-rules-window-can-send-when-nothing-matched</code></td><td>accepted</td><td>replaced: a report sends at each window unless it skips one with nothing new</td></tr>
+      <tr><td><code>a-marked-rule-makes-its-item-at-a-window-that-gathered-nothing</code></td><td>proposed</td><td>withdrawn</td></tr>
+      <tr><td><code>a-digests-page-is-the-outcome-of-its-send</code></td><td>proposed</td><td>withdrawn: millpond keeps each issue of a report</td></tr>
+      <tr><td><code>a-project-is-an-entry-of-the-drives-settings</code></td><td>accepted</td><td>amended: a project names no managers</td></tr>
+      <tr><td>one way in: every source's words reach the inbox as a capture, and none starts work</td><td>new</td><td>invariant</td></tr>
+      <tr><td>the cloud's MCP server has a capture tool, the palette's method</td><td>new</td><td>decision</td></tr>
+      <tr><td>the palette replaces Start work; <code>/intent</code> marks a capture as a new intent</td><td>new</td><td>decision</td></tr>
+      <tr><td>a report is its own entry, apart from rules, and reads without moving anything</td><td>new</td><td>decision</td></tr>
+      <tr><td>a report is a brief: plain instructions and a few plain keys; a plugin gives reports, which a drive extends by name and version, naming its teams</td><td>new</td><td>decision</td></tr>
+      <tr><td>a report's page is a json-render page of the cloud's parts, checked before it is kept</td><td>new</td><td>decision</td></tr>
+      <tr><td>a repository's own headwater file says which packages it takes; the drive's rules say how urgent and how often</td><td>new</td><td>decision</td></tr>
+      <tr><td>a member has an id and an alias; teams and members share one @ space; files name teams</td><td>new</td><td>invariant</td></tr>
+      <tr><td><code>a-release-goes-down-to-each-pin-and-up-to-each-manager</code></td><td>narrative, accepted</td><td>replaced by one narrative of the way in, reports and updates</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 11 -->
+<section class="s" id="work">
+  <h2>12 · The work, once you accept</h2>
+  <table class="doc-t">
+    <thead><tr><th>Repository</th><th>The work</th></tr></thead>
+    <tbody>
+      <tr><td>boomdrive-cloud</td><td>A capture method: a member's words offered to the drive's inbox, kept until a host takes them, naming the member, the surface, and the new-intent mark</td></tr>
+      <tr><td>boomdrive</td><td>The runner hands each offered capture to millpond's intake on a host, and reports what was taken</td></tr>
+      <tr><td>boomdrive-cloud</td><td>The drive page's header holds the design system's Palette: ⌘K, Ctrl+K and <code>/</code>; plain text calls capture; <code>/intent</code>; commands from the catalogue the member's grants allow</td></tr>
+      <tr><td>boomdrive-cloud</td><td>Start work goes: the header's and the empty board's buttons, the start form, and the launch method the page calls</td></tr>
+      <tr><td>boomdrive-cloud</td><td>The MCP server's <code>capture</code> tool</td></tr>
+      <tr><td>millpond</td><td>An offer marked as a new intent is proposed to curation as one</td></tr>
+      <tr><td>weir</td><td><code>[[reports]]</code> in the settings, checked whole; a window in plain words, <code>interval</code>, <code>day</code>, <code>time</code>, for rules and reports alike; a release's work runs in each repository that takes it, with no repository in the rule</td></tr>
+      <tr><td>millpond</td><td>At each report's window: gather what came in since its last issue, launch the report kind, keep each issue</td></tr>
+      <tr><td>headwater</td><td><code>ignore</code> in a repository's file; a release's capture names each repository that takes it</td></tr>
+      <tr><td>boomdrive-cloud</td><td>The parts on json-render: their schema and a design-system view for each</td></tr>
+      <tr><td>boomdrive-cloud</td><td>The report kind: its agent stage, and its check stage</td></tr>
+      <tr><td>boomdrive-cloud</td><td>Inbox › Reports, Inbox › Rules as sentences, and an issue's card for each member of its teams</td></tr>
+      <tr><td>headwater</td><td>Its plugin gives the release newsletter and the morning snapshot as reports, each a Markdown brief with an example issue</td></tr>
+      <tr><td>boomdrive-cloud</td><td>Each member's alias, in one @ space with teams; shown beside each name; <code>@</code> mentions; reports among where a team is named</td></tr>
+    </tbody>
+  </table>
+  <p class="why">Work already on the older design waits: the snapshot and newsletter kinds and each reader's sections are held places; the bolts for a rule's empty window and for updates to each pinning repository are open. The design agent re-plans them.</p>
+</section>
+
+<!-- 12 -->
+<section class="s" id="decided">
+  <h2>13 · What was decided</h2>
+  <table class="doc-t">
+    <thead><tr><th>Decision</th><th>Who</th></tr></thead>
+    <tbody>
+      <tr><td>A report's readers are teams of the account, never a person</td><td>the person, 2026-12-14</td></tr>
+      <tr><td>A member is named by an id in records and an alias to people; teams and members share one @ space, the same in every tool</td><td>the person, 2026-12-14</td></tr>
+      <tr><td>A section for each drive; the same page for every reader</td><td>the person, 2026-12-14</td></tr>
+      <tr><td>A repository's own headwater file decides which packages it gets updates for</td><td>the person, 2026-12-14</td></tr>
+      <tr><td>Reports are a feature a drive sets up any number of times, from any source</td><td>the person, 2026-12-14</td></tr>
+      <tr><td>Boomdrive's plugins ship default reports; a drive adds its own by a plugin or its settings</td><td>the person, 2026-12-14</td></tr>
+      <tr><td>Parts are built on json-render</td><td>the person, 2026-12-14</td></tr>
+      <tr><td>Every source comes in the same way, as a capture, and none starts work: a meeting, the cloud's MCP server, the palette</td><td>the person, 2026-12-14, relayed by the design agent; the MCP server chosen in this talk</td></tr>
+      <tr><td>The palette replaces Start work; it opens with ⌘K, Ctrl+K or <code>/</code></td><td>the person, 2026-12-14</td></tr>
+      <tr><td>No slash command launches work; work starts from an intent</td><td>the person, 2026-12-14</td></tr>
+      <tr><td><code>/intent</code> marks a capture as a new intent</td><td>the person, 2026-12-14</td></tr>
+      <tr><td>Rules keep their windows; reports have windows of their own</td><td>the person, 2026-12-14, in Crit</td></tr>
+      <tr><td>A report is its own entry, apart from rules, because it reads and takes nothing</td><td>the researcher's recommendation; waiting on the person</td></tr>
+      <tr><td>Only the report kind writes a page of parts; a rule's work shows by its own records</td><td>the researcher's recommendation; waiting on the person</td></tr>
+      <tr><td>A report is a brief: who reads it and an outline in plain words; the cloud's house rules say what the agent may condense; the check makes sure every advisory and major version is on the page, and never checks headings</td><td>a second agent's design, asked for by the person in Crit; the researcher's recommendation; waiting on the person</td></tr>
+      <tr><td>A window in plain words, as Dependabot's schedule, for rules and reports alike; a cron line still allowed</td><td>the researcher's recommendation; waiting on the person</td></tr>
+      <tr><td>A later marketplace in the cloud installs a plugin by the same change its setup skill makes</td><td>the person asked that the design allow it, 2026-12-14; not built</td></tr>
+      <tr><td>A plugin gives whole reports, which a drive extends</td><td>waiting on the person</td></tr>
+    </tbody>
+  </table>
+</section>
+</div>
+</body>
+</html>

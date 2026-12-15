@@ -826,9 +826,8 @@ redefine these.
      name no other rule of its policy has, a match (123), and one
      outcome of three: a kind to launch that takes an intent (flume
      228), named as a launch names it, with the repository it launches
-     in, or aimed at each repository that pins a release it matched
-     (131); a person's turn; or a drop, with its reason. A rule that
-     launches or gives a person's turn may be aimed at persons (131). A rule that launches or gives a person's
+     in, or, for a release, in each repository the release is offered
+     to (131); a person's turn; or a drop, with its reason. A rule that launches or gives a person's
      turn has a priority, one of the five levels, and may have a window
      (129); a rule with a window may be marked to send if empty (128). A policy is checked whole, and one that breaks this clause
      or 123 is refused, naming the field (the update-ladder talk,
@@ -893,25 +892,27 @@ redefine these.
      place of a last run, and one that has made none has never run (the update-ladder talk,
      2026-11-12).
 130. The settings hold projects beside the people list. A project has a
-     name, its managers, persons of the people list, the orgs it is for,
+     name, the orgs it is for,
      its teams, its repositories, and the marks a meeting's title holds
      when the meeting is about it; a person may name the projects they
      work on. A capture joins one project: the one that holds the
      repository it states, else the one whose mark its title holds, else
      the one that holds its attendees' orgs, else the one that its
      attendees name. A step that finds two projects joins none. The join
-     gives the project's name, its orgs, whether one of them is a
-     client, and its managers, as facts joined from stated ones, so a
+     gives the project's name, its orgs, and whether one of them is a
+     client, as facts joined from stated ones, so a
      rule on them reads a capture as it lands (125). A release of a
      dependency joins no project (the claims
      `a-project-is-an-entry-of-the-drives-settings` and
      `a-capture-joins-one-project-or-none`).
-131. A keeper may aim a rule at what a fact names. A rule aimed at each
-     pinning repository launches its kind in each repository that a
-     matched capture states as pinning a release. A rule aimed at
-     persons names a joined fact whose values are persons of the people
-     list, such as a project's managers, and its item is for each of
-     them (the claim `a-rule-aims-its-move-at-what-a-fact-names`).
+131. A rule with a kind that names no repository launches, for a
+     release, in each repository that a matched capture states it is
+     offered to: each repository of the drive whose own settings take
+     the release and that uses an older version of it. A rule names no
+     person. The teams that read of the drive's work are named by the
+     drive's reports (the claims
+     `a-releases-work-runs-in-each-repository-that-takes-it` and
+     `a-releases-capture-names-each-repository-that-takes-it`).
 
 <!-- ANCHOR_END: part-a -->
 <!-- ANCHOR: part-b -->
@@ -1532,11 +1533,11 @@ facts (118 to 120, 130):
 | `source`, `title`, `event_at` | stated | every offer (C.1) | as the offer gives them (117) |
 | `length` | stated | a meeting adapter | the meeting's length, in seconds |
 | `attendee` | stated | a meeting adapter | each attendee as the service gives them, an address where it gives one |
-| `pinned_by` | stated | a release adapter | each repository of the drive whose pin the release is newer than |
+| `offered_to` | stated | a release adapter | each repository of the drive whose own settings take the release and that uses an older version of it |
 | `repository` | stated | a publish | the repository that published the version |
 | `attendee.name`, `attendee.role`, `attendee.teams`, `attendee.org`, `attendee.client` | joined | the host | each attendee's person's name, role and teams, the org of its address, and whether that org is a client (119) |
 | `speaker.name`, `speaker.role`, `speaker.teams`, `speaker.org`, `speaker.client` | joined | the host, from `speaker` | as for an attendee |
-| `project`, `project.org`, `project.client`, `project.managers` | joined | the host | the project the capture joins: its name, its orgs, whether one is a client, and its managers (130) |
+| `project`, `project.org`, `project.client` | joined | the host | the project the capture joins: its name, its orgs, and whether one is a client (130) |
 | `says` | read | a reader | `decision`, `request`, `action`, `risk` or `question` |
 | `speaker` | read | a reader | a name that stands in the capture's raw material |
 | `about` | read | a reader | a team or a repository of `[about]`, or a project's `name` |
@@ -1568,7 +1569,6 @@ client = true
 
 [[project]]                    # beside the people list (130)
 name = "Globex portal"
-managers = ["Dana Reyes"]      # persons of the people list
 orgs = ["Globex"]
 teams = ["web"]
 repositories = ["acme/web-app"]
@@ -1605,15 +1605,15 @@ A rule's `when` is a match, one of:
 
 A rule holds exactly one of `kind`, a kind's name; `person`, a
 person's turn and what it waits on them for; and `drop`, a reason.
-`repository`, or `repositories = "pinning"` for each repository that
-pins a release (131), goes with `kind`; `to`, a joined fact whose values
-are persons (131), goes with `kind` or `person`; `priority` goes with
+`repository` goes with `kind`, and a rule with `kind` that names none
+launches, for a release, in each repository the release is offered to
+(131); `priority` goes with
 `kind` or `person`, and `window` may go with either (principle 13);
 `send_if_empty = true` goes only with a `window`, and makes the rule's
 item at each close of its window that gathered nothing (128). A
-`[[project]]` holds `name`, and may hold `managers`, `orgs`, `teams`,
+`[[project]]` holds `name`, and may hold `orgs`, `teams`,
 `repositories` and `titles`; a `[[person]]` may hold `projects`. Each
-manager, org and project they name is an entry of the settings (130). A
+org and project they name is an entry of the settings (130). A
 rule's `name` is lowercase letters, digits and `-`. A policy that
 breaks any of these, names a rule twice, or holds a rule with a field
 this profile does not name, is refused naming the field (122). A
