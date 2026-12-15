@@ -231,3 +231,14 @@ window   = "0 6 * * *"
 | A plugin's report names no team; a drive extends one by name and version | the researcher, from how a plugin gives policies | Not taken: a plugin that names teams |
 | The offer's event is `CaptureOffered`, millpond's word | the researcher, on the person's question | Not taken: `WordsOffered` |
 <!-- vale Blueprints.Hedges = YES -->
+
+## In Boom
+
+| Narrative | Its claims | Where it stands |
+|---|---|---|
+| `one-way-into-a-drive@fb3625653136` | `every-source-reaches-the-inbox-as-a-capture`, `the-palette-replaces-start-work`, `the-clouds-mcp-server-has-a-capture-tool`, `intent-marks-a-capture-as-a-new-intent`, `work-starts-from-an-accepted-intent` (in place of `a-member-asks-a-drive-to-launch-a-kind`), `words-the-control-plane-takes-are-offered-to-the-inbox@8af367163ae0` | accepted by the person, Boom entry 5272 |
+| `a-release-goes-down-to-each-pin-and-up-to-each-manager@47164c2479d3` | `a-repository-says-which-packages-it-takes-and-the-drives-rules-say-when`, `a-releases-capture-names-each-repository-that-takes-it`, `a-releases-work-runs-in-each-repository-that-takes-it`, `a-rules-item-sends-a-place-to-each-repository-that-takes-its-releases`, `a-drive-sets-up-any-number-of-reports`, `a-reports-issue-reaches-each-member-of-its-teams-as-a-card`, `a-reports-page-has-a-section-for-each-drive-and-is-the-same-for-every-reader`, `a-project-is-an-entry-of-the-drives-settings@abad8792a290`, `a-rule-reads-facts-and-age-alone-and-its-keeper-sets-its-outcome@e1e5b22e3383`, `a-member-is-named-by-id-in-records-and-by-alias-to-people` | accepted by the person, Boom entry 5285; it answers the person's two notes |
+| `how-a-report-is-written@777e55ebd46a` | `a-report-is-an-entry-of-the-inbox-settings-apart-from-rules`, `a-report-is-a-brief`, `a-reports-page-is-a-json-render-page-of-the-clouds-parts`, `the-cloud-sets-house-rules-for-what-a-report-may-condense`, `a-reports-check-holds-each-advisory-and-major-version-on-the-page`, `a-report-keeps-its-form-from-its-last-issue`, `a-window-is-written-in-plain-words`, `millpond-keeps-each-issue-of-a-report`, `the-console-lists-reports-and-reads-each-rule-as-a-sentence` | proposed, held unaccepted by the person for the prototype |
+
+The statements of weir, millpond and headwater carry the accepted
+claims in commit `39512d3`.
