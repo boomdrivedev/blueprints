@@ -281,10 +281,10 @@ Which requests reach it:
 |---|---|
 | Download by digest | none: the Worker keeps shop's key 5 minutes |
 | Download by tag | gives the tag's digest |
-| Upload a file | records its start, its parts and its end |
+| Upload a file | records its start and its end; the parts go to R2 alone |
 | Put a manifest | records it, and marks each file that it names |
 | List tags or referrers | answers from its tables |
-| Clean-up | its alarm, once a day |
+| Clean-up | its one alarm, in batches |
 
 | | The Worker alone | An object for each drive, beside the Worker (recommended) | An object in front of the bytes |
 |---|---|---|---|
@@ -317,6 +317,24 @@ syncs it.
   (`a-registry-lifecycle-rule-never-expires-an-accepted-versions-attestations`).
   serverless-registry's "untagged" clean-up would remove those, so it
   never runs.
+
+How the object stays inside Cloudflare's limits, read 2026-12-14
+(proposed):
+
+| Cloudflare's limit | What the object does |
+|---|---|
+| About 1,000 requests a second for one object, and fewer when each request writes | One call for an upload's start, one for its end, one for each manifest or tag. Parts and downloads by digest skip it. |
+| One alarm at a time for each object | One alarm, set for whichever comes first: the hourly report or the daily clean-up. It sends a report only when the count changed. |
+| An alarm runs 15 minutes at most | Clean-up removes files in batches, and sets its alarm again until it is done. |
+| An object is billed while it waits on a call, and not while it hibernates | It keeps no timer, so it hibernates when idle. It loses the key when it hibernates, and reads the key from the ledger again when it wakes. |
+| R2 takes one write a second to the same key, and answers 429 past it | Tags live in the object's tables, not in R2. A second upload of a file the drive already holds ends with no write. |
+| 10 GB in one object, and 8 MB in one row | Its tables hold digests, sizes and names. Manifests stay in R2. |
+
+An estimate on Cloudflare's prices for 1,000 busy drives: about 80
+million object requests and 60 million rows written a month, which
+costs about $25 a month. The same drives' R2 storage costs far more.
+The allowances that Workers Paid includes are shared across the whole
+stage's Cloudflare account, not given to each customer.
 
 ## 5. Who reaches a drive's registry
 

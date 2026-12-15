@@ -607,10 +607,11 @@ notes      <span class="c">local</span>            →  &lt;[store] root&gt;/loc
 <pre><span class="k">download by digest</span>   no: the Worker keeps
                      shop's key 5 minutes
 <span class="k">download by tag</span>      the tag's digest
-<span class="k">upload a file</span>        its start, parts, end
+<span class="k">upload a file</span>        its start and its end;
+                     parts go to R2 alone
 <span class="k">put a manifest</span>       it names its files
 <span class="k">tags, referrers</span>      from its tables
-<span class="k">clean-up</span>             its alarm, each day</pre></div>
+<span class="k">clean-up</span>             its one alarm, in batches</pre></div>
   </div>
 
   <h3>Three ways, weighed</h3>
@@ -657,6 +658,22 @@ notes      <span class="c">local</span>            →  &lt;[store] root&gt;/loc
     <div class="pane"><h4>The key <span class="chip proposed">proposed</span></h4>
       <ul><li>shop's object unlocks shop's key from the ledger when it wakes, and holds it while awake</li><li>each Worker keeps it 5 minutes, so a download by digest calls no object</li><li>the ledger is read once for each wake, never for each request</li></ul></div>
   </div>
+
+  <h3>Cloudflare's limits, and how the object stays inside them <span class="chip proposed">proposed</span></h3>
+  <div class="twrap">
+  <table class="plain">
+    <thead><tr><th>Cloudflare's limit (read 2026-12-14)</th><th>What the object does</th></tr></thead>
+    <tbody>
+      <tr><td>About 1,000 requests a second for one object, and fewer when each request writes</td><td>One call for an upload's start, one for its end, one for each manifest or tag. Parts and downloads by digest skip it.</td></tr>
+      <tr><td>One alarm at a time for each object</td><td>One alarm, set for whichever comes first: the hourly report or the daily clean-up. It sends a report only when the count changed.</td></tr>
+      <tr><td>An alarm runs 15 minutes at most</td><td>Clean-up removes files in batches, and sets its alarm again until it is done.</td></tr>
+      <tr><td>An object is billed while it waits on a call, and not while it hibernates</td><td>It keeps no timer, so it hibernates when idle. It loses the key when it hibernates, and reads the key from the ledger again when it wakes.</td></tr>
+      <tr><td>R2 takes one write a second to the same key, and answers 429 past it</td><td>Tags live in the object's tables, not in R2. A second upload of a file the drive already holds ends with no write.</td></tr>
+      <tr><td>10 GB in one object, and 8 MB in one row</td><td>Its tables hold digests, sizes and names. Manifests stay in R2.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">An estimate on Cloudflare's prices for 1,000 busy drives: about 80 million object requests and 60 million rows written a month, which costs about $25 a month. The same drives' R2 storage costs far more. The allowances that Workers Paid includes are shared across the whole stage's Cloudflare account, not given to each customer.</p>
 </section>
 
 <!-- 7 -->
