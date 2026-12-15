@@ -656,9 +656,9 @@ Asked of the person on 2026-12-14, in the talk.
 
 ## In Boom
 
-The person approved this page's second round in Crit on 2026-12-14.
-The talk proposed two narratives and the claims that each includes,
-for the person to accept.
+The person approved this page's second round in Crit on 2026-12-14,
+and accepted both narratives with every claim that they include, 25
+versions, in Boom entry 5231 the same day.
 
 - `how-boomdrive-runs-its-own-registry-on-cloudflare@907b3b5ef1a9`, for
   boomdrive-cloud, with
