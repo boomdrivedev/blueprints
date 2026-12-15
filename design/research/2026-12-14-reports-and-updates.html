@@ -585,6 +585,7 @@ send_to  = ["@leads"]</span></pre>
 <!-- 5 -->
 <section class="s" id="made">
   <h2>5 · A report is a brief</h2>
+  <p class="note" style="margin:0 0 12px"><b>Pinned, 2026-12-14.</b> How a report is written, built and checked waits for a working prototype of its configs and formats, which the designer schedules. This section is that prototype's starting point, and no claim of it is accepted.</p>
   <p class="sub">A report is written the way you would brief a person: who reads it, and an outline in plain words. The cloud owns how every part looks, so each issue looks the same. The agent decides what to say and how much to condense. The check makes sure nothing that matters was left out.</p>
 
   <div class="two">
@@ -999,7 +1000,7 @@ priority = "high"</pre>
       <rect x="20" y="86"  width="260" height="40" rx="5"/><text x="150" y="111">CaptureTaken · a host</text>
       <rect x="20" y="136" width="260" height="40" rx="5"/><text x="150" y="161">CaptureRead · a reader</text>
       <rect x="20" y="186" width="260" height="40" rx="5"/><text x="150" y="211">ItemClosed, ItemSent, SendLanded</text>
-      <rect x="20" y="246" width="260" height="40" rx="5" class="o"/><text x="150" y="271">WordsOffered · the cloud</text>
+      <rect x="20" y="246" width="260" height="40" rx="5" class="o"/><text x="150" y="271">CaptureOffered · the cloud</text>
       <rect x="20" y="296" width="260" height="40" rx="5" class="o"/><text x="150" y="321">IssueStarted · a host</text>
       <rect x="20" y="346" width="260" height="40" rx="5" class="o"/><text x="150" y="371">IssueWritten, IssueRefused</text>
       <rect x="760" y="36"  width="260" height="40" rx="5" class="g"/><text x="890" y="61">the settings: read whole</text>
@@ -1026,7 +1027,7 @@ priority = "high"</pre>
   <div class="two" style="margin-top:14px">
     <div>
       <div class="eyebrow" style="margin-bottom:6px">Proposed events, the new version</div>
-<pre class="cfg"><b>WordsOffered</b>   <span class="c"># the cloud, for the palette or the MCP tool</span>
+<pre class="cfg"><b>CaptureOffered</b>   <span class="c"># the cloud, for the palette or the MCP tool</span>
   delivery    "dlv_01JF9…"         <span class="c"># one offer for each delivery</span>
   member      "mbr_01JF8Q…"
   surface     "palette" | "mcp"
@@ -1095,7 +1096,7 @@ priority = "high"</pre>
       <tr><td>Versions 1 to 3: SettingsSet, CaptureTaken, CapturesImported, CaptureRead, CursorMoved, ItemClosed, ItemSent, SendLanded, SendRead</td><td><span class="chip ok">built</span></td><td>millpond main, <code>crates/millpond/src/events</code>; boomdrive-cloud main, <code>packages/stores/src/millpond</code></td></tr>
       <tr><td>Tables captures, signals, moves, items, sends, built the same wherever they are read</td><td><span class="chip ok">built</span></td><td>boomdrive-cloud main, <code>packages/store-tables/src/millpond.ts</code></td></tr>
       <tr><td>The settings read whole from the newest SettingsSet, with weir's own code</td><td><span class="chip ch">decided</span></td><td>Boom: <code>the-console-joins-facts-with-weir-policys-own-code</code></td></tr>
-      <tr><td>WordsOffered, IssueStarted, IssueWritten, IssueRefused; the tables offers, issues, issue_captures</td><td><span class="pp">proposed</span></td><td>this talk</td></tr>
+      <tr><td>CaptureOffered, IssueStarted, IssueWritten, IssueRefused; the tables offers, issues, issue_captures</td><td><span class="pp">proposed</span></td><td>this talk</td></tr>
     </tbody>
   </table>
 </section>
