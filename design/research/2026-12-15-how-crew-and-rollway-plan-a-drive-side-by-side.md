@@ -45,13 +45,19 @@ The person approved the talk's visual page,
 `2026-12-15-how-crew-and-rollway-plan-a-drive-side-by-side.html`, in
 Crit on 2026-12-15 with no comments. Its claims wait in Boom as one
 batch, the narrative
-`how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@3fa0e1d61a59`
+`how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@f5ea20be7434`
 with `a-crew-drive-moves-into-rollway-by-hand@c0db3cb30eaf`,
 `a-drives-new-bolts-start-from-one-planner@837d407d84b5`,
 `a-member-answers-a-proposal-on-the-drive-page-in-one-act@9f57fe2449b3`,
 `a-member-asks-for-work-by-naming-a-repository-and-the-claims-to-make-hold@91435b990a90`
 and
-`the-drive-page-draws-plan-work-from-rollway-and-other-work-on-its-own@acffa87501eb`.
+`the-drive-page-draws-plan-work-from-rollway-and-other-work-on-its-own@59e43da959ad`.
+The person's note on the narrative, 2026-12-15: "We need to remember
+that bolts need to be created through flume and sluice first". Its
+answer: a member's yes issues each new bolt's launch, sluice makes the
+bolt's branch at flume's asking, and the bolt's units run from that
+branch; the page shows the bolt's launch, branch and landing from
+flume's and sluice's records.
 The trial drive, its repository and its slices are the plan's, and go
 to the planner, not to Boom.
 
