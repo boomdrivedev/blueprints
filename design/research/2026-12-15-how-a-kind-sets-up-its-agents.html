@@ -175,7 +175,7 @@ svg .ah.bad{fill:var(--ap-bad)} svg .ah.ok{fill:var(--ap-ok)} svg .ah.acc{fill:v
   <rect x="20" y="20"  width="230" height="54" rx="8" class="box"/><text x="36" y="43" class="t">Drive</text><text x="36" y="62" class="s">phase defaults · gateway</text>
   <rect x="20" y="86"  width="230" height="54" rx="8" class="box"/><text x="36" y="109" class="t">Host</text><text x="36" y="128" class="s">its servers · each kind's phase</text>
   <rect x="20" y="152" width="230" height="54" rx="8" class="box"/><text x="36" y="175" class="t">Repository</text><text x="36" y="194" class="s">its servers, as its tools</text>
-  <rect x="20" y="218" width="230" height="54" rx="8" class="box"/><text x="36" y="241" class="t">Kind</text><text x="36" y="260" class="s">what each step needs</text>
+  <rect x="20" y="218" width="230" height="54" rx="8" class="box"/><text x="36" y="241" class="t">Kind, step by step</text><text x="36" y="260" class="s">needs · model · mode, per step</text>
   <path d="M250,47 C285,47 280,140 300,148" class="ln" marker-end="url(#a2)"/>
   <path d="M250,113 C280,113 285,150 300,152" class="ln" marker-end="url(#a2)"/>
   <path d="M250,179 C280,179 285,160 300,158" class="ln" marker-end="url(#a2)"/>
@@ -207,6 +207,7 @@ svg .ah.bad{fill:var(--ap-bad)} svg .ah.ok{fill:var(--ap-ok)} svg .ah.acc{fill:v
 </div>
 <figcaption>Claude Code 2.1.327 does this with <code>--strict-mcp-config --mcp-config &lt;the list&gt;</code>. Read on deneb, 2026-12-15: under it, your claude.ai connectors and a plugin's own servers drop out. Tools that a plugin adds through its hooks module stay.</figcaption>
 </figure>
+<p><span class="tag built">built</span> Each step of a kind gives its own model, mode, instructions and Claude Code settings. <span class="tag talk">this talk</span> Each step names its own needs too, so one step of a kind may need the gateway and the next none. The phase holds for the whole piece of work: it picks the user that the work runs as and that user's copy of the repository, and both stay the same from step to step. A step that needs to act asks the operation phase, as every other agent does.</p>
 
 <h3>The file flume writes for a construction agent in boomdrive-cloud</h3>
 <p class="file">&lt;the start's own folder&gt;/mcp.json</p>
@@ -223,6 +224,13 @@ svg .ah.bad{fill:var(--ap-bad)} svg .ah.ok{fill:var(--ap-ok)} svg .ah.acc{fill:v
   }
 }</pre>
 <p class="small" style="margin-top:8px">The command flume runs: <code>claude --strict-mcp-config --mcp-config &lt;the file&gt; --settings &lt;own-settings.json&gt; --plugin-dir &lt;flume's plugin&gt; …</code></p>
+<div class="card" style="margin-top:16px">
+  <h3>What a headers helper is</h3>
+  <p>A setting of Claude Code for a server it reaches over the network: a command that Claude Code runs each time it connects to that server. The command prints the headers that Claude Code then sends with each request to the server. Claude Code 2.1.327 has it, and the gateway spike reached the gateway this way, with a small script where flume's command will be.</p>
+  <p>flume's command asks flume host for this agent's identity and prints it as the request's <code>Authorization</code> header. So no file and no variable of the agent holds the token, and a fresh one comes at each connection.</p>
+<pre class="term"><span class="pr">$</span> flume identity --headers
+{"Authorization": "Bearer eyJhbGciOiJFUzI1NiIs…"}   <span class="dim">ten minutes, for this agent's drive and phase</span></pre>
+</div>
 
 <h3>What each level owns</h3>
 <div class="grid3">
@@ -290,13 +298,80 @@ servers = <span class="s">"account"</span>   <span class="c"># the default is "l
 </div>
 
 <!-- ───────────────────────────────────────────── 3 -->
-<h2>4. One name for each server</h2>
+<h2>4. One name for each server and connection</h2>
 <p><span class="tag talk">this talk</span> Each MCP server and each connection has one name, the same on every host and drive. A step names the servers it can't work without by these names, so a kind from crew means the same thing on every host.</p>
+
+<h3>How a connection is named</h3>
+<p><span class="tag decided">decided</span> A connection is one vendor account or environment, such as WorkOS Staging. <span class="tag talk">this talk</span> Its name has two parts: the vendor, from the gateway's catalog of vendors, and the environment, which the drive names when it adds the connection, as timber names its installations. So WorkOS is the vendor, and <code>workos.staging</code> and <code>workos.production</code> are two connections of it.</p>
+<figure>
+<div class="svgwrap">
+<svg viewBox="0 0 960 300" role="img" aria-label="workos.staging: the vendor from the catalog, the environment from the drive">
+  <text x="250" y="92" style="font:700 54px var(--mono);fill:var(--ap-fg)">workos</text>
+  <text x="472" y="92" style="font:700 54px var(--mono);fill:var(--ap-fg-3)">.</text>
+  <text x="510" y="92" style="font:700 54px var(--mono);fill:var(--ap-accent)">staging</text>
+  <path d="M250,112 L250,124 L466,124 L466,112" class="ln"/>
+  <path d="M510,112 L510,124 L762,124 L762,112" class="ln acc"/>
+  <text x="250" y="150" class="t">the vendor</text>
+  <text x="250" y="170" class="s">from the gateway's catalog;</text>
+  <text x="250" y="188" class="s">the same on every drive</text>
+  <text x="510" y="150" class="t acct">the environment</text>
+  <text x="510" y="170" class="s">the drive's name for this account,</text>
+  <text x="510" y="188" class="s">as its timber installation</text>
+  <rect x="40"  y="214" width="280" height="68" rx="8" class="box"/><text x="56" y="238" class="ms">sign-in</text><text x="56" y="262" class="s">the drive's, shared with workos.production</text>
+  <rect x="340" y="214" width="280" height="68" rx="8" class="box"/><text x="356" y="238" class="ms">its acts pass</text><text x="356" y="262" class="s">installation control-plane.staging</text>
+  <rect x="640" y="214" width="280" height="68" rx="8" class="box"/><text x="656" y="238" class="ms">the most it gives a phase</text><text x="656" y="262" class="s">act</text>
+</svg>
+</div>
+<figcaption>One WorkOS sign-in reaches every environment of the team, so both WorkOS connections share it, and the gateway pins each call to its connection's environment. A Stripe sign-in reaches one account, so <code>stripe.sandbox</code> and <code>stripe.live</code> each hold a sign-in of their own.</figcaption>
+</figure>
+
+<div class="grid2">
+  <div>
+    <p class="file">the drive's connections, as Boomdrive Cloud keeps them (sketch)</p>
+<pre><span class="k">[connections."workos.staging"]</span>
+vendor       = <span class="s">"workos"</span>                   <span class="c"># the catalog's</span>
+sign-in      = <span class="s">"drive"</span>                    <span class="c"># or a member's</span>
+installation = <span class="s">"control-plane.staging"</span>    <span class="c"># timber's</span>
+most         = <span class="s">"act"</span>
+
+<span class="k">[connections."workos.production"]</span>
+vendor       = <span class="s">"workos"</span>
+sign-in      = <span class="s">"drive"</span>                    <span class="c"># the same WorkOS sign-in</span>
+installation = <span class="s">"control-plane.production"</span> <span class="c"># manual: your yes</span>
+most         = <span class="s">"act"</span>
+
+<span class="k">[connections."stripe.live"]</span>
+vendor       = <span class="s">"stripe"</span>
+sign-in      = <span class="s">"drive"</span>                    <span class="c"># a sign-in of its own</span>
+installation = <span class="s">"control-plane.production"</span>
+most         = <span class="s">"read"</span></pre>
+  </div>
+  <div>
+    <p class="file">the console's Connections page</p>
+    <div class="mock"><div class="chrome"><span class="dots"><i></i><i></i><i></i></span>Boomdrive Cloud · boomdrive · Access · Connections</div><div class="body">
+      <table>
+        <tr><th>Vendor</th><th>Connection</th><th>Acts as</th><th>Most</th></tr>
+        <tr><td><b>WorkOS</b></td><td><code>workos.staging</code></td><td>the drive</td><td>act</td></tr>
+        <tr><td></td><td><code>workos.production</code></td><td>the drive</td><td>act, your yes</td></tr>
+        <tr><td><b>Stripe</b></td><td><code>stripe.sandbox</code></td><td>the drive</td><td>act</td></tr>
+        <tr><td></td><td><code>stripe.live</code></td><td>the drive</td><td>read</td></tr>
+      </table>
+    </div></div>
+    <p class="file" style="margin-top:16px">what a construction agent writes in a codemode run</p>
+<pre><span class="c">// the connection's name is the object the agent calls</span>
+const users = await workos.staging.list_users();
+const prod  = await workos.production.list_users();  <span class="c">// reads</span>
+await workos.production.update_organization(…);  <span class="c">// refused</span></pre>
+  </div>
+</div>
+
+<h3>What a step's need names</h3>
 <div class="tablewrap"><table>
-  <tr><th>A server of</th><th>Its name</th><th>Example</th></tr>
-  <tr><td>a vendor</td><td>the name in the gateway's catalog of vendors; a host that runs the vendor's server uses the same name</td><td><code>workos</code>, <code>stripe</code>, <code>cloudflare</code></td></tr>
-  <tr><td>a family tool</td><td>the tool's name</td><td><code>flume</code>, <code>gateway</code></td></tr>
-  <tr><td>a repository</td><td>the name its devenv gives; only that repository's own kinds name it</td><td><code>cloudflare-docs</code></td></tr>
+  <tr><th>The step needs</th><th>flume meets it with</th></tr>
+  <tr><td><code>workos</code>, a vendor</td><td>any connection of WorkOS that the agent's phase gets: here <code>workos.staging</code> and <code>workos.production</code></td></tr>
+  <tr><td><code>workos.production</code>, one connection</td><td>that connection alone, where the phase gets it</td></tr>
+  <tr><td><code>flume</code>, a family tool</td><td>flume's own server</td></tr>
+  <tr><td><code>cloudflare-docs</code>, a repository's server</td><td>the server of that name that the repository's devenv gives; only that repository's own kinds name it</td></tr>
 </table></div>
 
 <figure>
@@ -313,7 +388,7 @@ servers = <span class="s">"account"</span>   <span class="c"># the default is "l
   <path d="M250,163 L300,163" class="ln" marker-end="url(#a3)"/>
   <rect x="304" y="140" width="120" height="46" rx="23" class="box acc"/>
   <text x="331" y="169" class="m">workos</text>
-  <text x="300" y="214" class="ms">one name, everywhere</text>
+  <text x="318" y="214" class="ms">the vendor</text>
   <path d="M424,155 C480,120 500,80 540,76" class="ln ok" marker-end="url(#a3o)"/>
   <path d="M424,172 C480,210 500,250 540,254" class="ln bad" marker-end="url(#a3b)"/>
   <rect x="544" y="20" width="396" height="120" rx="10" class="panel"/>
@@ -323,11 +398,12 @@ servers = <span class="s">"account"</span>   <span class="c"># the default is "l
   <text x="562" y="126" class="ms">met: the phase gets a connection of workos</text>
   <rect x="544" y="196" width="396" height="120" rx="10" class="panel"/>
   <text x="562" y="222" class="t">With no cloud: the host's servers</text>
-  <text x="562" y="252" class="m">[mcp.workos]</text><text x="736" y="252" class="s">labels = ["operation"]</text>
+  <text x="562" y="252" class="m">[mcp."workos.staging"]</text><text x="800" y="252" class="s">operation</text>
   <text x="562" y="278" class="ms">construction may not have it:</text>
   <text x="562" y="300" class="ms badt">the step waits, and status says why</text>
 </svg>
 </div>
+<figcaption>A host with no cloud names its vendor servers the same way, so the same need means the same thing there.</figcaption>
 </figure>
 
 <div class="grid2">
@@ -549,14 +625,14 @@ Each opens your browser once.
 <div class="grid2">
   <div>
     <p class="file">flume's host settings (sketch)</p>
-<pre><span class="k">[mcp.stripe]</span>
+<pre><span class="k">[mcp."stripe.sandbox"]</span>          <span class="c"># named as a connection is</span>
 url    = <span class="s">"https://mcp.stripe.com"</span>
 key    = <span class="s">"stripe.sandbox"</span>   <span class="c"># a SecretSpec name; flume never holds the value</span>
 labels = [<span class="s">"operation"</span>]</pre>
   </div>
   <div>
     <p class="file">what flume writes into an operation agent's list</p>
-<pre><span class="k">"stripe"</span>: {
+<pre><span class="k">"stripe.sandbox"</span>: {
   "type": "http",
   "url": "https://mcp.stripe.com",
   "headersHelper": "flume key --headers stripe.sandbox"
@@ -611,9 +687,9 @@ labels = [<span class="s">"operation"</span>]</pre>
 <div class="claimdraft"><span class="nm">a-places-phase-comes-from-the-hosts-settings-alone</span><span class="kd">invariant · flume</span>
 <p>The phase that picks a piece of work's user, servers and connections is the one the host's settings give its kind; a kind's own word sets only its share of its stream's agents.</p></div>
 <div class="claimdraft"><span class="nm">each-server-and-connection-has-one-name-everywhere</span><span class="kd">invariant · the whole system</span>
-<p>Each MCP server and each connection has one name on every host and drive: a vendor's from the gateway's catalog, a tool's own, or the one a repository's devenv gives.</p></div>
+<p>Each MCP server and each connection has one name on every host and drive: a vendor's connection is its vendor's name from the gateway's catalog with its environment's, as <code>workos.staging</code>; a tool's server is the tool's name; a repository's is the one its devenv gives.</p></div>
 <div class="claimdraft"><span class="nm">a-step-names-the-servers-it-cannot-work-without</span><span class="kd">decision · flume</span>
-<p>A kind's step may name the servers it cannot work without; where its phase gives none of a name, the step waits before its agent starts, and status names the server and the phase.</p></div>
+<p>A kind's step may name the servers it cannot work without, a vendor or one of its connections among them; where its phase gives none of a name, the step waits before its agent starts, and status names the server and the phase.</p></div>
 <div class="claimdraft"><span class="nm">a-server-name-comes-from-the-first-level-that-gives-it</span><span class="kd">invariant · flume</span>
 <p>Where two levels give a server of one name, flume takes flume's own, then the drive's gateway with the name of each vendor it connects, then the host's, then the repository's, and status names each one it drops.</p></div>
 <div class="claimdraft"><span class="nm">the-gateways-headers-come-from-flume-host-for-each-agent</span><span class="kd">decision · flume, boomdrive-cloud</span>
