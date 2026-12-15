@@ -492,6 +492,19 @@ pre.cfg .hl { background:var(--accent-soft); color:var(--ap-fg); }
     </tbody>
   </table>
 
+  <div class="flows" style="margin-top:14px">
+    <div class="flow">
+      <h3>A report is one kind of work, of its own</h3>
+      <div class="lane"><span class="node or">a report's window closes</span><span class="arr">→</span><span class="node">flume runs the report kind</span><span class="arr">→</span><span class="node gr">a page, and a card each</span></div>
+      <p class="cap">It runs like any kind. It sits apart from rules for one reason: a rule takes each thing it matches, so the first rule that matches is the only one that sees it. A report reads and takes nothing, so a release can start an update and be in two reports.</p>
+    </div>
+    <div class="flow">
+      <h3>A rule's work reaches the rail as itself</h3>
+      <div class="lane"><span class="node bl">a rule starts an update</span><span class="arr">→</span><span class="node">Operation shows it</span><span class="arr">→</span><span class="node">a failed check is a card</span></div>
+      <p class="cap">No other kind writes a page for the rail, and no kind is asked to. Only the report kind's output is a page of parts. What a rule started shows by its own records, and a report gathers them when you want them read together.</p>
+    </div>
+  </div>
+
   <h3 class="h3">One morning</h3>
   <div class="steps">
     <div class="step"><span class="k">overnight</span><b>tokio 1.43.0 and two patches arrive</b><span>routine-updates gathers them</span></div>
@@ -686,6 +699,44 @@ sections = [
   }
 }</pre>
   </div>
+  <h3 class="h3">How much the agent decides</h3>
+  <p class="why">The parts and the check never fix how many sections a page has. A template says how much is the agent's: which sections must be there, how many items each may show before the rest is counted, whether quiet drives fold into one line, and whether a section is the agent's pick of what matters most. With <code>layout = "free"</code> the agent arranges the parts itself, and the check holds only that each part is on the list.</p>
+  <div class="two">
+<pre class="cfg"><span class="c"># headwater's plugin, templates/release-newsletter.toml</span>
+title  = "Releases, week of {from}"
+group  = "drive"
+quiet  = "one line"                <span class="c"># drives with nothing new: one line</span>
+sections = [
+  { heading = "What matters",      <span class="c"># the agent picks, across every drive</span>
+    pick    = 3,
+    parts   = ["Summary", "ReleaseList"] },
+  { heading = "What shipped",
+    from    = { fact = "level", in = ["minor", "major"] },
+    parts   = ["ReleaseList"],
+    at_most = 5 },                 <span class="c"># the rest: "and 9 more"</span>
+  { heading = "Patches",
+    from    = { fact = "level", is = "patch" },
+    parts   = ["Count"] },
+]</pre>
+    <div class="paper">
+      <div class="p-h">Releases, week of 7 December</div>
+      <div class="p-sub">acme-exec · 6 drives it follows · for @leads</div>
+      <div class="p-sec">What matters</div>
+      <div class="p-item">Six drives shipped 27 versions. Three need you: <b>infra 3.0.0</b> changes how the cut-over scripts are run; <b>billing 4.2.0</b> waits on a yes; <b>mobile 4.1.0</b> was taken back on Thursday.</div>
+      <div class="p-drive">acme-platform</div>
+      <div class="p-sec">What shipped</div>
+      <div class="p-item"><b>infra 3.0.0</b>, major. The cut-over scripts take the region as a setting.</div>
+      <div class="p-item"><b>infra 2.9.0</b>, minor. Dry runs report each step's time.</div>
+      <div class="p-item quiet">and 2 more minor versions</div>
+      <div class="p-sec">Patches</div>
+      <div class="p-item">4 patches.</div>
+      <div class="p-drive">acme-web, acme-billing, acme-mobile</div>
+      <div class="p-item">One minor each, 11 patches between them. Billing's waits on a yes.</div>
+      <div class="p-drive" style="border-bottom-color:var(--ap-line)">Quiet this week</div>
+      <div class="p-item quiet">acme-data, acme-docs</div>
+    </div>
+  </div>
+
   <p class="why"><span class="pp">proposed</span> json-render, Vercel Labs, Apache-2.0, at a pinned version; read on 2026-12-14 at 0.24.0. <code>defineCatalog</code>, <code>defineRegistry</code>, <code>catalog.prompt()</code>, <code>validateSpec</code> and <code>&lt;Renderer&gt;</code> are its own.</p>
 </section>
 
@@ -720,6 +771,11 @@ window  = "0 9 * * 1"               <span class="c"># yours: Mondays at 9:00</sp
 
 <span class="c">$</span> millpond settings --drive acme-exec --set inbox.toml
 <span class="c">recorded: 1 report, from headwater/release-newsletter 0.9.0</span></pre>
+  </div>
+  <div class="flow" style="margin-top:14px">
+    <h3>Later: a marketplace in Boomdrive Cloud</h3>
+    <div class="lane"><span class="node">a page lists plugins</span><span class="arr">→</span><span class="node">you install one</span><span class="arr">→</span><span class="node gr">the same chore and settings its setup skill writes</span></div>
+    <p class="cap">Not built now. Installing from the cloud makes the change that turning the plugin on already makes: the chore that records its kinds and checks, and the inbox's settings with its rules and the reports you take from it, by name and version. Nothing here depends on how the plugin was chosen, so a marketplace adds a page and no mechanism.</p>
   </div>
   <p class="why">A plugin's new version changes no drive's report by itself. The drive takes it by changing the version it extends, and the answer says what the new version changes, as a policy's bump does.</p>
 </section>
@@ -955,7 +1011,10 @@ ignore = ["pkg:npm/left-pad"]      <span class="c"># never offered here</span></
       <tr><td>No slash command launches work; work starts from an intent</td><td>the person, 2026-12-14</td></tr>
       <tr><td><code>/intent</code> marks a capture as a new intent</td><td>the person, 2026-12-14</td></tr>
       <tr><td>Rules keep their windows; reports have windows of their own</td><td>the person, 2026-12-14, in Crit</td></tr>
-      <tr><td>A report is its own entry, apart from rules</td><td>waiting on the person</td></tr>
+      <tr><td>A report is its own entry, apart from rules, because it reads and takes nothing</td><td>the researcher's recommendation; waiting on the person</td></tr>
+      <tr><td>Only the report kind writes a page of parts; a rule's work shows by its own records</td><td>the researcher's recommendation; waiting on the person</td></tr>
+      <tr><td>A template sets how much the agent decides: picks, limits, quiet drives in one line, or a free layout</td><td>the researcher's recommendation; waiting on the person</td></tr>
+      <tr><td>A later marketplace in the cloud installs a plugin by the same change its setup skill makes</td><td>the person asked that the design allow it, 2026-12-14; not built</td></tr>
       <tr><td>A plugin gives whole reports, which a drive extends</td><td>waiting on the person</td></tr>
     </tbody>
   </table>
