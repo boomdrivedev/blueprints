@@ -33,17 +33,21 @@ researcher's options.
    the result to sluice's store for the drive as one event, as it adds
    the claim. No repository keeps the Boomdrive App's id or key in
    GitHub, and the workflow names no `sluice` environment.
-4. **A pool names the toolchain of its machines.** sluice keeps its two
-   seams: the toolchain, a command that prints the shell's variables,
-   and the runner, moon, which installs the pinned tools and runs the
-   affected checks. A fresh machine is not a host, so `[pools.<name>]
-   toolchain` names the toolchain there, and the pool takes `[tests]
-   toolchain` where it names none. `sluice init actions` writes the
-   official setup step of a toolchain that sluice knows, such as proto
-   or mise, before sluice's own step. It never writes a Nix install. The
-   family's repositories keep devenv on their hosts and name proto for
-   GitHub's machines, so moon and Rust come from the one `.prototools`
-   on both.
+4. **A pool names the setup of its machines.** A fresh machine is not a
+   host, so `[pools.<name>] setup` names, by name, how its machines get
+   the repository's tools, such as `setup = "proto"`. sluice knows each
+   setup it supports: the official step that installs it, which `sluice
+   init actions` writes before sluice's own step, and what sluice runs to
+   enter it, which for proto is nothing. moonrepo's `setup-toolchain`
+   puts proto's tools on the job's `PATH`, sluice keeps `PATH` and
+   `PROTO_HOME` for every run (built: sluice
+   `crates/sluice/src/profiles/checks.rs`, `KEEP`), and sluice's moon
+   step installs `.prototools`' pins (built: sluice
+   `crates/sluice/src/profiles/moon.rs`). A pool with no setup gets no
+   setup step, and the repository writes its own. sluice never writes a
+   Nix install. The hosts keep `[tests] toolchain`, devenv for the
+   family's repositories, so both take moon and Rust from the one
+   `.prototools`.
 
 ## How sluice chooses a pool
 
