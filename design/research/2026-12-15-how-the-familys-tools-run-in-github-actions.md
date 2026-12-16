@@ -69,6 +69,50 @@ proposals on it:
    token given write on the repository's cache packages alone. It
    replaces the `nix run` of timber.
 
+After an adversarial review of sluice's host capacity, which found that
+a fixed count of runs measures nothing physical, the person decided on
+2026-12-15, picking from the researcher's options:
+
+7. **A host's room is counted in cores and memory against each check's
+   declared cost.** `[runs] cores` and `memory` in a host's sluice
+   settings are the gate's allocation on that host, never the machine's
+   size; agents and everything else keep the rest. A repository's
+   policy declares what its heavy checks cost, `[costs]`, set from
+   sluice's own measurements of each check's CPU time and peak memory,
+   which sluice shows beside each declared cost. A check with no
+   declared cost takes today's even share. A run starts while the costs
+   that the host holds, with its own, fit the allocation. sluice reads
+   no load. A full host makes a run wait, and the run goes to a pool
+   only after it has waited longer than that pool's usual time from
+   dispatch to start, read from sluice's records.
+8. **A policy lists where a check may run.** `[place]` gives a check the
+   places it may run: pool names from the policy, or `"hosts"`. A check
+   with no entry runs anywhere, a host first and then the pools in
+   order. The check keeps its real system name, so a system name made
+   up to keep work off a host goes.
+
+```toml
+# a host's sluice settings: the gate's allocation
+[runs]
+cores = 12
+memory = "48G"
+
+# a repository's policy
+[costs]
+"#check-static" = { cores = 1 }
+"cli:dist-*" = { cores = 8, memory = "12G" }
+
+[place]
+"cli:dist-*" = ["github"]
+"#check-static" = ["hosts"]
+```
+
+The review also found two defects in sluice against the accepted
+`a-pool-gets-a-run-only-when-no-live-host-has-room`: the count of a
+host's room ignores a host that declined the run, and ignores the
+systems a host lists beside its own. The researcher sent both to
+boomdrive's ops as main fixes on 2026-12-15.
+
 ## What waits in Boom
 
 The researcher proposed the elaboration's claims to Boom on 2026-12-15,
