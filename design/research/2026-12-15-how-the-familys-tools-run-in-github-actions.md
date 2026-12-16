@@ -117,7 +117,7 @@ boomdrive's ops as main fixes on 2026-12-15.
 
 The researcher proposed the elaboration's claims to Boom on 2026-12-15,
 in one batch: the narrative
-`how-the-familys-tools-run-in-github-actions@0badba0117c3`, which
+`how-the-familys-tools-run-in-github-actions@e4cb51369690`, which
 includes `a-tool-runs-in-a-workflow-only-as-one-step-of-its-own-action@12e7e66d6bbd`,
 `nix-is-installed-on-a-github-hosted-runner-only-to-build-nix-packages@0d6f717edaec`,
 `sluice-runs-in-a-workflow-by-its-own-action@fbaccfb06e52`,
@@ -126,8 +126,14 @@ includes `a-tool-runs-in-a-workflow-only-as-one-step-of-its-own-action@12e7e66d6
 `a-pool-names-the-setup-of-its-machines@51b44af9a58d`,
 `a-pools-runner-holds-the-sandbox-as-the-runs-own-machine@0ca915b0a864`,
 `timbers-action-pushes-a-checks-jobs-cache-entries@d03bba119e99`,
-`timbers-action-is-a-github-marketplace-action@ce4e1f263377` and
-`an-installation-applied-in-ci-names-its-setup@2d37ca07917f`.
+`timbers-action-is-a-github-marketplace-action@ce4e1f263377`,
+`an-installation-applied-in-ci-names-its-setup@2d37ca07917f`,
+`a-hosts-room-is-the-gates-allocation-less-the-costs-it-holds@ac139e14d944`,
+`the-hosts-bound-is-one-count-that-sluice-host-keeps@ac1430f89f7b`,
+`each-run-gets-the-cores-of-its-cost@8dc90c05b3bb`, which supersedes
+`each-run-gets-the-cores-sluice-may-use-divided-by-the-bound`,
+`a-pool-gets-a-run-only-when-no-live-host-has-room@1ae7e9f4251b` and
+`a-policy-lists-where-a-check-may-run@45e88444965b`.
 
 A pool whose checks build Nix packages, such as the Boomdrive flake's
 gate, names `nix` among its setups, so sluice's action installs Nix
