@@ -14,8 +14,20 @@ each fact was read, and when.
 
 ## What the talk settles
 
-Nothing is settled yet. The two choices that wait on the person are in
-"What names the build" and "A host keeps its events".
+The person chose three things on 2026-12-16, in the talk:
+
+- **What names the build**: a digest of the code that fills that
+  store's tables. The person: "Whatever's easier, either the store's own
+  code or the store's schema version". A schema version changes only
+  when the events change, and deneb's fault came from the same events
+  under two judges, so the store's own code names the build.
+- **A host keeps every event**, and takes no snapshot's tables.
+- **A store that starts over opens with a list of records** as they
+  stood, which every build reads with its own code.
+
+The rule, the empty `build` table and the snapshot's match are my
+proposals. The person reviews them on the page
+`2026-12-16-how-a-copy-of-a-stores-tables-knows-the-build-that-made-it.html`.
 
 ## Where the copies are
 
@@ -108,7 +120,7 @@ family would carry as a patch until its maintainers took it.
 
 ### What names the build
 
-**Waiting on the person.** Three ways to name the build.
+**The person chose A.** The three ways to name the build:
 
 | | the name | a copy is built again when | cost |
 |---|---|---|---|
@@ -116,14 +128,26 @@ family would carry as a patch until its maintainers took it.
 | B | the release of the whole program: the cloud's revision; on a host, the tool's binary | each release of the cloud or of the tool | every page rebuilds every store at its next visit after each release of the cloud, and every snapshot is built again |
 | C | a number the store's author raises by hand | the author raises it | a missed raise is the fault above |
 
-**My recommendation: A.** In the seven days to 2026-12-16, 122
-landings went to the cloud's main, and 30 of them changed any store's
-table code. B makes each release rebuild every copy of every store on
-every page, and every snapshot from the archive. A rebuilds only the
-store whose code changed. On a host, the tool's binary names its
-revision and its build
-(`a-build-names-its-revision-and-takes-nothing-from-outside-its-tree`),
-and that is the finest name a host has for the code in it.
+In the seven days to 2026-12-16, 122 landings went to the cloud's main,
+and 30 of them changed any store's table code. B makes each release
+rebuild every copy of every store on every page, and every snapshot
+from the archive, and boom's store alone takes about 131 s on a phone
+(boomdrive-cloud's change `a-first-copy-is-folded-once-by-the-worker`).
+A rebuilds only the store whose code changed.
+
+Where each name comes from:
+
+| copy | code that fills it | its name | taken |
+|---|---|---|---|
+| page, object, snapshot | TypeScript in `store-tables`: flume, sluice, timber, millpond, the broker | SHA-256 of the store's module bundled alone | when the cloud is built |
+| page, object, snapshot | Boom's judge and Rollway's rules, as WebAssembly | SHA-256 of the module's bytes | when the page loads the module |
+| the local console's page | the host's own boom judge (`the-local-consoles-page-judges-with-the-hosts-boom`) | SHA-256 of the host's module | when the page loads it |
+| host | the tool's own Rust | the tool's revision and build (`a-build-names-its-revision-and-takes-nothing-from-outside-its-tree`) | in the binary |
+
+**Built**, for one store: boom's page copy names its judge's bytes this
+way, in a table `judge` (boomdrive-cloud #655,
+`packages/ui/src/stores/boom-schema.ts`). The design gives every store
+the same table, named `build`.
 
 ### Snapshots
 
@@ -144,11 +168,11 @@ does now for a change of columns.
 
 ### A host keeps its events
 
-**Waiting on the person.** The accepted compaction decision has an
+**The person chose H1.** The accepted compaction decision has an
 attached host start again from the newest snapshot and drop its older
 events. Under the rule above, a host can take no snapshot's tables, and
 each release of a tool needs every event again, to build that tool's
-tables. Three ways to give a host its events back.
+tables. The three ways to give a host its events back:
 
 | | what the host keeps | at a release of the tool | cost on this host today |
 |---|---|---|---|
@@ -156,24 +180,58 @@ tables. Three ways to give a host its events back.
 | H2 | only events after the newest cut | reads the archive again from the cloud | every archived event over the network, at each release |
 | H3 | events after the cut, and each archived piece in its cache folder | builds from the cache, reads any piece the cache lost | as H1, in a folder the host may clear |
 
-**My recommendation: H1.** It is LiveStore's own path, with no code of
-ours: its log keeps every event, and it builds its tables from that log.
-A busy drive's flume store grows about half a gigabyte a year on each
+H1 is LiveStore's own path, with no code of ours: its log keeps every
+event, and it builds its tables from that log. A host with no account
+works so already (`the-local-console-builds-the-pages-snapshot-at-each-cut`),
+so an attached host and a host with no account keep the same files. A
+busy drive's flume store grows about half a gigabyte a year on each
 host. H2 reads that half-gigabyte again at every release. H3 keeps the
 same bytes as H1 and needs weir to feed events to LiveStore from outside
 its log.
+
+### A store that starts over
+
+**Decided**, with nothing built: a store that starts over closes, and a
+new store opens whose first event links the old store's last head and
+"carries a snapshot of the tool's tables as of that head"
+(`a-store-starts-over-by-a-linked-epoch`). No code reads the old
+store's events after that.
+
+**The person chose: a list of records.** The new store's first event
+holds each record as it stood at the close, one line for each record,
+in the new version of the store's schema. Every build reads the list
+with its own code, as it reads any event: the page, the object, each
+snapshot and each host's tool. A copy of one build's tables could serve
+only a page of that build, and a host's tables come from other code.
+
+```mermaid
+flowchart LR
+  old["old store<br/>closed"] --> first["first event<br/>a list of records"]
+  first --> page["page<br/>its code"]
+  first --> object["object<br/>its code"]
+  first --> host["host<br/>the tool's code"]
+```
 
 ### The cloud's own copies
 
 **My proposal.** The object's tables follow the rule like any copy. The
 first boot of an object after a release that changes its store's build
-builds its tables again before a method that reads them answers. No push
-waits on it, as now (`tables-are-livestores-wherever-they-are-read`).
+builds its tables again before a call that reads them answers
+(`an-object-migrates-its-own-schema-before-it-serves`).
 
 ## Where each fact was read
 
 All read on 2026-12-16.
 
+- Boom at entry 5840: `the-local-console-builds-the-pages-snapshot-at-each-cut@539b5b7a1dae`,
+  `the-local-consoles-page-judges-with-the-hosts-boom@543e3e38394e`,
+  `a-store-starts-over-by-a-linked-epoch@2b85ddaae14a`,
+  `a-history-that-only-its-host-holds-lives-in-the-data-folder@7c5f580fad49`,
+  and the proposed
+  `the-clouds-shell-builds-rollways-rules-at-its-inputs-revision@44da0d7ceef6`.
+- boomdrive-cloud main at `3555f8dcb`: `packages/ui/src/stores/boom-schema.ts`
+  (#655), the archived change `a-first-copy-is-folded-once-by-the-worker`
+  (#658), and no page code that starts from a snapshot.
 - Boom, drive `32eaa027-ca86-8bc8-aaa8-f77481c0a7c1`, at entry 5822:
   `tables-are-livestores-wherever-they-are-read@52e301df13e9`,
   `read-tables-change-only-with-their-events@e627dd14db11`,
