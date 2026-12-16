@@ -38,6 +38,15 @@ each fact was read, and when.
    `an-item-opens-in-one-drawer-that-walks-the-rail`. The person answers
    the proposal at the terminal with their security key. The one-tap
    answer on the page comes in a later slice.
+4. **Any number of rules make any number of units.** The person ruled
+   it on 2026-12-15, reading the sample planning run: "the idea is that
+   I might have one claim that turns into six bolts with two units each
+   or I might have four claims that all go into one unit". Rollway's
+   planning run allows one answer, naming one unit, for each rule in
+   each repository, so it holds four rules in one unit and never one
+   rule in six bolts. Its proposal form from a draft allows both. The
+   sample, every input and output:
+   [sample-run.md](2026-12-15-how-a-finished-elaboration-becomes-a-proposal/sample-run.md).
 
 ## The path
 

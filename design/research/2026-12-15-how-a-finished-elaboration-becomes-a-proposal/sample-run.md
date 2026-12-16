@@ -51,8 +51,14 @@ committed .rollway-planning/questions.json
 exit 0
 ```
 
-It committed `.rollway-planning/questions.json`. This is everything the
-answering model is given about the work:
+It committed `.rollway-planning/questions.json`: it saved that one file
+as a new git commit on the place's branch. Each step of the run does
+the same with its own file, and flume counts the step done once its
+commit is there. The branch keeps the run's working papers in order and
+is never merged. The proposal itself is kept in Rollway's store, not in
+git.
+
+This file is everything the answering model is given about the work:
 
 ```json
 {
@@ -112,6 +118,13 @@ flume starts an agent on the model `haiku` with the kind's prompt,
 to a Haiku session of Claude Code, which could read files, write files,
 commit with git and run `boom show`. flume adds a few lines of its own
 to a step's prompt; they are not shown.
+
+The step is one session, called once. It reads every question from
+`questions.json` and writes every answer into one file. The prompt lets
+it read a rule whole in Boom with `boom show`, and nothing else, so it
+never reads the repository's code. A flume place is a copy of one
+repository, so a run over several repositories would have at most one
+of them at hand.
 
 The prompt, word for word:
 
@@ -290,3 +303,14 @@ bc076b9 chore(planning): answer the questions
 5a06e99 chore(planning): ask 3 questions of the plan
 0fbd53b the planning run's place
 ```
+
+## What the sample shows
+
+- Haiku made one unit for each rule and gave each unit its rule's own
+  words.
+- The answer form allows one answer, naming one unit, for each rule in
+  each repository. Several rules can share one unit, when their answers
+  name the same unit. One rule can never become several units or bolts
+  in one repository: a second answer to its question is refused as a
+  clash. The plan's draft form, `rollway propose`, has no such limit: a
+  unit there lists whichever rules it makes hold.
