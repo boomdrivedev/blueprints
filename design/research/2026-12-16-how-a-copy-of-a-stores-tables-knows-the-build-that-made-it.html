@@ -440,14 +440,14 @@ page getStateDbFileName(schema) == <span class="s">"state7c21.db"</span>
 <!-- ============ BOOM ============ -->
 <h2 id="boom">What goes to Boom</h2>
 <div class="claims">
-  <div class="claim"><div class="k">invariant</div><div><div class="n">every-copy-of-a-stores-tables-names-the-build-that-filled-them</div><div class="w">Every copy names its build; another build rebuilds it from the store's events before anything reads it.</div></div></div>
-  <div class="claim"><div class="k">decision</div><div><div class="n">a-copy-names-its-build-by-the-default-of-an-empty-build-table</div><div class="w">One table, <code>build</code>, with no rows and one column whose default is the build's name.</div></div></div>
-  <div class="claim"><div class="k">decision</div><div><div class="n">a-stores-build-is-a-digest-of-the-code-that-fills-its-tables</div><div class="w">The store's bundled module, the WebAssembly bytes the page loaded, or the tool's revision and build on a host.</div></div></div>
-  <div class="claim"><div class="k">decision</div><div><div class="n">a-copy-starts-from-a-snapshot-only-of-its-own-build</div><div class="w">The snapshot's file name must be the copy's own; a host takes events, never a snapshot's tables.</div></div></div>
-  <div class="claim am"><div class="k">amends</div><div><div class="n">compaction-moves-old-events-to-the-archive</div><div class="w">An attached host keeps every event; a new copy of the same build starts from a snapshot; a build change cuts a new one.</div></div></div>
-  <div class="claim am"><div class="k">amends</div><div><div class="n">tables-are-livestores-wherever-they-are-read</div><div class="w">"When a table's shape changes" becomes "when a table's shape or its build changes".</div></div></div>
-  <div class="claim am"><div class="k">amends</div><div><div class="n">a-store-starts-over-by-a-linked-epoch</div><div class="w">The new store's first event holds a list of records as they stood, which every build reads.</div></div></div>
-  <div class="claim"><div class="k">narrative</div><div><div class="n">how-a-copy-of-a-stores-tables-knows-the-build-that-made-it</div><div class="w">This page's design, with each claim at its paragraph.</div></div></div>
+  <div class="claim am"><div class="k">chapter</div><div><div class="n">how-each-store-keeps-its-log@86e3d6b3590a</div><div class="w">Gains "Each copy names its build", with each claim below at its paragraph.</div></div></div>
+  <div class="claim am"><div class="k">chapter</div><div><div class="n">how-long-a-drives-signed-history-is-kept@f4d1035bc950</div><div class="w">A page starts from a snapshot of its own build; a host keeps every event.</div></div></div>
+  <div class="claim"><div class="k">invariant</div><div><div class="n">every-copy-of-a-stores-tables-names-the-build-that-filled-them@f82965193f80</div><div class="w">Every copy names its build; another build rebuilds it from the store's events before anything reads it.</div></div></div>
+  <div class="claim"><div class="k">decision</div><div><div class="n">a-copy-names-its-build-by-the-default-of-an-empty-build-table@b6f5af0b5944</div><div class="w">One table, <code>build</code>, with no rows and one column whose default is the build's name.</div></div></div>
+  <div class="claim"><div class="k">decision</div><div><div class="n">a-stores-build-is-a-digest-of-the-code-that-fills-its-tables@379cfc7db403</div><div class="w">The store's bundled module, the WebAssembly bytes as loaded, or the tool's revision and build on a host.</div></div></div>
+  <div class="claim am"><div class="k">amends</div><div><div class="n">compaction-moves-old-events-to-the-archive@46ad0b89d2b1</div><div class="w">A new copy starts from a snapshot of its own build; a host keeps every event; a build change rebuilds the snapshot.</div></div></div>
+  <div class="claim am"><div class="k">amends</div><div><div class="n">tables-are-livestores-wherever-they-are-read@d591d82419d0</div><div class="w">LiveStore builds the tables again when their shape or their build changes.</div></div></div>
+  <div class="claim am"><div class="k">amends</div><div><div class="n">a-store-starts-over-by-a-linked-epoch@6e173a3f7432</div><div class="w">The new store's first event holds a list of records as they stood, which every build reads.</div></div></div>
 </div>
 
 <h3>Where each fact was read, 2026-12-16</h3>

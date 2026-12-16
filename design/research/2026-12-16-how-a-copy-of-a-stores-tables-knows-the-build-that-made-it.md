@@ -219,6 +219,25 @@ first boot of an object after a release that changes its store's build
 builds its tables again before a call that reads them answers
 (`an-object-migrates-its-own-schema-before-it-serves`).
 
+## What waits on the person in Boom
+
+The researcher proposed the talk's design on 2026-12-16 as new versions
+of the two chapters of the design book that own its topics
+(`an-elaboration-amends-the-narrative-that-owns-each-topic`). One
+accept takes both chapters with their claims:
+
+```console
+$ boom accept how-each-store-keeps-its-log@86e3d6b3590a how-long-a-drives-signed-history-is-kept@f4d1035bc950 --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
+```
+
+| Chapter | The talk's claims it includes |
+|---|---|
+| `how-each-store-keeps-its-log@86e3d6b3590a` | `every-copy-of-a-stores-tables-names-the-build-that-filled-them@f82965193f80`, `a-copy-names-its-build-by-the-default-of-an-empty-build-table@b6f5af0b5944`, `a-stores-build-is-a-digest-of-the-code-that-fills-its-tables@379cfc7db403`, `compaction-moves-old-events-to-the-archive@46ad0b89d2b1`, `tables-are-livestores-wherever-they-are-read@d591d82419d0`, `a-store-starts-over-by-a-linked-epoch@6e173a3f7432` |
+| `how-long-a-drives-signed-history-is-kept@f4d1035bc950` | `compaction-moves-old-events-to-the-archive@46ad0b89d2b1`, `every-copy-of-a-stores-tables-names-the-build-that-filled-them@f82965193f80` |
+
+Each chapter also names the accepted version of each other claim that
+it includes.
+
 ## Where each fact was read
 
 All read on 2026-12-16.
