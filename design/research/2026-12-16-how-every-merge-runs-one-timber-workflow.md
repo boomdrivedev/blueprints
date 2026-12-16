@@ -60,6 +60,7 @@ name: timber
 on:
   push:
     branches: [main, 'bolt/**']
+  delete:
   workflow_dispatch:
     inputs:
       drive: {required: true}
@@ -91,6 +92,7 @@ jobs:
 | a merge into a bolt | the same two commands, naming the bolt's branch | proposed |
 | the cloud's dispatch naming an environment | `timber apply` at the version's revision | decided (`timber-runs-in-a-ci-job-by-its-own-action`) |
 | the cloud's dispatch naming an `after` channel | `timber follow` | decided (same claim) |
+| a bolt's branch deleted | timber closes the bolt's channel and takes down each preview that followed it | proposed |
 
 - Each branch publishes one merge at a time and cancels none, so each
   version is named from the one before it. Each environment applies one
@@ -224,6 +226,21 @@ target.cloudflare_pages = { project = "eddy", branch = "{{channel}}" }
 The adapter `cloudflare_pages` and where each site is served are the
 site talk's (`2026-12-16-how-each-site-is-deployed-through-timber-and-where-it-is-served`);
 this page uses its recommendation as the example.
+
+## When a bolt is gone
+
+**Decided by the person, 2026-12-16:** when a bolt's branch is deleted,
+timber closes the bolt's alpha channel and takes down each preview that
+followed it. sluice deletes a bolt's branch once its work is merged
+(sluice's branch lifecycle, built). The bolt's versions and their tags
+stay in timber's store.
+
+- `timber.yml` runs on GitHub's `delete` event too, and timber's action
+  acts only on a deleted branch that a channel's `branches` pattern
+  names.
+- Each way of serving a site gains a removal step beside its apply.
+  For Cloudflare Pages that is the removal of the branch's deployments.
+- A bolt whose branch is never deleted keeps its preview.
 
 ## Where each fact was read
 
