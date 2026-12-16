@@ -69,6 +69,27 @@ proposals on it:
    token given write on the repository's cache packages alone. It
    replaces the `nix run` of timber.
 
+## What waits in Boom
+
+The researcher proposed the elaboration's claims to Boom on 2026-12-15,
+in one batch: the narrative
+`how-the-familys-tools-run-in-github-actions@0badba0117c3`, which
+includes `a-tool-runs-in-a-workflow-only-as-one-step-of-its-own-action@12e7e66d6bbd`,
+`nix-is-installed-on-a-github-hosted-runner-only-to-build-nix-packages@0d6f717edaec`,
+`sluice-runs-in-a-workflow-by-its-own-action@fbaccfb06e52`,
+`a-launched-run-runs-in-one-job-and-is-signed-in-another@f2ca38c4e15a`,
+`the-leading-host-records-a-pools-signed-result@46f640ae22ba`,
+`a-pool-names-the-setup-of-its-machines@51b44af9a58d`,
+`a-pools-runner-holds-the-sandbox-as-the-runs-own-machine@0ca915b0a864`,
+`timbers-action-pushes-a-checks-jobs-cache-entries@d03bba119e99`,
+`timbers-action-is-a-github-marketplace-action@ce4e1f263377` and
+`an-installation-applied-in-ci-names-its-setup@2d37ca07917f`.
+
+A pool whose checks build Nix packages, such as the Boomdrive flake's
+gate, names `nix` among its setups, so sluice's action installs Nix
+there and nowhere else. That applies the first and fourth decisions
+together.
+
 ## How sluice chooses a pool
 
 A pool is a job service, such as GitHub Actions, that starts a fresh
