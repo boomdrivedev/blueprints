@@ -33,29 +33,27 @@ researcher's options.
    the result to sluice's store for the drive as one event, as it adds
    the claim. No repository keeps the Boomdrive App's id or key in
    GitHub, and the workflow names no `sluice` environment.
-4. **A pool names the setup of its machines.** A fresh machine is not a
-   host, so `[pools.<name>] setup` names, by name, how its machines get
-   the repository's tools, such as `setup = "proto"`. sluice knows each
-   setup it supports: the official step that installs it, which `sluice
-   init actions` writes before sluice's own step, and what sluice runs to
-   enter it, which for proto is nothing. moonrepo's `setup-toolchain`
-   puts proto's tools on the job's `PATH`, sluice keeps `PATH` and
-   `PROTO_HOME` for every run (built: sluice
-   `crates/sluice/src/profiles/checks.rs`, `KEEP`), and sluice's moon
-   step installs `.prototools`' pins (built: sluice
-   `crates/sluice/src/profiles/moon.rs`). A pool with no setup gets no
-   setup step, and the repository writes its own. sluice never writes a
-   Nix install. The hosts keep `[tests] toolchain`, devenv for the
-   family's repositories, so both take moon and Rust from the one
-   `.prototools`.
-5. **timber's action runs the setup that an environment's binding
-   names.** An environment applied in CI names its setup by name, as a
-   pool does: `setup = "proto"`. timber's action downloads that setup's
-   own release, checks its digest, installs `.prototools`' pins, and then
-   applies. The job that holds GitHub's identity token keeps its one step
-   (`timber-runs-in-a-ci-job-by-its-own-action`, point 8). The action
-   installs no Nix and no devenv. Its checkout at the version's revision
-   stays.
+4. **Every tool's action runs the setup that the repository's policy
+   names, and a job that runs a tool is that tool's one step.** This
+   holds for every tool of the family, on every drive. A policy names
+   the setup by name: a sluice pool by `[pools.<name>] setup = "proto"`,
+   a timber environment applied in CI by `setup = "proto"` in its
+   binding. The tool's action downloads that setup's own release, checks
+   its digest, installs `.prototools`' pins, and then runs the tool. The
+   repository's workflow holds no setup step. A fresh machine is not a
+   host, so the hosts keep `[tests] toolchain`, devenv for the family's
+   repositories, and both take moon and Rust from the one `.prototools`.
+   For proto, sluice runs nothing to enter the shell: sluice keeps `PATH`
+   and `PROTO_HOME` for every run (built: sluice
+   `crates/sluice/src/profiles/checks.rs`, `KEEP`), and its moon step
+   installs the pins (built: sluice `crates/sluice/src/profiles/moon.rs`).
+   The job holding GitHub's identity token runs no step but timber's
+   action (`timber-runs-in-a-ci-job-by-its-own-action`, point 8), and a
+   pool's job restores no cache of an earlier run
+   (`a-pools-runner-holds-the-sandbox-as-the-runs-own-machine`, point 4).
+   Both hold, because no other setup step runs. timber's action keeps its
+   checkout at the version's revision, and installs no Nix and no
+   devenv.
 
 ## How sluice chooses a pool
 
