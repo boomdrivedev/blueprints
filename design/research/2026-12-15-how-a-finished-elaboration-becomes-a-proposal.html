@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elaboration To Proposal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f6f2;--bg2:#e9e7e0;--bg3:#f2f1ec;--line:#c9c7bf;--soft:#dedbd2;
+  --fg:#0e1116;--fg2:#2f343d;--fg3:#5d6370;--fg4:#8c92a0;
+  --ok:#1f8a4c;--okS:#e3f1e8;--warn:#8a5a00;--warnS:#f6ead2;--bad:#c0392b;--badS:#fbebe8;
+  --acc:#7d6110;--accS:#f0e7cc;--crew:#2f5597;--crewS:#e3eaf6;--flume:#2f6e7a;--sluice:#1f8a4c;
+  --card:#fbfaf7;--shadow:0 10px 30px rgba(14,17,22,.12);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1116;--bg2:#161a21;--bg3:#1b2029;--line:#2a2f38;--soft:#20252d;
+  --fg:#f2f1ec;--fg2:#c9cbd2;--fg3:#8c92a0;--fg4:#5d6370;
+  --ok:#45c27a;--okS:#15291f;--warn:#e9b44c;--warnS:#2c2412;--bad:#f08a7e;--badS:#2e1b1a;
+  --acc:#c9a227;--accS:#2a2415;--crew:#8fb0ea;--crewS:#18223a;--flume:#7fb8c4;--sluice:#45c27a;
+  --card:#161a21;--shadow:0 10px 30px rgba(0,0,0,.5);
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1116;--bg2:#161a21;--bg3:#1b2029;--line:#2a2f38;--soft:#20252d;
+  --fg:#f2f1ec;--fg2:#c9cbd2;--fg3:#8c92a0;--fg4:#5d6370;
+  --ok:#45c27a;--okS:#15291f;--warn:#e9b44c;--warnS:#2c2412;--bad:#f08a7e;--badS:#2e1b1a;
+  --acc:#c9a227;--accS:#2a2415;--crew:#8fb0ea;--crewS:#18223a;--flume:#7fb8c4;--sluice:#45c27a;
+  --card:#161a21;--shadow:0 10px 30px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:40px 16px 80px}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;letter-spacing:-.01em;line-height:1.15}
+h1{font-size:40px;margin:0 0 8px}
+h2{font-size:28px;margin:72px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:28px 0 8px}
+p{max-width:72ch;color:var(--fg2)}
+.lede{font-size:19px;color:var(--fg2);max-width:70ch}
+.mono,code{font-family:"IBM Plex Mono",monospace;font-size:.9em}
+.kicker{font:500 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--fg3)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:18px 0 0;font-size:14px}
+nav a{color:var(--acc);text-decoration:none}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;margin:18px 0;overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto;min-width:760px}
+.cap{font-size:14px;color:var(--fg3);margin:8px 0 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:var(--fg3);margin:6px 0 0}
+.sw{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.sw.b{background:var(--okS);border:1.5px solid var(--ok)}
+.sw.w{background:var(--accS);border:1.5px solid var(--acc)}
+.sw.d{background:var(--warnS);border:1.5px dashed var(--warn)}
+.sw.n{background:var(--badS);border:1.5px dashed var(--bad)}
+/* svg shared */
+svg text{font-family:"IBM Plex Sans",sans-serif;fill:var(--fg)}
+svg .t-big{font:600 15px "Space Grotesk",sans-serif}
+svg .t-sm{font-size:12px;fill:var(--fg3)}
+svg .t-mono{font:12px "IBM Plex Mono",monospace;fill:var(--fg3)}
+svg .t-num{font:700 13px "Space Grotesk",sans-serif;fill:var(--bg)}
+.st-b{fill:var(--okS);stroke:var(--ok);stroke-width:1.5}
+.st-w{fill:var(--accS);stroke:var(--acc);stroke-width:1.5}
+.st-d{fill:var(--warnS);stroke:var(--warn);stroke-width:1.5;stroke-dasharray:5 4}
+.st-n{fill:var(--badS);stroke:var(--bad);stroke-width:1.5;stroke-dasharray:5 4}
+.st-crew{fill:var(--crewS);stroke:var(--crew);stroke-width:1.5}
+.st-plain{fill:var(--bg3);stroke:var(--line);stroke-width:1.2}
+.st-roll{fill:var(--accS);stroke:var(--acc);stroke-width:2.5}
+.ar{stroke:var(--fg3);stroke-width:1.6;fill:none;marker-end:url(#ah)}
+.ar-acc{stroke:var(--acc);stroke-width:2.2;fill:none;marker-end:url(#aha)}
+.ar-dot{stroke:var(--fg4);stroke-width:1.4;fill:none;stroke-dasharray:3 4;marker-end:url(#ah)}
+.ar-crew{stroke:var(--crew);stroke-width:2;fill:none;marker-end:url(#ahc)}
+.zone{fill:none;stroke:var(--line);stroke-width:1.2;stroke-dasharray:2 5}
+.dot{fill:var(--acc)}
+/* decisions */
+.decs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:18px 0}
+.dec{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;font-size:14.5px}
+.dec b{display:block;font-family:"Space Grotesk",sans-serif;font-size:15.5px;margin-bottom:2px}
+.dec .who{font:12px "IBM Plex Mono",monospace;color:var(--fg3)}
+.dec.mine{border-style:dashed}
+/* status pill */
+.pill{display:inline-block;font:500 11.5px "IBM Plex Mono",monospace;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.pill.b{background:var(--okS);color:var(--ok)}
+.pill.w{background:var(--accS);color:var(--acc)}
+.pill.d{background:var(--warnS);color:var(--warn)}
+.pill.n{background:var(--badS);color:var(--bad)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--soft)}
+th{font:500 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--fg3);border-bottom:1px solid var(--line)}
+.wrap{overflow-x:auto}
+/* slices */
+.slices{display:grid;gap:14px;margin:18px 0}
+.slice{display:grid;grid-template-columns:110px 1fr;border:1px solid var(--line);border-radius:6px;background:var(--card);overflow:hidden}
+.slice .sn{background:var(--accS);color:var(--acc);font:700 15px "Space Grotesk",sans-serif;padding:14px;border-right:1px solid var(--line)}
+.slice .sn span{display:block;font:500 12px "IBM Plex Mono",monospace;color:var(--fg3);margin-top:4px}
+.slice .body{padding:12px 16px}
+.slice .you{font-size:15px;margin:0 0 8px;color:var(--fg)}
+.slice ul{margin:0;padding:0;list-style:none;font-size:14px}
+.slice li{display:flex;gap:10px;align-items:baseline;padding:3px 0;border-top:1px dotted var(--soft)}
+.slice li:first-child{border-top:0}
+.slice li .pill{min-width:92px;text-align:center}
+/* mock page */
+.mock{border:1px solid var(--line);border-radius:8px;background:var(--bg);box-shadow:var(--shadow);overflow:hidden;margin:18px 0;font-size:14px}
+.mock .bar{display:flex;align-items:center;gap:12px;padding:9px 14px;background:var(--bg2);border-bottom:1px solid var(--line);font:500 13px "IBM Plex Mono",monospace}
+.mock .bar .logo{width:18px;height:18px;border-radius:4px;background:var(--fg);display:inline-block}
+.mock .bar .crumbs{color:var(--fg3)}
+.mock .bar .crumbs b{color:var(--fg);font-weight:500}
+.mock .bar .sp{flex:1}
+.mock .grid{display:grid;grid-template-columns:1fr 300px;min-height:300px}
+.mock .lanes{padding:14px;display:grid;gap:12px;border-right:1px solid var(--line)}
+.lane-h{font:500 11.5px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--fg3);display:flex;justify-content:space-between}
+.qcol{padding:12px;background:var(--bg3);display:grid;gap:10px;align-content:start}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.qcard.focus{outline:2px solid var(--acc);outline-offset:1px}
+.qcard .meta{font:12px "IBM Plex Mono",monospace;color:var(--fg3)}
+.qcard .title{font:600 14.5px "Space Grotesk",sans-serif;margin:3px 0 8px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.btn{font:500 12.5px "IBM Plex Sans",sans-serif;padding:4px 10px;border-radius:5px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--bg)}
+.btn kbd{font:11px "IBM Plex Mono",monospace;opacity:.7;margin-left:4px}
+/* ledger */
+.ledger{border:1px solid var(--line);background:var(--card);font:12.5px "IBM Plex Mono",monospace}
+.ledger .lh{display:flex;justify-content:space-between;padding:6px 10px;border-bottom:1px solid var(--line)}
+.ledger .lh b{font:600 13.5px "Space Grotesk",sans-serif;color:var(--fg)}
+.ledger .chain{display:flex;align-items:stretch;gap:0;padding:8px 10px;flex-wrap:wrap}
+.u{border:1px solid var(--line);padding:5px 8px;min-width:150px;background:var(--bg)}
+.u.m{background:var(--okS);border-color:var(--ok)}
+.u.bd{background:var(--accS);border-color:var(--acc);flex:1}
+.u.ns{border-style:dashed;color:var(--fg3)}
+.u small{display:block;color:var(--fg3);font-size:11px}
+.arrow{align-self:center;padding:0 6px;color:var(--fg4)}
+.loose{border:1px dashed var(--line);padding:6px 10px;font:12.5px "IBM Plex Mono",monospace;color:var(--fg2);display:flex;justify-content:space-between}
+/* drawer & dialog */
+.drawer{border-left:1px solid var(--line);background:var(--card);padding:14px 16px}
+.sheet{font:12.5px "IBM Plex Mono",monospace;line-height:1.7;color:var(--fg2)}
+.sheet .repo{color:var(--fg);font-weight:500;margin-top:6px}
+.sheet .bolt{color:var(--fg)}
+.sheet .add{color:var(--ok)}
+.sheet .rule{color:var(--acc)}
+.dialog{max-width:520px;margin:26px auto;background:var(--card);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);padding:16px 18px}
+.dialog h4{font:600 17px "Space Grotesk",sans-serif;margin:0 0 10px}
+.field{margin:10px 0}
+.field label{display:block;font:500 12px "IBM Plex Mono",monospace;color:var(--fg3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.select{border:1px solid var(--line);border-radius:5px;padding:6px 10px;background:var(--bg);font:13px "IBM Plex Mono",monospace}
+.check{display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px dotted var(--soft);font-size:13.5px}
+.box{width:15px;height:15px;border:1.5px solid var(--fg3);border-radius:3px;flex:none;margin-top:2px}
+.box.on{background:var(--acc);border-color:var(--acc)}
+.check .v{font:11.5px "IBM Plex Mono",monospace;color:var(--fg4)}
+.term{background:#0e1116;color:#e6e5e0;border-radius:6px;padding:14px 16px;font:12.5px/1.6 "IBM Plex Mono",monospace;overflow-x:auto;white-space:pre;margin:14px 0}
+.term .c{color:#8c92a0}.term .p{color:#c9a227}.term .g{color:#45c27a}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.note{border-left:3px solid var(--acc);background:var(--accS);padding:10px 14px;border-radius:0 6px 6px 0;font-size:14.5px;color:var(--fg2);max-width:80ch}
+.sources{font-size:13.5px;color:var(--fg3)}
+.sources li{margin:3px 0}
+@media (max-width:760px){
+  h1{font-size:30px}.mock .grid{grid-template-columns:1fr}.two{grid-template-columns:1fr}
+  .slice{grid-template-columns:1fr}.slice .sn{border-right:0;border-bottom:1px solid var(--line)}
+}
+</style>
+
+</head>
+<body>
+<style>
+.seq .life{stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 5}
+.seq .hd{fill:var(--bg3);stroke:var(--line);stroke-width:1.2}
+.seq .m-b{stroke:var(--ok);stroke-width:2;fill:none;marker-end:url(#ahb)}
+.seq .m-n{stroke:var(--warn);stroke-width:2;fill:none;stroke-dasharray:6 4;marker-end:url(#ahn)}
+.seq .self-b{fill:var(--okS);stroke:var(--ok);stroke-width:1.4}
+.seq .self-n{fill:var(--warnS);stroke:var(--warn);stroke-width:1.4;stroke-dasharray:5 4}
+.seq .num{fill:var(--fg)}
+.page{display:grid;grid-template-columns:250px 1fr 330px;min-height:430px}
+.rail{background:var(--bg3);border-right:1px solid var(--line);padding:12px;display:grid;gap:8px;align-content:start}
+.rail .grp{font:500 11px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--fg3);display:flex;justify-content:space-between;margin-top:6px}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:9px 11px}
+.dcard.focus{outline:2px solid var(--acc);outline-offset:1px}
+.dcard .k{font:11.5px "IBM Plex Mono",monospace;color:var(--fg3)}
+.dcard .t{font:600 14px "Space Grotesk",sans-serif;margin:2px 0 4px}
+.dcard .ctx{font-size:12.5px;color:var(--fg3)}
+.board{display:grid;grid-template-columns:.8fr 1.5fr .8fr .8fr;gap:10px;padding:12px}
+.col .lane-h{margin-bottom:8px}
+.pcard{background:var(--card);border:1px solid var(--line);padding:9px 10px;font-size:12.5px}
+.pcard.lit{outline:2px solid var(--acc);outline-offset:1px}
+.pcard .pt{font:600 13.5px "Space Grotesk",sans-serif;margin-bottom:4px}
+.pcard .pm{font:11px "IBM Plex Mono",monospace;color:var(--fg3);margin-bottom:6px}
+.pcard .pb{border-top:1px dotted var(--soft);padding-top:5px;margin-top:5px}
+.pcard .pb b{color:var(--acc);font:500 12px "IBM Plex Mono",monospace}
+.pcard .pu{font:11.5px "IBM Plex Mono",monospace;color:var(--fg2);padding-left:8px}
+.ghost{border:1px dashed var(--soft);color:var(--fg4);font:11.5px "IBM Plex Mono",monospace;padding:8px;margin-bottom:6px}
+.drawer h5{font:600 16px "Space Grotesk",sans-serif;margin:2px 0 6px}
+.drawer .k{font:11.5px "IBM Plex Mono",monospace;color:var(--fg3)}
+.drawer .unit{border-top:1px dotted var(--soft);padding:6px 0;font-size:12.5px}
+.drawer .unit .n{font:500 12.5px "IBM Plex Mono",monospace;color:var(--ok)}
+.drawer .unit .r{font:11px "IBM Plex Mono",monospace;color:var(--acc)}
+.drawer .ans{margin-top:10px;background:var(--bg3);border:1px solid var(--line);border-radius:5px;padding:8px 10px;font:12px "IBM Plex Mono",monospace}
+.keys{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--fg3);margin:8px 0 0}
+.keys kbd{font:11.5px "IBM Plex Mono",monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:var(--card);color:var(--fg)}
+pre.json{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px;font:12.5px/1.55 "IBM Plex Mono",monospace;overflow-x:auto;color:var(--fg2);margin:12px 0}
+pre.json .c{color:var(--fg4)} pre.json .new{color:var(--warn)} pre.json .k{color:var(--fg)}
+.packet{border:1px solid var(--line);border-radius:6px;background:var(--card);font:12.5px "IBM Plex Mono",monospace;overflow:hidden;max-width:620px}
+.packet div{padding:7px 12px;border-top:1px solid var(--soft)}
+.packet div:first-child{border-top:0}
+.packet span{display:inline-block;min-width:78px;color:var(--fg4)}
+@media (max-width:760px){.page{grid-template-columns:1fr}.board{grid-template-columns:1fr 1fr}}
+</style>
+<main>
+<div class="kicker">Research talk · 2026-12-15 · boomdrive-design's researcher with the person</div>
+<h1>From a finished elaboration to its proposal</h1>
+<p class="lede">You accept the decisions and rules that an elaboration proposed. That accept asks for work, a planning run writes the work, and the proposal shows on the drive page as a card on the rail and a card in the Bolt plan column, which open one drawer. This page is the first slice of the trial drive, end to end.</p>
+<div class="legend"><span><i class="sw b"></i>built</span><span><i class="sw d"></i>to build in this slice (my proposal, from your choices)</span></div>
+<nav><a href="#decided">What you decided</a><a href="#path">The path</a><a href="#stores">What each store records</a><a href="#brief">The brief</a><a href="#planner">The planner</a><a href="#see">What you see</a><a href="#sample">The sample run</a><a href="#join">/chore, /fix, intents</a><a href="#pieces">The pieces</a><a href="#sources">Sources</a></nav>
+
+<h2 id="decided">What you decided</h2>
+<p>Each one is your choice in this talk, on 2026-12-15, from the options I gave with my recommendation.</p>
+<div class="decs">
+<div class="dec"><b>1 · Your accept asks for work</b>Accepting an elaboration's decisions and rules makes work due. Boom's check of each rule in each repository adds a second reason later, and the ask stays.<div class="who">you · recommended</div></div>
+<div class="dec"><b>2 · Every repository they cover</b>Named repositories and their parts are due; a whole-system rule makes every repository of the drive due. The planner may say a repository needs nothing.<div class="who">you · recommended</div></div>
+<div class="dec"><b>3 · Two cards, one drawer</b>A rail card and a Bolt plan card, drawn differently, open the same drawer. Up and down walk the rail and light the matching card on the board; Enter opens, Escape closes.<div class="who">you · your words</div></div>
+<div class="dec"><b>4 · Any rules to any units</b>"One claim that turns into six bolts with two units each", or "four claims that all go into one unit".<div class="who">you · your words, from the sample</div></div>
+<div class="dec"><b>5 · The planner of 2026-11-15</b>New work: one reasoning session designs it. Changed work: one cheap packet per touched bolt, keep, amend, split or cancel. A cheap model never creates work.<div class="who">you · after reading the sample and Boom's first design</div></div>
+<div class="dec"><b>6 · Slice 1 starts on the host</b>The first elaboration is launched on the host for the trial drive. Intents come in front in slice 2.<div class="who">you · recommended</div></div>
+</div>
+
+<h2 id="path">The path, step by step</h2>
+<p>Who does each step, and where you take part. Green is built today on main; dashed amber is what this slice builds.</p>
+<div class="fig">
+<svg class="seq" viewBox="0 0 1100 700" role="img" aria-label="Sequence of the slice">
+<defs>
+<marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--ok)"/></marker>
+<marker id="ahn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--warn)"/></marker>
+</defs>
+<g>
+<rect class="hd" x="20" y="14" width="120" height="44" rx="6"/><text x="80" y="41" text-anchor="middle" class="t-big">You</text>
+<rect class="hd" x="165" y="14" width="140" height="44" rx="6"/><text x="235" y="34" text-anchor="middle" class="t-big">Host</text><text x="235" y="50" text-anchor="middle" class="t-sm">the elaboration</text>
+<rect class="hd" x="330" y="14" width="120" height="44" rx="6"/><text x="390" y="41" text-anchor="middle" class="t-big">Boom</text>
+<rect class="hd" x="475" y="14" width="150" height="44" rx="6"/><text x="550" y="34" text-anchor="middle" class="t-big">Boomdrive Cloud</text><text x="550" y="50" text-anchor="middle" class="t-sm">the drive</text>
+<rect class="hd" x="650" y="14" width="140" height="44" rx="6"/><text x="720" y="34" text-anchor="middle" class="t-big">Host</text><text x="720" y="50" text-anchor="middle" class="t-sm">the planning run</text>
+<rect class="hd" x="815" y="14" width="120" height="44" rx="6"/><text x="875" y="41" text-anchor="middle" class="t-big">Rollway</text>
+<rect class="hd" x="960" y="14" width="120" height="44" rx="6"/><text x="1020" y="34" text-anchor="middle" class="t-big">Drive page</text><text x="1020" y="50" text-anchor="middle" class="t-sm">rail and board</text>
+</g>
+<line class="life" x1="80" y1="58" x2="80" y2="690"/><line class="life" x1="235" y1="58" x2="235" y2="690"/><line class="life" x1="390" y1="58" x2="390" y2="690"/><line class="life" x1="550" y1="58" x2="550" y2="690"/><line class="life" x1="720" y1="58" x2="720" y2="690"/><line class="life" x1="875" y1="58" x2="875" y2="690"/><line class="life" x1="1020" y1="58" x2="1020" y2="690"/>
+
+<rect class="self-b" x="160" y="78" width="150" height="40" rx="5"/><text x="235" y="96" text-anchor="middle" class="t-sm">1 · you talk; it reads</text><text x="235" y="111" text-anchor="middle" class="t-sm">and writes its findings</text>
+<path class="m-b" d="M235,140 H384"/><text x="310" y="132" text-anchor="middle" class="t-sm">2 · proposes each finding</text><text x="310" y="156" text-anchor="middle" class="t-mono">origin elaboration:…</text>
+
+<path class="m-b" d="M80,190 H384"/><text x="232" y="182" text-anchor="middle" class="t-sm">3 · you read and accept, with your key</text>
+
+<path class="m-b" d="M390,234 H544"/><text x="467" y="226" text-anchor="middle" class="t-sm">4 · the accept reaches</text><text x="467" y="250" text-anchor="middle" class="t-sm">the cloud's copy</text>
+
+<rect class="self-n" x="470" y="270" width="160" height="44" rx="5"/><text x="550" y="288" text-anchor="middle" class="t-sm">5 · each repository the</text><text x="550" y="304" text-anchor="middle" class="t-sm">accept covers is due</text>
+
+<path class="m-n" d="M550,344 H714"/><text x="632" y="336" text-anchor="middle" class="t-sm">6 · launches the run</text><text x="632" y="360" text-anchor="middle" class="t-mono">with its brief</text>
+
+<rect class="self-n" x="640" y="380" width="160" height="58" rx="5"/><text x="720" y="398" text-anchor="middle" class="t-sm">7 · one reasoning session</text><text x="720" y="414" text-anchor="middle" class="t-sm">writes the work; code</text><text x="720" y="430" text-anchor="middle" class="t-sm">checks every rule has work</text>
+
+<path class="m-b" d="M720,466 H869"/><text x="797" y="458" text-anchor="middle" class="t-sm">8 · one proposal,</text><text x="797" y="482" text-anchor="middle" class="t-sm">waiting on you</text>
+
+<path class="m-b" d="M875,512 H1014"/><text x="947" y="504" text-anchor="middle" class="t-sm">9 · the page's copy</text><text x="947" y="528" text-anchor="middle" class="t-sm">takes it</text>
+
+<rect class="self-n" x="950" y="548" width="140" height="44" rx="5"/><text x="1020" y="566" text-anchor="middle" class="t-sm">10 · rail card and</text><text x="1020" y="582" text-anchor="middle" class="t-sm">Bolt plan card</text>
+
+<path class="m-b" d="M80,640 H869"/><text x="475" y="632" text-anchor="middle" class="t-sm">11 · you answer at the terminal: rollway approve, with your security key</text>
+</svg>
+<div class="cap">You act three times: you talk with the elaboration (1), you accept its decisions and rules (3), and you answer the proposal (11). Steps 5, 6, 7 and 10 are this slice's work.</div>
+</div>
+
+<h2 id="stores">What each store records along the way</h2>
+<p>Each tool records the acts on what it owns, in its own store for the drive. Two records are new, and each needs a change to its store's schema.</p>
+<div class="wrap"><table>
+<tr><th>Step</th><th>Store</th><th>What it records</th><th></th></tr>
+<tr><td>1</td><td>flume</td><td>the elaboration's place: its launch, each stage and its end</td><td><span class="pill b">built</span></td></tr>
+<tr><td>2</td><td>Boom</td><td><code>Proposed</code>: each version, with its origin <code>elaboration:&lt;repository&gt;/&lt;name&gt;</code></td><td><span class="pill b">built</span></td></tr>
+<tr><td>3</td><td>Boom</td><td><code>Accepted</code>: your entry, signed by your key, naming each version</td><td><span class="pill b">built</span></td></tr>
+<tr><td>5</td><td>the cloud's drive</td><td>each repository made due, with the ask behind it: the accept, the elaboration and the versions</td><td><span class="pill d">new · schema change</span></td></tr>
+<tr><td>6</td><td>the cloud's broker</td><td><code>LaunchMade</code>, <code>OfferMade</code>, <code>LaunchCarried</code>, then <code>LaunchEnded</code></td><td><span class="pill b">built</span></td></tr>
+<tr><td>6–7</td><td>flume</td><td>the planning run's place, of Rollway's plan kind</td><td><span class="pill b">built</span></td></tr>
+<tr><td>8</td><td>Rollway</td><td><code>v1.ProposalMade</code>, <code>v4.BoltOwned</code>, <code>v5.ProposalPartsSet</code></td><td><span class="pill b">built</span></td></tr>
+<tr><td>8</td><td>Rollway</td><td>with the proposal, each due rule that needs no work in a repository, and why</td><td><span class="pill d">new · schema change</span></td></tr>
+<tr><td>11</td><td>Rollway</td><td><code>v5.PartAnswered</code>: your answer, signed by your key</td><td><span class="pill b">built</span></td></tr>
+</table></div>
+
+<h2 id="brief">Step 5 to 6: the accept becomes a brief</h2>
+<p>The cloud watches its copy of Boom's store. On your accept it makes each covered repository due and launches one planning run for every due repository. My proposal:</p>
+<pre class="json"><span class="c">on Accepted(entry) in the drive's copy of Boom:</span>
+  for each version v in entry with origin "elaboration:&lt;repo&gt;/&lt;name&gt;":
+    for each repository r that v covers:            <span class="c"># whole system → every repository of the drive</span>
+      due[r].reasons += { why: "asked", link: v.origin }
+      due[r].claims  += v
+  record each due repository and its ask             <span class="c"># the new record of step 5</span>
+  launch rollway/plan with the brief of every due repository</pre>
+<p>The brief Rollway reads today, for the trial drive. Nothing in it is new: Rollway already takes the reason <code>asked</code> with a link.</p>
+<pre class="json">{
+  <span class="k">"drive"</span>: "trial",
+  <span class="k">"place"</span>: "…the planning run's place…",
+  <span class="k">"kinds"</span>: ["change", "chore"],
+  <span class="k">"repositories"</span>: [{
+    <span class="k">"repository"</span>: "boomdrivedev/trial-greeter",
+    <span class="k">"owner"</span>: null,
+    <span class="k">"reasons"</span>: [{ "why": "asked", "link": "elaboration:boomdrivedev/trial-greeter/how-a-greeting-is-written" }],
+    <span class="k">"claims"</span>: [
+      { "claim": "a-greeting-names-its-reader@3a91c0d2e8f4",
+        "statement": "A greeting names the person it greets.", "held": false, "intents": [] },
+      { "claim": "a-greeting-is-one-line@5b20e7aa19c3",
+        "statement": "A greeting is one line of at most 80 characters.", "held": false, "intents": [] },
+      { "claim": "a-greeting-falls-back-to-friend@77c1d4e09b2a",
+        "statement": "A greeting with no name greets 'friend'.", "held": false, "intents": [] }
+    ]
+  }],
+  <span class="k">"intents"</span>: []
+}</pre>
+
+<h2 id="planner">Step 7: the planner</h2>
+<p>The planning run tells new work from changed work. Code makes that split; a model never does.</p>
+<div class="fig">
+<svg viewBox="0 0 1000 330" role="img" aria-label="New work and changed work">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--fg3)"/></marker></defs>
+<rect class="st-plain" x="20" y="135" width="150" height="54" rx="6"/><text x="95" y="158" text-anchor="middle" class="t-big">a rule is due</text><text x="95" y="177" text-anchor="middle" class="t-sm">in a repository</text>
+<path class="ar" d="M170,150 C210,150 210,70 250,70"/><path class="ar" d="M170,175 C210,175 210,255 250,255"/>
+<text x="242" y="122" text-anchor="end" class="t-sm">no bolt covers it</text><text x="242" y="212" text-anchor="end" class="t-sm">a bolt covers it</text>
+<rect class="st-d" x="250" y="30" width="300" height="80" rx="6"/><text x="400" y="56" text-anchor="middle" class="t-big">New work: one reasoning session</text><text x="400" y="76" text-anchor="middle" class="t-sm">reads the constitution, the context map, the</text><text x="400" y="93" text-anchor="middle" class="t-sm">elaboration's explanation, the plan and the code</text>
+<rect class="st-d" x="250" y="215" width="300" height="80" rx="6"/><text x="400" y="241" text-anchor="middle" class="t-big">Changed work: one packet per bolt</text><text x="400" y="261" text-anchor="middle" class="t-sm">a cheap model answers keep, amend, split</text><text x="400" y="278" text-anchor="middle" class="t-sm">or cancel; clashes go to a larger model</text>
+<path class="ar" d="M550,70 C600,70 600,150 640,150"/><path class="ar" d="M550,255 C600,255 600,175 640,175"/>
+<rect class="st-d" x="640" y="122" width="190" height="80" rx="6"/><text x="735" y="148" text-anchor="middle" class="t-big">Code checks</text><text x="735" y="168" text-anchor="middle" class="t-sm">every due rule has work,</text><text x="735" y="185" text-anchor="middle" class="t-sm">or says why it needs none</text>
+<path class="ar" d="M830,162 H870"/>
+<rect class="st-b" x="870" y="122" width="115" height="80" rx="6"/><text x="927" y="152" text-anchor="middle" class="t-big">Rollway</text><text x="927" y="172" text-anchor="middle" class="t-sm">its rules judge;</text><text x="927" y="188" text-anchor="middle" class="t-sm">one proposal</text>
+<path class="ar-dot" d="M735,122 C735,40 600,20 550,40"/><text x="640" y="28" class="t-sm">refused: back with why</text>
+</svg>
+<div class="cap">Slice 1 builds the new-work half only: the trial drive has no bolts yet, so nothing is changed work. The packets come in a later slice.</div>
+</div>
+
+<h3>New work: what the session writes</h3>
+<p>Rollway's draft form, which <code>rollway propose</code> takes today, plus one new part for rules that need no work. Below is an example I wrote in that form. It shows two rules in one unit, and one rule split across two units.</p>
+<pre class="json">{
+  <span class="k">"reasons"</span>: [{ "why": "asked", "link": "elaboration:boomdrivedev/trial-greeter/how-a-greeting-is-written" }],
+  <span class="k">"bolts"</span>: [{ "repository": "boomdrivedev/trial-greeter", "name": "the-greeting",
+               "goal": "The greeter greets each person by name, on one line." }],
+  <span class="k">"units"</span>: [
+    { "repository": "boomdrivedev/trial-greeter", "bolt": "the-greeting",
+      "name": "greet-by-name", "kind": "change", "points": 3,
+      "words": "The greeting takes the reader's name from the request and names them.
+                With no name, it greets 'friend'. Tests name both rules.",
+      "claims": ["a-greeting-names-its-reader@3a91c0d2e8f4",
+                 "a-greeting-falls-back-to-friend@77c1d4e09b2a"], "waits": [] },
+    { "repository": "boomdrivedev/trial-greeter", "bolt": "the-greeting",
+      "name": "shorten-long-names", "kind": "change", "points": 2,
+      "words": "A name longer than fits is cut at a word, so the line stays within 80 characters.",
+      "claims": ["a-greeting-is-one-line@5b20e7aa19c3"], "waits": ["greet-by-name"] },
+    { "repository": "boomdrivedev/trial-greeter", "bolt": "the-greeting",
+      "name": "one-line-output", "kind": "change", "points": 1,
+      "words": "The greeting is printed as one line, with no line break inside it.",
+      "claims": ["a-greeting-is-one-line@5b20e7aa19c3"], "waits": [] }
+  ],
+  <span class="new">"no_work"</span>: []   <span class="c">← new: { repository, claim, why } for a due rule that needs nothing there</span>
+}</pre>
+<p>Code's check before Rollway's rules, my proposal:</p>
+<pre class="json">for each due repository r, for each rule c due in r:
+  covered = some unit of the draft in r names c
+  excused = the draft's no_work names (r, c) with a reason
+  if not covered and not excused: refuse "c has no work in r, and no reason"
+then Rollway's rules judge every act; a refusal goes back to the session with its words</pre>
+
+<h3>Changed work, a later slice: the packet of 2026-11-15</h3>
+<div class="packet">
+<div><span>cached</span>the constitution · the short context map</div>
+<div><span>slice</span>the changed rule, with its difference from the version the bolt was planned against</div>
+<div><span></span>the bolt and its units · its neighbours one hop away, one line each</div>
+<div><span>links</span>the design and explanations by version, read only when needed</div>
+<div><span>ask</span>keep · amend · split · cancel, as a small patch</div>
+</div>
+<p class="cap">The constitution is the drive's standing invariants in Boom; the context map is its contexts and the relationships between them. The drive holds no context yet, so each repository becomes a context by default in a later slice.</p>
+
+<h2 id="see">Step 10: what you see</h2>
+<p>A mockup in the design system's shapes. The rail card and the Bolt plan card are different cards for the same proposal; both open this drawer.</p>
+<div class="mock">
+<div class="bar"><span class="logo"></span><span class="crumbs">madswan / <b>trial</b></span><span class="sp"></span><span>deneb ●</span></div>
+<div class="page">
+<div class="rail">
+<div class="grp"><span>Approve</span><span>1</span></div>
+<div class="dcard focus"><div class="k">proposal · Bolt plan</div><div class="t">The greeting: 3 units</div><div class="ctx">trial-greeter · asked by your accept of "how a greeting is written"</div></div>
+<div class="grp"><span>Recently done</span><span></span></div>
+<div class="dcard"><div class="k">Boom · batch · accepted</div><div class="t">How a greeting is written</div><div class="ctx">1 narrative, 3 rules</div></div>
+<div class="dcard"><div class="k">elaboration · done</div><div class="t">how-a-greeting-is-written</div></div>
+</div>
+<div class="board">
+<div class="col"><div class="lane-h"><span>Inception</span></div><div class="ghost">no intents yet</div></div>
+<div class="col"><div class="lane-h"><span>Bolt plan</span><span>1</span></div>
+<div class="pcard lit"><div class="pt">Proposal · trial-greeter</div><div class="pm">waiting · 3 rules · adds 3</div>
+<div class="pb"><b>+ the-greeting</b> new<div class="pu">greet-by-name · 3</div><div class="pu">shorten-long-names · 2</div><div class="pu">one-line-output · 1</div></div></div>
+<div class="ghost" style="margin-top:8px">planning run · done</div></div>
+<div class="col"><div class="lane-h"><span>Construction</span></div><div class="ghost">nothing building</div></div>
+<div class="col"><div class="lane-h"><span>Operation</span></div><div class="ghost">nothing deployed</div></div>
+</div>
+<div class="drawer">
+<div class="k">proposal 75c7… · waiting on you</div>
+<h5>The greeting: 3 units</h5>
+<div class="k">due: your accept of "how a greeting is written"</div>
+<div class="unit"><div class="n">+ greet-by-name · change · 3</div>The greeting takes the reader's name from the request and names them. With no name, it greets 'friend'.<div class="r">a-greeting-names-its-reader · a-greeting-falls-back-to-friend</div></div>
+<div class="unit"><div class="n">+ shorten-long-names · change · 2 · waits for greet-by-name</div>A name longer than fits is cut at a word, so the line stays within 80 characters.<div class="r">a-greeting-is-one-line</div></div>
+<div class="unit"><div class="n">+ one-line-output · change · 1</div>The greeting is printed as one line.<div class="r">a-greeting-is-one-line</div></div>
+<div class="ans">answer on your host:<br>rollway approve 75c7<br>rollway send-back 75c7 · rollway drop 75c7</div>
+</div>
+</div>
+</div>
+<div class="keys"><span><kbd>↑</kbd> <kbd>↓</kbd> walk the rail; the matching board card lights</span><span><kbd>Enter</kbd> opens the drawer</span><span><kbd>Esc</kbd> closes it</span></div>
+<p class="cap">The one-tap answer on the page comes in a later slice; until then the drawer names the command for your host.</p>
+
+<h2 id="sample">The sample run</h2>
+<p>I ran Rollway's built planning run on a throwaway drive, with a real Haiku session answering. It turned each rule into its own unit, copied the rule's words, and never read the code, because its question form allows one unit per rule. Every input and output: <a href="2026-12-15-how-a-finished-elaboration-becomes-a-proposal/sample-run.md">sample-run.md</a>.</p>
+<div class="term"><span class="p">$</span> rollway --drive talk-demo show 75c7
+proposal 75c729598cf4…   waiting   1 repository
+due: asked, elaboration:boomdrivedev/trial-greeter/how-a-greeting-is-written
+
+boomdrivedev/trial-greeter
+  bolt greeting-contract   new
+    <span class="g">+ one-line-greeting</span>   change   2 pts   a-greeting-is-one-line@5b20e7aa19c3
+    <span class="g">+ friend-fallback</span>     change   1 pt    a-greeting-falls-back-to-friend@77c1d4e09b2a
+    <span class="g">+ name-the-reader</span>     change   2 pts   a-greeting-names-its-reader@3a91c0d2e8f4</div>
+
+<h2 id="join">Where /chore, /fix and intents join</h2>
+<div class="fig">
+<svg viewBox="0 0 1000 230" role="img" aria-label="Where chores, fixes and intents join">
+<rect class="st-plain" x="20" y="20" width="160" height="46" rx="6"/><text x="100" y="48" text-anchor="middle" class="t-big">/chore · /fix</text>
+<path class="ar" d="M180,43 H260"/>
+<rect class="st-plain" x="260" y="20" width="220" height="46" rx="6"/><text x="370" y="40" text-anchor="middle" class="t-sm">launched at once on one repository;</text><text x="370" y="56" text-anchor="middle" class="t-sm">no proposal holds it</text>
+<path class="ar" d="M480,43 H560"/><rect class="st-plain" x="560" y="20" width="160" height="46" rx="6"/><text x="640" y="48" text-anchor="middle" class="t-sm">Construction column</text>
+
+<rect class="st-plain" x="20" y="130" width="110" height="46" rx="6"/><text x="75" y="158" text-anchor="middle" class="t-big">/intent</text>
+<path class="ar" d="M130,153 H160"/><rect class="st-plain" x="160" y="130" width="130" height="46" rx="6"/><text x="225" y="150" text-anchor="middle" class="t-sm">you accept</text><text x="225" y="166" text-anchor="middle" class="t-sm">the intent</text>
+<path class="ar" d="M290,153 H320"/><rect class="st-plain" x="320" y="130" width="150" height="46" rx="6"/><text x="395" y="150" text-anchor="middle" class="t-sm">the planning run</text><text x="395" y="166" text-anchor="middle" class="t-sm">proposes its elaboration</text>
+<path class="ar" d="M470,153 H500"/><rect class="st-plain" x="500" y="130" width="100" height="46" rx="6"/><text x="550" y="158" text-anchor="middle" class="t-sm">your yes</text>
+<path class="ar" d="M600,153 H630"/><rect class="st-roll" x="630" y="118" width="350" height="70" rx="6"/><text x="805" y="146" text-anchor="middle" class="t-big">this page's path</text><text x="805" y="166" text-anchor="middle" class="t-sm">elaboration → accept → planning run → proposal</text>
+<text x="20" y="214" class="t-sm">Slice 1 starts at "this page's path" with an elaboration launched on the host. Slice 2 puts intents in front.</text>
+</svg>
+</div>
+
+<h2 id="pieces">The pieces of slice 1, in order</h2>
+<div class="wrap"><table>
+<tr><th>#</th><th>Piece</th><th>Repository</th><th>Schema change</th></tr>
+<tr><td>1</td><td>The research elaboration kind, packaged with Boomdrive's own kinds; its last step proposes each finding with its elaboration as origin</td><td>boomdrive-cloud</td><td>none</td></tr>
+<tr><td>2</td><td>Your accept of an elaboration's versions makes each covered repository due, and the cloud launches the planning run with its brief</td><td>boomdrive-cloud</td><td>the cloud's drive store: each due repository and its ask</td></tr>
+<tr><td>3</td><td>The planning run's new-work step: one reasoning session writes the work whole, and code checks every due rule has work or says why not</td><td>rollway</td><td>Rollway's store: each due rule that needs no work, and why</td></tr>
+<tr><td>4</td><td>The host holds Rollway and its plan kind, and takes the planning launch</td><td>boomdrive</td><td>none</td></tr>
+<tr><td>5</td><td>The drive page draws each waiting proposal as a rail card and a Bolt plan card, opening one drawer with the sheet and each unit's outcome</td><td>boomdrive-cloud</td><td>none</td></tr>
+</table></div>
+<p>Later slices, in order: intents in front; each repository a context by default; changed work by the packets of 2026-11-15; Boom's check of each rule in each repository; the one-tap answer on the page.</p>
+
+<h2 id="sources">Where each fact was read</h2>
+<ul class="sources">
+<li>Read on 2026-12-15, on GitHub's main of rollway (8493bd5), boomdrive-cloud (350b9a608), flume (8030a68e7) and boom (82fa703d), and in Boom's store for the boomdrive drive.</li>
+<li>Rollway's planning run, brief, draft form and events: rollway <code>crates/rollway/src/planning/</code>, <code>src/draft.rs</code>, <code>schema/</code>, <code>plugins/boomdrive/kinds/plan@1/</code>.</li>
+<li>The page's copy of Rollway's store, the rail's Boom batches, and the design system's DecisionCard and ProposalCard: boomdrive-cloud <code>packages/ui/src/views/drive.tsx</code>, <code>packages/design-system/src/</code>.</li>
+<li>The broker's and Boom's events: boomdrive-cloud <code>workers/control-plane/stores/</code>.</li>
+<li>The planning design of 2026-11-15: boom <code>design/research/2026-11-15-planning-and-boom-storage/</code>, <code>interview.md</code>, <code>design/narrative.md</code>.</li>
+<li>The written record of this talk: <a href="2026-12-15-how-a-finished-elaboration-becomes-a-proposal.md">2026-12-15-how-a-finished-elaboration-becomes-a-proposal.md</a>.</li>
+</ul>
+</main>
+
+</body>
+</html>
