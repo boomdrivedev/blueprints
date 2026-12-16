@@ -13,7 +13,34 @@ where it says), **decided** (an accepted claim in Boom, by name), or
 
 ## What the talk decided
 
-Waiting on the person.
+Each of the two choices was the person's, on 2026-12-16, from the
+options this page shows.
+
+1. **timber's setup makes each install's GitHub environment.** The
+   operator's agent runs `timber init actions` with the operator's own
+   GitHub sign-in. It makes each environment from the policy, lets main
+   alone use it, sets its keys, and removes the ones it made that no
+   install names any more. No App permission grows, and the cloud holds
+   no key.
+2. **timber's action makes GitHub's record of each deploy.** The job
+   asks GitHub for no record of its own. The action records the
+   version's tag, the install's address, the run, and success or
+   failure from timber's signed report.
+
+From those two, my own choices, each cheap to change:
+
+- Each GitHub environment holds one secret, `TIMBER_CREDENTIALS`, with
+  a line for each key, so `timber.yml` stays the same for every
+  install.
+- The setup reads each key from the file that the operator's own timber
+  settings name for it, as an apply on a host does.
+- A repository may not give two installs that GitHub Actions deploys
+  the same name, since GitHub has one environment for each name.
+- Every bolt's preview records into the one `preview` environment, and
+  its records close when the bolt's branch is deleted.
+- A GitHub environment that holds a key lets main alone use it. That
+  holds for sluice's environment too, which today lets any branch use
+  it.
 
 ## What GitHub holds today
 
@@ -86,7 +113,8 @@ all three.
 | The cloud keeps them | the Boomdrive App | the App asks every customer for administration and secrets; the keys pass through the cloud, which holds no customer's key |
 | A separate program, such as Terraform's GitHub provider | the operator's own program | a second list of installs beside the policy, kept by hand in step |
 
-**Recommendation: timber's setup makes them.** The policy already
+**Decided by the person, 2026-12-16: timber's setup makes them**, the
+option recommended here. The policy already
 lists each install, and `timber init actions` already writes
 `timber.yml` from it (decided). The same command, run by the operator's
 agent through timber's setup skill, makes the environments, with the
@@ -99,15 +127,19 @@ What `timber init actions` does for each install whose policy says
 1. Makes or updates the GitHub environment named for the install.
 2. Sets its rule: main alone may use it. The cloud dispatches the job on
    main, a bolt's preview too, so no other branch needs it.
-3. Sets each key the install's credentials name, reading each value
-   from the operator's secret store by the credential's name, and
-   never printing it.
+3. Sets one secret, `TIMBER_CREDENTIALS`, with a line
+   `<name>=<value>` for each key the install names. It reads each value
+   from the file that the operator's timber settings name under
+   `[credentials]`, as an apply on a host reads it, and never prints
+   it.
 4. Marks the environment as timber's with the variable
    `TIMBER_INSTALLATION`, so a later run finds the ones it made.
 5. Removes a marked environment whose install the policy no longer
    names, and leaves every unmarked one alone.
 6. Sets the repository's variables that `timber.yml` reads,
    `TIMBER_REGISTRY` and `TIMBER_DRIVE`.
+7. Refuses a policy that gives two installs GitHub Actions deploys the
+   same name, naming both: GitHub has one environment for each name.
 
 ```toml
 # .config/timber.toml: what the setup reads
@@ -119,12 +151,30 @@ credentials = { CLOUDFLARE_API_TOKEN = "cloudflare-sites" }
 target.cloudflare_workers = { account = "<production's account id>" }
 ```
 
+```toml
+# the operator's timber settings on their own machine: paths, never values
+[credentials]
+cloudflare-sites = "~/.config/timber/credentials/cloudflare-sites"
+```
+
 ```console
 $ timber init actions
 wrote .github/workflows/timber.yml
-GitHub environment live: made; main alone; key CLOUDFLARE_API_TOKEN set
+GitHub environment live: made; main alone; TIMBER_CREDENTIALS set (cloudflare-sites)
 GitHub environment cache-x86_64-linux-alpha: removed, no install names it
 GitHub environment sluice: not timber's, left
+```
+
+```mermaid
+flowchart LR
+  policy[".config/timber.toml<br/>installs"] --> setup["timber init actions<br/>operator's sign-in"]
+  files["operator's key files"] -->|values| setup
+  setup -->|writes| wf["timber.yml"]
+  setup -->|makes| env["GitHub environment<br/>main alone, TIMBER_CREDENTIALS"]
+  env -->|keys| job["timber job on main"]
+  job -->|creates| rec["deployment record<br/>tag, address, status"]
+  job --> report["signed report"]
+  report -->|status| rec
 ```
 
 When a merge adds an install before anyone runs the setup, its first
@@ -141,7 +191,8 @@ Nothing deploys with a missing key.
 | GitHub's own record, as today | `main` was deployed, whatever version ran; no address | nothing; the record misleads |
 | No record on GitHub | nothing; Boomdrive Cloud is the only view | an operator who uses timber alone sees no deploy on GitHub |
 
-**Recommendation: timber's own record.** GitHub's record today names
+**Decided by the person, 2026-12-16: timber's own record**, the option
+recommended here. GitHub's record today names
 `main`, while the job deploys the version that the install follows,
 at that version's commit. timber's record says what ran, links to its address,
 and decides nothing: it mirrors the signed report, which stays the one
@@ -162,11 +213,17 @@ record of its own. GitHub has supported this since March 2026
       deployments: write
       id-token: write
       packages: write
+    steps:
+      - uses: boomdrivedev/timber-action@v1
+        with:
+          registry: ${{ vars.TIMBER_REGISTRY }}
+          drive: ${{ vars.TIMBER_DRIVE }}
+          credentials: ${{ secrets.TIMBER_CREDENTIALS }}
 ```
 
 | Step | The action's call | What it holds |
 |---|---|---|
-| before the deploy | create a deployment | ref: the version's tag; environment: the install; payload: the drive, the install's line and the version; `required_contexts: []`, so GitHub waits on no commit status |
+| before the deploy | create a deployment | ref: the version's tag; environment: the install; payload: the drive, the install, what it follows and the version; `required_contexts: []`, so GitHub waits on no commit status |
 | the deploy starts | status `in_progress` | the run's link |
 | the report is signed | status `success` | the install's address and the run's link |
 | the deploy is refused or fails | status `failure` | the run's link and timber's refusal in a line |

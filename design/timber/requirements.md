@@ -519,6 +519,21 @@ redefine these.
 45. A reconciler acts with the environment's own credentials in the
     environment's own place, and timber never holds a credential that
     reaches a target.
+146. Where a forge's CI job applies an installation (C.16), timber's
+    setup makes the forge's environment that the job names, from the
+    policy and with the operator's own sign-in: named for the
+    installation, admitting the default branch alone, and holding the
+    installation's credentials, each read from the file the operator's
+    bindings name (118) and kept by timber no longer than the setup
+    runs (45). The setup removes an environment it made once no
+    installation names it, and leaves every other alone
+    (`timbers-setup-makes-each-installations-github-environment`).
+147. The forge's record of a deploy is timber's: the job asks the forge
+    for none, and timber's action records each apply by the version's
+    tag, the installation's address and the run, with its outcome from
+    the apply's report. The record decides nothing; the report is what
+    counts (43, 98)
+    (`timbers-action-records-each-deploy-on-github`).
 
 ### A.8 Consumers
 
