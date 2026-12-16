@@ -166,6 +166,65 @@ above reaches every tool once each declares its archives as sluice
 does. The Boomdrive repository holds the flake and its site, and will
 hold a tool that packs the cloud's pages for use on one machine.
 
+## Where a bolt's version goes
+
+**Decided by the person, 2026-12-16:** timber takes branches by a
+wildcard. Each bolt gets an alpha channel of its own, named from its
+branch and made at its first merge, `alpha/<bolt>`. An installation is
+written once, for `alpha/*`, and timber deploys each bolt's channel
+through it; no repository keeps settings for each bolt. Each publish
+stays in timber's store with its prerelease version, where it can be
+moved like any other version, and the apply's variables from timber
+give each bolt an address of its own.
+
+```mermaid
+flowchart LR
+  bm["merged into<br/>bolt/flume-reads-its-store"] --> pub["publish<br/>v0.31.0-bolt.flume-reads-its-store.2"]
+  pub --> ch["alpha/flume-reads-its-store"]
+  ch --> ap["apply"]
+  ap --> url["alpha-flume-reads-its-store<br/>.eddy.pages.dev"]
+  mm["merged into main"] --> pub2["publish v0.31.0"]
+  pub2 --> beta["beta"]
+  beta --> ap2["apply"]
+  ap2 --> live["eddy.boomdrive.dev"]
+```
+
+How timber holds it (my design, from the person's rule):
+
+```toml
+# .config/timber.toml
+# Each bolt's merges move a channel of its own, made at its first merge.
+[channels."alpha/*"]
+branches = "bolt/*"
+prereleases = true
+
+# Main's merges move beta, as now.
+[installations.site.live]
+channel = "beta"
+runs = { ci = "github-actions" }
+setup = "proto"
+target.cloudflare_pages = { project = "eddy", branch = "main" }
+
+# One preview for every alpha channel, each at its own address.
+[installations.site.preview]
+channel = "alpha/*"
+runs = { ci = "github-actions" }
+setup = "proto"
+target.cloudflare_pages = { project = "eddy", branch = "{{channel}}" }
+```
+
+| Piece | What it does | State |
+|---|---|---|
+| `{{version}}`, `{{tag}}`, `TIMBER_VERSION`, `TIMBER_TAG` | name the applied version in an apply's runs and variables | built (timber's adapter definitions) |
+| `[channels."alpha/*"]` with `branches` | each branch the pattern matches moves the channel of the same name under `alpha/` | proposed |
+| `channel = "alpha/*"` on an installation | one installation applied for each channel the pattern matches, each reported on its own | proposed |
+| `{{channel}}` and `TIMBER_CHANNEL` | name the channel an apply deploys, so each bolt gets its own address | proposed |
+| the cloud's dispatch names the channel | so the job applies the preview of one bolt | proposed; changes `timbers-dispatch-names-the-drive-the-component-and-an-environment-or-an-after-channel` |
+
+The adapter `cloudflare_pages` and where each site is served are the
+site talk's (`2026-12-16-how-each-site-is-deployed-through-timber-and-where-it-is-served`);
+this page uses its recommendation as the example.
+
 ## Where each fact was read
 
 On 2026-12-16, at GitHub's main of each repository: sluice `cfd0e10e9`,
