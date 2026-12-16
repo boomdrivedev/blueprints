@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools in GitHub Actions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f6f2;--bg2:#e9e7e0;--bg3:#f2f1ec;--line:#c9c7bf;--soft:#dedbd2;
+  --fg:#0e1116;--fg2:#2f343d;--fg3:#5d6370;--fg4:#8c92a0;
+  --ok:#1f8a4c;--okS:#e3f1e8;--warn:#8a5a00;--warnS:#f6ead2;--bad:#c0392b;--badS:#fbebe8;
+  --acc:#7d6110;--accS:#f0e7cc;--gh:#2f5597;--ghS:#e3eaf6;--host:#2f6e7a;--hostS:#e0eff1;
+  --card:#fbfaf7;--code:#f1efe8;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1116;--bg2:#161a21;--bg3:#1b2029;--line:#2a2f38;--soft:#20252d;
+  --fg:#f2f1ec;--fg2:#c9cbd2;--fg3:#8c92a0;--fg4:#5d6370;
+  --ok:#45c27a;--okS:#15291f;--warn:#e9b44c;--warnS:#2c2412;--bad:#f08a7e;--badS:#2e1b1a;
+  --acc:#c9a227;--accS:#2a2415;--gh:#8fb0ea;--ghS:#18223a;--host:#7fb8c4;--hostS:#142a2e;
+  --card:#161a21;--code:#12161c;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1116;--bg2:#161a21;--bg3:#1b2029;--line:#2a2f38;--soft:#20252d;
+  --fg:#f2f1ec;--fg2:#c9cbd2;--fg3:#8c92a0;--fg4:#5d6370;
+  --ok:#45c27a;--okS:#15291f;--warn:#e9b44c;--warnS:#2c2412;--bad:#f08a7e;--badS:#2e1b1a;
+  --acc:#c9a227;--accS:#2a2415;--gh:#8fb0ea;--ghS:#18223a;--host:#7fb8c4;--hostS:#142a2e;
+  --card:#161a21;--code:#12161c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:40px 16px 80px}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;letter-spacing:-.01em;line-height:1.15}
+h1{font-size:40px;margin:0 0 8px}
+h2{font-size:28px;margin:72px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:28px 0 8px}
+p,li{max-width:74ch;color:var(--fg2)}
+.lede{font-size:19px;color:var(--fg2);max-width:72ch}
+code{font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--code);padding:1px 4px;border-radius:3px}
+.kicker{font:500 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--fg3)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:18px 0 0;font-size:14px}
+nav a{color:var(--acc);text-decoration:none}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;margin:18px 0;overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto;min-width:820px}
+.cap{font-size:14px;color:var(--fg3);margin:8px 0 0}
+svg text{font-family:"IBM Plex Sans",sans-serif;fill:var(--fg)}
+svg .big{font:600 14.5px "Space Grotesk",sans-serif}
+svg .sm{font-size:12px;fill:var(--fg3)}
+svg .mono{font:12px "IBM Plex Mono",monospace;fill:var(--fg2)}
+svg .lane{font:600 13px "Space Grotesk",sans-serif;fill:var(--fg3);letter-spacing:.06em}
+svg .num{font:700 12px "Space Grotesk",sans-serif;fill:var(--bg)}
+.b-host{fill:var(--hostS);stroke:var(--host);stroke-width:1.5}
+.b-gh{fill:var(--ghS);stroke:var(--gh);stroke-width:1.5}
+.b-acc{fill:var(--accS);stroke:var(--acc);stroke-width:1.5}
+.b-ok{fill:var(--okS);stroke:var(--ok);stroke-width:1.5}
+.b-plain{fill:var(--bg3);stroke:var(--line);stroke-width:1.2}
+.b-bad{fill:var(--badS);stroke:var(--bad);stroke-width:1.5;stroke-dasharray:5 4}
+.band{fill:var(--bg3);stroke:none}
+.ar{stroke:var(--fg3);stroke-width:1.6;fill:none;marker-end:url(#ah)}
+.ar-acc{stroke:var(--acc);stroke-width:2;fill:none;marker-end:url(#aha)}
+.dotc{fill:var(--acc)}
+.decs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:18px 0}
+.dec{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;font-size:14.5px;color:var(--fg2)}
+.dec b{display:block;font-family:"Space Grotesk";font-size:15.5px;margin-bottom:4px;color:var(--fg)}
+.dec .who{display:block;margin-top:8px;font:12px "IBM Plex Mono",monospace;color:var(--fg3)}
+.dec.mine{border-style:dashed}
+.pill{display:inline-block;font:500 11.5px "IBM Plex Mono",monospace;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.pill.b{background:var(--okS);color:var(--ok)}
+.pill.w{background:var(--ghS);color:var(--gh)}
+.pill.y{background:var(--accS);color:var(--acc)}
+.pill.d{background:var(--warnS);color:var(--warn)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--fg3);margin:14px 0 0}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--soft);color:var(--fg2)}
+th{font:500 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--fg3);border-bottom:1px solid var(--line)}
+td.gone{color:var(--bad)}
+td.now{color:var(--ok)}
+.wrap{overflow-x:auto}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:860px){.pair{grid-template-columns:1fr}}
+.codebox{border:1px solid var(--line);border-radius:6px;background:var(--card);overflow:hidden;min-width:0}
+.codebox .h{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-bottom:1px solid var(--line);font:500 12.5px "IBM Plex Mono",monospace;color:var(--fg3);background:var(--bg2)}
+.codebox .h b{color:var(--fg);font-weight:500}
+pre{margin:0;padding:12px 14px;overflow-x:auto;font:12.5px/1.6 "IBM Plex Mono",monospace;color:var(--fg2);background:var(--code)}
+pre .c{color:var(--fg4)}
+pre .k{color:var(--gh)}
+pre .s{color:var(--ok)}
+pre .hl{background:var(--accS);color:var(--fg);display:inline-block;width:100%}
+pre .x{background:var(--badS);color:var(--bad);display:inline-block;width:100%}
+.count{font:600 13px "Space Grotesk";color:var(--fg3)}
+.rules{counter-reset:r;display:grid;gap:10px;margin:16px 0;padding:0;list-style:none}
+.rules li{counter-increment:r;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:12px 14px 12px 52px;position:relative;max-width:none}
+.rules li::before{content:counter(r);position:absolute;left:14px;top:12px;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--bg);font:700 13px/26px "Space Grotesk";text-align:center}
+.rules li b{color:var(--fg);font-family:"Space Grotesk";font-size:15.5px}
+.rules li .src{display:block;margin-top:6px;font:12px "IBM Plex Mono",monospace;color:var(--fg3)}
+.note{border-left:3px solid var(--acc);background:var(--accS);padding:10px 14px;border-radius:0 6px 6px 0;margin:16px 0;color:var(--fg2);max-width:80ch}
+</style>
+</head>
+<body>
+<main>
+
+<div class="kicker">Elaboration · 2026-12-15 · the design agent's researcher with you</div>
+<h1>The family's tools in GitHub Actions</h1>
+<p class="lede">Each tool runs in a workflow as one step of its own action. The action installs the tool's own release, and the setup your policy names, and nothing else. No Nix is installed on GitHub's machines except to build Nix packages. This page shows what that makes of sluice's pool, timber's jobs, and every workflow the family keeps.</p>
+<div class="legend">
+  <span><span class="pill b">built</span> in the code on main</span>
+  <span><span class="pill w">decided</span> accepted in Boom</span>
+  <span><span class="pill y">you, today</span> decided in this elaboration</span>
+  <span><span class="pill d">my proposal</span> for you to approve here</span>
+</div>
+<nav>
+  <a href="#decided">What you decided</a>
+  <a href="#path">One change, end to end</a>
+  <a href="#pool">How sluice picks the pool</a>
+  <a href="#action">Inside sluice's action</a>
+  <a href="#files">What a repository writes</a>
+  <a href="#before">Before and after</a>
+  <a href="#timber">timber's action</a>
+  <a href="#all">Every workflow</a>
+  <a href="#rules">The rules for Boom</a>
+  <a href="#costs">Costs and what's left</a>
+</nav>
+
+<h2 id="decided">What you decided</h2>
+<p>Each card is your pick from my options today, except the dashed ones, which are my proposals for you to approve or strike on this page.</p>
+<div class="decs">
+  <div class="dec"><b>Nix only to build Nix packages</b>No tool's action, no workflow a tool writes, and no checks, pages, publish or pool job installs Nix. The flake's cache job keeps it, because only Nix builds the flake.<span class="who">you, today</span></div>
+  <div class="dec"><b>sluice has its own action</b><code>boomdrivedev/sluice-action</code> runs the checks and <code>sluice-action/sign</code> signs, each one step in its job, in timber's action's shape. A workflow never names sluice's own commands.<span class="who">you, today</span></div>
+  <div class="dec"><b>The leading host records the result</b>The sign job signs and stops. The host that leads the branch checks the signature and adds the result to sluice's store for the drive. No App id or key in GitHub.<span class="who">you, today</span></div>
+  <div class="dec"><b>Every tool's action runs the setup the policy names</b>A rule for the whole family. A pool, or an environment applied in CI, names its setup, <code>setup = "proto"</code>. The tool's action installs it and then runs. No setup step in the workflow.<span class="who">you, today</span></div>
+  <div class="dec mine"><b>The pool is named <code>github</code></b>The family's policies name the pool <code>[pools.github]</code>, not <code>forge</code>, so a claim reads <code>pool/github/33</code> and says where it runs.<span class="who">my proposal</span></div>
+  <div class="dec mine"><b>timber's cache push is <code>timber-action/push</code></b>The checks job's own step after sluice's, in the shape you chose for sluice's sign step. It replaces the <code>nix run</code> of timber.<span class="who">my proposal</span></div>
+</div>
+
+<h2 id="path">One change, end to end</h2>
+<p>A change to timber, from <code>sluice submit</code> on deneb to staging. deneb is a Mac, so timber's two Linux archives always go to GitHub. Green is where you look; the rest happens by itself.</p>
+<div class="fig">
+<svg viewBox="0 0 1060 470" role="img" aria-label="The path of one change through deneb, GitHub and Boomdrive Cloud">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--fg3)"/></marker>
+    <marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acc)"/></marker>
+  </defs>
+  <rect class="band" x="0" y="20" width="1060" height="120" rx="6"/>
+  <rect class="band" x="0" y="160" width="1060" height="200" rx="6"/>
+  <rect class="band" x="0" y="380" width="1060" height="80" rx="6"/>
+  <text class="lane" x="14" y="40">DENEB, THE LEADING HOST</text>
+  <text class="lane" x="14" y="180">GITHUB'S MACHINES</text>
+  <text class="lane" x="14" y="400">BOOMDRIVE CLOUD</text>
+
+  <!-- deneb -->
+  <rect class="b-host" x="20" y="54" width="170" height="70" rx="6"/>
+  <circle class="dotc" cx="36" cy="70" r="10"/><text class="num" x="32" y="74">1</text>
+  <text class="big" x="54" y="75">sluice submit</text>
+  <text class="sm" x="32" y="100">forms the combination:</text>
+  <text class="sm" x="32" y="115">main + the queued heads</text>
+
+  <rect class="b-host" x="220" y="54" width="200" height="70" rx="6"/>
+  <circle class="dotc" cx="236" cy="70" r="10"/><text class="num" x="232" y="74">2</text>
+  <text class="big" x="254" y="75">no Mac builds Linux</text>
+  <text class="mono" x="232" y="100">claim pool/github/33</text>
+  <text class="sm" x="232" y="115">an event in sluice's store</text>
+
+  <rect class="b-host" x="640" y="54" width="230" height="70" rx="6"/>
+  <circle class="dotc" cx="656" cy="70" r="10"/><text class="num" x="652" y="74">6</text>
+  <text class="big" x="674" y="75">checks the signature</text>
+  <text class="sm" x="652" y="100">adds the result to sluice's store;</text>
+  <text class="sm" x="652" y="115">all required pass, main lands</text>
+
+  <!-- github: sluice.yml -->
+  <rect class="b-gh" x="220" y="196" width="250" height="150" rx="6"/>
+  <text class="mono" x="232" y="214">sluice.yml · checks job</text>
+  <circle class="dotc" cx="236" cy="236" r="10"/><text class="num" x="232" y="240">3</text>
+  <text class="big" x="254" y="241">sluice-action</text>
+  <text class="sm" x="232" y="262">sets up proto from the policy,</text>
+  <text class="sm" x="232" y="277">checks out the combination,</text>
+  <text class="sm" x="232" y="292">builds the Linux archive</text>
+  <circle class="dotc" cx="236" cy="316" r="10"/><text class="num" x="232" y="320">4</text>
+  <text class="big" x="254" y="321">timber-action/push</text>
+  <text class="sm" x="254" y="337">the build's cache entry</text>
+
+  <rect class="b-gh" x="490" y="196" width="190" height="150" rx="6"/>
+  <text class="mono" x="502" y="214">sluice.yml · sign job</text>
+  <circle class="dotc" cx="506" cy="236" r="10"/><text class="num" x="502" y="240">5</text>
+  <text class="big" x="524" y="241">sluice-action/sign</text>
+  <text class="sm" x="502" y="262">runs none of the code;</text>
+  <text class="sm" x="502" y="277">signs with the workflow's</text>
+  <text class="sm" x="502" y="292">own identity, and leaves</text>
+  <text class="sm" x="502" y="307">the result on the run</text>
+
+  <rect class="b-gh" x="700" y="196" width="170" height="150" rx="6"/>
+  <text class="mono" x="712" y="214">release.yml · on main</text>
+  <circle class="dotc" cx="716" cy="236" r="10"/><text class="num" x="712" y="240">7</text>
+  <text class="big" x="734" y="241">timber-action</text>
+  <text class="sm" x="712" y="262">publishes the version</text>
+  <text class="sm" x="712" y="277">from the cache entry,</text>
+  <text class="sm" x="712" y="292">builds nothing, then</text>
+  <text class="sm" x="712" y="307">follows its channels</text>
+
+  <rect class="b-ok" x="890" y="196" width="160" height="150" rx="6"/>
+  <text class="mono" x="902" y="214">timber.yml · staging</text>
+  <circle class="dotc" cx="906" cy="236" r="10"/><text class="num" x="902" y="240">9</text>
+  <text class="big" x="924" y="241">timber-action</text>
+  <text class="sm" x="902" y="262">sets up proto from</text>
+  <text class="sm" x="902" y="277">the binding, applies at</text>
+  <text class="sm" x="902" y="292">the version's revision,</text>
+  <text class="sm" x="902" y="307">signs the report</text>
+
+  <!-- cloud -->
+  <rect class="b-plain" x="760" y="400" width="290" height="50" rx="6"/>
+  <circle class="dotc" cx="776" cy="425" r="10"/><text class="num" x="772" y="429">8</text>
+  <text class="big" x="794" y="422">beta moved: start staging's job</text>
+  <text class="sm" x="794" y="440">workflow dispatch, by the Boomdrive App</text>
+
+  <!-- arrows -->
+  <path class="ar" d="M190,89 L218,89"/>
+  <path class="ar-acc" d="M320,124 L320,194"/>
+  <text class="sm" x="328" y="160">dispatch</text>
+  <path class="ar" d="M470,270 L488,270"/>
+  <path class="ar-acc" d="M600,196 L660,126"/>
+  <text class="sm" x="560" y="150">run ends</text>
+  <path class="ar" d="M780,124 L780,194"/>
+  <text class="sm" x="786" y="160">push to main</text>
+  <path class="ar" d="M840,346 L860,398"/>
+  <path class="ar" d="M970,400 L970,348"/>
+</svg>
+<p class="cap">Steps 1 to 6 are sluice's merge gate; 7 to 9 are timber's release. Built today: every step's mechanism but the actions' shape, the setup by name and step 6's recording by the host. The claim's event in sluice's store is decided and built in part.</p>
+</div>
+
+<h2 id="pool">How sluice picks the pool</h2>
+<p>Only a run of the merge gate goes to a pool. <code>sluice exec</code> runs on the machine it's called on and never reaches one <span class="pill b">built</span>.</p>
+<div class="pair">
+<div class="codebox"><div class="h"><b>Who takes a run</b><span class="pill b">built</span></div>
+<pre>for each open run of the combination:
+  1. the leading host, if it can take it
+     and has room                       → it claims it
+  2. another live host of the run's
+     system, whose key the branch trusts,
+     with room                          → it claims it
+  3. the first pool in the policy with a
+     machine of that system, whose
+     signer the branch trusts           → claim pool/&lt;pool&gt;/&lt;n&gt;,
+                                          then dispatch
+  4. none                               → the run waits
+
+<span class="c">room = bound − held, from each host's last
+sign of life in the branch's records; a host
+whose sign of life is too old counts as gone</span></pre></div>
+<div class="codebox"><div class="h"><b>What a claim's name says</b><span class="pill b">built</span></div>
+<pre><span class="hl">pool / github / 33</span>
+ │      │       └ the 33rd place sluice has made
+ │      │         on this branch: a counter in
+ │      │         the branch's records
+ │      └ the pool's name, from the policy's
+ │        [pools.github]
+ └ held by a pool; a host's claim carries
+   the host's own name
+
+<span class="c">sluice writes it first, so no host takes the run,
+then starts sluice.yml with claim=pool/github/33.
+GitHub titles the run "sluice pool/github/33", by
+which sluice finds it. The job's start is the
+claim taken; its end is the report. A lost job
+lapses, and the run opens again.</span></pre></div>
+</div>
+<div class="wrap"><table>
+<tr><th></th><th>CI on each push</th><th>sluice's pool</th></tr>
+<tr><td>What is tested</td><td>the commit pushed</td><td>the combination: main with the queued heads, which main becomes if it lands</td></tr>
+<tr><td>Who starts it</td><td>GitHub, at each push</td><td>the leading host, for a run no host can take</td></tr>
+<tr><td>What runs</td><td>the commands the workflow lists</td><td>the checks the branch requires that the change affects, from the policy; the workflow lists none</td></tr>
+<tr><td>A repeat</td><td>runs again</td><td>a pass counts by its key; the same key later runs nothing</td></tr>
+<tr><td>The result</td><td>a status beside a merge button</td><td>a signed verdict the queue lands on, which timber publishes from</td></tr>
+</table></div>
+
+<h2 id="action">Inside sluice's action</h2>
+<p>Everything between the job's start and its end, which a repository never writes. <code>sluice-action</code> is a Node action like timber's, released with sluice <span class="pill d">my proposal</span>.</p>
+<div class="fig">
+<svg viewBox="0 0 1060 200" role="img" aria-label="The steps inside one use of sluice's action">
+  <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--fg3)"/></marker></defs>
+  <rect class="b-gh" x="10" y="20" width="1040" height="120" rx="8" fill-opacity=".5"/>
+  <text class="mono" x="24" y="40">uses: boomdrivedev/sluice-action@v1</text>
+  <g>
+    <rect class="b-plain" x="24" y="54" width="150" height="70" rx="5"/>
+    <text class="big" x="36" y="76">sluice</text><text class="sm" x="36" y="96">its own release,</text><text class="sm" x="36" y="111">digest checked</text>
+    <rect class="b-acc" x="190" y="54" width="150" height="70" rx="5"/>
+    <text class="big" x="202" y="76">the setup</text><text class="sm" x="202" y="96">the pool's setup =</text><text class="sm" x="202" y="111">"proto": proto's release</text>
+    <rect class="b-plain" x="356" y="54" width="160" height="70" rx="5"/>
+    <text class="big" x="368" y="76">the checkout</text><text class="sm" x="368" y="96">of the claimed</text><text class="sm" x="368" y="111">combination</text>
+    <rect class="b-plain" x="532" y="54" width="160" height="70" rx="5"/>
+    <text class="big" x="544" y="76">equip</text><text class="sm" x="544" y="96">proto install: moon,</text><text class="sm" x="544" y="111">Rust at .prototools</text>
+    <rect class="b-ok" x="708" y="54" width="160" height="70" rx="5"/>
+    <text class="big" x="720" y="76">the checks</text><text class="sm" x="720" y="96">the claimed run's</text><text class="sm" x="720" y="111">required tasks</text>
+    <rect class="b-plain" x="884" y="54" width="152" height="70" rx="5"/>
+    <text class="big" x="896" y="76">the report</text><text class="sm" x="896" y="96">kept on the run</text><text class="sm" x="896" y="111">for the sign job</text>
+  </g>
+  <path class="ar" style="marker-end:url(#ah2)" d="M174,89 L188,89 M340,89 L354,89 M516,89 L530,89 M692,89 L706,89 M868,89 L882,89"/>
+  <rect class="b-plain" x="560" y="152" width="300" height="38" rx="5"/>
+  <text class="sm" x="572" y="175">your own steps, in the checkout: timber-action/push</text>
+  <rect class="b-plain" x="876" y="152" width="174" height="38" rx="5"/>
+  <text class="sm" x="888" y="175">after them: frees the checkout</text>
+</svg>
+<p class="cap">The setup box is the family's rule: the action installs the setup the policy names. Built today, by hand in the workflow: sluice's install, the checkout, equip, the checks, the report and the release.</p>
+</div>
+
+<h2 id="files">What a repository writes</h2>
+<p>millpond, if it built a Linux archive and wanted it built on GitHub. Its policy gains four tables; <code>sluice init actions</code> writes its two workflow files from them.</p>
+<div class="codebox"><div class="h"><b>.config/sluice.toml</b><span>tables <span class="pill b">built</span> · <code>setup</code> <span class="pill y">you, today</span></span></div>
+<pre>[tests]
+runner    = <span class="s">"moon"</span>
+toolchain = [<span class="s">"devenv"</span>, <span class="s">"print-dev-env"</span>]   <span class="c"># on the hosts</span>
+
+[systems]
+macos-arm64 = { os = <span class="s">"macos"</span>, arch = <span class="s">"aarch64"</span> }
+linux-x64   = { os = <span class="s">"linux"</span>, arch = <span class="s">"x86_64"</span> }
+
+<span class="c"># the workflow that signs the pool's runs, on main</span>
+[signers.github]
+github = { workflow = <span class="s">".github/workflows/sluice.yml"</span>, ref = <span class="s">"refs/heads/main"</span> }
+
+[pools.github]
+github  = { workflow = <span class="s">".github/workflows/sluice.yml"</span> }
+signer  = <span class="s">"github"</span>
+runners = { linux-x64 = <span class="s">"ubuntu-24.04"</span> }
+<span class="hl">setup   = "proto"                          # GitHub's machines</span>
+
+[branches.main]
+required = [<span class="s">"#check-static"</span>, <span class="s">"cli:dist-x86_64-linux"</span>]
+trust    = [<span class="s">"sessions"</span>, <span class="s">"github"</span>]
+
+[branches.main.systems_for]
+<span class="s">"cli:dist-x86_64-linux"</span> = [<span class="s">"linux-x64"</span>]</pre></div>
+
+<div class="pair">
+<div class="codebox"><div class="h"><b>.github/workflows/sluice.yml</b><span class="count">34 lines</span></div>
+<pre><span class="c"># Written by sluice init actions.</span>
+name: sluice
+run-name: sluice ${{ inputs.claim || github.event.workflow_run.head_sha }}
+on:
+  workflow_dispatch:
+    inputs:
+      claim:       { required: true }
+      branch:      { required: true }
+      combination: { required: true }
+      system:      { required: false }
+      runner:      { required: true }
+  workflow_run:
+    workflows: [sluice-pr]
+    types: [completed]
+permissions: {}
+jobs:
+  checks:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ${{ inputs.runner }}
+    permissions: { contents: read, packages: write }
+    steps:
+<span class="hl">      - uses: boomdrivedev/sluice-action@v1</span>
+        id: sluice
+      <span class="c"># sluice: your own steps, in the checkout</span>
+      - uses: boomdrivedev/timber-action/push@v1
+        with:
+          checkout: ${{ steps.sluice.outputs.checkout }}
+          registry: ${{ vars.TIMBER_REGISTRY }}
+      <span class="c"># sluice: end of your own steps</span>
+  sign:
+    needs: checks
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions: { actions: read, id-token: write, attestations: write }
+    steps:
+<span class="hl">      - uses: boomdrivedev/sluice-action/sign@v1</span></pre></div>
+<div class="codebox"><div class="h"><b>.github/workflows/sluice-pr.yml</b><span class="count">17 lines</span></div>
+<pre><span class="c"># Written by sluice init actions: a pull
+# request's head, on each machine of the pool,
+# with no secret and no identity. sluice.yml's
+# sign job signs it once this run ends.</span>
+name: sluice-pr
+on: pull_request
+permissions: {}
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: linux-x64, runner: ubuntu-24.04 }
+    runs-on: ${{ matrix.runner }}
+    permissions: { contents: read }
+    steps:
+<span class="hl">      - uses: boomdrivedev/sluice-action@v1</span>
+        with: { system: ${{ matrix.system }} }</pre></div>
+</div>
+<p>The sign job handles both events: after a dispatched run it signs the claimed run, and after <code>sluice-pr</code> it signs each machine's run of the head. Pull request runs stay in a file of their own because GitHub gives a pull request from a fork no secret and no identity token, and a workflow can't follow itself.</p>
+
+<h2 id="before">Before and after</h2>
+<p>sluice's own <code>sluice.yml</code> on main today <span class="pill b">built</span>, against the same file after.</p>
+<div class="pair">
+<div class="codebox"><div class="h"><b>today</b><span class="count">223 lines, and 62 more in sluice-pr.yml</span></div>
+<pre>  run:
+    steps:
+      - uses: actions/checkout@08c6…
+<span class="x">      - uses: cachix/install-nix-action@3dc1…</span>
+      - name: Install sluice
+        run: |
+          case "$(uname -sm)" in …
+          curl -fsSL "https://github.com/…/sluice-${system}.tar.gz" \
+            | tar -xz -C "$RUNNER_TEMP/bin"
+      - name: Run the claimed run
+        run: sluice job run --claim "$CLAIM" --branch …
+      - name: Name the checkout the checks ran in
+        run: |
+          echo "SLUICE_CHECKOUT=$(head -n 1 …)" >> "$GITHUB_ENV"
+      - name: Push each build's cache entry to timber's store
+        run: |
+          printf '[store]\nregistry = "%s"\n' …
+          auth=$(printf '%s:%s' "$GITHUB_ACTOR" …)
+<span class="x">          nix run "$TIMBER" -- push --left --json</span>
+      - name: Release the checkout
+        if: always()
+        run: sluice job release --checkout …
+      - uses: actions/upload-artifact@cf43…
+  sign:
+<span class="x">    environment: sluice</span>
+    steps:
+      - uses: actions/checkout@08c6…
+      - name: Install sluice …
+      - uses: actions/download-artifact@9000…
+      - run: sluice job sign --claim … --from … --out …
+      - uses: actions/attest@1e69…
+      - run: sluice job record --claim … --bundle …
+        env:
+<span class="x">          SLUICE_APP_KEY: ${{ secrets.SLUICE_APP_KEY }}</span>
+  sign-head:
+    <span class="c">… the same again for pull requests, 60 lines</span></pre></div>
+<div class="codebox"><div class="h"><b>after</b><span class="count">34 lines</span></div>
+<pre>  checks:
+    steps:
+<span class="hl">      - uses: boomdrivedev/sluice-action@v1</span>
+        id: sluice
+      <span class="c"># sluice: your own steps, in the checkout</span>
+      - uses: boomdrivedev/timber-action/push@v1
+        with:
+          checkout: ${{ steps.sluice.outputs.checkout }}
+          registry: ${{ vars.TIMBER_REGISTRY }}
+      <span class="c"># sluice: end of your own steps</span>
+  sign:
+    steps:
+<span class="hl">      - uses: boomdrivedev/sluice-action/sign@v1</span>
+
+<span class="c">gone from the file, now inside the actions:
+  the install of sluice and its digest check
+  the setup of proto, from the policy
+  the checkout of the combination
+  the report between the jobs
+  the attestation
+  the release of the checkout, after your steps
+
+gone for good:
+  the Nix install
+  the nix run of timber
+  the sluice environment and the App's key
+  the sign-head job, folded into sign</span></pre></div>
+</div>
+
+<h2 id="timber">timber's action</h2>
+<p>timber already has the shape you asked for: a publish job is one step, and the action downloads timber's own release with no Nix <span class="pill b">built</span>. Two things change.</p>
+<h3>The apply that needs the repository's tools</h3>
+<p>Staging's apply runs Alchemy, which needs bun. The change merged into timber-action's bolt <code>timbers-action-applies-at-the-versions-revision</code> gets it by installing Nix and devenv on GitHub's machine. Under your rulings it keeps half of that change:</p>
+<div class="wrap"><table>
+<tr><th>Part of the change</th><th>After your rulings</th></tr>
+<tr><td>Reads the version an installation should run, and checks out that version's revision for the apply</td><td class="now">keeps it</td></tr>
+<tr><td>Finds devenv, or installs Nix and devenv from pinned digests</td><td class="gone">goes</td></tr>
+<tr><td>Enters the repository's devenv shell for the apply</td><td class="gone">goes</td></tr>
+<tr><td>Runs the setup the installation's binding names (<code>setup = "proto"</code>): proto's release, digest checked, then <code>.prototools</code>' pins</td><td class="now">new, one step still</td></tr>
+</table></div>
+<div class="pair">
+<div class="codebox"><div class="h"><b>.config/timber.toml</b><span><code>setup</code> <span class="pill y">you, today</span></span></div>
+<pre>[installations.control-plane.staging]
+channel = <span class="s">"beta"</span>
+runs    = { ci = <span class="s">"github-actions"</span> }
+<span class="hl">setup   = "proto"</span></pre></div>
+<div class="codebox"><div class="h"><b>.github/workflows/timber.yml</b><span class="pill b">built shape</span></div>
+<pre>jobs:
+  apply:
+    runs-on: ubuntu-latest
+    environment: staging
+    permissions: { contents: read, id-token: write }
+    steps:
+<span class="hl">      - uses: boomdrivedev/timber-action@v1</span>
+        with:
+          registry: ${{ vars.TIMBER_REGISTRY }}</pre></div>
+</div>
+<p>The job that holds GitHub's identity token runs no step but timber's action, as accepted (<code>timber-runs-in-a-ci-job-by-its-own-action</code>, point 8). No other step can ask for the token that signs timber's moves.</p>
+<h3>The cache push in sluice's checks job</h3>
+<p><code>timber-action/push</code> <span class="pill d">my proposal</span> pushes the cache entries the checks left, from the checkout sluice names, with the job's own token given write on the repository's cache packages alone. It's the repository's own step, never sluice's (<code>a-host-pushes-only-the-cache-entries-of-its-own-tasks</code>), and it's a second action in timber-action's repository, as <code>sign</code> is in sluice's. The publish on main then takes that entry and builds nothing.</p>
+
+<h2 id="all">Every workflow the family keeps</h2>
+<p>Read on GitHub's main of each repository on 2026-12-15. "After" is what your rulings make of each; each row that changes is work for the plan.</p>
+<div class="wrap"><table>
+<tr><th>Workflow</th><th>Repositories</th><th>Today</th><th>After</th></tr>
+<tr><td>publish on main</td><td>boom, flume, headwater, millpond, rollway, weir</td><td class="now">timber's action, one step</td><td>unchanged</td></tr>
+<tr><td>pool and pull request runs</td><td>sluice, timber</td><td class="gone">Nix, curl of sluice, 15 steps</td><td>sluice's two actions and timber's push</td></tr>
+<tr><td>timber's own publish</td><td>timber</td><td class="gone"><code>nix run</code> of a timber release</td><td>timber's action</td></tr>
+<tr><td>publish</td><td>crew</td><td class="gone">Nix, proto, <code>nix run</code> of the flake's timber</td><td>timber's action: crew declares no outputs, so its publish runs no build tool</td></tr>
+<tr><td>publish</td><td>boomdrive</td><td class="gone">Nix, proto, <code>nix run</code> of the flake's timber</td><td>timber's action, once its two outputs come from the gate's verdicts</td></tr>
+<tr><td>the flake's cache</td><td>boomdrive</td><td>Nix builds the flake's packages</td><td>unchanged: it builds Nix packages</td></tr>
+<tr><td>checks outside the gate</td><td>flume, headwater, sluice, timber</td><td class="gone">devenv shell, <code>nix build</code>, convco by <code>nix shell</code></td><td>proto's setup and moon; the <code>nix build</code> check moves to the flake's cache job</td></tr>
+<tr><td>pages</td><td>boom, boomdrive, eddy, millpond, sluice, sounding</td><td class="gone">devenv shell, then the site's build</td><td><code>oven-sh/setup-bun</code> at the pinned bun, as flume, headwater and timber do</td></tr>
+<tr><td>keyless signing test</td><td>timber</td><td class="gone">devenv shell</td><td>proto's setup and moon</td></tr>
+</table></div>
+<p>Rollway never runs in a workflow <span class="pill w">decided</span>. flume, crew, Boom, weir, millpond and headwater run on hosts; only timber and sluice have a job in GitHub.</p>
+
+<h2 id="rules">The rules for Boom</h2>
+<p>Once you approve this page, these go to Boom with one narrative that includes them. Each says what you decided in the system's own terms.</p>
+<ol class="rules">
+  <li><b>A family tool runs in a workflow only as one step of its own action.</b> The action installs the tool's own release, with its digest checked, and the setup the repository's policy names, and nothing else. A workflow names none of the tool's commands and holds no setup step for it. <span class="src">new, for the whole system · you, today</span></li>
+  <li><b>Nix is installed on GitHub's machines only by a job that builds Nix packages.</b> <span class="src">new, for the whole system · you, today</span></li>
+  <li><b>sluice runs in a workflow by its own action.</b> <code>boomdrivedev/sluice-action</code> runs a claimed run's checks, and <code>sluice-action/sign</code> signs them; it's a Marketplace action, released with sluice, and <code>sluice init actions</code> writes the two files above. <span class="src">new, for sluice · you, today</span></li>
+  <li><b>The leading host records a pool run's signed result.</b> The sign job signs and leaves the result on the workflow run; the host that leads the branch checks the signature and adds it to sluice's store for the drive. No repository keeps the App's key. <span class="src">amends a-launched-run-runs-in-one-job-and-is-signed-in-another · you, today</span></li>
+  <li><b>A pool names the setup of its machines.</b> <code>[pools.&lt;name&gt;] setup</code>; the hosts keep <code>[tests] toolchain</code>. Replaces "Nix always, and devenv where the toolchain runs devenv". <span class="src">amends a-pools-runner-holds-the-sandbox-as-the-runs-own-machine · you, today</span></li>
+  <li><b>timber's action runs the setup an installation's binding names, and installs no Nix.</b> Replaces "may install whatever it needs under the hood, Nix included", and the in-flight change's Nix and devenv install. <span class="src">amends timbers-action-is-a-github-marketplace-action · you, today</span></li>
+  <li><b>timber's action pushes a checks job's cache entries as <code>timber-action/push</code>.</b> <span class="src">new, for timber-action · my proposal</span></li>
+</ol>
+
+<h2 id="costs">Costs and what's left</h2>
+<ul>
+  <li><b>A musl C compiler.</b> sluice's and timber's static Linux archives need one, with libclang for bindgen. devenv gives both on a host; GitHub's Ubuntu image has neither. proto must pin them for GitHub's machines, or the archives' build changes. That's the first piece of work, and the one most likely to push back.</li>
+  <li><b>The host watches the run's end.</b> Recording by the host means the leading host must read each finished run's signed result; today it reads the run only to find lapsed jobs.</li>
+  <li><b>A new public repository,</b> <code>boomdrivedev/sluice-action</code>, released in step with sluice. Its first Marketplace listing is the owner's act, as timber-action's was.</li>
+  <li><b>timber-action's bolt</b> stays held until its Nix and devenv commits are replaced by the setup by name.</li>
+  <li><b>Today's pools.</b> The prerelease card for sluice stands; it unblocks today's workflow and commits to none of this.</li>
+  <li><b>Your Deployments idea</b> went to the design agent with your words, as an elaboration of its own.</li>
+</ul>
+
+<h2>Where each fact was read</h2>
+<p>On 2026-12-15, GitHub's main of each repository: sluice <code>e375c58</code>, timber <code>c062e75</code>, timber-action <code>c96c47e</code> and its bolt branch at <code>aaa6a0e6</code>, millpond <code>92d83c7</code>, boomdrive <code>80f5d60</code>, crew <code>58a8213</code>, flume <code>8030a68</code>, headwater <code>8a5171d</code>, boom <code>82fa703</code>, weir <code>0c37963</code>, rollway <code>8493bd5</code>, eddy <code>86b19bb</code>, sounding <code>88fd018</code>; sluice's code in <code>crates/sluice-core/src/step.rs</code>, <code>crates/sluice/src/job.rs</code>, <code>crates/sluice/src/profiles/checks.rs</code> and <code>moon.rs</code>. Boom's claims with <code>boom show</code> in the boomdrive drive the same day.</p>
+
+</main>
+</body>
+</html>
