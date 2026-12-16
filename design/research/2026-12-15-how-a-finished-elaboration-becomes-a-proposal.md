@@ -191,6 +191,39 @@ flowchart LR
     `everything-done-for-an-intent-names-it-by-version`, accepted on
     2026-12-10.
 
+12. **An elaboration covers one or more intents.** The person ruled it
+    on 2026-12-15, after the researcher found Flywheel's gathered
+    elaborations of 2026-09-05: "If you're going to go off and do
+    research, an agent can handle multiple ideas and research all of
+    them", and "I could have three intents with no elaborations and I
+    could gather all of those together into a new elaboration." An
+    intent is no container. Curation proposes a gathering of one kind's
+    work over several intents, and a member gathers intents with
+    `/elaborate`.
+13. **An elaboration stacks on the elaborations before it.** The person
+    ruled it on 2026-12-15: "You'd want the context and the outputs from
+    that elaboration to be the inputs to the next one", and "I think we
+    definitely want that concept." Its record names what it stacks on,
+    its brief names their correlation ids, and its agent reads their
+    accepted findings and artifacts. The earlier ones stay as they are,
+    and the thread draws the new bead on a branch off the one it stacks
+    on.
+<!-- vale Vale.Terms = NO -->
+14. **Rollway keeps each elaboration's life.** The person asked on
+    2026-12-15: "They are Flume places but do they live in Rollway?"
+    My design: Rollway records an elaboration proposed, answered,
+    started with its flume place, and ended, with the intents it covers
+    and what it stacks on. flume runs it, and Boom keeps its findings
+    by its place's correlation id.
+<!-- vale Vale.Terms = YES -->
+15. **An elaboration's talk hibernates once idle past its prompt
+    cache's lifetime.** The person, 2026-12-15: "we're probably missing
+    claims around how elaborations should auto-hibernate so they don't
+    stay active forever and use host resources. We had it tied to the
+    caching period". The hibernate time is the lifetime of the agent
+    account's prompt cache, five minutes or one hour, and a message,
+    an answer or notes resume the same session.
+
 ## The correlation id, physically
 
 | | Origin | Correlation id | Intents |
@@ -241,16 +274,17 @@ the design book that own its topics. One accept takes the five with
 their claims:
 
 ```console
-$ boom accept rollway-the-familys-planning-tool@08fcd202f226 how-an-intent-enters-inception-and-which-path-it-takes@815f5bbb60c2 how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@5aad335ba2bb the-design-book-and-its-context-map@5c7f26646d7c a-proposals-round@06f672f1f39a --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
+$ boom accept rollway-the-familys-planning-tool@cb222d27b39e how-an-intent-enters-inception-and-which-path-it-takes@1409e0a6b410 how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@5aad335ba2bb the-design-book-and-its-context-map@5c7f26646d7c a-proposals-round@06f672f1f39a flumes-hibernation-and-telemetry@61576b70554d --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
 ```
 
 | Chapter | The talk's claims it includes |
 |---|---|
-| `rollway-the-familys-planning-tool@08fcd202f226` | `a-planning-run-plans-new-work-by-reasoning-and-changed-work-by-cheap-packets@d65d32e41037` (supersedes `a-planning-run-is-one-kind-whose-stages-climb-the-ladder`), `a-planning-runs-code-writes-each-act-and-a-clash-reaches-the-larger-model@37bab4e96358`, `a-claim-becomes-any-number-of-units-and-a-unit-makes-any-number-of-claims-hold@9c602e3345b5`, `a-planning-run-gives-each-due-claim-work-or-says-why-it-needs-none@cc7348a8c12b`, `a-member-shapes-a-waiting-proposal-before-answering-it@1d88a172b504`, `an-accept-of-an-elaborations-findings-asks-for-work@299ef317ed98` |
-| `how-an-intent-enters-inception-and-which-path-it-takes@815f5bbb60c2` | `a-version-names-the-intents-it-serves-beside-its-correlation-id@38c21bf3d7f7`, `an-accept-of-an-elaborations-findings-asks-for-work`, the planner decision |
+| `rollway-the-familys-planning-tool@cb222d27b39e` | `a-planning-run-plans-new-work-by-reasoning-and-changed-work-by-cheap-packets@d65d32e41037` (supersedes `a-planning-run-is-one-kind-whose-stages-climb-the-ladder`), `a-planning-runs-code-writes-each-act-and-a-clash-reaches-the-larger-model@37bab4e96358`, `a-claim-becomes-any-number-of-units-and-a-unit-makes-any-number-of-claims-hold@9c602e3345b5`, `a-planning-run-gives-each-due-claim-work-or-says-why-it-needs-none@cc7348a8c12b`, `a-member-shapes-a-waiting-proposal-before-answering-it@1d88a172b504`, `an-accept-of-an-elaborations-findings-asks-for-work@299ef317ed98`, `rollway-keeps-each-elaborations-life-and-the-place-that-runs-it@2ea20dac4372` |
+| `how-an-intent-enters-inception-and-which-path-it-takes@1409e0a6b410` | `an-elaboration-covers-one-or-more-intents-and-curation-gathers-them@5196821aa15b`, `an-elaboration-stacks-on-the-elaborations-before-it@9a669a4fc7b7`, `a-version-names-the-intents-it-serves-beside-its-correlation-id@38c21bf3d7f7`, the accept, the planner and the Rollway record decisions |
 | `how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@5aad335ba2bb` | `a-waiting-rollway-proposal-is-a-rail-card-and-a-bolt-plan-card@b343f4035a7d`, the accept and the planner decisions |
 | `the-design-book-and-its-context-map@5c7f26646d7c` | `each-repository-has-a-default-context@569c64997c92`, `a-claims-page-opens-the-elaboration-and-each-artifact-it-came-from@cb24407be0a0` |
 | `a-proposals-round@06f672f1f39a` | `a-version-carries-the-correlation-id-of-the-place-that-proposed-it@bdeefb107c5f`, `proposals-reach-the-person-in-batches-a-narrative-a-ruling-or-a-revision@5a14d2cb34ad`, `an-elaboration-amends-the-narrative-that-owns-each-topic@6dd2f8bd2dc1`, `a-claim-links-to-its-origin@ed05d8b9ce1d`, `origin-and-source-name-the-links-of-a-claim@a33893655e6d`, `an-elaboration-is-a-flume-kind-that-proposes-claims-to-boom@7ea5206fdf38` |
+| `flumes-hibernation-and-telemetry@61576b70554d` | `an-elaborations-talk-hibernates-once-idle-past-its-prompt-caches-lifetime@5af3791738ef` |
 
 The planner decision changes
 `a-planning-launch-reads-the-drive-only-through-its-brief`: the session
@@ -298,7 +332,7 @@ store's schema.
 
 | # | Piece | Repository | What already stands | Schema change |
 |---|---|---|---|---|
-| 1 | The research elaboration kind, packaged with Boomdrive's own kinds: its last step declares `proposes`, so each finding carries the place's correlation id | boomdrive-cloud | flume's wait on a proposing step (built); elaborations run from a kind each launch carries | Boom's store: the `Proposed` event's `correlation` |
+| 1 | The research elaboration kind, packaged with Boomdrive's own kinds: its talk hibernates past the prompt cache's lifetime, and its last step declares `proposes`, so each finding carries the place's correlation id | boomdrive-cloud | flume's wait on a proposing step (built); elaborations run from a kind each launch carries | Boom's store: the `Proposed` event's `correlation` |
 | 2 | An accept of an elaboration's versions makes each repository they cover due, with the reason `asked` linked to the elaboration, and the cloud launches the planning run with its brief | boomdrive-cloud | the cloud's copy of Boom's store (built); the queued unit that launches each planning run with a brief | the cloud's drive store keeps each due repository and the ask behind it |
 | 3 | The planning run's new-work step: one reasoning session, on Opus, reads the constitution, the context map, the elaboration's explanation, the plan and the code, and writes the work whole; code checks that every due rule has work or says why not | rollway | the brief, the walk's finding of what is due, the checks of Rollway's rules, the draft form and the store (built) | Rollway's store keeps, with a proposal, each due rule that needs no work and why |
 | 4 | The host holds Rollway and its plan kind, and takes the planning launch | boomdrive | the broker's launches (built); the release of every tool before the trial drive | none |
@@ -312,7 +346,9 @@ and their security key, which is built.
 My proposal, in order. The plan sets the order; the page names what
 each slice adds.
 
-1. **Intents in front.** `/intent`, curation's proposal, the person's
+1. **Intents in front, gathered and stacked.** Rollway's elaboration
+   record, with its intents, what it stacks on, its place and its end;
+   `/intent`, curation's proposal and its gatherings, the person's
    accept in Boom, the planning session proposing the intent's next
    elaboration, and the person's yes launching it.
 2. **Each repository is a context by default.** Boom gives each
