@@ -33,6 +33,17 @@ researcher's options.
    the result to sluice's store for the drive as one event, as it adds
    the claim. No repository keeps the Boomdrive App's id or key in
    GitHub, and the workflow names no `sluice` environment.
+4. **A pool names the toolchain of its machines.** sluice keeps its two
+   seams: the toolchain, a command that prints the shell's variables,
+   and the runner, moon, which installs the pinned tools and runs the
+   affected checks. A fresh machine is not a host, so `[pools.<name>]
+   toolchain` names the toolchain there, and the pool takes `[tests]
+   toolchain` where it names none. `sluice init actions` writes the
+   official setup step of a toolchain that sluice knows, such as proto
+   or mise, before sluice's own step. It never writes a Nix install. The
+   family's repositories keep devenv on their hosts and name proto for
+   GitHub's machines, so moon and Rust come from the one `.prototools`
+   on both.
 
 ## How sluice chooses a pool
 
