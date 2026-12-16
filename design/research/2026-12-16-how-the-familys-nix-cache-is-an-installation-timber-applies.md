@@ -4,13 +4,28 @@ The family's Nix cache, `boomdrive` on Cachix, holds the set's
 binaries, so a host gets each tool without building it. Today two of
 boomdrive's own workflows fill it. This page shows what runs now, and a
 design in which the cache is one more installation of the flake in
-`.config/timber.toml`. timber's apply pushes each version to the cache,
-in the one `timber.yml` that every merge and every deploy runs.
+`.config/timber.toml`. Each tool's merge checks build its binaries once,
+timber keeps those bytes, and timber's apply puts the same bytes in the
+cache, in the one `timber.yml` that every merge and every deploy runs.
 
 Each step is marked **built** (on GitHub's main, where it says),
 **decided** (an accepted claim in Boom, by name), **proposed** (a claim
-that waits in Boom) or **my design** (this page's, for the person to
-take or change).
+that waits in Boom), **the person's** (decided in this talk) or **my
+design** (this page's, for the person to take or change).
+
+## What the talk decided
+
+Each decision is the person's, on 2026-12-16.
+
+1. **The cache takes beta, stable and each bolt's version.** Each
+   system has three installations of the cache: one follows `beta`, one
+   `stable`, and one `alpha/*`. A host that installs any version a
+   channel names, a bolt's among them, finds its binaries in the cache.
+2. **The cache's token stays in 1Password, as now.** How timber reads a
+   credential, this one among them, is for an elaboration of its own on
+   timber and secrets.
+
+Open: where the set's bytes come from, below.
 
 ## What runs today
 
@@ -31,6 +46,7 @@ flowchart LR
 | Each merge into main is published and followed | boomdrive's `publish.yml`: installs Nix, then `nix run .#timber` publish and follow | built (boomdrive `0d11dd46e`) |
 | A release calls the cache | `publish.yml`'s job `cache` calls `cache.yml` with the release's tag; a prerelease calls nothing | built |
 | The set is built and pushed | `cache.yml`, one job for each system on GitHub's machine of that system: installs Nix, builds every package the flake gives, `cachix push boomdrive` | built |
+| Each tool in the set | built from its source at its release tag, through the tool's own flake; Rex and Boomdrive's closed binary are taken as archives by their digest | built; decided (`the-flakes-set-is-each-tool-at-a-release-tag`) |
 | The cache's token | a 1Password service account's token is the one secret of the GitHub environment `cachix`; the job reads Cachix's token from the vault | built; decided (`the-set-reaches-a-host-from-the-familys-cache`) |
 | A NixOS box boots with the set | `cache.yml`'s job `boot`, after the merge | built; the flake's merge checks should run it (`the-boot-starts-a-place-before-a-set-reaches-a-box`, decided, not built) |
 
@@ -61,12 +77,14 @@ timber has a Nix cache target, `nix_cache` (built, timber `5438db19`,
   path the machine does not hold (decided,
   `the-fleets-cache-holds-a-closures-paths`,
   `the-nix-cache-target-pushes-to-cachix-and-to-attic`).
-- Cachix's token is a credential that the installation names, handed
-  to that one run of `cachix` and written nowhere (decided,
-  `timber-keeps-no-credential`).
 - A cache keeps no mark of what was pushed, so the apply's report says
   that it cannot read what the cache runs, and an apply of a version
   already pushed uploads nothing.
+
+timber's store on GitHub's registry keeps each file of a version as one
+blob, named by the digest of its bytes (built,
+`crates/timber/src/profiles/store/registry`, `oci.rs`). So any reader
+that ghcr.io lets pull can fetch one file by its digest.
 
 ### The rules the design must keep
 
@@ -80,49 +98,75 @@ timber has a Nix cache target, `nix_cache` (built, timber `5438db19`,
 - A publish takes each output from what sluice's checks built, and
   builds none of it (decided,
   `publish-offers-only-what-the-verdicts-name-and-moves-nothing`).
-- beta takes each release, and a prerelease of main waits for the next
-  release. Each bolt moves `alpha/<bolt>` (decided,
-  `a-version-is-timbers-name-for-a-landing-and-beta-and-stable-share-it`,
-  `each-bolt-moves-an-alpha-channel-of-its-own`).
+- Every tool of the family has a command line built for each system by
+  its merge checks, on a bolt as on main (decided,
+  `every-family-tool-has-a-command-line-for-each-system-and-a-site`,
+  `a-bolts-merge-builds-the-same-files-as-a-merge-into-main`). Today
+  only sluice declares its three archives.
 
-These leave one problem. timber's cache target pushes only what the
-machine that applies holds, and that machine is a fresh GitHub machine
-with no Nix store. Something must build the set on a machine of each
-system, and the same machine must push it.
+## Why a machine of each system pushes its set
+
+A Nix cache takes a store path only from a Nix store that holds it.
+`cachix push` and `attic push` read each path from the pushing
+machine's own `/nix/store`, pack it and send it. Nix puts a path in a
+store only by making it on that machine, from its recipe, or by fetching
+it from a cache. A path for macOS is made only on a Mac.
+
+So the machine that pushes a system's set first makes that set in its
+own store. What it costs to make depends on where the bytes inside come
+from:
+
+| The flake's package of a tool | Making the set's paths | The bytes in the cache |
+|---|---|---|
+| built from the tool's source at its release tag (today) | compiles each tool: 3 to 9 minutes for each system | a second build, after the tool's own merge checks built it |
+| the archive that the tool's merge checks built, fetched from timber's store by its digest (my design) | fetches and unpacks each archive; compiles no tool | the bytes the tool's merge checks built, the same digest |
 
 ## The design
 
+The bytes of each tool are built once, by its own merge checks. timber
+keeps them. The flake takes them by their digest, and the cache's apply
+puts them in the cache unchanged.
+
 ```mermaid
 flowchart LR
-  subgraph checks["sluice's checks on deneb"]
-    eval["list each system's<br/>store paths"]
+  subgraph tool["flume"]
+    fc["merge checks<br/>build flume for each system"] --> fp["publish<br/>three archives in timber's store"]
   end
-  checks -->|merged| pub["timber.yml: publish<br/>takes the three lists"]
-  pub --> beta["beta moves"]
-  beta --> a1["timber.yml: apply<br/>cache-x86_64-linux<br/>ubuntu-24.04"]
-  beta --> a2["timber.yml: apply<br/>cache-aarch64-linux<br/>ubuntu-24.04-arm"]
-  beta --> a3["timber.yml: apply<br/>cache-aarch64-darwin<br/>macos-15"]
-  a1 & a2 & a3 --> cachix[("boomdrive<br/>on Cachix")]
+  subgraph flake["boomdrive"]
+    pin["the flake names flume's<br/>archives by digest"] --> bc["merge checks on deneb<br/>list each system's store paths"]
+    bc --> bp["publish<br/>the three lists"]
+  end
+  fp -.digest.-> pin
+  bp --> ch["beta, stable, alpha/*"]
+  ch --> ap["apply on each system's machine<br/>fetch, unpack, check, push"]
+  fp -.same bytes.-> ap
+  ap --> cachix[("boomdrive<br/>on Cachix")]
 ```
 
-1. **Each version carries a list for each system** (my design).
-   The flake's component gains three outputs, `set-x86_64-linux`,
-   `set-aarch64-linux` and `set-aarch64-darwin`. Each is the file of
-   store paths of every package that the flake gives for that system.
-   A check on deneb makes the three lists by evaluating the flake, and
-   builds nothing. So the publish takes them from what the checks made,
-   as it takes `install.sh` and `versions.json`.
-2. **The cache is three installations of the flake** (my design), one
-   for each system, each applied in `timber.yml` on GitHub's machine of
-   that system.
-3. **The apply builds the set on its machine, then pushes it** (my
-   design; choice 1 below). timber's action installs Nix, because the
-   job builds Nix packages. The apply checks out the version's revision
-   and builds every package that the flake gives for the machine's
-   system. It refuses unless the store paths it built are the version's
-   list for that system. Then it pushes them. A path that the cache or
-   nixpkgs' cache holds is fetched, and nothing else is.
-4. **The installation names its machine** (my design). The cloud's
+1. **Each tool's merge checks build its command line for each system,
+   and its publish keeps the archives in timber's store.** Decided;
+   built for sluice alone.
+2. **The flake takes each tool's command line as those archives, by
+   their digest** (my design). A pin's move names the new version's
+   digests, as the flake's lock names a tool's release now. Nix fetches
+   each archive from timber's store with `oras`, which nixpkgs packages
+   and which asks ghcr.io for a reader's token, and checks the bytes
+   against the digest. A tool that publishes no archives yet stays
+   built from its source at its release tag, until it does.
+3. **boomdrive's merge checks list each system's store paths** (my
+   design). A check on deneb evaluates the flake and builds nothing. The
+   version carries three lists, `set-x86_64-linux`,
+   `set-aarch64-linux` and `set-aarch64-darwin`, which the publish
+   takes from the checks as it takes `install.sh` and `versions.json`.
+4. **The cache's apply makes the list's paths on a machine of the
+   list's system, then pushes them** (my design). timber's action
+   installs Nix, since the job builds Nix packages. The apply checks
+   out the version's revision and makes every package of the flake for
+   its system. It refuses unless the paths it made are the version's
+   list. A tool's archive is fetched and unpacked; only the flake's own
+   small files, such as the launcher, are built. Then it pushes the
+   paths.
+5. **Each installation names its machine** (my design). The cloud's
    dispatch passes it to `timber.yml`, whose job runs on it.
 
 ```toml
@@ -135,107 +179,66 @@ outputs = [
   "set-x86_64-linux", "set-aarch64-linux", "set-aarch64-darwin",
 ]
 # paths, prefix and the two files' projections as now
-projections = {
-  "install.sh" = "file", "versions.json" = "file",
-  "set-x86_64-linux" = "file", "set-aarch64-linux" = "file",
-  "set-aarch64-darwin" = "file",
-}
 
-# A check of sluice's on deneb writes each list by evaluating the flake.
+# A check on deneb writes each list by evaluating the flake.
 [build.outputs."set-x86_64-linux"]
 task = "nix:set-x86_64-linux"
 
-# The cache follows beta: each release that a host takes.
-[installations.flake.cache-x86_64-linux]
+# Three installations for each system: beta, stable and every bolt's.
+[installations.flake.cache-x86_64-linux-beta]
 channel = "beta"
 runs = { ci = "github-actions", machine = "ubuntu-24.04" }
 setup = "nix"
+target.nix_cache = { cachix = "boomdrive", credential = "cachix-boomdrive", closures = ["set-x86_64-linux"], build = "packages" }
 
-[installations.flake.cache-x86_64-linux.target.nix_cache]
-cachix = "boomdrive"
-credential = "cachix-boomdrive"
-closures = ["set-x86_64-linux"]
-build = "packages"
+[installations.flake.cache-x86_64-linux-stable]
+channel = "stable"
+# the rest as beta's
 
-# cache-aarch64-linux on ubuntu-24.04-arm, and cache-aarch64-darwin on
-# macos-15, the same with their own lists.
+[installations.flake.cache-x86_64-linux-alpha]
+channel = "alpha/*"
+# the rest as beta's
+
+# The same three for aarch64-linux on ubuntu-24.04-arm, and for
+# aarch64-darwin on macos-15, each with its own list.
 ```
 
-```yaml
-# .github/workflows/timber.yml, written by timber: the one change is
-# the job's machine, which the cloud's dispatch names
-jobs:
-  timber:
-    runs-on: ${{ inputs.machine || 'ubuntu-latest' }}
-    environment: ${{ inputs.environment }}
-    steps:
-      - uses: boomdrivedev/timber-action@v1
-        with:
-          registry: ${{ vars.TIMBER_REGISTRY }}
-          drive: ${{ vars.TIMBER_DRIVE }}
-          credentials: |
-            cachix-boomdrive=${{ secrets.CACHIX_BOOMDRIVE }}
+```nix
+# boomdrive/flake.nix: flume's package for one system
+flume = boomdrive.lib.fromTimber {
+  registry = "ghcr.io/boomdrivedev/timber/boomdrivedev/flume";
+  file = "flume-aarch64-darwin.tar.gz";
+  digest = "sha256:<the version's digest>";
+};
 ```
 
 ### What changes in each tool
 
 | Tool | Change | State |
 |---|---|---|
-| timber | `nix_cache` builds the flake's packages the table's `build` names, at the version's revision, checks them against the list, then pushes | my design; today it builds nothing |
-| timber | `runs` names its `machine`; timber writes `timber.yml` with the job on the dispatch's machine, and a `credentials` line for each credential a CI installation names | my design |
+| each family tool | declares its command line's archives for each system, as sluice does | decided; built for sluice |
+| boomdrive's flake | takes each tool's archives from timber's store by their digest | my design; changes `the-flakes-set-is-each-tool-at-a-release-tag`, under which a prebuilt binary in place of the flake's own recipe breaks the rule |
+| boomdrive | the three lists as checks on deneb; nine installations; `publish.yml` and `cache.yml` go | my design; the installations' channels are the person's |
+| boomdrive | the boot runs in the flake's merge checks | decided, not built (`the-boot-starts-a-place-before-a-set-reaches-a-box`) |
+| timber | `nix_cache` makes the list's paths at the version's revision, checks them against the list, then pushes | my design; today it makes nothing |
+| timber | `runs` names its `machine`, and timber writes `timber.yml` with the job on the dispatch's machine | my design |
 | timber-action | knows the setup `nix`: installs Nix's own release, checked by its digest, on Linux and on macOS | my design; today it knows `proto` alone (`timbers-action-installs-the-installations-setup-from-its-own-pins`, proposed) |
 | sluice | its setup list, which timber takes, holds `nix` | decided for pools (`a-pool-names-the-setup-of-its-machines`); the list is not built |
-| the cloud | starts each cache installation's apply on beta's move, naming its machine | decided for every CI installation (`an-apply-runs-wherever-the-operator-binds-it`); the machine is my design |
-| boomdrive | the three lists as checks on deneb; the three installations; `publish.yml` and `cache.yml` go | my design |
-| boomdrive | the boot runs in the flake's merge checks | decided, not built (`the-boot-starts-a-place-before-a-set-reaches-a-box`) |
+| timber and timber-action | the cache's apply reads Cachix's token from 1Password | the person's: kept as now; how is the secrets elaboration's |
 
 `cache.yml` goes only once the boot runs in the merge checks, since
-`cache.yml` holds the only boot today.
-
-## The choices
-
-### 1. Where the set is built for the cache
-
-| | Who builds | Merge waits | A broken build | Cost |
-|---|---|---|---|---|
-| **A.** The apply builds it, after the merge (my recommendation) | the cache's apply, on GitHub's machine of each system | no longer than now | found after the merge, as now | 3 to 9 minutes on each machine for each release, as now |
-| **B.** sluice's checks build it before the merge, and the apply builds again | a check on GitHub's machine of each system, then the apply | each merge into main or a bolt that changes the flake waits for the slowest system, about 8 minutes, more when GitHub's macOS machines queue | never merged | twice the minutes of A; the minutes are free on a public repository |
-| **C.** The checks build it and push it to a second cache, and the apply copies it across | a check, then a copy | as B | never merged | the copy installs Nix in a job that builds nothing, which the rule forbids, and code that is not yet merged writes a cache that the apply then trusts |
-
-I recommend A. In 40 runs the builds never failed, so B adds about 8
-minutes to each merge and stops nothing. The boot is what failed, and it
-moves into the merge checks under its own decided rule.
-
-### 2. Which versions the cache takes
-
-| | Installations | Cost |
-|---|---|---|
-| **beta only** | three | as now: each release |
-| **beta and each bolt's `alpha/<bolt>`** (my recommendation) | six: three for `beta`, three for `alpha/*` | three builds for each merge into a bolt that changes the flake, and the cache grows with each bolt's version |
-
-I recommend both. A bolt's version can be installed on a host
-(`a-bolts-merge-builds-the-same-files-as-a-merge-into-main`), and a
-host that installs one without the cache builds each changed tool from
-source.
-
-### 3. Where the cache's token is kept
-
-| | What the job holds | Change |
-|---|---|---|
-| **A secret of the GitHub environment that the cache's apply runs in** (my recommendation) | Cachix's token, which writes this cache alone | the decided rule that the token is never a GitHub secret changes |
-| **1Password, through a service account, as now** | a service account's token that reads every item of its vault | timber learns to read a credential from 1Password |
-
-I recommend the GitHub environment's secret. It is how a site's deploy
-key reaches its apply, and the job then holds one token that writes one
-cache, where the service account reads a whole vault.
+`cache.yml` holds the only boot today. The cache's apply moves into
+`timber.yml` once the secrets elaboration says how timber's one step
+reads a token from 1Password.
 
 ## Where each fact was read
 
 On 2026-12-16, at GitHub's main of each repository: boomdrive
 `0d11dd46e` (`.github/workflows/cache.yml`, `publish.yml`,
-`.config/timber.toml`, `.config/sluice.toml`), timber `5438db195`
-(`crates/timber/src/profiles/target/nix_cache`), timber-action
-`b086a8d76` (`README.md`), sluice `cfd0e10e9`. The run times and
-failures are GitHub's records of `cache.yml`'s last 40 runs. Boom's
-claims were read with `boom show` and `boom search` in the boomdrive
-drive at entry 6160.
+`.config/timber.toml`, `.config/sluice.toml`, `flake.nix`), timber
+`5438db195` (`crates/timber/src/profiles/target/nix_cache`,
+`crates/timber/src/profiles/store`), timber-action `b086a8d76`
+(`README.md`), sluice `cfd0e10e9` (`.config/timber.toml`). The run
+times and failures are GitHub's records of `cache.yml`'s last 40 runs.
+Boom's claims were read with `boom show` and `boom search` in the
+boomdrive drive at entry 6160.
