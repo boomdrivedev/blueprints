@@ -319,6 +319,8 @@ before and after, was approved in Crit with no comments.
 | Each preview is deployed by timber or run by sluice, as its installation says | `a-bolts-preview-is-deployed-by-timber-or-run-by-sluice-as-its-installation-says` |
 
 The narrative `how-every-merge-runs-one-timber-workflow` includes each.
+The person accepted the narrative and its nine claims in Boom, entry
+6130.
 Its decisions change four claims whose text waits on a new version:
 `a-versions-tag-names-the-commit-that-main-landed`,
 `a-channel-is-its-component-and-its-name`,
