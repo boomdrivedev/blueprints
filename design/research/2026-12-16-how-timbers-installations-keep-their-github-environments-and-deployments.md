@@ -42,6 +42,19 @@ From those two, my own choices, each cheap to change:
   holds for sluice's environment too, which today lets any branch use
   it.
 
+| Decision | In Boom |
+|---|---|
+| timber's setup makes each install's GitHub environment | `timbers-setup-makes-each-installations-github-environment@2e56d2341ca1` |
+| timber's action records each deploy on GitHub | `timbers-action-records-each-deploy-on-github@55fd372dae51`; changes `every-merge-and-each-deploy-runs-one-timber-workflow` |
+| An environment that holds a key lets main alone use it | `a-github-environment-that-holds-a-key-admits-the-default-branch-alone@46d6e81d960f` |
+| `timber.yml`'s job turns GitHub's record off, may write deployments, and reads `TIMBER_CREDENTIALS` | `every-merge-and-each-deploy-runs-one-timber-workflow@5c56f8861b4e`, a new version |
+
+The narrative
+`how-timbers-installations-keep-their-github-environments-and-deployments@222715618545`
+includes the four, and waits on the person in Boom, in the boomdrive
+drive. timber's statement holds the two decisions as clauses 146 and
+147.
+
 ## What GitHub holds today
 
 **Built**, read from GitHub's API on 2026-12-16.
