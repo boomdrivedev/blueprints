@@ -207,7 +207,13 @@ flowchart LR
     its brief names their correlation ids, and its agent reads their
     accepted findings and artifacts. The earlier ones stay as they are,
     and the thread draws the new bead on a branch off the one it stacks
-    on.
+    on. An intent that an elaboration covers brings its own work: the
+    person asked on 2026-12-15, "If we gather an elaborated intent into
+    a new elaboration, wouldn't we also have an input of the context
+    that came out from that other elaboration?", and chose that the new
+    elaboration stacks on the newest elaboration of each line of work on
+    each covered intent. Flywheel's design fed each elaboration all of
+    its intent's earlier records, from the intent's change directory.
 <!-- vale Vale.Terms = NO -->
 14. **Rollway keeps each elaboration's life.** The person asked on
     2026-12-15: "They are Flume places but do they live in Rollway?"
@@ -274,13 +280,13 @@ the design book that own its topics. One accept takes the five with
 their claims:
 
 ```console
-$ boom accept rollway-the-familys-planning-tool@cb222d27b39e how-an-intent-enters-inception-and-which-path-it-takes@1409e0a6b410 how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@5aad335ba2bb the-design-book-and-its-context-map@5c7f26646d7c a-proposals-round@06f672f1f39a flumes-hibernation-and-telemetry@61576b70554d --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
+$ boom accept rollway-the-familys-planning-tool@e536d0b51425 how-an-intent-enters-inception-and-which-path-it-takes@8b3a44e4ce59 how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@5aad335ba2bb the-design-book-and-its-context-map@5c7f26646d7c a-proposals-round@06f672f1f39a flumes-hibernation-and-telemetry@61576b70554d --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
 ```
 
 | Chapter | The talk's claims it includes |
 |---|---|
-| `rollway-the-familys-planning-tool@cb222d27b39e` | `a-planning-run-plans-new-work-by-reasoning-and-changed-work-by-cheap-packets@d65d32e41037` (supersedes `a-planning-run-is-one-kind-whose-stages-climb-the-ladder`), `a-planning-runs-code-writes-each-act-and-a-clash-reaches-the-larger-model@37bab4e96358`, `a-claim-becomes-any-number-of-units-and-a-unit-makes-any-number-of-claims-hold@9c602e3345b5`, `a-planning-run-gives-each-due-claim-work-or-says-why-it-needs-none@cc7348a8c12b`, `a-member-shapes-a-waiting-proposal-before-answering-it@1d88a172b504`, `an-accept-of-an-elaborations-findings-asks-for-work@299ef317ed98`, `rollway-keeps-each-elaborations-life-and-the-place-that-runs-it@2ea20dac4372` |
-| `how-an-intent-enters-inception-and-which-path-it-takes@1409e0a6b410` | `an-elaboration-covers-one-or-more-intents-and-curation-gathers-them@5196821aa15b`, `an-elaboration-stacks-on-the-elaborations-before-it@9a669a4fc7b7`, `a-version-names-the-intents-it-serves-beside-its-correlation-id@38c21bf3d7f7`, the accept, the planner and the Rollway record decisions |
+| `rollway-the-familys-planning-tool@e536d0b51425` | `a-planning-run-plans-new-work-by-reasoning-and-changed-work-by-cheap-packets@d65d32e41037` (supersedes `a-planning-run-is-one-kind-whose-stages-climb-the-ladder`), `a-planning-runs-code-writes-each-act-and-a-clash-reaches-the-larger-model@37bab4e96358`, `a-claim-becomes-any-number-of-units-and-a-unit-makes-any-number-of-claims-hold@9c602e3345b5`, `a-planning-run-gives-each-due-claim-work-or-says-why-it-needs-none@cc7348a8c12b`, `a-member-shapes-a-waiting-proposal-before-answering-it@1d88a172b504`, `an-accept-of-an-elaborations-findings-asks-for-work@299ef317ed98`, `rollway-keeps-each-elaborations-life-and-the-place-that-runs-it@3f52cc4f9625` |
+| `how-an-intent-enters-inception-and-which-path-it-takes@8b3a44e4ce59` | `an-elaboration-covers-one-or-more-intents-and-curation-gathers-them@35ade8b1152e`, `an-elaboration-stacks-on-the-elaborations-before-it@fe9811ddd637`, `a-version-names-the-intents-it-serves-beside-its-correlation-id@38c21bf3d7f7`, the accept, the planner and the Rollway record decisions |
 | `how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@5aad335ba2bb` | `a-waiting-rollway-proposal-is-a-rail-card-and-a-bolt-plan-card@b343f4035a7d`, the accept and the planner decisions |
 | `the-design-book-and-its-context-map@5c7f26646d7c` | `each-repository-has-a-default-context@569c64997c92`, `a-claims-page-opens-the-elaboration-and-each-artifact-it-came-from@cb24407be0a0` |
 | `a-proposals-round@06f672f1f39a` | `a-version-carries-the-correlation-id-of-the-place-that-proposed-it@bdeefb107c5f`, `proposals-reach-the-person-in-batches-a-narrative-a-ruling-or-a-revision@5a14d2cb34ad`, `an-elaboration-amends-the-narrative-that-owns-each-topic@6dd2f8bd2dc1`, `a-claim-links-to-its-origin@ed05d8b9ce1d`, `origin-and-source-name-the-links-of-a-claim@a33893655e6d`, `an-elaboration-is-a-flume-kind-that-proposes-claims-to-boom@7ea5206fdf38` |
