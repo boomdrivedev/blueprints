@@ -1,0 +1,135 @@
+# How the family's tools run in GitHub Actions
+
+An elaboration, 2026-12-15, held with the person by the design agent's
+researcher. It answers how each of the family's tools runs in a GitHub
+Actions workflow: what a repository writes, what each tool installs on
+GitHub's machine, and what it never does. It started from the person's
+comments on sluice's pool workflow, which `sluice init actions` writes.
+
+Each fact below says whether it is **built**, **decided** (accepted in
+Boom), or **my proposal**, and where it was read.
+
+## What the elaboration settled
+
+Nothing yet. Each decision is added here, with who made it, as the
+person makes it.
+
+## How sluice chooses a pool
+
+A pool is a job service, such as GitHub Actions, that starts a fresh
+machine for each run (Boom: `pool`). Only a run of the merge gate goes
+to a pool. `sluice submit` puts a head in the queue, and the host that
+leads the branch opens the candidate's runs. `sluice exec` runs checks
+on the machine it is called on, and never reaches a pool (built:
+sluice `crates/sluice/src/exec.rs`).
+
+```mermaid
+flowchart LR
+  submit["sluice submit"] --> lead["the leading host opens each run"]
+  lead --> q1{"a live host of the run's system<br/>with room, whose key the branch trusts?"}
+  q1 -- yes --> host["that host claims and runs it"]
+  q1 -- no --> q2{"a pool in the policy with a machine<br/>of that system, whose signer the branch trusts?"}
+  q2 -- yes --> pool["the lead writes the pool's claim,<br/>then starts the workflow"]
+  q2 -- no --> open["the run stays open until a host has room"]
+```
+
+- The lead gives a run to a pool only when no live host that can take
+  it has room. It tries the pools in the order the policy lists them.
+  Decided and built: `a-pool-gets-a-run-only-when-no-live-host-has-room`.
+- A host can take a run only when it is of the run's system and the
+  branch trusts its key. A system that no host has, such as Linux for a
+  repository whose only host is a Mac, always goes to the pool. Built:
+  sluice's `[branches.<name>.systems_for]`.
+- The lead writes the claim first, then starts the workflow by
+  `workflow_dispatch`, naming the claim, the branch, the combination,
+  the system and GitHub's machine for that system. The job's start is
+  its claim and its end is its report. Decided and built:
+  `a-pools-job-start-is-its-claim-and-a-lost-job-lapses`.
+- One job runs the checks and holds no key. A second job, which runs
+  none of the checked code, signs the result with the workflow's own
+  identity and records it. Decided and built:
+  `a-launched-run-runs-in-one-job-and-is-signed-in-another`.
+
+## What millpond writes to use a pool
+
+Today millpond's gate runs on its hosts alone: its policy names no pool
+(built: millpond `.config/sluice.toml`). Say millpond adds a task that
+builds its Linux archive, `cli:dist-x86_64-linux`, and wants it built
+on GitHub's Linux machine. millpond adds these tables to its policy and
+one workflow. The tables are sluice's as built; the workflow's shape is
+what this elaboration decides.
+
+```toml
+# .config/sluice.toml
+[systems]
+macos-arm64 = { os = "macos", arch = "aarch64" }
+linux-x64   = { os = "linux", arch = "x86_64" }
+
+# The workflow that signs the pool's runs, on main only.
+[signers.forge]
+github = { workflow = ".github/workflows/sluice.yml", ref = "refs/heads/main" }
+
+# The pool: which workflow it starts, who signs, and GitHub's machine for
+# each system.
+[pools.forge]
+github = { workflow = ".github/workflows/sluice.yml" }
+signer = "forge"
+runners = { linux-x64 = "ubuntu-24.04" }
+
+[branches.main]
+required = ["#check-static", "cli:dist-x86_64-linux"]
+trust = ["sessions", "forge"]
+
+# The Linux archive runs only where a Linux machine is.
+[branches.main.systems_for]
+"cli:dist-x86_64-linux" = ["linux-x64"]
+```
+
+The workflow also needs, once, the Boomdrive App's id as a repository
+variable and its key as a secret of a GitHub environment named
+`sluice`, so the sign job can record each run.
+
+## Where Nix runs in the family's workflows today
+
+Read on GitHub's main of each repository on 2026-12-15.
+
+| Workflow | Repositories | What runs | Nix installed |
+|---|---|---|---|
+| publish on each merge to main | boom, flume, headwater, millpond, rollway, weir | one step: timber's action | no |
+| the pool's run job and pull request run | sluice, timber | sluice's release binary, then the checks | yes, only to run timber's cache push with `nix run` |
+| timber's own publish | timber | `nix run` of a timber release | yes |
+| crew's publish | crew | Nix, proto, then `nix run` of the flake's timber | yes |
+| boomdrive's publish | boomdrive | Nix, proto, then `nix run` of the flake's timber | yes |
+| the flake's cache | boomdrive | builds the flake's packages into the family's cache | yes, it builds Nix packages |
+| checks outside the gate | flume, headwater, sluice, timber | the devenv shell, `moon run`, `nix build` | yes |
+| pages | boom, boomdrive, eddy, millpond, sluice, sounding | the devenv shell, then the site's build | yes |
+| pages | flume, headwater, timber | `oven-sh/setup-bun`, then the site's build | no |
+
+timber's action is the shape the person asked for. A repository's whole
+publish job is one step, `uses: boomdrivedev/timber-action@v1`, and the
+action downloads timber's own release, checks its digest, and runs it
+with no Nix (built: timber-action `action/src/install.ts`; decided:
+`timber-runs-in-a-ci-job-by-its-own-action`,
+`a-timber-release-runs-on-a-runner-with-no-nix`).
+
+Two decided rules point the other way:
+
+- timber's action "may install whatever it needs under the hood, Nix
+  included" (`timbers-action-is-a-github-marketplace-action`, point 4).
+- A pool's run job installs "Nix always, and devenv where the toolchain
+  runs devenv" (`a-pools-runner-holds-the-sandbox-as-the-runs-own-machine`,
+  point 5).
+
+The change merged into timber-action's bolt
+`timbers-action-applies-at-the-versions-revision` installs Nix and
+devenv on GitHub's machine for an apply, under point 4. The planner
+holds that bolt until this elaboration rules.
+
+## Where each fact was read
+
+On 2026-12-15, at GitHub's main of each repository: sluice `e375c58`,
+timber `c062e75`, timber-action `c96c47e` and its bolt branch at
+`aaa6a0e6`, millpond `92d83c7`, boomdrive `80f5d60`, crew `58a8213`,
+flume `8030a68`, headwater `8a5171d`, boom `82fa703`, weir `0c37963`,
+rollway `8493bd5`, eddy `86b19bb`, sounding `88fd018`. Boom's claims
+were read with `boom show` in the boomdrive drive the same day.
