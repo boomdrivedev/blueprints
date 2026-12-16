@@ -15,7 +15,10 @@ decision in this talk, proposed to Boom).
 
 ## What the talk decided
 
-Each decision is the person's, on 2026-12-16.
+Each decision is the person's, on 2026-12-16. timber's design holds for
+any repository's site, and Boomdrive's own sites are one use of it.
+
+**timber's design, for any site:**
 
 1. A site is a component like any other. timber's publish builds it
    and packages it into an artifact, and timber's apply deploys it, in
@@ -27,6 +30,9 @@ Each decision is the person's, on 2026-12-16.
 3. timber keeps a library of apply adapters, one for each place a site
    is served. `cloudflare_workers` is the first, a definition in TOML.
    `github_pages` needs code in timber.
+
+**Boomdrive's own sites:**
+
 4. Every site moves to Cloudflare now, and none moves to a GitHub Pages
    adapter first.
 5. Each site is a Worker with static files, chosen over Cloudflare
@@ -56,10 +62,11 @@ site, builds the site again on GitHub's machine by steps of its own,
 and deploys it with GitHub's own Pages actions. timber takes no part:
 no site is a version, and nothing records which build is live.
 
-## The flow
+## timber's design: the flow for any site
 
 **Settled here.** A site follows the same path as every other
-component.
+component. This part names no host, account or domain of Boomdrive's:
+an installation's adapter and its settings say where a site is served.
 
 ```mermaid
 flowchart LR
@@ -164,10 +171,12 @@ version that `.prototools` pins, which the installation's `setup`
 installs. The apply builds nothing: it deploys the bytes that the
 publish built.
 
-## Where each site is served
+## Boomdrive's own sites: where each is served
 
-**Settled here.** Each site is a Worker of its own, in production's
-Cloudflare account, which holds both zones. Each Worker holds its
+**Settled here.** Boomdrive's site, timber's site and each tool's site
+use timber's design with Boomdrive's choices. This is Boomdrive's
+binding, not timber's design. Each site is a Worker of its own, in
+production's Cloudflare account, which holds both zones. Each Worker holds its
 names as custom domains in its Wrangler configuration, and Cloudflare
 writes each name's DNS record and certificate on the deploy.
 
