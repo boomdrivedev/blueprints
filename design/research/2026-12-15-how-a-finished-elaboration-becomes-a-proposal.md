@@ -47,6 +47,36 @@ each fact was read, and when.
    rule in six bolts. Its proposal form from a draft allows both. The
    sample, every input and output:
    [sample-run.md](2026-12-15-how-a-finished-elaboration-becomes-a-proposal/sample-run.md).
+5. **One planning session that reasons plans the work.** The person
+   chose it on 2026-12-15, after the sample, of the researcher's
+   redesign. The person's words on the built run: "you just have a
+   poorly designed system. You got it wrong the first time". A planning
+   run is one Opus session. It reads what is due and why, the
+   elaboration's explanation, the plan's open bolts and queued units,
+   and each due repository's code. It writes the work whole: bolts and
+   units in any mix with the rules, each unit's written outcome, the
+   order of the units, and amend, split, move or cancel for queued
+   units that a changed rule reaches. Code then checks that every due
+   rule has work or says why it needs none, and Rollway's rules judge
+   every change; a refusal goes back to the same session with its
+   reason. Rollway's built question-and-answer step on Haiku is
+   removed, and no second planner stays beside it. Cheap models answer
+   Boom's check of whether each rule holds in each repository, a short
+   question for each rule in each repository.
+
+```mermaid
+flowchart TD
+  due["what is due, and why"] --> s["one planning session, Opus"]
+  ex["the elaboration's explanation"] --> s
+  plan["the plan: open bolts, queued units"] --> s
+  code["each due repository's code"] --> s
+  s --> draft["bolts and units, any mix with the rules,<br/>each with its outcome and its order"]
+  draft --> chk{"code: every due rule has work<br/>or says why not; Rollway's rules"}
+  chk -->|refused, with why| s
+  chk -->|taken| prop["one proposal in Rollway"]
+  prop --> rail["rail card"]
+  prop --> board["Bolt plan card"]
+```
 
 ## The path
 
