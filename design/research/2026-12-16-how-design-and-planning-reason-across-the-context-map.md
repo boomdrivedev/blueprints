@@ -37,6 +37,19 @@ each fact was read, and when.
    reading that 19 terms bind the whole system today. The shared
    kernel is a context of its own that holds those terms, and each
    context that uses them links to it.
+5. **A context can span repositories.** The person chose it on
+   2026-12-16, from two options. A context is a part of the model, so
+   it holds paths in each repository where its code lives, and the
+   map draws it once across them. A website's Checkout holds paths in
+   the web app and in the API. Each repository's default context keeps
+   the paths that no other context holds.
+6. **Design work draws the map and keeps it current.** The person chose
+   it on 2026-12-16, from three options, and added that agents adjust
+   contexts and responsibilities as the design changes. When a
+   repository joins a drive, design work proposes what its default
+   context is responsible for. Design work proposes the narrower
+   contexts and the relationships, and proposes a new version of each
+   as the design moves. The person accepts each version.
 
 ## What stands today
 
@@ -105,3 +118,74 @@ flowchart LR
 
 Planning then proposes one unit in Deployments for the workflow, and a
 unit in each other repository that calls it, after the first.
+
+The rest of the design is mine, each part cheap to change:
+
+- **The brief carries the whole map.** Each design and planning launch
+  gets one line for each context, with what it is responsible for and
+  its repositories, and one line for each relationship, with its
+  direction and pattern. A drive of a hundred contexts gives a map of a
+  few hundred lines, which every reasoning session can hold. The
+  neighbourhood of one repository alone hides the context that already
+  offers a capability, which is the case the map is for.
+- **A context's statement says what it is responsible for.** Its body
+  says what it offers its neighbours and what it leaves to them. An
+  agent reasons over those words, so a context that names only its
+  paths gives it nothing.
+- **A context's language is the terms that bind it.** Each term binds
+  the context that defines it, and the shared kernel holds the terms
+  that many contexts share. An aggregate or an event is a term of its
+  context, with no mark of its own.
+- **A need that no context is responsible for** gets a new context, or
+  a wider responsibility for an existing one, which design work
+  proposes and the person accepts.
+
+## The map as a brief gives it
+
+An example of the map's lines in a brief, for the shop:
+
+```text
+context catalog (web, api): keeps each product and its price; offers prices to every context
+context checkout (web, api): takes a cart to a placed order; keeps each order's total
+context shipping (api): ships each placed order once
+context shop-kernel (web, api): the words every context shares: money, customer
+relationship catalog -> checkout: published language; price crosses, catalog defines it
+relationship checkout -> shipping: customer and supplier; order-placed crosses
+relationship shop-kernel -- catalog, checkout, shipping: shared kernel
+```
+
+## What this changes elsewhere
+
+- `a-launch-reads-only-its-brief` lists what each brief names. The brief
+  of a design launch and of a planning launch also names the map, so
+  that rule takes a new version. The design agent owns that revision.
+- Boom's guidance for writing a context says to draw a context only
+  where its rules differ from the rest of the repository. A context is
+  drawn where a responsibility differs, so that guidance changes with
+  Boom's next change to its skills.
+- `the-context-map-is-a-second-view-of-the-book` draws each context
+  inside one repository. Its new version draws a context once across
+  its repositories.
+
+## Where each fact was read
+
+Read on 2026-12-16 in Boom's store for the boomdrive drive at entry
+6220, and on GitHub's main of boom (`d11d67d2`), rollway (`6b6fe82`),
+boomdrive-cloud (`bb271a1c0`) and flume (`685dc02a5`).
+
+- A context owns path globs in one or more repositories, and a version
+  binds a repository, a context or the whole system: `boom propose
+  --help`, boom 0.39.0, and Boom's skill for proposing claims.
+- The four contexts, and where each term binds: `boom query --json` for
+  each repository.
+- The edit layer that gives a context's rules before the first edit:
+  boom `crates/boom/src/hook.rs`.
+- No relationship kind in boom's code, and the held change that adds
+  it: `git grep` on boom's main, and `flume status` of the bolt for
+  Boom's contexts and relationships.
+- Rollway reads no context: `git grep` on rollway's main.
+- Boom's first design left open whether the map holds parts finer than
+  a context: boom `interview.md`.
+- flywheel-next's map held elements inside contexts, with a home for
+  each: `flywheel-next/design/models/context-map/model.md`, read for
+  reference.
