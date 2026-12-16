@@ -278,6 +278,20 @@ the registry serves a public repository's files with no sign-in.
 `timber.yml` once the secrets elaboration says how timber's one step
 reads a token from 1Password.
 
+## What waits in Boom
+
+The researcher proposed the talk's claims to Boom on 2026-12-16, in the
+boomdrive drive, as one batch: the narrative
+`how-the-familys-nix-cache-is-an-installation-timber-applies@880c7174214a`,
+which includes:
+
+| Claim | What it says | The talk's decision |
+|---|---|---|
+| `each-file-is-built-once-and-taken-everywhere-by-its-digest@fd268a23300f` | each file is built once; every repository, installation and cache takes those bytes by digest | 1 |
+| `the-flakes-set-is-each-tool-at-a-release-tag@a631c6c0bcf3` | a family tool's command line in the set is the archive its merge checks built; headwater's bump moves the pin | 2 |
+| `the-familys-nix-cache-is-installations-of-the-flake-that-timber-applies@ab9747c167f7` | nine installations; each makes its system's list of paths, checks it, pushes it; changes `the-fleets-cache-holds-a-closures-paths` | 3 |
+| `the-set-reaches-a-host-from-the-familys-cache@448950f451e9` | only timber's apply pushes to the cache, for beta, stable and alpha/*; the token stays in 1Password | 4, 5 |
+
 ## Where each fact was read
 
 On 2026-12-16, at GitHub's main of each repository: boomdrive
