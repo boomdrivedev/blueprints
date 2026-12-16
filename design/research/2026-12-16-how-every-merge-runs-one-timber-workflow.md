@@ -131,6 +131,41 @@ v0.31.0                                the bolt merged into main
 - Each tag stays after the bolt is merged into main, so a record of what
   ran keeps its name.
 
+## What a bolt's version carries
+
+**Decided by the person, 2026-12-16:** a version carries the files that
+its own merge's checks built, and no others. The branch's checks in
+`.config/sluice.toml` decide which files those are, so timber needs no
+setting of its own for bolts.
+
+| Component | Main's version | A bolt's version, with today's checks |
+|---|---|---|
+| sluice's command line, three archives | the three archives, which main's checks build on GitHub's machines | a name and a tag; nothing installs it |
+| a site | no files: `timber apply` builds the site at the version's commit | the same: a bolt's site deploys from its commit as main's does |
+
+A repository that wants installable bolt versions of its command line
+adds the archive builds to its bolts' checks:
+
+```toml
+# .config/sluice.toml
+[branches."bolt/*"]
+required = [
+  "#check-static",
+  "cli:dist-aarch64-darwin",
+  "cli:dist-x86_64-linux",
+  "cli:dist-aarch64-linux",
+]
+```
+
+Every tool of the family has a command line built for each processor
+and system it runs on, and a site (the person, 2026-12-16). Today only sluice's
+`timber.toml` declares its archives; boom, flume, millpond, rollway and
+weir declare none, and a host takes each of them through Boomdrive's
+flake (each repository's `.config/timber.toml`, built). So the rule
+above reaches every tool once each declares its archives as sluice
+does. The Boomdrive repository holds the flake and its site, and will
+hold a tool that packs the cloud's pages for use on one machine.
+
 ## Where each fact was read
 
 On 2026-12-16, at GitHub's main of each repository: sluice `cfd0e10e9`,
