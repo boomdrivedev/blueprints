@@ -613,7 +613,10 @@ redefine these.
     offer where the landing has verdicts (15, I3), and an identity whose
     entry no store holds refuses the publish naming the output (16, 58).
     Where the landing has no verdicts (C.6), the publish's host builds
-    through the build seam and offers what it left as its own.
+    through the build seam and offers what it left as its own; in a CI
+    job, the host's tools are each setup that the component names, which
+    timber's action installs before the publish
+    (`a-component-that-a-ci-publish-builds-names-its-setup`).
 133. A compilation's cache, a toolchain's reuse of one compilation's
     outputs inside a task that runs, is the toolchain's and the host's,
     below the task: timber carries none of it between hosts and names
@@ -1229,7 +1232,7 @@ whose packager cannot promise it says so (87).
 | target | reconciler |
 |---|---|
 | a package registry (CodeArtifact, npmjs, PyPI, Maven Central) | push: publish the version's projection with the target's own credential; current is what the registry lists |
-| a static site (a bucket behind a distribution) | push: sync the version's bundle; current is a marker the sync writes |
+| a static site: a Worker with static files, or GitHub Pages | push: the `cloudflare_workers` definition unpacks the version's archive and runs `wrangler deploy --assets` on its files, with the version as the deploy's tag and its index as its message; current is what the Worker's deployment carries. The `github_pages` target uploads the archive from inside the repository's CI job, the one place GitHub takes it, and asks GitHub to deploy it; current is a marker the upload writes (`timber-ships-an-adapter-for-each-place-a-site-is-served`) |
 | a CloudFormation stack or StackSet | push: one stack operation on the version's template with the environment's parameters, which a StackSet carries to every stack instance it holds, a list kept outside timber; current is the stack's or the StackSet's recorded version |
 | a function | push: point the function at the version's image by digest |
 | Kubernetes | pull: the channel's tag, verified by Flux or Argo against the promotion's signature; current reported by a watcher |
