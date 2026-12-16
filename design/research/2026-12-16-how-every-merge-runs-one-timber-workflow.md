@@ -98,6 +98,39 @@ jobs:
 - The job is granted `contents: write` on a dispatch too, which only a
   publish needs to push its tag. That is the cost of one job.
 
+## A bolt's version
+
+**Decided by the person, 2026-12-16:** a version published from a bolt
+is a prerelease named for the version main would give if the bolt were
+merged now, then the bolt's name, then a count.
+
+```text
+main is at v0.30.2, and bolt/flume-reads-its-store holds a feature
+
+v0.31.0-bolt.flume-reads-its-store.1   first unit merged into the bolt
+v0.31.0-bolt.flume-reads-its-store.2   second unit
+v0.31.0-bolt.flume-reads-its-store.3   main's newest merge taken into the bolt
+v0.31.0                                the bolt merged into main
+```
+
+- timber tags each such version on the commit that sluice merged into
+  the bolt. Main's own names do not change: `vX.Y.Z` for a feature or
+  a fix, `vX.Y.Z-pre.N` for upkeep alone
+  (`a-version-is-timbers-name-for-a-landing-and-beta-and-stable-share-it`).
+- Every bolt version sorts before main's prereleases of the same
+  version and before the release itself, so no bolt version is ever
+  taken for a newer release.
+- The count is the bolt's own, and starts again at 1 when the version
+  main would give changes, as main's prerelease count does. That is my
+  choice: it keeps one counting rule for every prerelease.
+- When sluice takes main's newest merge into a bolt, the bolt's
+  contents change, so that merge is published like any other. That is
+  my choice, from the person's rule that a merge into a bolt and a merge
+  into main run the same steps. Its cost is a version for each bolt at
+  each of main's merges that touches the component.
+- Each tag stays after the bolt is merged into main, so a record of what
+  ran keeps its name.
+
 ## Where each fact was read
 
 On 2026-12-16, at GitHub's main of each repository: sluice `cfd0e10e9`,
