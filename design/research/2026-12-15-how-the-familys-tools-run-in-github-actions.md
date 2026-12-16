@@ -48,6 +48,14 @@ researcher's options.
    Nix install. The hosts keep `[tests] toolchain`, devenv for the
    family's repositories, so both take moon and Rust from the one
    `.prototools`.
+5. **timber's action runs the setup that an environment's binding
+   names.** An environment applied in CI names its setup by name, as a
+   pool does: `setup = "proto"`. timber's action downloads that setup's
+   own release, checks its digest, installs `.prototools`' pins, and then
+   applies. The job that holds GitHub's identity token keeps its one step
+   (`timber-runs-in-a-ci-job-by-its-own-action`, point 8). The action
+   installs no Nix and no devenv. Its checkout at the version's revision
+   stays.
 
 ## How sluice chooses a pool
 
