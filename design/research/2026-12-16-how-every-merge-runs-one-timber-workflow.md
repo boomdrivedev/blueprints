@@ -227,6 +227,42 @@ The adapter `cloudflare_pages` and where each site is served are the
 site talk's (`2026-12-16-how-each-site-is-deployed-through-timber-and-where-it-is-served`);
 this page uses its recommendation as the example.
 
+## A deployed preview or a preview on a host
+
+**Decided by the person, 2026-12-16:** a repository chooses, for each
+preview of a bolt, whether timber's apply deploys it to a target or
+sluice runs it as a preview on a host. Until now one way held for every
+bolt: sluice's preview on a host the member picks, started from the
+bolt's drawer in the cloud
+(`a-preview-starts-from-the-drawer-of-landed-work-or-a-bolt`, decided).
+That way stays, as one of the two.
+
+The choice is the preview's own `runs` (my design, from the person's
+rule):
+
+```toml
+# a site: timber deploys each bolt to its own address
+[installations.site.preview]
+channel = "alpha/*"
+runs = { ci = "github-actions" }
+setup = "proto"
+target.cloudflare_pages = { project = "eddy", branch = "{{channel}}" }
+
+# the cloud's control plane: sluice runs each bolt on a host the member
+# picks, from the bolt's drawer, with a stand-in sign-in and no key
+[installations.control-plane.preview]
+channel = "alpha/*"
+runs = { sluice = "preview" }
+```
+
+| `runs` | Who starts it | Where it runs | What it costs |
+|---|---|---|---|
+| `{ ci = "github-actions" }` with a target | the cloud, at each move of the bolt's channel | the target, at an address of the bolt's own | the target's key in the repository's job |
+| `{ sluice = "preview" }` | a member, from the bolt's drawer | a host the member picks | nothing outside the host; the address opens only where the host is reached |
+
+Either way the bolt's channel moves at each merge, so the drawer and
+the deployed preview show the same version.
+
 ## When a bolt is gone
 
 **Decided by the person, 2026-12-16:** when a bolt's branch is deleted,
