@@ -78,27 +78,64 @@ outputs = []
 paths = ["site/**"]
 prefix = "site-v"
 
-# Served by GitHub Pages, deployed by the repository's timber job.
-[installations.site.pages]
+# Served by Cloudflare Pages, deployed by the repository's timber job.
+[installations.site.live]
 channel = "beta"
 runs = { ci = "github-actions" }
 setup = "proto"
-target.github_pages = {}       # proposed: no such target is built
-```
 
-Served by Cloudflare in its place, only the installation changes:
-
-```toml
-[installations.site.cloudflare]
-channel = "beta"
-runs = { ci = "github-actions" }
-setup = "proto"
-target.wrangler = {}           # proposed: an adapter definition, below
+[installations.site.live.target.cloudflare_pages]
+project = "flume-site"
+account = "<production's Cloudflare account id>"
+credentials = { CLOUDFLARE_API_TOKEN = "cloudflare-pages" }
 ```
 
 No workflow builds the site by steps of its own, and none names a
 tool's version: `pages.yml` goes, and the job that deploys the site is
 the timber job, whose one step is timber's action.
+
+## timber's library of adapters
+
+**Decided by the person, 2026-12-16.** timber ships an adapter for each
+place a site is served, beside its others, so a repository names the
+adapter and its settings and writes no deploy of its own.
+
+| Adapter | How it deploys | What timber needs | State |
+|---|---|---|---|
+| `cloudflare_pages` | builds the site at the version's revision by its build task, then `wrangler pages deploy` of the build's folder to the project, with the version's index as the deploy's commit message; reads what runs from `wrangler pages deployment list --json` | an adapter definition in TOML, and no code | proposed |
+| `github_pages` | uploads the build from inside the job and asks GitHub to deploy it | a target in timber's code: GitHub has no public way to upload a site, and only a running job reaches the service that GitHub's own Pages action uses | proposed, made when a repository needs it |
+
+The `cloudflare_pages` definition, as timber would ship it (its keys
+are proposed, and settled on its draft documentation):
+
+```toml
+[adapters.cloudflare_pages]
+at_revision = true
+credentials = "value"
+drop = ["CLOUDFLARE_*"]
+env = { CLOUDFLARE_ACCOUNT_ID = "{{account}}" }
+apply = [
+  ["moon", "run", "{{task}}"],
+  ["bun", "x", "wrangler", "pages", "deploy", "{{folder}}",
+   "--project-name", "{{project}}", "--branch", "main",
+   "--commit-message", "{{index}}"],
+]
+
+[adapters.cloudflare_pages.settings]
+project = {}
+account = {}
+task = { default = "site:build" }
+folder = { default = "site/dist" }
+```
+
+wrangler is the version that the site's lockfile fixes, and moon and
+bun are the versions that `.prototools` pins, which `setup = "proto"`
+installs.
+
+Alchemy has no part in a deploy: a deploy is one command. The pieces
+each site needs once, its Pages project, its custom domain and its DNS
+record, are made by Cloudflare's API and declared in production's
+program, beside the sites' records that it declares now.
 
 ## Where timber's publish and apply cannot do it today
 
@@ -118,42 +155,39 @@ the timber job, whose one step is timber's action.
    cannot build the site either. So the site's version is its merged
    commit, and the apply builds the site at that commit, by the site's
    own build task, with the tools that `setup` gives.
-3. **GitHub Pages.** timber has no target for it. An adapter
-   definition cannot reach it either: GitHub takes a Pages deploy only
-   as a file that a running job uploads, with that job's own token, and
-   no command-line tool does that. It needs a `github_pages` target in
-   timber, as `github_release` is a target in timber. It runs only in
-   the repository's timber job, which is where its binding puts it.
-4. **Cloudflare.** An adapter definition reaches it with nothing new in
-   timber, since `wrangler deploy` is a command, once `setup` is
-   merged. A Worker serves `boomdrive.dev` only from the account that
-   holds the zone, production's, and a Workers key there can change
-   the cloud's own Worker.
+3. **The `cloudflare_pages` adapter.** timber ships no definition for
+   it yet. It is TOML and needs no code in timber.
+4. **GitHub Pages.** It needs a `github_pages` target in timber's code,
+   for the reason in the table above.
 
-## Choice 1: where the site is deployed
+## Choice 1: Cloudflare Pages now, or GitHub Pages first
 
-| Option | What timber needs | Cost |
-|---|---|---|
-| **A. GitHub Pages** (recommended) | a `github_pages` target in timber | code in timber beside `github_release` |
-| B. Cloudflare | an adapter definition | a Workers key in production's account, which reaches the cloud's own Worker |
-
-**Recommended: A.** `boomdrive.dev` and `timber.dev` are decided on
-GitHub Pages, the job holds no key at all, only GitHub's own token for
-its own Pages site, and the one new piece is a target of the kind
-timber already has.
-
-## Choice 2: the address of each tool's site
-
-| Option | Addresses | What it takes | Cost |
+| Option | timber's work | Movement | Cost |
 |---|---|---|---|
-| **A. each tool's name under `boomdrive.dev`** (recommended) | `flume.boomdrive.dev`, `sluice.boomdrive.dev`, and so on | one CNAME record each in production's program, beside the records it declares now; each Pages site's custom domain set once, as for `boomdrive.dev` | a production deploy, on the person's yes, to add the records; GitHub redirects each `github.io` address on its own |
-| B. a path, `boomdrive.dev/flume/` | one address for every site | GitHub serves project sites under a path only beneath the organization's own site, a repository named `boomdrivedev.github.io`, so Boomdrive's site moves out of the boomdrive repository | every Pages site of the organization appears under `boomdrive.dev`, wanted or not |
-| C. `boomdrivedev.github.io/<tool>/` | as now | the four sites and the books that name `agentplot.github.io` correct their address | the tools' addresses read as GitHub's, not Boomdrive's |
+| **A. Cloudflare Pages now** (recommended) | the `cloudflare_pages` definition | each site's Pages project, domain and record, once; `boomdrive.dev` and `timber.dev` move their apex from GitHub to Cloudflare, a new version of `boomdrive-dev-serves-the-site-at-its-apex-and-production-at-app` | a Cloudflare key for the sites' jobs, which reaches Pages projects alone |
+| B. GitHub Pages first, Cloudflare later | the `github_pages` target in timber's code, then the `cloudflare_pages` definition | none now; every site moves later | code that only a real GitHub job can test, kept on a service GitHub does not publish, and a second move of every site |
 
-**Recommended: A.** Each site stays its own repository's Pages site,
-and production's program declares each record as it does now. The
-design books stay at `boomdrivedev.github.io/blueprints/`, since they
-are the design's working copy.
+**Recommended: A.** It is the faster path through timber, since GitHub
+Pages is the one place a site cannot reach by a definition alone, and
+every site moves once.
+
+## Choice 2: Cloudflare Pages or Workers
+
+| Option | The key a site's job holds | Cost |
+|---|---|---|
+| **A. Pages** (recommended) | `Cloudflare Pages: Edit`, which reaches Pages projects alone | Cloudflare recommends Workers for new sites; Pages is not deprecated |
+| B. Workers with static files | `Workers Scripts: Edit`, for the whole account | the zones are in production's account, so a site's key could change Boomdrive Cloud's own Worker |
+
+**Recommended: A.** A site's job holds a key that cannot reach the
+cloud.
+
+## Where each site is served
+
+**Decided by the person, 2026-12-16.** Each tool's site is served at a
+name of its own under `boomdrive.dev`. The product sites stay at
+`boomdrive.dev` and `timber.dev`. The design books stay at
+`boomdrivedev.github.io/blueprints/`, since they are the design's
+working copy.
 
 ```mermaid
 flowchart TB
@@ -167,16 +201,13 @@ flowchart TB
   tzone --> tapp["app.timber.dev → timber's console"]
 ```
 
-## Choice 3: which channel a site follows
+## Which channel a site follows
 
-| Option | When a site change goes live | Cost |
-|---|---|---|
-| **A. `beta`** (recommended) | when it is merged, as now | none beyond today |
-| B. `stable` | on a person's yes in the cloud | a yes for each wording fix on ten sites |
-
-**Recommended: A.** A change to what a site shows is content work
-(`a-change-to-what-the-site-shows-is-content-work`), and the merge is
-its yes. A broken site goes back by moving `beta` back one version.
+**Decided by the person, 2026-12-16.** Each site follows `beta`, so a
+change goes live when it is merged. A change to what a site shows is
+content work (`a-change-to-what-the-site-shows-is-content-work`), and
+the merge is its yes. A broken site goes back by moving `beta` back one
+version.
 
 ## What the talk decided
 
@@ -184,9 +215,15 @@ its yes. A broken site goes back by moving `beta` back one version.
   timber's publish records its version, and timber's apply deploys it
   to each installation in timber's action, with the installation's
   `setup = "proto"` giving the tree's pinned tools. No workflow writes
-  a tool version or a build step of its own. Where a site is served,
-  GitHub Pages or Cloudflare, is only the installation's deploy.
-- Choices 1 to 3 wait on the person.
+  a tool version or a build step of its own. Where a site is served is
+  only the installation's deploy.
+- **The person, 2026-12-16:** timber keeps a library of apply adapters,
+  one for each place a site is served, such as GitHub Pages and
+  Cloudflare.
+- **The person, 2026-12-16:** each tool's site is served at a name of
+  its own under `boomdrive.dev`.
+- **The person, 2026-12-16:** each site follows `beta`.
+- Choices 1 and 2 wait on the person.
 
 ## Found while reading
 
