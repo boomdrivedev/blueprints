@@ -19,6 +19,25 @@ each fact was read, and when.
    planning run starts. Boom's reading of each rule in each repository,
    once it is built, adds "does not hold here" as a second reason, and
    the ask stays.
+2. **The accept makes due each repository that the decisions and rules
+   cover.** The person chose it on 2026-12-15, from three options. A
+   decision or rule that names repositories, or parts of them, makes
+   those due. One that covers the whole system makes every repository
+   of the drive due. The planning run asks one short question for each
+   rule in each due repository, and its answer can be that the
+   repository needs nothing for it.
+3. **You see the proposal on the drive page, as two cards and one
+   drawer.** The person chose it on 2026-12-15. A waiting proposal is a
+   card on the rail and a card in the board's Bolt plan column. The two
+   cards look different, and both open the same drawer, which shows the
+   proposal's sheet. The person's words: "as you move up and down the
+   rail, the selected item highlights. Hitting Enter opens the drawer,
+   Escape closes it, and the item on the board that matches the item in
+   the rail highlights." Boom already holds this behaviour as accepted
+   rules: `the-rail-and-board-hold-one-selection` and
+   `an-item-opens-in-one-drawer-that-walks-the-rail`. The person answers
+   the proposal at the terminal with their security key. The one-tap
+   answer on the page comes in a later slice.
 
 ## The path
 
