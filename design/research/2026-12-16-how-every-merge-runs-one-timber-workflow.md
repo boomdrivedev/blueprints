@@ -34,6 +34,70 @@ Two files hold one job. `release.yml` runs the action on a push of
 main, and `timber.yml` runs the same action on the cloud's dispatch.
 The action already chooses what to do from the event that started it.
 
+## The one workflow
+
+**Decided by the person, 2026-12-16:** one file, `timber.yml`, with one
+job of one step. It runs on a merge into main or into any bolt, and on
+the cloud's dispatch. timber writes it, as sluice writes its own
+workflows, and no repository keeps a `release.yml`.
+
+```mermaid
+flowchart LR
+  u["unit"] -->|merged| b["bolt"]
+  b -->|merged| m["main"]
+  b --> t(["timber.yml"])
+  m --> t
+  c["the cloud"] -->|dispatch| t
+  t --> p["publish"]
+  p --> f["follow"]
+  f -.channel moved.-> c
+  t --> a["apply"]
+```
+
+```yaml
+# .github/workflows/timber.yml, written by timber
+name: timber
+on:
+  push:
+    branches: [main, 'bolt/**']
+  workflow_dispatch:
+    inputs:
+      drive: {required: true}
+      component: {}
+      environment: {}
+      after: {}
+permissions: {}
+jobs:
+  timber:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    concurrency:
+      group: timber-${{ inputs.environment || inputs.after || github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+      id-token: write
+      packages: write
+    steps:
+      - uses: boomdrivedev/timber-action@v1
+        with:
+          registry: ${{ vars.TIMBER_REGISTRY }}
+          drive: ${{ vars.TIMBER_DRIVE }}
+```
+
+| Started by | The action runs | State |
+|---|---|---|
+| a merge into main | `timber publish`, then `timber follow` for each version | built for main (`timber-action-publishes-and-follows-a-push-of-the-default-branch`, proposed) |
+| a merge into a bolt | the same two commands, naming the bolt's branch | proposed |
+| the cloud's dispatch naming an environment | `timber apply` at the version's revision | decided (`timber-runs-in-a-ci-job-by-its-own-action`) |
+| the cloud's dispatch naming an `after` channel | `timber follow` | decided (same claim) |
+
+- Each branch publishes one merge at a time and cancels none, so each
+  version is named from the one before it. Each environment applies one
+  version at a time.
+- The job is granted `contents: write` on a dispatch too, which only a
+  publish needs to push its tag. That is the cost of one job.
+
 ## Where each fact was read
 
 On 2026-12-16, at GitHub's main of each repository: sluice `cfd0e10e9`,
