@@ -202,21 +202,22 @@ No store's schema changes.
 
 ## What waits in Boom
 
-The researcher proposed the talk's design to Boom on 2026-12-15 as one
-batch, after the person approved the page: the narrative
-`how-a-finished-elaboration-becomes-a-proposal@4497036e323b`, which
-includes:
+The researcher proposed the talk's design to Boom on 2026-12-15, after
+the person approved the page, as new versions of the five chapters of
+the design book that own its topics. One accept takes the five with
+their claims:
 
-| Claim | Says |
+```console
+$ boom accept rollway-the-familys-planning-tool@08fcd202f226 how-an-intent-enters-inception-and-which-path-it-takes@fcdf90422bf2 how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@5aad335ba2bb the-design-book-and-its-context-map@34bfa7fed6fd a-proposals-round@ac1d95f8c8ea --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
+```
+
+| Chapter | The talk's claims it includes |
 |---|---|
-| `an-accept-of-an-elaborations-findings-asks-for-work@299ef317ed98` | your accept of an elaboration's findings makes each repository they cover due |
-| `a-planning-run-plans-new-work-by-reasoning-and-changed-work-by-cheap-packets@d65d32e41037` | new work by one reasoning session, changed work by one cheap packet per bolt; it supersedes `a-planning-run-is-one-kind-whose-stages-climb-the-ladder` |
-| `a-planning-runs-code-writes-each-act-and-a-clash-reaches-the-larger-model@37bab4e96358` | the plan kind's stages for that planner |
-| `each-repository-has-a-default-context@569c64997c92` | each repository is a context by default |
-| `a-claim-becomes-any-number-of-units-and-a-unit-makes-any-number-of-claims-hold@9c602e3345b5` | any rules to any units |
-| `a-planning-run-gives-each-due-claim-work-or-says-why-it-needs-none@cc7348a8c12b` | every due rule gets work or a reason |
-| `a-waiting-rollway-proposal-is-a-rail-card-and-a-bolt-plan-card@b343f4035a7d` | the two cards and one drawer |
-| `a-member-shapes-a-waiting-proposal-before-answering-it@1d88a172b504` | drop, move, new bolt before the answer |
+| `rollway-the-familys-planning-tool@08fcd202f226` | `a-planning-run-plans-new-work-by-reasoning-and-changed-work-by-cheap-packets@d65d32e41037` (supersedes `a-planning-run-is-one-kind-whose-stages-climb-the-ladder`), `a-planning-runs-code-writes-each-act-and-a-clash-reaches-the-larger-model@37bab4e96358`, `a-claim-becomes-any-number-of-units-and-a-unit-makes-any-number-of-claims-hold@9c602e3345b5`, `a-planning-run-gives-each-due-claim-work-or-says-why-it-needs-none@cc7348a8c12b`, `a-member-shapes-a-waiting-proposal-before-answering-it@1d88a172b504`, `an-accept-of-an-elaborations-findings-asks-for-work@299ef317ed98` |
+| `how-an-intent-enters-inception-and-which-path-it-takes@fcdf90422bf2` | `an-accept-of-an-elaborations-findings-asks-for-work`, the planner decision |
+| `how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@5aad335ba2bb` | `a-waiting-rollway-proposal-is-a-rail-card-and-a-bolt-plan-card@b343f4035a7d`, the accept and the planner decisions |
+| `the-design-book-and-its-context-map@34bfa7fed6fd` | `each-repository-has-a-default-context@569c64997c92` |
+| `a-proposals-round@ac1d95f8c8ea` | `proposals-reach-the-person-in-batches-a-narrative-a-ruling-or-a-revision@de13bcf48135`, `an-elaboration-amends-the-narrative-that-owns-each-topic@6dd2f8bd2dc1`, `a-proposing-steps-agent-gets-its-origin-and-boom-propose-reads-it@6cfae71b2064` |
 
 The planner decision changes
 `a-planning-launch-reads-the-drive-only-through-its-brief`: the session
