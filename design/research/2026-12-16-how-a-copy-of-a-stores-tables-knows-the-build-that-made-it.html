@@ -275,9 +275,47 @@ td code{white-space:nowrap}
 <tr><td>local console's page</td><td>the host's own boom judge</td><td><code>sha256</code> of the host's module</td><td>when the page loads it</td></tr>
 <tr><td>host</td><td>the tool's own Rust</td><td>the tool's revision and build</td><td>in the binary already</td></tr>
 </tbody></table></div>
-<div class="code" style="max-width:640px"><div class="h">build-names.gen.ts · written at build, ignored by git <span class="pill mine">sketch</span></div>
-<pre><span class="k">export const</span> buildNames = {
-  flume:   <span class="s">"sha256:b71a0c…"</span>,  <span class="c">// flume.ts and its imports, bundled</span>
+<h3>Nobody keeps the list: each build computes it</h3>
+<p>A release moves a timber channel, and headwater moves the pin. The next build takes each digest from the code as it now stands. Only a store whose code or imported package changed gets a new name.</p>
+<div class="fig">
+<svg viewBox="0 0 900 300" role="img" aria-label="A channel's move reaches a new name only where a store's code changed">
+  <text x="20" y="24" class="sm">the cloud</text>
+  <rect x="20" y="34" width="170" height="62" rx="6" class="s-card"/><text x="105" y="60" text-anchor="middle" class="big">timber</text><text x="105" y="80" text-anchor="middle" class="sm">boom's stable moves</text>
+  <path d="M190 65 H 226" class="ar"/>
+  <rect x="230" y="34" width="170" height="62" rx="6" class="s-card"/><text x="315" y="60" text-anchor="middle" class="big">headwater</text><text x="315" y="80" text-anchor="middle" class="sm">bumps the cloud's pin</text>
+  <path d="M400 65 H 436" class="ar"/>
+  <rect x="440" y="34" width="170" height="62" rx="6" class="s-card"/><text x="525" y="60" text-anchor="middle" class="big">cloud's build</text><text x="525" y="80" text-anchor="middle" class="sm">digests each store</text>
+  <path d="M610 56 C 640 56, 640 40, 668 40" class="ar-b2"/>
+  <path d="M610 74 C 640 74, 640 92, 668 92" class="ar"/>
+  <rect x="672" y="22" width="208" height="36" rx="6" class="s-b2"/><text x="686" y="45" class="sm t-b2"><tspan class="monob t-b2">boom</tspan>  judge changed → rebuilt</text>
+  <rect x="672" y="74" width="208" height="36" rx="6" class="s-plain"/><text x="686" y="97" class="sm"><tspan class="monob">flume</tspan>  same → kept</text>
+  <line x1="20" y1="140" x2="880" y2="140" class="ln-d"/>
+  <text x="20" y="166" class="sm">a host</text>
+  <rect x="20" y="176" width="170" height="62" rx="6" class="s-card"/><text x="105" y="202" text-anchor="middle" class="big">timber</text><text x="105" y="222" text-anchor="middle" class="sm">flume's stable moves</text>
+  <path d="M190 207 H 226" class="ar"/>
+  <rect x="230" y="176" width="170" height="62" rx="6" class="s-card"/><text x="315" y="202" text-anchor="middle" class="big">the set</text><text x="315" y="222" text-anchor="middle" class="sm">pins the new flume</text>
+  <path d="M400 207 H 436" class="ar"/>
+  <rect x="440" y="176" width="170" height="62" rx="6" class="s-host"/><text x="525" y="202" text-anchor="middle" class="big t-host">host</text><text x="525" y="222" text-anchor="middle" class="sm">new revision</text>
+  <path d="M610 207 H 668" class="ar-host"/>
+  <rect x="672" y="186" width="208" height="42" rx="6" class="s-host"/><text x="686" y="212" class="sm t-host"><tspan class="monob t-host">flume</tspan>  rebuilt from its events</text>
+  <text x="20" y="282" class="sm">No step writes a name, and no file keeps one. The names come from the code at its revision and the pins that headwater moves.</text>
+</svg>
+</div>
+<div class="wrap"><table>
+<thead><tr><th>what moved</th><th>stores that get a new name</th></tr></thead>
+<tbody>
+<tr><td>flume's table code</td><td><code>flume</code></td></tr>
+<tr><td>a package that table code imports, such as <code>@livestore/livestore</code></td><td>each store that imports it</td></tr>
+<tr><td>a package that no table code imports, such as React</td><td>none</td></tr>
+<tr><td>the cloud's <code>boom</code> pin, with the judge's bytes the same</td><td>none</td></tr>
+<tr><td>the cloud's <code>boom</code> or <code>rollway</code> pin, with new module bytes</td><td><code>boom</code> or <code>rollway</code></td></tr>
+<tr><td>a tool's release on a host</td><td>that tool's stores on that host</td></tr>
+</tbody></table></div>
+<div class="code" style="max-width:680px"><div class="h">virtual:store-build-names · computed at each build and dev start, never in git <span class="pill mine">sketch</span></div>
+<pre><span class="c">// vite plugin: bundle each store's module alone, every import</span>
+<span class="c">// and package inlined, and take the SHA-256 of the output</span>
+<span class="k">export const</span> buildNames = {
+  flume:   <span class="s">"sha256:b71a0c…"</span>,
   sluice:  <span class="s">"sha256:77d4e1…"</span>,
   timber:  <span class="s">"sha256:1e09aa…"</span>,
   boom:    fromLoadedModule,     <span class="c">// judge bytes, at load</span>
