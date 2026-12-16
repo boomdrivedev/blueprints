@@ -19,6 +19,20 @@ researcher's options.
    job of checks, pages, a publish or a pool installs Nix. The flake's
    cache job keeps Nix, because only Nix builds the flake's packages.
    Every other job gets its tools without Nix.
+2. **sluice runs in a workflow by its own action, in timber's action's
+   shape.** The pool's workflow keeps two jobs, and each job is one
+   step: `boomdrivedev/sluice-action@v1` runs the checks, and
+   `boomdrivedev/sluice-action/sign@v1` signs the result. The action
+   downloads sluice's own release and checks its digest. It carries the
+   run's report from one job to the next, and frees the checkout after
+   the repository's own steps. A repository never writes sluice's own
+   commands in its workflow.
+3. **The leading host records a pool run's signed result.** The sign
+   job signs and leaves the result on the workflow run. The host that
+   leads the branch sees the run end, checks the signature, and adds
+   the result to sluice's store for the drive as one event, as it adds
+   the claim. No repository keeps the Boomdrive App's id or key in
+   GitHub, and the workflow names no `sluice` environment.
 
 ## How sluice chooses a pool
 
