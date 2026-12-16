@@ -70,6 +70,19 @@ flowchart LR
   identity and records it. Decided and built:
   `a-launched-run-runs-in-one-job-and-is-signed-in-another`.
 
+### How a pool differs from CI that runs on each push
+
+A pool gives the merge queue more machines. It is not a second CI. Each
+row is built in sluice.
+
+| | CI on each push | sluice's pool |
+|---|---|---|
+| What is tested | the commit pushed, or a pull request merged with main as main stood then | the combination: main's head with the queued heads before it, which main becomes if it lands |
+| Who starts it | GitHub, at each push | the leading host, by `workflow_dispatch`, for a run that no host can take |
+| What runs | the commands the workflow lists | the checks the branch requires that the combination affects, read from the policy; the workflow lists none |
+| A repeat | runs again at each push | a pass counts by its key, so a later combination with the same key runs nothing |
+| What the result does | a status beside a merge button | a signed verdict on which the queue lands the branch, and from which timber publishes the build |
+
 ## What millpond writes to use a pool
 
 Today millpond's gate runs on its hosts alone: its policy names no pool
