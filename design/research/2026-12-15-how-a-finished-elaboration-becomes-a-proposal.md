@@ -182,14 +182,23 @@ flowchart LR
     the system, linking, and navigating." The researcher agreed.
 <!-- vale Vale.Terms = YES -->
 
+11. **Each version names the intents it serves.** The person asked on
+    2026-12-15, "Does the elaboration need to be correlated to the
+    intent as well?", and chose, from the researcher's options, that
+    each version carries `intents` beside its correlation id. flume
+    fills them from the elaboration's launch as `BOOM_INTENTS`, and the
+    agent narrows them to the intents that a claim serves. This builds
+    `everything-done-for-an-intent-names-it-by-version`, accepted on
+    2026-12-10.
+
 ## The correlation id, physically
 
-| | Origin | Correlation id |
-|---|---|---|
-| Says | the files a version came from | the run of work that made the version |
-| How many | any number, or none | one, on each version that a place proposes |
-| Set by | the agent, for each version | flume, for the whole place |
-| Read by | a reader who opens an artifact | the batch, the accept, flume's wait, the notes, navigation |
+| | Origin | Correlation id | Intents |
+|---|---|---|---|
+| Says | the files a version came from | the run of work that made the version | why the version exists |
+| How many | any number, or none | one, on each version that a place proposes | one or more, or none |
+| Set by | the agent, for each version | flume, for the whole place | flume from the launch; the agent narrows them |
+| Read by | a reader who opens an artifact | the batch, the accept, flume's wait, the notes, navigation | planning, and what an intent led to |
 
 The correlation id is the place's id in flume's store, with its
 repository and name for people to read. It is a field of Boom's
@@ -202,6 +211,7 @@ elaboration.
   "correlation": { "place": "8582483ba23ccfa3592caa6cab768bee",
                    "repository": "boomdrive-cloud",
                    "name": "elaboration--how-a-report-is-written" },
+  "intents": [ "a-member-reads-a-weekly-report@4c1e9a07b2d3" ],
   "claim": { "name": "a-report-names-its-reader", "kind": "decision",
              "origin": [ { "file": { "name": "report-mockup.html", "fingerprint": "9f86d081884c7d65…" } },
                          { "git": { "repository": "boomdrive-cloud", "commit": "350b9a608…",
@@ -213,6 +223,7 @@ elaboration.
 | The step declares `proposes = [...]` in its kind | the kind | built key; each elaboration kind and this repository's research kind declare it |
 | The agent's session gets `BOOM_CORRELATION=<place id>` | flume | new |
 | `boom propose` writes it as the version's `correlation`; the agent names each artifact with `--origin <file>` | boom | new field, in a new version of Boom's store |
+| The agent's session gets `BOOM_INTENTS` from the launch; `boom propose` writes them as `intents`, and `--intent` narrows them | flume and boom | new field, in the same new version |
 | A claim's page shows "Made in" and "Came from", each opening what it names | boom and the drive page | new: `boom page` shows each origin as text, and a kept file as the command that prints it |
 | Boom groups each waiting version with one correlation id into one batch | boom's judge | new |
 | `boom page --correlation <id>`: one review, left and right from claim to claim | boom | new |
@@ -220,7 +231,7 @@ elaboration.
 | `boom wait --correlation <id>` ends the step; a send back resumes it with the notes | flume and boom | built with `--origin`, moves to `--correlation` |
 
 Boom's store takes one new version, for the `Proposed` event's
-`correlation`. No other store's schema changes.
+`correlation` and `intents`. No other store's schema changes.
 
 ## What waits in Boom
 
@@ -230,13 +241,13 @@ the design book that own its topics. One accept takes the five with
 their claims:
 
 ```console
-$ boom accept rollway-the-familys-planning-tool@08fcd202f226 how-an-intent-enters-inception-and-which-path-it-takes@fcdf90422bf2 how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@5aad335ba2bb the-design-book-and-its-context-map@5c7f26646d7c a-proposals-round@06f672f1f39a --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
+$ boom accept rollway-the-familys-planning-tool@08fcd202f226 how-an-intent-enters-inception-and-which-path-it-takes@815f5bbb60c2 how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@5aad335ba2bb the-design-book-and-its-context-map@5c7f26646d7c a-proposals-round@06f672f1f39a --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
 ```
 
 | Chapter | The talk's claims it includes |
 |---|---|
 | `rollway-the-familys-planning-tool@08fcd202f226` | `a-planning-run-plans-new-work-by-reasoning-and-changed-work-by-cheap-packets@d65d32e41037` (supersedes `a-planning-run-is-one-kind-whose-stages-climb-the-ladder`), `a-planning-runs-code-writes-each-act-and-a-clash-reaches-the-larger-model@37bab4e96358`, `a-claim-becomes-any-number-of-units-and-a-unit-makes-any-number-of-claims-hold@9c602e3345b5`, `a-planning-run-gives-each-due-claim-work-or-says-why-it-needs-none@cc7348a8c12b`, `a-member-shapes-a-waiting-proposal-before-answering-it@1d88a172b504`, `an-accept-of-an-elaborations-findings-asks-for-work@299ef317ed98` |
-| `how-an-intent-enters-inception-and-which-path-it-takes@fcdf90422bf2` | `an-accept-of-an-elaborations-findings-asks-for-work`, the planner decision |
+| `how-an-intent-enters-inception-and-which-path-it-takes@815f5bbb60c2` | `a-version-names-the-intents-it-serves-beside-its-correlation-id@38c21bf3d7f7`, `an-accept-of-an-elaborations-findings-asks-for-work`, the planner decision |
 | `how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@5aad335ba2bb` | `a-waiting-rollway-proposal-is-a-rail-card-and-a-bolt-plan-card@b343f4035a7d`, the accept and the planner decisions |
 | `the-design-book-and-its-context-map@5c7f26646d7c` | `each-repository-has-a-default-context@569c64997c92`, `a-claims-page-opens-the-elaboration-and-each-artifact-it-came-from@cb24407be0a0` |
 | `a-proposals-round@06f672f1f39a` | `a-version-carries-the-correlation-id-of-the-place-that-proposed-it@bdeefb107c5f`, `proposals-reach-the-person-in-batches-a-narrative-a-ruling-or-a-revision@5a14d2cb34ad`, `an-elaboration-amends-the-narrative-that-owns-each-topic@6dd2f8bd2dc1`, `a-claim-links-to-its-origin@ed05d8b9ce1d`, `origin-and-source-name-the-links-of-a-claim@a33893655e6d`, `an-elaboration-is-a-flume-kind-that-proposes-claims-to-boom@7ea5206fdf38` |
