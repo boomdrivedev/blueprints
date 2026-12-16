@@ -278,10 +278,11 @@ the registry serves a public repository's files with no sign-in.
 `timber.yml` once the secrets elaboration says how timber's one step
 reads a token from 1Password.
 
-## What waits in Boom
+## What Boom holds
 
 The researcher proposed the talk's claims to Boom on 2026-12-16, in the
-boomdrive drive, as one batch: the narrative
+boomdrive drive, as one batch. The person accepted the batch the same
+day, in entry 6273: the narrative
 `how-the-familys-nix-cache-is-an-installation-timber-applies@880c7174214a`,
 which includes:
 
