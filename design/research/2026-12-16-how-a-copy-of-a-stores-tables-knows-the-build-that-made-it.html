@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copies Name Their Build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f6f2;--bg2:#e9e7e0;--bg3:#f2f1ec;--line:#c9c7bf;--soft:#dedbd2;
+  --fg:#0e1116;--fg2:#2f343d;--fg3:#5d6370;--fg4:#8c92a0;
+  --ok:#1f8a4c;--okS:#e3f1e8;--warn:#8a5a00;--warnS:#f6ead2;--bad:#c0392b;--badS:#fbebe8;
+  --b1:#a86a00;--b1S:#f6e6c8;--b2:#2f6e7a;--b2S:#dcecef;--host:#5b4a9e;--hostS:#e8e4f6;
+  --card:#fbfaf7;--shadow:0 10px 30px rgba(14,17,22,.12);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1116;--bg2:#161a21;--bg3:#1b2029;--line:#2a2f38;--soft:#20252d;
+  --fg:#f2f1ec;--fg2:#c9cbd2;--fg3:#8c92a0;--fg4:#5d6370;
+  --ok:#45c27a;--okS:#15291f;--warn:#e9b44c;--warnS:#2c2412;--bad:#f08a7e;--badS:#2e1b1a;
+  --b1:#e9b44c;--b1S:#2c2412;--b2:#7fb8c4;--b2S:#142629;--host:#b3a6ef;--hostS:#211d36;
+  --card:#161a21;--shadow:0 10px 30px rgba(0,0,0,.5);
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1116;--bg2:#161a21;--bg3:#1b2029;--line:#2a2f38;--soft:#20252d;
+  --fg:#f2f1ec;--fg2:#c9cbd2;--fg3:#8c92a0;--fg4:#5d6370;
+  --ok:#45c27a;--okS:#15291f;--warn:#e9b44c;--warnS:#2c2412;--bad:#f08a7e;--badS:#2e1b1a;
+  --b1:#e9b44c;--b1S:#2c2412;--b2:#7fb8c4;--b2S:#142629;--host:#b3a6ef;--hostS:#211d36;
+  --card:#161a21;--shadow:0 10px 30px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:40px 16px 80px}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;letter-spacing:-.01em;line-height:1.15}
+h1{font-size:40px;margin:0 0 8px}
+h2{font-size:28px;margin:72px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:18px;margin:26px 0 8px}
+p{max-width:72ch;color:var(--fg2)}
+.lede{font-size:20px;color:var(--fg2);max-width:62ch}
+code,.mono{font-family:"IBM Plex Mono",monospace;font-size:.9em}
+.kicker{font:500 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--fg3)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:18px 0 0;font-size:14px}
+nav a{color:var(--b1);text-decoration:none}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;margin:18px 0;overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto;min-width:760px}
+.cap{font-size:14px;color:var(--fg3);margin:8px 0 0}
+svg text{font-family:"IBM Plex Sans",sans-serif;fill:var(--fg)}
+svg .big{font:600 16px "Space Grotesk",sans-serif}
+svg .huge{font:700 44px "Space Grotesk",sans-serif}
+svg .sm{font-size:12.5px;fill:var(--fg3)}
+svg .mono{font:12.5px "IBM Plex Mono",monospace;fill:var(--fg2)}
+svg .monob{font:600 13px "IBM Plex Mono",monospace}
+.s-b1{fill:var(--b1S);stroke:var(--b1);stroke-width:1.5}
+.s-b2{fill:var(--b2S);stroke:var(--b2);stroke-width:1.5}
+.s-host{fill:var(--hostS);stroke:var(--host);stroke-width:1.5}
+.s-ok{fill:var(--okS);stroke:var(--ok);stroke-width:1.5}
+.s-bad{fill:var(--badS);stroke:var(--bad);stroke-width:1.5;stroke-dasharray:5 4}
+.s-plain{fill:var(--bg3);stroke:var(--line);stroke-width:1.2}
+.s-card{fill:var(--card);stroke:var(--line);stroke-width:1.2}
+.f-b1{fill:var(--b1)}.f-b2{fill:var(--b2)}.f-host{fill:var(--host)}.f-ok{fill:var(--ok)}.f-bad{fill:var(--bad)}.f-fg3{fill:var(--fg3)}
+.t-b1{fill:var(--b1)!important}.t-b2{fill:var(--b2)!important}.t-host{fill:var(--host)!important}.t-ok{fill:var(--ok)!important}.t-bad{fill:var(--bad)!important}.t-inv{fill:var(--bg)!important}
+.ar{stroke:var(--fg3);stroke-width:1.6;fill:none;marker-end:url(#ah)}
+.ar-ok{stroke:var(--ok);stroke-width:2;fill:none;marker-end:url(#ahok)}
+.ar-b2{stroke:var(--b2);stroke-width:2;fill:none;marker-end:url(#ahb2)}
+.ar-host{stroke:var(--host);stroke-width:2;fill:none;marker-end:url(#ahhost)}
+.ar-bad{stroke:var(--bad);stroke-width:1.6;fill:none;stroke-dasharray:4 4;marker-end:url(#ahbad)}
+.ln{stroke:var(--line);stroke-width:1.2}
+.ln-d{stroke:var(--fg4);stroke-width:1.2;stroke-dasharray:3 4}
+/* decisions */
+.decs{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:22px 0}
+.dec{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;font-size:14.5px;color:var(--fg2)}
+.dec b{display:block;font-family:"Space Grotesk",sans-serif;font-size:16px;color:var(--fg);margin-bottom:4px}
+.dec .who{display:block;font:12px "IBM Plex Mono",monospace;color:var(--fg3);margin-top:6px}
+.dec.person{border-left:4px solid var(--ok)}
+.dec.mine{border-style:dashed}
+.pill{display:inline-block;font:500 11.5px "IBM Plex Mono",monospace;padding:1px 7px;border-radius:999px;white-space:nowrap;vertical-align:2px}
+.pill.built{background:var(--okS);color:var(--ok)}
+.pill.decided{background:var(--b2S);color:var(--b2)}
+.pill.mine{background:var(--b1S);color:var(--b1)}
+.pill.person{background:var(--okS);color:var(--ok)}
+/* code */
+.codes{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin:16px 0}
+.code{border:1px solid var(--line);border-radius:6px;background:var(--card);overflow:hidden}
+.code .h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line);background:var(--bg3);font:500 12.5px "IBM Plex Mono",monospace;color:var(--fg2)}
+pre{margin:0;padding:12px 14px;font:12.8px/1.6 "IBM Plex Mono",monospace;color:var(--fg2);overflow-x:auto}
+pre .c{color:var(--fg4)}
+pre .k{color:var(--b2)}
+pre .s{color:var(--b1)}
+pre .h1{color:var(--host)}
+pre .ok{color:var(--ok)}
+pre .bad{color:var(--bad)}
+/* table */
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
+th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--soft)}
+th{font:500 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--fg3);border-bottom:1px solid var(--line)}
+td code{white-space:nowrap}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0}
+.stat{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px}
+.stat b{display:block;font:700 30px "Space Grotesk",sans-serif;line-height:1.1}
+.stat span{font-size:13px;color:var(--fg3)}
+/* mock */
+.mock{border:1px solid var(--line);border-radius:8px;background:var(--bg);box-shadow:var(--shadow);overflow:hidden;margin:18px 0;font-size:14px;max-width:880px}
+.mock .bar{display:flex;align-items:center;gap:12px;padding:9px 14px;background:var(--bg2);border-bottom:1px solid var(--line);font:500 13px "IBM Plex Mono",monospace}
+.mock .logo{width:18px;height:18px;border-radius:4px;background:var(--fg);display:inline-block}
+.mock .crumbs{color:var(--fg3)}
+.mock .crumbs b{color:var(--fg);font-weight:500}
+.mock .sp{flex:1}
+.mock .notice{display:flex;align-items:center;gap:14px;padding:12px 16px;background:var(--b2S);border-bottom:1px solid var(--line)}
+.mock .notice b{font-family:"Space Grotesk",sans-serif;font-size:15px}
+.mock .notice small{color:var(--fg3);font:12px "IBM Plex Mono",monospace}
+.prog{flex:1;min-width:120px;height:8px;border-radius:4px;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.prog i{display:block;height:100%;width:46%;background:var(--b2)}
+.mock .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:14px}
+.mock .col h5{margin:0 0 8px;font:500 11.5px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.07em;color:var(--fg3)}
+.sk{height:44px;border-radius:5px;background:var(--bg3);border:1px dashed var(--line);margin-bottom:8px}
+.mock .rail{display:flex;gap:10px;align-items:center;padding:10px 16px;border-top:1px solid var(--line);background:var(--bg3);font-size:13.5px;color:var(--fg2)}
+.mock .rail .dot{width:8px;height:8px;border-radius:50%;background:var(--b1)}
+/* claims */
+.claims{display:grid;gap:8px;margin:16px 0}
+.claim{display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:baseline;border:1px solid var(--line);background:var(--card);border-radius:6px;padding:10px 14px}
+.claim .k{font:500 12px "IBM Plex Mono",monospace;color:var(--fg3);text-transform:uppercase;letter-spacing:.05em}
+.claim .n{font:500 13.5px "IBM Plex Mono",monospace;color:var(--fg);word-break:break-word}
+.claim .w{font-size:14.5px;color:var(--fg2);margin-top:2px}
+.claim.am .k{color:var(--b1)}
+.src{font-size:13.5px;color:var(--fg3);columns:2 340px;column-gap:28px}
+.src li{margin:0 0 6px;break-inside:avoid}
+@media (max-width:640px){h1{font-size:30px}.claim{grid-template-columns:1fr}.mock .cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+
+<div class="kicker">Research talk · 2026-12-16 · the person and boomdrive-design's researcher</div>
+<h1>Every copy names its build</h1>
+<p class="lede">A copy of a store's tables knows which code filled it. Another build rebuilds it from the store's events. This holds on the page, in the store's object, in each snapshot and on each host.</p>
+<nav>
+  <a href="#fault">The fault</a><a href="#rule">The rule</a><a href="#name">How a copy names it</a><a href="#what">What names the build</a><a href="#release">A release</a><a href="#snap">Snapshots</a><a href="#host">Hosts</a><a href="#over">Starting over</a><a href="#page">On the page</a><a href="#boom">To Boom</a>
+</nav>
+
+<div class="decs">
+  <div class="dec person"><b>Each store's own code names its build</b>Only the store whose code changed is rebuilt.<span class="who">the person · "Whatever's easier, either the store's own code or the store's schema version"</span></div>
+  <div class="dec person"><b>A host keeps every event</b>A host takes no snapshot's tables. It rebuilds from its own disk.<span class="who">the person · chose keep every event</span></div>
+  <div class="dec person"><b>A store that starts over opens with a list of records</b>Every build reads the list with its own code.<span class="who">the person · chose a list of records</span></div>
+  <div class="dec mine"><b>The rule, the empty <code>build</code> table, snapshots of the same build</b>How the three answers work together.<span class="who">my proposal</span></div>
+</div>
+
+<!-- ============ FAULT ============ -->
+<h2 id="fault">The fault <span class="pill built">built</span></h2>
+<p>LiveStore names a copy's tables by their columns only. New code with the same columns writes into the same file.</p>
+<div class="fig">
+<svg viewBox="0 0 900 250" role="img" aria-label="Two builds write rows into one tables file">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="f-fg3"/></marker>
+    <marker id="ahok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="f-ok"/></marker>
+    <marker id="ahb2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="f-b2"/></marker>
+    <marker id="ahhost" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="f-host"/></marker>
+    <marker id="ahbad" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="f-bad"/></marker>
+  </defs>
+  <rect x="20" y="40" width="150" height="56" rx="6" class="s-b1"/><text x="95" y="74" text-anchor="middle" class="big t-b1">build 1</text>
+  <rect x="20" y="150" width="150" height="56" rx="6" class="s-b2"/><text x="95" y="184" text-anchor="middle" class="big t-b2">build 2</text>
+  <path d="M170 68 C 230 68, 240 90, 296 90" class="ar"/>
+  <path d="M170 178 C 230 178, 240 170, 296 170" class="ar"/>
+  <rect x="300" y="20" width="300" height="212" rx="6" class="s-card"/>
+  <text x="316" y="44" class="monob">state3f9a.db</text><text x="584" y="44" text-anchor="end" class="sm">same columns</text>
+  <line x1="300" y1="54" x2="600" y2="54" class="ln"/>
+  <rect x="312" y="62" width="276" height="20" rx="3" class="s-b1"/><rect x="312" y="86" width="276" height="20" rx="3" class="s-b1"/><rect x="312" y="110" width="276" height="20" rx="3" class="s-b1"/>
+  <text x="322" y="76" class="mono">events 1 … 900</text>
+  <rect x="312" y="140" width="276" height="20" rx="3" class="s-b2"/><rect x="312" y="164" width="276" height="20" rx="3" class="s-b2"/><rect x="312" y="188" width="276" height="20" rx="3" class="s-b2"/>
+  <text x="322" y="154" class="mono">events 901 …</text>
+  <text x="450" y="226" text-anchor="middle" class="sm">one table, two builds' answers</text>
+  <text x="700" y="96" text-anchor="middle" class="huge t-b2">141</text><text x="700" y="120" text-anchor="middle" class="sm">waiting, on the page</text>
+  <text x="830" y="96" text-anchor="middle" class="huge t-b1">105</text><text x="830" y="120" text-anchor="middle" class="sm">waiting, boom on deneb</text>
+  <text x="765" y="168" text-anchor="middle" class="big">one store, two judges</text>
+</svg>
+</div>
+
+<!-- ============ RULE ============ -->
+<h2 id="rule">The rule <span class="pill mine">my proposal</span></h2>
+<p>Every copy names the build that filled it. A copy opened by another build is rebuilt from events before anything reads it.</p>
+<div class="fig">
+<svg viewBox="0 0 900 300" role="img" aria-label="The store's events feed four copies, each named by its build">
+  <ellipse cx="110" cy="70" rx="80" ry="16" class="s-plain"/>
+  <path d="M30 70 V 210 A80 16 0 0 0 190 210 V 70" class="s-plain"/>
+  <ellipse cx="110" cy="70" rx="80" ry="16" class="s-plain"/>
+  <text x="110" y="142" text-anchor="middle" class="big">store's</text><text x="110" y="162" text-anchor="middle" class="big">events</text>
+  <g>
+    <rect x="330" y="20" width="300" height="52" rx="6" class="s-card"/><text x="348" y="52" class="big">page</text>
+    <rect x="500" y="34" width="116" height="24" rx="12" class="s-b2"/><text x="558" y="51" text-anchor="middle" class="monob t-b2">build b71a</text>
+    <rect x="330" y="86" width="300" height="52" rx="6" class="s-card"/><text x="348" y="118" class="big">store's object</text>
+    <rect x="500" y="100" width="116" height="24" rx="12" class="s-b2"/><text x="558" y="117" text-anchor="middle" class="monob t-b2">build b71a</text>
+    <rect x="330" y="152" width="300" height="52" rx="6" class="s-card"/><text x="348" y="184" class="big">snapshot</text>
+    <rect x="500" y="166" width="116" height="24" rx="12" class="s-b2"/><text x="558" y="183" text-anchor="middle" class="monob t-b2">build b71a</text>
+    <rect x="330" y="218" width="300" height="52" rx="6" class="s-card"/><text x="348" y="250" class="big">host</text>
+    <rect x="480" y="232" width="136" height="24" rx="12" class="s-host"/><text x="548" y="249" text-anchor="middle" class="monob t-host">flume 4f2c9a1</text>
+  </g>
+  <path d="M190 120 C 260 120, 260 46, 326 46" class="ar"/>
+  <path d="M190 130 C 260 130, 270 112, 326 112" class="ar"/>
+  <path d="M190 150 C 260 150, 270 178, 326 178" class="ar"/>
+  <path d="M190 170 C 260 170, 260 244, 326 244" class="ar"/>
+  <text x="768" y="40" text-anchor="middle" class="sm">cloud's code</text>
+  <line x1="660" y1="20" x2="660" y2="204" class="ln-d"/>
+  <rect x="680" y="90" width="196" height="64" rx="6" class="s-b2"/>
+  <text x="778" y="116" text-anchor="middle" class="big t-b2">same name</text><text x="778" y="138" text-anchor="middle" class="sm">same code filled them</text>
+  <rect x="680" y="218" width="196" height="52" rx="6" class="s-host"/>
+  <text x="778" y="242" text-anchor="middle" class="big t-host">the tool's code</text><text x="778" y="260" text-anchor="middle" class="sm">its own name</text>
+</svg>
+</div>
+
+<!-- ============ NAME ============ -->
+<h2 id="name">How a copy names its build <span class="pill mine">my proposal</span> <span class="pill built">built for boom's page copy</span></h2>
+<p>An empty table whose column default is the build's name. LiveStore's fingerprint covers defaults, so the name reaches the file name. LiveStore does the rest.</p>
+<div class="fig">
+<svg viewBox="0 0 900 296" role="img" aria-label="The build table's default changes the file name; another file is built from saved events">
+  <rect x="20" y="24" width="230" height="74" rx="6" class="s-b2"/>
+  <text x="36" y="50" class="monob t-b2">table build</text>
+  <text x="36" y="74" class="mono">name DEFAULT 'b71a…'</text><text x="36" y="90" class="sm">no rows, ever</text>
+  <path d="M250 61 H 320" class="ar"/>
+  <rect x="324" y="24" width="230" height="74" rx="6" class="s-card"/>
+  <text x="439" y="54" text-anchor="middle" class="big">fingerprint</text><text x="439" y="76" text-anchor="middle" class="sm">columns + defaults</text>
+  <path d="M554 61 H 624" class="ar"/>
+  <rect x="628" y="24" width="250" height="74" rx="6" class="s-card"/>
+  <text x="753" y="56" text-anchor="middle" class="monob">state7c21.db</text><text x="753" y="78" text-anchor="middle" class="sm">LiveStore's own file name</text>
+
+  <rect x="20" y="170" width="140" height="52" rx="26" class="s-plain"/><text x="90" y="201" text-anchor="middle" class="big">open</text>
+  <path d="M160 196 H 222" class="ar"/>
+  <path d="M300 146 L 376 196 L 300 246 L 224 196 Z" class="s-card"/>
+  <text x="300" y="192" text-anchor="middle" class="sm">file for</text><text x="300" y="208" text-anchor="middle" class="sm">this build?</text>
+  <path d="M376 196 H 690" class="ar-ok"/><text x="440" y="186" class="sm t-ok">yes</text>
+  <rect x="694" y="170" width="184" height="52" rx="6" class="s-ok"/><text x="786" y="201" text-anchor="middle" class="big t-ok">read the tables</text>
+  <path d="M300 246 V 270 H 410" class="ar-b2"/><text x="312" y="264" class="sm t-b2">no</text>
+  <rect x="414" y="246" width="200" height="40" rx="6" class="s-b2"/><text x="514" y="271" text-anchor="middle" class="sm t-b2">new file, built from events</text>
+  <path d="M614 266 H 786 V 226" class="ar-b2"/>
+  <text x="630" y="284" class="sm">old file deleted</text>
+</svg>
+</div>
+<div class="codes">
+  <div class="code"><div class="h">boomdrive-cloud · packages/store-tables <span class="pill mine">sketch</span></div>
+<pre><span class="c">// one table for every store, page and object alike</span>
+<span class="k">const</span> buildTable = (name: string) =&gt;
+  State.SQLite.table({
+    name: <span class="s">"build"</span>,
+    columns: { name: State.SQLite.text({ default: name }) },
+  });
+
+<span class="k">export const</span> withBuild = (def, name) =&gt; makeSchema({
+  events: def.events,
+  state: State.SQLite.makeState({
+    tables: { ...def.tables, build: buildTable(name) },
+    materializers: def.materializers,
+  }),
+});</pre></div>
+  <div class="code"><div class="h">weir · weir-resident <span class="pill mine">sketch</span></div>
+<pre><span class="c">// weir adds the table to every tool's schema,</span>
+<span class="c">// so no tool writes it</span>
+<span class="k">let</span> schema = tool.schema.with_table(
+    Table::new(<span class="s">"build"</span>)
+        .column(Column::text(<span class="s">"name"</span>)
+            .default(tool.build)),  <span class="c">// "4f2c9a1+7h2k"</span>
+);
+<span class="c">// open_folder: state{hash}.db changes,</span>
+<span class="c">// boot rebuilds it from eventlog.db</span></pre></div>
+</div>
+<p class="cap">Built today on boom's page copy as the table <code>judge</code> (boomdrive-cloud #655). The design gives every store the same table, named <code>build</code>.</p>
+
+<!-- ============ WHAT ============ -->
+<h2 id="what">What names the build <span class="pill person">the person</span></h2>
+<p>A digest of the code that fills that store's tables. The schema version can't do this job: it changes only when the events change, and deneb's fault came from the same events under two judges.</p>
+<div class="wrap"><table>
+<thead><tr><th>copy</th><th>code that fills it</th><th>its name</th><th>taken</th></tr></thead>
+<tbody>
+<tr><td>page, object, snapshot</td><td>flume, sluice, timber, millpond, the broker: TypeScript in <code>store-tables</code></td><td><code>sha256</code> of the store's module bundled alone</td><td>when the cloud is built</td></tr>
+<tr><td>page, object, snapshot</td><td>Boom's judge, Rollway's rules: WebAssembly</td><td><code>sha256</code> of the module's bytes</td><td>when the page loads the module <span class="pill built">built for boom</span></td></tr>
+<tr><td>local console's page</td><td>the host's own boom judge</td><td><code>sha256</code> of the host's module</td><td>when the page loads it</td></tr>
+<tr><td>host</td><td>the tool's own Rust</td><td>the tool's revision and build</td><td>in the binary already</td></tr>
+</tbody></table></div>
+<h3>Nobody keeps the list: each build computes it</h3>
+<p>A release moves a timber channel, and headwater moves the pin. The next build takes each digest from the code as it now stands. Only a store whose code or imported package changed gets a new name.</p>
+<div class="fig">
+<svg viewBox="0 0 900 300" role="img" aria-label="A channel's move reaches a new name only where a store's code changed">
+  <text x="20" y="24" class="sm">the cloud</text>
+  <rect x="20" y="34" width="170" height="62" rx="6" class="s-card"/><text x="105" y="60" text-anchor="middle" class="big">timber</text><text x="105" y="80" text-anchor="middle" class="sm">boom's stable moves</text>
+  <path d="M190 65 H 226" class="ar"/>
+  <rect x="230" y="34" width="170" height="62" rx="6" class="s-card"/><text x="315" y="60" text-anchor="middle" class="big">headwater</text><text x="315" y="80" text-anchor="middle" class="sm">bumps the cloud's pin</text>
+  <path d="M400 65 H 436" class="ar"/>
+  <rect x="440" y="34" width="170" height="62" rx="6" class="s-card"/><text x="525" y="60" text-anchor="middle" class="big">cloud's build</text><text x="525" y="80" text-anchor="middle" class="sm">digests each store</text>
+  <path d="M610 56 C 640 56, 640 40, 668 40" class="ar-b2"/>
+  <path d="M610 74 C 640 74, 640 92, 668 92" class="ar"/>
+  <rect x="672" y="22" width="208" height="36" rx="6" class="s-b2"/><text x="686" y="45" class="sm t-b2"><tspan class="monob t-b2">boom</tspan>  judge changed → rebuilt</text>
+  <rect x="672" y="74" width="208" height="36" rx="6" class="s-plain"/><text x="686" y="97" class="sm"><tspan class="monob">flume</tspan>  same → kept</text>
+  <line x1="20" y1="140" x2="880" y2="140" class="ln-d"/>
+  <text x="20" y="166" class="sm">a host</text>
+  <rect x="20" y="176" width="170" height="62" rx="6" class="s-card"/><text x="105" y="202" text-anchor="middle" class="big">timber</text><text x="105" y="222" text-anchor="middle" class="sm">flume's stable moves</text>
+  <path d="M190 207 H 226" class="ar"/>
+  <rect x="230" y="176" width="170" height="62" rx="6" class="s-card"/><text x="315" y="202" text-anchor="middle" class="big">the set</text><text x="315" y="222" text-anchor="middle" class="sm">pins the new flume</text>
+  <path d="M400 207 H 436" class="ar"/>
+  <rect x="440" y="176" width="170" height="62" rx="6" class="s-host"/><text x="525" y="202" text-anchor="middle" class="big t-host">host</text><text x="525" y="222" text-anchor="middle" class="sm">new revision</text>
+  <path d="M610 207 H 668" class="ar-host"/>
+  <rect x="672" y="186" width="208" height="42" rx="6" class="s-host"/><text x="686" y="212" class="sm t-host"><tspan class="monob t-host">flume</tspan>  rebuilt from its events</text>
+  <text x="20" y="282" class="sm">No step writes a name, and no file keeps one. The names come from the code at its revision and the pins that headwater moves.</text>
+</svg>
+</div>
+<div class="wrap"><table>
+<thead><tr><th>what moved</th><th>stores that get a new name</th></tr></thead>
+<tbody>
+<tr><td>flume's table code</td><td><code>flume</code></td></tr>
+<tr><td>a package that table code imports, such as <code>@livestore/livestore</code></td><td>each store that imports it</td></tr>
+<tr><td>a package that no table code imports, such as React</td><td>none</td></tr>
+<tr><td>the cloud's <code>boom</code> pin, with the judge's bytes the same</td><td>none</td></tr>
+<tr><td>the cloud's <code>boom</code> or <code>rollway</code> pin, with new module bytes</td><td><code>boom</code> or <code>rollway</code></td></tr>
+<tr><td>a tool's release on a host</td><td>that tool's stores on that host</td></tr>
+</tbody></table></div>
+<div class="code" style="max-width:680px"><div class="h">virtual:store-build-names · computed at each build and dev start, never in git <span class="pill mine">sketch</span></div>
+<pre><span class="c">// vite plugin: bundle each store's module alone, every import</span>
+<span class="c">// and package inlined, and take the SHA-256 of the output</span>
+<span class="k">export const</span> buildNames = {
+  flume:   <span class="s">"sha256:b71a0c…"</span>,
+  sluice:  <span class="s">"sha256:77d4e1…"</span>,
+  timber:  <span class="s">"sha256:1e09aa…"</span>,
+  boom:    fromLoadedModule,     <span class="c">// judge bytes, at load</span>
+  rollway: fromLoadedModule,     <span class="c">// rules bytes, at load</span>
+};</pre></div>
+
+<!-- ============ RELEASE ============ -->
+<h2 id="release">A release that changes flume's table code</h2>
+<div class="fig">
+<svg viewBox="0 0 900 230" role="img" aria-label="Only flume's copies rebuild at a release that changes flume's code">
+  <text x="20" y="62" class="big">flume</text><text x="20" y="122" class="big">boom</text><text x="20" y="182" class="big">sluice</text>
+  <rect x="110" y="44" width="340" height="28" rx="4" class="s-b1"/><text x="124" y="63" class="monob t-b1">f9c2</text>
+  <rect x="456" y="44" width="110" height="28" rx="4" class="s-b2" style="stroke-dasharray:4 3"/><text x="511" y="63" text-anchor="middle" class="sm t-b2">rebuilt</text>
+  <rect x="570" y="44" width="310" height="28" rx="4" class="s-b2"/><text x="584" y="63" class="monob t-b2">b71a</text>
+  <rect x="110" y="104" width="770" height="28" rx="4" class="s-plain"/><text x="124" y="123" class="monob">3e10</text><text x="866" y="123" text-anchor="end" class="sm">kept</text>
+  <rect x="110" y="164" width="770" height="28" rx="4" class="s-plain"/><text x="124" y="183" class="monob">77d4</text><text x="866" y="183" text-anchor="end" class="sm">kept</text>
+  <line x1="453" y1="20" x2="453" y2="210" stroke="var(--fg)" stroke-width="2"/>
+  <text x="453" y="14" text-anchor="middle" class="sm">release</text>
+  <text x="110" y="222" class="sm">30 of 122 cloud landings in the week to 2026-12-16 changed some store's table code.</text>
+</svg>
+</div>
+
+<!-- ============ SNAPSHOT ============ -->
+<h2 id="snap">Snapshots <span class="pill decided">cut: decided</span> <span class="pill mine">matching: my proposal</span></h2>
+<p>A snapshot keeps LiveStore's file name, so it already carries its build. A copy starts from it only when the name is its own.</p>
+<div class="fig">
+<svg viewBox="0 0 900 300" role="img" aria-label="A snapshot serves only copies of its own build">
+  <rect x="20" y="40" width="200" height="90" rx="6" class="s-card"/>
+  <text x="120" y="72" text-anchor="middle" class="big">store's object</text><text x="120" y="96" text-anchor="middle" class="sm">cut at event 16,384</text>
+  <path d="M220 85 H 286" class="ar"/>
+  <rect x="290" y="52" width="200" height="66" rx="6" class="s-b2"/>
+  <text x="390" y="80" text-anchor="middle" class="monob t-b2">state7c21.db</text><text x="390" y="100" text-anchor="middle" class="sm">snapshot, build b71a</text>
+  <rect x="640" y="14" width="240" height="52" rx="6" class="s-ok"/><text x="656" y="36" class="big t-ok">page, build b71a</text><text x="656" y="55" class="sm">starts here, takes the tail</text>
+  <rect x="640" y="84" width="240" height="52" rx="6" class="s-card"/><text x="656" y="106" class="big">page, build f9c2</text><text x="656" y="125" class="sm">builds from events</text>
+  <rect x="640" y="154" width="240" height="52" rx="6" class="s-host"/><text x="656" y="176" class="big t-host">host</text><text x="656" y="195" class="sm">never; its own events</text>
+  <path d="M490 72 C 560 72, 570 40, 636 40" class="ar-ok"/>
+  <path d="M490 92 C 560 92, 570 110, 636 110" class="ar-bad"/>
+  <path d="M490 104 C 540 140, 570 180, 636 180" class="ar-bad"/>
+  <line x1="20" y1="236" x2="880" y2="236" class="ln-d"/>
+  <text x="20" y="262" class="big">release changes the build</text>
+  <path d="M250 257 H 300" class="ar"/>
+  <text x="310" y="262" class="sm">object rebuilds from the archive and the live log</text>
+  <path d="M630 257 H 680" class="ar"/>
+  <text x="690" y="262" class="monob t-b2">new snapshot</text>
+</svg>
+</div>
+<div class="code" style="max-width:720px"><div class="h">a page choosing where to start <span class="pill mine">sketch</span></div>
+<pre>R2   snapshots/drives/&lt;drive&gt;/stores/flume/16384.sqlite
+log  snapshot:kept { event: 16384, file: <span class="s">"state7c21.db"</span> }
+
+page getStateDbFileName(schema) == <span class="s">"state7c21.db"</span>
+  <span class="ok">yes</span> → open the snapshot, pull from 16385
+  <span class="bad">no</span>  → build from the events, as a first copy does</pre></div>
+<p class="cap">No page starts from a snapshot yet: a first copy folds the whole log in its worker (boomdrive-cloud #658; boom's store takes about 131 s on a phone). The match applies once the page does start from snapshots.</p>
+
+<!-- ============ HOST ============ -->
+<h2 id="host">A host keeps every event <span class="pill person">the person</span></h2>
+<p>An attached host works like a host with no account: it keeps every event and rebuilds from its own disk at each release of the tool.</p>
+<div class="stats">
+  <div class="stat"><b>27,222</b><span>events in flume's store on deneb since 2026-12-06</span></div>
+  <div class="stat"><b>14 MB</b><span>for those ten days</span></div>
+  <div class="stat"><b>≈ 0.5 GB</b><span>a year, a busy drive's flume store</span></div>
+  <div class="stat"><b>0</b><span>events pulled again at a tool's release</span></div>
+</div>
+<div class="codes">
+  <div class="code"><div class="h">an attached host</div>
+<pre>~/.local/state/flume/stores/flume_&lt;drive&gt;/
+  eventlog.db       <span class="ok">every event, none dropped</span>
+  state7c21.db      <span class="h1">flume 4f2c9a1's tables</span>
+  leader.lock
+  client-id</pre></div>
+  <div class="code"><div class="h">at the next flume release</div>
+<pre>open → state{hash}.db for flume 5a03e7d
+     → none: build it from eventlog.db
+     → delete state7c21.db
+<span class="c">// LiveStore's Rust open_folder, as it is</span></pre></div>
+</div>
+
+<!-- ============ START OVER ============ -->
+<h2 id="over">A store that starts over <span class="pill person">the person</span></h2>
+<p>The new store opens with a list of records as they stood. Each build reads the list with its own code.</p>
+<div class="fig">
+<svg viewBox="0 0 900 290" role="img" aria-label="A new store opens with a list of records that every build folds">
+  <text x="20" y="40" class="sm">old store</text>
+  <g class="s-plain">
+    <rect x="90" y="24" width="34" height="24" rx="3"/><rect x="130" y="24" width="34" height="24" rx="3"/><rect x="170" y="24" width="34" height="24" rx="3"/><rect x="210" y="24" width="34" height="24" rx="3"/><rect x="250" y="24" width="34" height="24" rx="3"/>
+  </g>
+  <rect x="290" y="24" width="130" height="24" rx="3" class="s-card"/><text x="355" y="41" text-anchor="middle" class="mono">closed · 9c1e</text>
+  <path d="M355 48 V 84" class="ar"/>
+  <text x="20" y="110" class="sm">new store</text>
+  <rect x="90" y="88" width="330" height="140" rx="6" class="s-b2"/>
+  <text x="106" y="112" class="monob t-b2">first event · links 9c1e</text>
+  <text x="106" y="138" class="mono">place d433  stands  running</text>
+  <text x="106" y="160" class="mono">place 4ec8  stands  landed</text>
+  <text x="106" y="182" class="mono">run 7120    stands  done</text>
+  <text x="106" y="206" class="mono">… one line for each record</text>
+  <g class="s-plain"><rect x="430" y="146" width="34" height="24" rx="3"/><rect x="470" y="146" width="34" height="24" rx="3"/></g>
+  <rect x="640" y="70" width="240" height="44" rx="6" class="s-b2"/><text x="656" y="97" class="big t-b2">page · its code</text>
+  <rect x="640" y="134" width="240" height="44" rx="6" class="s-b2"/><text x="656" y="161" class="big t-b2">object · its code</text>
+  <rect x="640" y="198" width="240" height="44" rx="6" class="s-host"/><text x="656" y="225" class="big t-host">host · the tool's code</text>
+  <path d="M510 150 C 570 150, 580 92, 636 92" class="ar-b2"/>
+  <path d="M510 158 H 636" class="ar-b2"/>
+  <path d="M510 166 C 570 166, 580 220, 636 220" class="ar-host"/>
+  <text x="90" y="268" class="sm">The old store stays readable, and no code reads its events any more.</text>
+</svg>
+</div>
+
+<!-- ============ PAGE ============ -->
+<h2 id="page">On the page while a copy rebuilds <span class="pill mine">my proposal</span></h2>
+<p>The same notice as a first copy, with the count. Other stores open at once.</p>
+<div class="mock">
+  <div class="bar"><span class="logo"></span><span class="crumbs">MadSwan / <b>boomdrive</b> / board</span><span class="sp"></span><span class="crumbs">deneb · online</span></div>
+  <div class="notice"><b>Building the board for this release</b><div class="prog"><i></i></div><small>12,400 of 27,222 events</small></div>
+  <div class="cols">
+    <div class="col"><h5>Running</h5><div class="sk"></div><div class="sk"></div></div>
+    <div class="col"><h5>Waiting</h5><div class="sk"></div></div>
+    <div class="col"><h5>Landed</h5><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+  </div>
+  <div class="rail"><span class="dot"></span><b>Pending You · 3</b><span style="color:var(--fg3)">boom's copy is the same build: it opens at once</span></div>
+</div>
+
+<!-- ============ BOOM ============ -->
+<h2 id="boom">What goes to Boom</h2>
+<div class="claims">
+  <div class="claim am"><div class="k">chapter</div><div><div class="n">how-each-store-keeps-its-log@86e3d6b3590a</div><div class="w">Gains "Each copy names its build", with each claim below at its paragraph.</div></div></div>
+  <div class="claim am"><div class="k">chapter</div><div><div class="n">how-long-a-drives-signed-history-is-kept@f4d1035bc950</div><div class="w">A page starts from a snapshot of its own build; a host keeps every event.</div></div></div>
+  <div class="claim"><div class="k">invariant</div><div><div class="n">every-copy-of-a-stores-tables-names-the-build-that-filled-them@f82965193f80</div><div class="w">Every copy names its build; another build rebuilds it from the store's events before anything reads it.</div></div></div>
+  <div class="claim"><div class="k">decision</div><div><div class="n">a-copy-names-its-build-by-the-default-of-an-empty-build-table@b6f5af0b5944</div><div class="w">One table, <code>build</code>, with no rows and one column whose default is the build's name.</div></div></div>
+  <div class="claim"><div class="k">decision</div><div><div class="n">a-stores-build-is-a-digest-of-the-code-that-fills-its-tables@379cfc7db403</div><div class="w">The store's bundled module, the WebAssembly bytes as loaded, or the tool's revision and build on a host.</div></div></div>
+  <div class="claim am"><div class="k">amends</div><div><div class="n">compaction-moves-old-events-to-the-archive@46ad0b89d2b1</div><div class="w">A new copy starts from a snapshot of its own build; a host keeps every event; a build change rebuilds the snapshot.</div></div></div>
+  <div class="claim am"><div class="k">amends</div><div><div class="n">tables-are-livestores-wherever-they-are-read@d591d82419d0</div><div class="w">LiveStore builds the tables again when their shape or their build changes.</div></div></div>
+  <div class="claim am"><div class="k">amends</div><div><div class="n">a-store-starts-over-by-a-linked-epoch@6e173a3f7432</div><div class="w">The new store's first event holds a list of records as they stood, which every build reads.</div></div></div>
+</div>
+
+<h3>Where each fact was read, 2026-12-16</h3>
+<ul class="src">
+  <li>Boom, drive <code>32eaa027…</code>, at entry 5840.</li>
+  <li>boomdrive-cloud main <code>3555f8dcb</code>: <code>packages/ui/src/stores/boom-schema.ts</code> (#655), the archived change <code>a-first-copy-is-folded-once-by-the-worker</code> (#658), <code>store-tables</code>, <code>store/snapshot.ts</code>.</li>
+  <li>LiveStore 0.5.1 as the cloud pins it: <code>fingerprint.js</code>, <code>getStateDbFileName</code>.</li>
+  <li>LiveStore's Rust crates at <code>a5346d4</code>: <code>open_folder</code>, <code>eventlog.db</code> and <code>state{hash}.db</code>.</li>
+  <li>weir main <code>0c37963d</code>: <code>weir-resident</code>, no snapshot code.</li>
+  <li>deneb's own copies: flume 27,222 events in 14 MB; boom 5,830 entries.</li>
+</ul>
+
+</main>
+</body>
+</html>
