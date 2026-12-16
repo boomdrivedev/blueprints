@@ -12,6 +12,10 @@ each fact was read, and when.
 
 ## What the talk settled
 
+The person approved the talk's visual page,
+`2026-12-15-how-a-finished-elaboration-becomes-a-proposal.html`, in
+Crit on 2026-12-15, after one round of comments.
+
 1. **Your accept asks for work.** The person chose it on 2026-12-15,
    from the researcher's three options. When the person accepts the
    decisions and rules that an elaboration proposed, the accept is an
