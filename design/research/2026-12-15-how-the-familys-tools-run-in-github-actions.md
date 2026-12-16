@@ -55,6 +55,20 @@ researcher's options.
    checkout at the version's revision, and installs no Nix and no
    devenv.
 
+The person approved the elaboration's visual page,
+`2026-12-15-how-the-familys-tools-run-in-github-actions.html`, in Crit
+on 2026-12-15 with no comments. That approved the researcher's two
+proposals on it:
+
+5. **The family's pool is named `github`.** Its policies name it
+   `[pools.github]` and its signer `[signers.github]`, so a claim reads
+   `pool/github/33` and says where its run goes.
+6. **timber's action pushes a checks job's cache entries as
+   `boomdrivedev/timber-action/push`.** It is the repository's own step
+   after sluice's, in the checkout that sluice names, with the job's own
+   token given write on the repository's cache packages alone. It
+   replaces the `nix run` of timber.
+
 ## How sluice chooses a pool
 
 A pool is a job service, such as GitHub Actions, that starts a fresh
