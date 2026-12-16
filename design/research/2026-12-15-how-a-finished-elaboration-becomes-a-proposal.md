@@ -1,0 +1,73 @@
+# How a finished elaboration becomes a proposal
+
+A research talk of 2026-12-15 between the person and boomdrive-design's
+researcher. The question: once the person accepts the decisions and
+rules that an elaboration proposed, what turns them into a proposal of
+bolts and units, and where does the person see it? Around it: where
+`/chore`, `/fix` and intents join the path.
+
+Each step says whether it is **built**, **decided** (accepted in Boom,
+with nothing built), or **my proposal**. The last section says where
+each fact was read, and when.
+
+## What the talk settled
+
+1. **Your accept asks for work.** The person chose it on 2026-12-15,
+   from the researcher's three options. When the person accepts the
+   decisions and rules that an elaboration proposed, the accept is an
+   ask for work: each repository that they cover becomes due, and a
+   planning run starts. Boom's reading of each rule in each repository,
+   once it is built, adds "does not hold here" as a second reason, and
+   the ask stays.
+
+## The path
+
+```mermaid
+flowchart TD
+  e["an elaboration runs on a host"]:::built --> p["it proposes decisions and rules to Boom"]:::built
+  p --> a["you accept them"]:::built
+  a --> d["each repository they cover is due"]:::proposed
+  d --> r["a planning run starts with its brief"]:::proposed
+  r --> w["Rollway's planning run proposes bolts and units"]:::built
+  w --> c["Rollway's store copies to Boomdrive Cloud"]:::built
+  c --> s["you see the proposal"]:::proposed
+  classDef built fill:#e6efe1,stroke:#3d6b35,color:#0e1116
+  classDef proposed fill:#fdf1dc,stroke:#9a6a12,color:#0e1116
+```
+
+## Where each fact was read
+
+Read on 2026-12-15 on GitHub's main of rollway (`8493bd5`),
+boomdrive-cloud (`350b9a608`), flume (`8030a68e7`) and boom
+(`82fa703d`), in Boom's store for the boomdrive drive at entry 5578,
+and in crew's plan for the boomdrive drive.
+
+- Rollway's planning run, its brief and the reasons a brief takes
+  (`not-holding`, `asked`, `signal`, `proposal-back`, `unit-back`):
+  rollway `crates/rollway/src/planning/brief.rs`, `walk.rs`, `acts.rs`,
+  and the plan kind `plugins/boomdrive/kinds/plan@1/kind.toml`.
+- A run of the plan kind also proposes each due intent's next
+  elaboration: rollway `crates/rollway/src/planning/acts.rs`
+  (`v1.ElaborationProposed`).
+- Rollway's commands, and that Rollway launches no planning run on a
+  drive with no cloud: rollway `README.md`.
+- Boom keeps each version's origin, `elaboration:<repository>/<name>`,
+  and `boom wait --origin` ends on the person's accept: `boom propose
+  --help`, `boom wait --help`, boom 0.39.0.
+- Start work launches any kind with a brief: boomdrive-cloud
+  `openspec/specs/launch-asks/spec.md`.
+- The drive page holds a copy of Rollway's store and reads only each
+  bolt's owner from it; the rail shows Boom's waiting batches with no
+  answer: boomdrive-cloud `packages/ui/src/views/drive.tsx`,
+  `packages/ui/src/stores/rollway.ts`.
+- The design system's proposal card: boomdrive-cloud
+  `packages/design-system/src/ProposalCard/`.
+- The cloud's unit that launches each planning run with a brief is
+  queued and not started; Rollway's launch on a drive with no cloud is
+  held: crew's plan for the boomdrive drive, 2026-12-15.
+- Elaborations run today from a kind that the design agent's launch
+  carries: flume's status of the boomdrive-cloud place
+  `elaboration--a-working-prototype-of-how-a-report-is-written`.
+- Boom's reading of each rule in each repository is designed in the
+  research `2026-12-07-where-each-claim-stands-in-each-repository`
+  (not landed) and not built.
