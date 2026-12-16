@@ -119,6 +119,29 @@ flowchart TD
    yes takes the proposal as its changes leave it. No command and no
    part of the page lets a member make a change yet.
 
+## What waits in Boom
+
+The researcher proposed the talk's design to Boom on 2026-12-15 as one
+batch, after the person approved the page: the narrative
+`how-a-finished-elaboration-becomes-a-proposal@4497036e323b`, which
+includes:
+
+| Claim | Says |
+|---|---|
+| `an-accept-of-an-elaborations-findings-asks-for-work@299ef317ed98` | your accept of an elaboration's findings makes each repository they cover due |
+| `a-planning-run-plans-new-work-by-reasoning-and-changed-work-by-cheap-packets@d65d32e41037` | new work by one reasoning session, changed work by one cheap packet per bolt; it supersedes `a-planning-run-is-one-kind-whose-stages-climb-the-ladder` |
+| `a-planning-runs-code-writes-each-act-and-a-clash-reaches-the-larger-model@37bab4e96358` | the plan kind's stages for that planner |
+| `each-repository-has-a-default-context@569c64997c92` | each repository is a context by default |
+| `a-claim-becomes-any-number-of-units-and-a-unit-makes-any-number-of-claims-hold@9c602e3345b5` | any rules to any units |
+| `a-planning-run-gives-each-due-claim-work-or-says-why-it-needs-none@cc7348a8c12b` | every due rule gets work or a reason |
+| `a-waiting-rollway-proposal-is-a-rail-card-and-a-bolt-plan-card@b343f4035a7d` | the two cards and one drawer |
+| `a-member-shapes-a-waiting-proposal-before-answering-it@1d88a172b504` | drop, move, new bolt before the answer |
+
+The planner decision changes
+`a-planning-launch-reads-the-drive-only-through-its-brief`: the session
+also reads Boom's accepted claims on its host by version. That rule's
+revision is owed once the person accepts the batch.
+
 ## The path
 
 ```mermaid
