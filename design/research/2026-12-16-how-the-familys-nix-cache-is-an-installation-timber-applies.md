@@ -1,31 +1,64 @@
 # How the family's Nix cache is an installation timber applies
 
-The family's Nix cache, `boomdrive` on Cachix, holds the set's
-binaries, so a host gets each tool without building it. Today two of
-boomdrive's own workflows fill it. This page shows what runs now, and a
-design in which the cache is one more installation of the flake in
-`.config/timber.toml`. Each tool's merge checks build its binaries once,
-timber keeps those bytes, and timber's apply puts the same bytes in the
-cache, in the one `timber.yml` that every merge and every deploy runs.
+The family builds each file once. A repository's merge checks build
+it, timber keeps those bytes, and everything after takes the same
+bytes by their digest: another repository that depends on it, each
+installation that deploys it, and each cache that serves it. The
+family's Nix cache, `boomdrive` on Cachix, is one such installation.
+This page shows what fills the cache now, and how the cache takes the
+bytes that each tool's merge checks built, in the one `timber.yml` that
+every merge and every deploy runs.
 
 Each step is marked **built** (on GitHub's main, where it says),
 **decided** (an accepted claim in Boom, by name), **proposed** (a claim
 that waits in Boom), **the person's** (decided in this talk) or **my
-design** (this page's, for the person to take or change).
+design** (this page's, which the person took in this talk).
 
 ## What the talk decided
 
 Each decision is the person's, on 2026-12-16.
 
-1. **The cache takes beta, stable and each bolt's version.** Each
+1. **Each file is built once, and everything after takes it by its
+   digest.** A repository's merge checks build each file of a version.
+   timber keeps those bytes. Every repository that depends on it, every
+   installation and every cache takes the same bytes from timber's
+   store, and none builds them again. The person: "This is the overall
+   system design of what we're building and it applies to everything."
+2. **The set takes each tool's command line as the archives that the
+   tool's merge checks built.** The flake pins them, and headwater's
+   bump moves each pin, as it moves the flake's pins now. A tool that
+   publishes no archives yet stays built from its source until it does.
+3. **The cache is installations of the flake that timber applies.** On
+   GitHub's machine of each system, timber's apply makes the paths of
+   the version's list for that system and pushes them. A tool's
+   archive is fetched and unpacked, and no tool is compiled.
+4. **The cache takes beta, stable and each bolt's version.** Each
    system has three installations of the cache: one follows `beta`, one
    `stable`, and one `alpha/*`. A host that installs any version a
    channel names, a bolt's among them, finds its binaries in the cache.
-2. **The cache's token stays in 1Password, as now.** How timber reads a
+5. **The cache's token stays in 1Password, as now.** How timber reads a
    credential, this one among them, is for an elaboration of its own on
    timber and secrets.
 
-Open: where the set's bytes come from, below.
+## One design for every file
+
+```mermaid
+flowchart LR
+  checks["a repository's<br/>merge checks"] -->|build once| store[("timber's store<br/>bytes by digest")]
+  store --> dep["another repository<br/>pins them, headwater bumps"]
+  store --> site["a site's deploy"]
+  store --> rel["a GitHub release"]
+  store --> host["a host's install"]
+  store --> nix["the Nix cache"]
+```
+
+| Who takes the bytes | How | State |
+|---|---|---|
+| a publish | from what the merge checks built, building nothing | decided (`publish-offers-only-what-the-verdicts-name-and-moves-nothing`) |
+| another repository | a pin of the producer's file by its digest, in the consumer's lockfile, moved by headwater's bump on the producer's channel | decided (`pin`, `dependency-channels-are-named-in-headwater-and-checked-in-the-merge-gate`); the set pins tools' source, not their archives |
+| a site's deploy | the archive the publish took, deployed with no build | decided (`a-site-is-a-component-that-timber-publishes-and-applies`) |
+| a GitHub release | the version's files as its assets | built (`github_release`) |
+| the Nix cache | the archives inside the set's paths, fetched and unpacked | the person's, in this talk |
 
 ## What runs today
 
@@ -121,11 +154,11 @@ from:
 | built from the tool's source at its release tag (today) | compiles each tool: 3 to 9 minutes for each system | a second build, after the tool's own merge checks built it |
 | the archive that the tool's merge checks built, fetched from timber's store by its digest (my design) | fetches and unpacks each archive; compiles no tool | the bytes the tool's merge checks built, the same digest |
 
-## The design
+## How a tool reaches the Nix cache
 
 The bytes of each tool are built once, by its own merge checks. timber
-keeps them. The flake takes them by their digest, and the cache's apply
-puts them in the cache unchanged.
+keeps them. headwater's bump moves the flake's pin to them, and the
+cache's apply puts them in the cache unchanged.
 
 ```mermaid
 flowchart LR
@@ -133,10 +166,10 @@ flowchart LR
     fc["merge checks<br/>build flume for each system"] --> fp["publish<br/>three archives in timber's store"]
   end
   subgraph flake["boomdrive"]
-    pin["the flake names flume's<br/>archives by digest"] --> bc["merge checks on deneb<br/>list each system's store paths"]
+    bump["headwater bump<br/>moves the pin, relocks"] --> bc["merge checks on deneb<br/>list each system's store paths"]
     bc --> bp["publish<br/>the three lists"]
   end
-  fp -.digest.-> pin
+  fp -->|flume's beta moves| bump
   bp --> ch["beta, stable, alpha/*"]
   ch --> ap["apply on each system's machine<br/>fetch, unpack, check, push"]
   fp -.same bytes.-> ap
@@ -144,15 +177,23 @@ flowchart LR
 ```
 
 1. **Each tool's merge checks build its command line for each system,
-   and its publish keeps the archives in timber's store.** Decided;
+   and its publish keeps the archives in timber's store.** Decided
+   (`every-family-tool-has-a-command-line-for-each-system-and-a-site`);
    built for sluice alone.
-2. **The flake takes each tool's command line as those archives, by
-   their digest** (my design). A pin's move names the new version's
-   digests, as the flake's lock names a tool's release now. Nix fetches
-   each archive from timber's store with `oras`, which nixpkgs packages
-   and which asks ghcr.io for a reader's token, and checks the bytes
-   against the digest. A tool that publishes no archives yet stays
-   built from its source at its release tag, until it does.
+2. **The flake pins each tool's archives, and headwater's bump moves
+   the pin.** The flake names each archive by the tool's version, where
+   it names the tool's source tag now, and `flake.lock` holds each
+   archive's hash. When the tool's channel moves, headwater's bump moves
+   the version in the flake and locks the changed input alone, as it
+   moves a tag today (built, headwater `4898ca05c`,
+   `crates/headwater-core/src/flake.rs`). `headwater check` holds each
+   pin to its channel in the flake's merge checks (decided,
+   `dependency-channels-are-named-in-headwater-and-checked-in-the-merge-gate`).
+   Nix fetches the archive from timber's store with no sign-in, since
+   the family's tools are public repositories of the registry (decided,
+   in the registry talk of 2026-12-14), and refuses bytes whose hash
+   differs. The tool's own flake still gives its modules and plugins,
+   from its source at the same version.
 3. **boomdrive's merge checks list each system's store paths** (my
    design). A check on deneb evaluates the flake and builds nothing. The
    version carries three lists, `set-x86_64-linux`,
@@ -204,23 +245,29 @@ channel = "alpha/*"
 ```
 
 ```nix
-# boomdrive/flake.nix: flume's package for one system
-flume = boomdrive.lib.fromTimber {
-  registry = "ghcr.io/boomdrivedev/timber/boomdrivedev/flume";
-  file = "flume-aarch64-darwin.tar.gz";
-  digest = "sha256:<the version's digest>";
+# boomdrive/flake.nix: flume's command line for one system, pinned by
+# version as its source is now; flake.lock holds the archive's hash.
+# headwater's bump moves v0.56.0 and locks this input alone.
+inputs.flume-aarch64-darwin = {
+  url = "https://registry.timber.dev/boomdrive/boomdrive/boomdrivedev/flume/v0.56.0/flume-aarch64-darwin.tar.gz";
+  flake = false;
 };
 ```
+
+The registry's address for a version's file by its name is my design;
+the registry serves a public repository's files with no sign-in.
 
 ### What changes in each tool
 
 | Tool | Change | State |
 |---|---|---|
 | each family tool | declares its command line's archives for each system, as sluice does | decided; built for sluice |
-| boomdrive's flake | takes each tool's archives from timber's store by their digest | my design; changes `the-flakes-set-is-each-tool-at-a-release-tag`, under which a prebuilt binary in place of the flake's own recipe breaks the rule |
-| boomdrive | the three lists as checks on deneb; nine installations; `publish.yml` and `cache.yml` go | my design; the installations' channels are the person's |
+| boomdrive's flake | pins each tool's archives by the tool's version, in place of its source, and takes its modules and plugins from its source at the same version | the person's; changes `the-flakes-set-is-each-tool-at-a-release-tag`, under which a prebuilt binary in place of the flake's own recipe breaks the rule |
+| headwater | reads the version that an archive input's address names, and moves it | my design; today its move reads the tag from the lock's ref, which a GitHub input has |
+| the registry | serves a public repository's version's file at an address that names the version | my design; the registry serves public files with no sign-in (decided) |
+| boomdrive | the three lists as checks on deneb; nine installations; `publish.yml` and `cache.yml` go | the person's |
 | boomdrive | the boot runs in the flake's merge checks | decided, not built (`the-boot-starts-a-place-before-a-set-reaches-a-box`) |
-| timber | `nix_cache` makes the list's paths at the version's revision, checks them against the list, then pushes | my design; today it makes nothing |
+| timber | `nix_cache` makes the list's paths at the version's revision, checks them against the list, then pushes | the person's; today it makes nothing |
 | timber | `runs` names its `machine`, and timber writes `timber.yml` with the job on the dispatch's machine | my design |
 | timber-action | knows the setup `nix`: installs Nix's own release, checked by its digest, on Linux and on macOS | my design; today it knows `proto` alone (`timbers-action-installs-the-installations-setup-from-its-own-pins`, proposed) |
 | sluice | its setup list, which timber takes, holds `nix` | decided for pools (`a-pool-names-the-setup-of-its-machines`); the list is not built |
