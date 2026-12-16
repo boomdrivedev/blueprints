@@ -130,9 +130,11 @@ flowchart TD
    help explain how the system is meant to work." My design from those
    words:
 <!-- vale Blueprints.SoftSales = YES -->
-   - **The origin is the correlation.** Every version that an
-     elaboration proposes, a claim or a narrative's new version, carries
-     the origin `elaboration:<repository>/<place>`. flume names it and
+   - **The origin's elaboration entry is the correlation id.** A
+     version's origin is a list. Every version that an elaboration
+     proposes, a claim or a narrative's new version, carries one
+     `elaboration:<repository>/<place>` entry in it, beside an entry for
+     each artifact that the version came from. flume names it and
      waits on it (built), and gives it to the agent in the step's
      prompt.
    - **One batch for each elaboration.** Boom computes a batch from each
@@ -164,10 +166,25 @@ flowchart LR
   r --> a["one accept"]
 ```
 
+<!-- vale Vale.Terms = NO -->
+9. **You navigate back from a claim to what it came from.** The person
+   ruled it on 2026-12-15: "Say there was a mockup that was done and
+   claims were generated related to that. I want to be able to navigate
+   back to that in the user interface." The person, on keeping the two
+   apart: "we do want elaborations to be able to have outputs that get
+   tracked by Flume and can also be linked by Boom. That's different
+   than a correlation ID." A claim's page lists where each version came
+   from: the elaboration opens its batch and its drawer, and each
+   artifact opens itself from the bytes that Boom keeps.
+<!-- vale Vale.Terms = YES -->
+
 ## The correlation id, physically
 
-Boom's field `origin` holds the person's correlation id. One value
-names one elaboration, and flume makes it when it launches the place:
+Boom's field `origin` is a list of where a version came from. Its one
+`elaboration` entry is the person's correlation id, and its other
+entries name the artifacts, such as a mockup or a report. One value of
+the correlation id names one elaboration, and flume makes it when it
+launches the place:
 
 ```text
 elaboration:<repository>/<place>
@@ -180,10 +197,11 @@ Boom's `Accepted` event, which lists any number of versions under
 `versions`. Neither event changes.
 
 ```json
-{ "act": "propose",
-  "claim": { "name": "an-accept-of-an-elaborations-findings-asks-for-work", "kind": "decision",
-             "origin": [ { "elaboration": { "repository": "boomdrive-cloud",
-                                            "name": "elaboration--a-working-prototype-of-how-a-report-is-written" } } ] } }
+"origin": [
+  { "elaboration": { "repository": "boomdrive-cloud", "name": "elaboration--how-a-report-is-written" } },
+  { "file": { "name": "report-mockup.html", "fingerprint": "9f86d081884c7d65…" } },
+  { "git": { "repository": "boomdrive-cloud", "commit": "350b9a608…", "path": "design/research/2026-12-14-reports.md" } }
+]
 ```
 
 | Step | Who | Built or new |
@@ -191,7 +209,8 @@ Boom's `Accepted` event, which lists any number of versions under
 | The step declares `proposes = [...]` in its kind | the kind | built key; each elaboration kind and this repository's research kind declare it |
 | flume makes the id `elaboration:<repository>/<place>` | flume | built |
 | The agent's session gets `BOOM_ORIGIN=<id>` | flume | new |
-| `boom propose` with no origin reads `BOOM_ORIGIN` | boom | new |
+| `boom propose` adds `BOOM_ORIGIN` as the version's elaboration entry, beside each artifact that the agent names with `--origin <file>` | boom | new |
+| A claim's page opens its elaboration and each artifact it came from | boom and the drive page | new: `boom page` shows each entry as text, and a kept file as the command that prints it |
 | Boom groups each waiting version with one id into one batch | boom's judge | new |
 | `boom page --origin <id>`: one review, left and right from claim to claim | boom | new |
 | `boom accept --origin <id>`: one `Accepted` entry for every version | boom | new option, same event |
@@ -208,7 +227,7 @@ the design book that own its topics. One accept takes the five with
 their claims:
 
 ```console
-$ boom accept rollway-the-familys-planning-tool@08fcd202f226 how-an-intent-enters-inception-and-which-path-it-takes@fcdf90422bf2 how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@5aad335ba2bb the-design-book-and-its-context-map@34bfa7fed6fd a-proposals-round@ac1d95f8c8ea --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
+$ boom accept rollway-the-familys-planning-tool@08fcd202f226 how-an-intent-enters-inception-and-which-path-it-takes@fcdf90422bf2 how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@5aad335ba2bb the-design-book-and-its-context-map@d32b65d56ac1 a-proposals-round@fdef8101b817 --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
 ```
 
 | Chapter | The talk's claims it includes |
@@ -216,8 +235,8 @@ $ boom accept rollway-the-familys-planning-tool@08fcd202f226 how-an-intent-enter
 | `rollway-the-familys-planning-tool@08fcd202f226` | `a-planning-run-plans-new-work-by-reasoning-and-changed-work-by-cheap-packets@d65d32e41037` (supersedes `a-planning-run-is-one-kind-whose-stages-climb-the-ladder`), `a-planning-runs-code-writes-each-act-and-a-clash-reaches-the-larger-model@37bab4e96358`, `a-claim-becomes-any-number-of-units-and-a-unit-makes-any-number-of-claims-hold@9c602e3345b5`, `a-planning-run-gives-each-due-claim-work-or-says-why-it-needs-none@cc7348a8c12b`, `a-member-shapes-a-waiting-proposal-before-answering-it@1d88a172b504`, `an-accept-of-an-elaborations-findings-asks-for-work@299ef317ed98` |
 | `how-an-intent-enters-inception-and-which-path-it-takes@fcdf90422bf2` | `an-accept-of-an-elaborations-findings-asks-for-work`, the planner decision |
 | `how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@5aad335ba2bb` | `a-waiting-rollway-proposal-is-a-rail-card-and-a-bolt-plan-card@b343f4035a7d`, the accept and the planner decisions |
-| `the-design-book-and-its-context-map@34bfa7fed6fd` | `each-repository-has-a-default-context@569c64997c92` |
-| `a-proposals-round@ac1d95f8c8ea` | `proposals-reach-the-person-in-batches-a-narrative-a-ruling-or-a-revision@de13bcf48135`, `an-elaboration-amends-the-narrative-that-owns-each-topic@6dd2f8bd2dc1`, `a-proposing-steps-agent-gets-its-origin-and-boom-propose-reads-it@6cfae71b2064` |
+| `the-design-book-and-its-context-map@d32b65d56ac1` | `each-repository-has-a-default-context@569c64997c92`, `a-claims-page-opens-the-elaboration-and-each-artifact-it-came-from@1394a833814d` |
+| `a-proposals-round@fdef8101b817` | `proposals-reach-the-person-in-batches-a-narrative-a-ruling-or-a-revision@384ab7618381`, `an-elaboration-amends-the-narrative-that-owns-each-topic@6dd2f8bd2dc1`, `a-proposing-steps-agent-gets-its-origin-and-boom-propose-reads-it@ad6c12c907e9` |
 
 The planner decision changes
 `a-planning-launch-reads-the-drive-only-through-its-brief`: the session
