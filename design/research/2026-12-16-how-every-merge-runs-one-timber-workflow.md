@@ -136,11 +136,13 @@ v0.31.0                                the bolt merged into main
 ## What a bolt's version carries
 
 **Decided by the person, 2026-12-16:** a version carries the files that
-its own merge's checks built, and no others, and a bolt's checks build
-the same files as main's. Nothing in timber tells a bolt from main: the
-branch's checks in `.config/sluice.toml` decide which files a merge
-builds, and every tool's bolts require the same archive builds as its
-main. So every version, a bolt's or main's, can be installed.
+its own merge built, and a bolt's merge builds the same files as main's.
+Nothing in timber tells a bolt from main. The branch's checks in
+`.config/sluice.toml` build a tool's archives, and every tool's bolts
+require the same archive builds as its main. timber's publish builds a
+site's archive, on a bolt as on main
+(`a-site-is-a-component-that-timber-publishes-and-applies`, decided). So
+every version, a bolt's or main's, can be installed or deployed.
 
 ```toml
 # .config/sluice.toml
@@ -162,7 +164,7 @@ trust = ["sessions", "forge"]
 | Component | What each version carries | How it reaches where it runs |
 |---|---|---|
 | a tool's command line, such as sluice's three archives | the archives the pool built for that merge, on a bolt as on main | a host installs it from `beta`, or from a bolt's `alpha/<bolt>` |
-| a site | no files | `timber apply` builds the site at the version's commit and deploys it |
+| a site | `site.tar.gz`, which timber's publish builds with the component's `setup = "proto"` | `timber apply` deploys the archive through `cloudflare_workers`, and builds nothing |
 
 - The pool builds the archives on GitHub's machines, one of them macOS,
   so each unit merged into a bolt waits for those builds. deneb runs
@@ -196,7 +198,7 @@ flowchart LR
   bm["merged into<br/>bolt/flume-reads-its-store"] --> pub["publish<br/>v0.31.0-bolt.flume-reads-its-store.2"]
   pub --> ch["alpha/flume-reads-its-store"]
   ch --> ap["apply"]
-  ap --> url["alpha-flume-reads-its-store<br/>.eddy.pages.dev"]
+  ap --> url["alpha-flume-reads-its-store-eddy<br/>.workers.dev"]
   mm["merged into main"] --> pub2["publish v0.31.0"]
   pub2 --> beta["beta"]
   beta --> ap2["apply"]
@@ -219,14 +221,16 @@ prereleases = true
 channel = "beta"
 runs = { ci = "github-actions" }
 setup = "proto"
-target.cloudflare_pages = { project = "eddy", branch = "main" }
+target.cloudflare_workers = { account = "<production's account id>", credentials = { CLOUDFLARE_API_TOKEN = "cloudflare-sites" } }
 
-# One preview for every alpha channel, each at its own address.
+# One preview for every alpha channel, each at its own address. With
+# preview set, the adapter uploads the version under that preview name
+# and leaves the live Worker as it is.
 [installations.site.preview]
 channel = "alpha/*"
 runs = { ci = "github-actions" }
 setup = "proto"
-target.cloudflare_pages = { project = "eddy", branch = "{{channel}}" }
+target.cloudflare_workers = { account = "<production's account id>", preview = "{{channel}}", credentials = { CLOUDFLARE_API_TOKEN = "cloudflare-sites" } }
 ```
 
 | Piece | What it does | State |
@@ -235,11 +239,17 @@ target.cloudflare_pages = { project = "eddy", branch = "{{channel}}" }
 | `[channels."alpha/*"]` with `branches` | each branch the pattern matches moves the channel of the same name under `alpha/` | proposed |
 | `channel = "alpha/*"` on an installation | one installation applied for each channel the pattern matches, each reported on its own | proposed |
 | `{{channel}}` and `TIMBER_CHANNEL` | name the channel an apply deploys, so each bolt gets its own address | proposed |
-| the cloud's dispatch names the channel | so the job applies the preview of one bolt | proposed; changes `timbers-dispatch-names-the-drive-the-component-and-an-environment-or-an-after-channel` |
+| `preview` of `cloudflare_workers` | uploads the version as a preview of the site's Worker, `wrangler versions upload --preview-alias`, and deploys nothing live | proposed |
+| the cloud's dispatch names the channel | so the job applies the preview of one bolt | proposed |
 
-The adapter `cloudflare_pages` and where each site is served are the
-site talk's (`2026-12-16-how-each-site-is-deployed-through-timber-and-where-it-is-served`);
-this page uses its recommendation as the example.
+Each site is a Worker of its own in production's Cloudflare account,
+deployed by `cloudflare_workers`, and follows `beta`
+(`boomdrives-own-sites-deploy-to-cloudflare-workers-through-timber`,
+`timber-ships-an-adapter-for-each-place-a-site-is-served`, decided). The
+key that deploys a site is in the GitHub environment of the
+repository's timber job, which only the job on main reads. The cloud's
+dispatch runs that job on main for a bolt's preview too, so no run on a
+bolt reads the key.
 
 ## A deployed preview or a preview on a host
 
@@ -260,7 +270,7 @@ rule):
 channel = "alpha/*"
 runs = { ci = "github-actions" }
 setup = "proto"
-target.cloudflare_pages = { project = "eddy", branch = "{{channel}}" }
+target.cloudflare_workers = { account = "<production's account id>", preview = "{{channel}}", credentials = { CLOUDFLARE_API_TOKEN = "cloudflare-sites" } }
 
 # the cloud's control plane: sluice runs each bolt on a host the member
 # picks, from the bolt's drawer, with a stand-in sign-in and no key
@@ -289,7 +299,8 @@ stay in timber's store.
   acts only on a deleted branch that a channel's `branches` pattern
   names.
 - Each way of serving a site gains a removal step beside its apply.
-  For Cloudflare Pages that is the removal of the branch's deployments.
+  For a Worker's preview, that step removes the bolt's preview name.
+  Whether Cloudflare removes a preview name by a command is not yet read.
 - A bolt whose branch is never deleted keeps its preview.
 
 ## Where each fact was read
@@ -297,5 +308,6 @@ stay in timber's store.
 On 2026-12-16, at GitHub's main of each repository: sluice `cfd0e10e9`,
 timber `5438db19`, timber-action `b086a8d`, boom `d11d67d2`, flume
 `685dc02a5`, millpond `233a1d2`, rollway `b493fd9`, weir `47799db3`,
-eddy `3f2e7f5`. Boom's claims were read with
-`boom show` in the boomdrive drive at entry 5840.
+eddy `3f2e7f5`. Boom's claims were read with `boom show` in the
+boomdrive drive at entry 5840, and the site talk's, which the person
+accepted in entries 6103 and 6104, at entry 6113.
