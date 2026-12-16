@@ -189,3 +189,26 @@ boomdrive-cloud (`bb271a1c0`) and flume (`685dc02a5`).
 - flywheel-next's map held elements inside contexts, with a home for
   each: `flywheel-next/design/models/context-map/model.md`, read for
   reference.
+
+## What waits on the person in Boom
+
+The researcher proposed the talk's design to Boom on 2026-12-16 as one
+narrative that includes eight versions. No narrative owned how agents
+reason across the map, so the narrative is new. One accept takes all
+nine:
+
+```console
+$ boom accept the-context-map-and-how-design-and-planning-reason-across-it@baf7bfbdd0f0 --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
+```
+
+| Version | What it says |
+|---|---|
+| `the-context-map-and-how-design-and-planning-reason-across-it@baf7bfbdd0f0` | the narrative, with the shop and the deploy workflow as its examples |
+| `a-context-states-what-it-is-responsible-for@ccbe330738a9` | a context's statement is its responsibility; its body, what it offers and leaves |
+| `the-context-map-is-a-second-view-of-the-book@f0a354b7ace0` | the Map draws a context once, across its repositories (a new version) |
+| `a-contexts-language-is-the-terms-that-bind-it@b733a0b4da79` | each term binds the context that defines it; aggregates and events are terms |
+| `the-shared-kernel-is-a-context-of-its-own@7b6adc0766fb` | shared words bind a shared-kernel context |
+| `design-and-planning-read-the-whole-context-map@e2015497a7ab` | each design and planning brief carries the whole map |
+| `a-capability-is-built-once-in-the-context-responsible-for-it@978c1dd5fda6` | each capability is built once, where it belongs, and used elsewhere |
+| `a-rule-about-another-contexts-data-binds-the-context-that-keeps-it@24b9365d15d1` | such a rule binds the keeping context, citing the relationship |
+| `design-work-draws-and-revises-the-context-map@168ade57193f` | design work drafts the map and proposes new versions as the design moves |
