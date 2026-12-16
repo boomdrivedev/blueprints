@@ -303,6 +303,31 @@ stay in timber's store.
   Whether Cloudflare removes a preview name by a command is not yet read.
 - A bolt whose branch is never deleted keeps its preview.
 
+## What the talk decided
+
+Each choice was the person's, on 2026-12-16, from the options this page
+shows. The story of sluice's and eddy's workflows and `timber.toml`,
+before and after, was approved in Crit with no comments.
+
+| Decision | In Boom |
+|---|---|
+| One `timber.yml`, one job of one step, runs every merge, every deploy and a bolt's deletion | `every-merge-and-each-deploy-runs-one-timber-workflow`; amends `timber-signs-in-a-ci-job-by-its-workflow-identity` and `a-ci-job-reaches-its-drives-timber-store-by-its-forge-identity` |
+| A bolt's version is the coming version, the bolt's name and a count | `a-bolts-version-is-the-coming-version-the-bolts-name-and-a-count`; amends `a-version-is-timbers-name-for-a-landing-and-beta-and-stable-share-it` |
+| A version carries the files its merge built, and a bolt builds the same files as main | `a-bolts-merge-builds-the-same-files-as-a-merge-into-main` |
+| Every tool has a command line for each system, and a site | `every-family-tool-has-a-command-line-for-each-system-and-a-site` |
+| Each bolt moves `alpha/<bolt>`, made by a pattern, closed with its branch | `each-bolt-moves-an-alpha-channel-of-its-own` |
+| Each preview is deployed by timber or run by sluice, as its installation says | `a-bolts-preview-is-deployed-by-timber-or-run-by-sluice-as-its-installation-says` |
+
+The narrative `how-every-merge-runs-one-timber-workflow` includes each.
+Its decisions change four claims whose text waits on a new version:
+`a-versions-tag-names-the-commit-that-main-landed`,
+`a-channel-is-its-component-and-its-name`,
+`mains-ci-job-runs-timber-follow-after-its-publish` and
+`timber-action-publishes-and-follows-a-push-of-the-default-branch`.
+Each has a newer draft of the design agent's in Boom, and the design
+agent folds the change into it. `a-preview-starts-from-the-drawer-of-landed-work-or-a-bolt`
+stays true for a preview that sluice runs.
+
 ## Where each fact was read
 
 On 2026-12-16, at GitHub's main of each repository: sluice `cfd0e10e9`,
