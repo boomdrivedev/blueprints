@@ -215,6 +215,7 @@ pre.json .c{color:var(--fg4)} pre.json .new{color:var(--warn)} pre.json .k{color
 <div class="dec"><b>4 · Any rules to any units</b>"One claim that turns into six bolts with two units each", or "four claims that all go into one unit".<div class="who">you · your words, from the sample</div></div>
 <div class="dec"><b>5 · The planner of 2026-11-15</b>New work: one reasoning session designs it. Changed work: one cheap packet per touched bolt, keep, amend, split or cancel. A cheap model never creates work.<div class="who">you · after reading the sample and Boom's first design</div></div>
 <div class="dec"><b>6 · Slice 1 starts on the host</b>The first elaboration is launched on the host for the trial drive. Intents come in front in slice 2.<div class="who">you · recommended</div></div>
+<div class="dec"><b>7 · You shape a proposal before you answer</b>"Drop one of the units", "move a unit to a different bolt or make a new bolt and move the unit to the new bolt name". Renaming is not needed. Not first to build.<div class="who">you · your words, in Crit</div></div>
 </div>
 
 <h2 id="path">The path, step by step</h2>
@@ -400,6 +401,33 @@ then Rollway's rules judge every act; a refusal goes back to the session with it
 <div class="keys"><span><kbd>↑</kbd> <kbd>↓</kbd> walk the rail; the matching board card lights</span><span><kbd>Enter</kbd> opens the drawer</span><span><kbd>Esc</kbd> closes it</span></div>
 <p class="cap">The one-tap answer on the page comes in a later slice; until then the drawer names the command for your host.</p>
 
+<h3>Shaping the proposal before you answer, a later slice</h3>
+<p>You change the proposal's structure, then answer it as changed. Rollway already keeps each change and its rules judge it; what is missing is the way to make one, at the terminal and in the drawer.</p>
+<div class="two">
+<div class="mock" style="margin:0"><div class="drawer" style="border-left:0">
+<div class="k">proposal 75c7… · 3 changes by you</div>
+<h5>The greeting: 2 bolts</h5>
+<div class="unit"><div class="n">the-greeting</div></div>
+<div class="unit"><div class="n">+ greet-by-name · change · 3</div><div class="r">a-greeting-names-its-reader · a-greeting-falls-back-to-friend</div></div>
+<div class="unit"><div class="n" style="color:var(--fg4);text-decoration:line-through">+ one-line-output · change · 1</div><div class="r">dropped by you</div></div>
+<div class="unit"><div class="n">long-names <span style="color:var(--acc)">new bolt, by you</span></div></div>
+<div class="unit"><div class="n">&gt; shorten-long-names · change · 2</div><div class="r">moved by you from the-greeting</div></div>
+</div></div>
+<pre class="json" style="margin:0"><span class="c"># the same three changes as Rollway records them (built)</span>
+v1.ProposalChanged { "proposal": "75c7…", "number": 1,
+  "change": { "act": "drop", "unit": "…one-line-output…" },
+  "signature": "…your key…", "place": null }
+v1.ProposalChanged { "proposal": "75c7…", "number": 2,
+  "change": { "act": "new-bolt", "bolt": "…",
+              "repository": "boomdrivedev/trial-greeter",
+              "name": "long-names", "goal": "Long names fit on one line." } }
+v1.ProposalChanged { "proposal": "75c7…", "number": 3,
+  "change": { "act": "move", "unit": "…shorten-long-names…", "bolt": "…long-names…" } }
+
+<span class="c"># a refused change offers the fix: dropping greet-by-name
+# offers to drop the units that wait for it</span></pre>
+</div>
+
 <h2 id="sample">The sample run</h2>
 <p>I ran Rollway's built planning run on a throwaway drive, with a real Haiku session answering. It turned each rule into its own unit, copied the rule's words, and never read the code, because its question form allows one unit per rule. Every input and output: <a href="2026-12-15-how-a-finished-elaboration-becomes-a-proposal/sample-run.md">sample-run.md</a>.</p>
 <div class="term"><span class="p">$</span> rollway --drive talk-demo show 75c7
@@ -438,7 +466,7 @@ boomdrivedev/trial-greeter
 <tr><td>4</td><td>The host holds Rollway and its plan kind, and takes the planning launch</td><td>boomdrive</td><td>none</td></tr>
 <tr><td>5</td><td>The drive page draws each waiting proposal as a rail card and a Bolt plan card, opening one drawer with the sheet and each unit's outcome</td><td>boomdrive-cloud</td><td>none</td></tr>
 </table></div>
-<p>Later slices, in order: intents in front; each repository a context by default; changed work by the packets of 2026-11-15; Boom's check of each rule in each repository; the one-tap answer on the page.</p>
+<p>Later slices, in order: intents in front; each repository a context by default; changed work by the packets of 2026-11-15; Boom's check of each rule in each repository; shaping a proposal before the answer; the one-tap answer on the page.</p>
 
 <h2 id="sources">Where each fact was read</h2>
 <ul class="sources">

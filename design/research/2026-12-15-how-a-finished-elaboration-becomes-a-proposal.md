@@ -100,6 +100,20 @@ flowchart TD
    `/intent`, the person's accept of the intent, the planning session
    proposing its next elaboration, and the person's yes launching it.
    Launching a kind on a host stays a way to start work.
+7. **You shape a proposal before you answer it.** The person ruled it
+   on 2026-12-15, in Crit, on the talk's page: "If I get a Bolt plan
+   with 3 units, I should be able to drop one of the units. If there
+   are 2 bolts, I should be able to move a unit to a different bolt or
+   make a new bolt and move the unit to the new bolt name. This gives
+   me flexibility to control how and when stuff gets delivered." They
+   do not need renaming: "The way the names come out now with the
+   planning agent is pretty good." It need not be built first. Rollway
+   already keeps such a change: `v1.ProposalChanged` holds a move to
+   another bolt or to a chore, a new bolt, a drop, a rename, and a new
+   kind, points or waits, and Rollway's rules judge each one
+   (`rollways-rules-judge-each-act-against-the-plan-as-it-stands`). A
+   yes takes the proposal as its changes leave it. No command and no
+   part of the page lets a member make a change yet.
 
 ## The path
 
@@ -172,7 +186,11 @@ each slice adds.
 4. **Boom's check of each rule in each repository,** as the research
    `2026-12-07-where-each-claim-stands-in-each-repository` designs it,
    which adds "does not hold here" as a reason a repository is due.
-5. **The one-tap answer on the drive page,** as accepted in
+5. **Shaping a proposal before the answer:** drop a unit, move a unit
+   to another bolt, or make a new bolt and move units into it, at the
+   terminal and in the drawer. Rollway's store and rules hold each
+   change already.
+6. **The one-tap answer on the drive page,** as accepted in
    `a-member-answers-a-proposal-on-the-drive-page-in-one-act`.
 
 ## Where each fact was read
