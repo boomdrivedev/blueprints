@@ -272,12 +272,12 @@ elaboration.
 Boom's store takes one new version, for the `Proposed` event's
 `correlation` and `intents`. No other store's schema changes.
 
-## What waits in Boom
+## What the person accepted in Boom
 
-The researcher proposed the talk's design to Boom on 2026-12-15, after
-the person approved the page, as new versions of the five chapters of
-the design book that own its topics. One accept takes the five with
-their claims:
+The researcher proposed the talk's design to Boom on 2026-12-15 as new
+versions of the six chapters of the design book that own its topics.
+The person accepted all six with their claims, 26 versions, in one
+signed entry, 5695, on 2026-12-15:
 
 ```console
 $ boom accept rollway-the-familys-planning-tool@e536d0b51425 how-an-intent-enters-inception-and-which-path-it-takes@8b3a44e4ce59 how-a-member-gets-work-from-rollway-and-a-crew-drive-moves-into-it@5aad335ba2bb the-design-book-and-its-context-map@5c7f26646d7c a-proposals-round@06f672f1f39a flumes-hibernation-and-telemetry@61576b70554d --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
@@ -295,7 +295,7 @@ $ boom accept rollway-the-familys-planning-tool@e536d0b51425 how-an-intent-enter
 The planner decision changes
 `a-planning-launch-reads-the-drive-only-through-its-brief`: the session
 also reads Boom's accepted claims on its host by version. That rule's
-revision is owed once the person accepts the batch.
+revision is owed, and goes to the design agent.
 
 ## The path
 
