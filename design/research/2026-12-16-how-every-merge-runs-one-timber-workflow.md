@@ -136,17 +136,11 @@ v0.31.0                                the bolt merged into main
 ## What a bolt's version carries
 
 **Decided by the person, 2026-12-16:** a version carries the files that
-its own merge's checks built, and no others. The branch's checks in
-`.config/sluice.toml` decide which files those are, so timber needs no
-setting of its own for bolts.
-
-| Component | Main's version | A bolt's version, with today's checks |
-|---|---|---|
-| sluice's command line, three archives | the three archives, which main's checks build on GitHub's machines | a name and a tag; nothing installs it |
-| a site | no files: `timber apply` builds the site at the version's commit | the same: a bolt's site deploys from its commit as main's does |
-
-A repository that wants installable bolt versions of its command line
-adds the archive builds to its bolts' checks:
+its own merge's checks built, and no others, and a bolt's checks build
+the same files as main's. Nothing in timber tells a bolt from main: the
+branch's checks in `.config/sluice.toml` decide which files a merge
+builds, and every tool's bolts require the same archive builds as its
+main. So every version, a bolt's or main's, can be installed.
 
 ```toml
 # .config/sluice.toml
@@ -157,16 +151,34 @@ required = [
   "cli:dist-x86_64-linux",
   "cli:dist-aarch64-linux",
 ]
+trust = ["sessions", "forge"]
+
+[branches."bolt/*".systems_for]
+"cli:dist-aarch64-darwin" = ["pool-macos-arm64"]
+"cli:dist-x86_64-linux" = ["linux-x64"]
+"cli:dist-aarch64-linux" = ["linux-arm64"]
 ```
 
+| Component | What each version carries | How it reaches where it runs |
+|---|---|---|
+| a tool's command line, such as sluice's three archives | the archives the pool built for that merge, on a bolt as on main | a host installs it from `beta`, or from a bolt's `alpha/<bolt>` |
+| a site | no files | `timber apply` builds the site at the version's commit and deploys it |
+
+- The pool builds the archives on GitHub's machines, one of them macOS,
+  so each unit merged into a bolt waits for those builds. deneb runs
+  none of them.
+- Today sluice's bolts require only `#check-static`. That line cites
+  `a-bolts-gate-runs-the-unit-and-seam-tiers-and-mains-gate-adds-the-binary-tier`,
+  which Boom holds with no accepted version.
+
 Every tool of the family has a command line built for each processor
-and system it runs on, and a site (the person, 2026-12-16). Today only sluice's
-`timber.toml` declares its archives; boom, flume, millpond, rollway and
-weir declare none, and a host takes each of them through Boomdrive's
-flake (each repository's `.config/timber.toml`, built). So the rule
-above reaches every tool once each declares its archives as sluice
-does. The Boomdrive repository holds the flake and its site, and will
-hold a tool that packs the cloud's pages for use on one machine.
+and system it runs on, and a site (the person, 2026-12-16). Today only
+sluice's `timber.toml` declares its archives; boom, flume, millpond,
+rollway and weir declare none, and a host takes each of them through
+Boomdrive's flake (each repository's `.config/timber.toml`, built). So
+the rule above reaches every tool once each declares its archives as
+sluice does. The Boomdrive repository holds the flake and its site, and
+will hold a tool that packs the cloud's pages for use on one machine.
 
 ## Where a bolt's version goes
 
@@ -196,6 +208,8 @@ How timber holds it (my design, from the person's rule):
 ```toml
 # .config/timber.toml
 # Each bolt's merges move a channel of its own, made at its first merge.
+# In a repository of more than one component, each component writes its
+# own, as [channels.sluice."alpha/*"].
 [channels."alpha/*"]
 branches = "bolt/*"
 prereleases = true
