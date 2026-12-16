@@ -119,6 +119,51 @@ flowchart TD
    yes takes the proposal as its changes leave it. No command and no
    part of the page lets a member make a change yet.
 
+<!-- vale Blueprints.SoftSales = NO -->
+8. **The elaboration is the batch, and narratives are chapters.** The
+   person ruled it on 2026-12-15, after the researcher showed how an
+   elaboration hands its findings to Boom: "If we have the correlation
+   ID, we don't actually need a narrative but what we do need is to be
+   able to quickly jump through the claims that got created", and "we
+   want to start encouraging them to be created and modified, not just
+   always created. That way we can create beautiful design books that
+   help explain how the system is meant to work." My design from those
+   words:
+<!-- vale Blueprints.SoftSales = YES -->
+   - **The origin is the correlation.** Every version that an
+     elaboration proposes, a claim or a narrative's new version, carries
+     the origin `elaboration:<repository>/<place>`. flume names it and
+     waits on it (built), and gives it to the agent in the step's
+     prompt.
+   - **One batch for each elaboration.** Boom computes a batch from each
+     origin, beside the narrative, ruling and revision batches of
+     `proposals-reach-the-person-in-batches-a-narrative-a-ruling-or-a-revision`.
+     One accept takes it: `boom accept --origin elaboration:<repository>/<place>`,
+     or one tap on its card.
+   - **A review walks the batch.** `boom page` opens the batch as one
+     review. Left and right jump from claim to claim; up and down walk a
+     claim's paragraphs; an amendment shows what it changes
+     (`one-cursor-walks-a-review-by-keys-on-every-page`).
+   - **Narratives are amended, as chapters of the book.** An
+     elaboration amends the narrative that owns each topic it changes,
+     and proposes a new narrative only for a topic that no narrative
+     owns, with the book's outline amended to place it
+     (`the-design-book-follows-the-three-binding-levels`).
+   - **Each kind that elaborates declares `proposes`.** The research
+     talk kind that this repository declares is one of them. This repository is not
+     one of Boom's repositories, so its talks need it registered, an
+     owner's act.
+
+```mermaid
+flowchart LR
+  e["elaboration<br/>origin elaboration:repo/place"] --> c1["claims"]
+  e --> n["amended narratives<br/>(book chapters)"]
+  c1 --> b["one batch for the origin"]
+  n --> b
+  b --> r["one review: ← → claim to claim"]
+  r --> a["one accept"]
+```
+
 ## What waits in Boom
 
 The researcher proposed the talk's design to Boom on 2026-12-15 as one
