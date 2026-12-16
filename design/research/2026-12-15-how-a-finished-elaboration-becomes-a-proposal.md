@@ -164,6 +164,42 @@ flowchart LR
   r --> a["one accept"]
 ```
 
+## The correlation id, physically
+
+Boom's field `origin` holds the person's correlation id. One value
+names one elaboration, and flume makes it when it launches the place:
+
+```text
+elaboration:<repository>/<place>
+elaboration:boomdrive-cloud/elaboration--a-working-prototype-of-how-a-report-is-written
+```
+
+Each version that the elaboration proposes carries the value in Boom's
+`Proposed` event, at `signed.claim.origin`. The person's accept is
+Boom's `Accepted` event, which lists any number of versions under
+`versions`. Neither event changes.
+
+```json
+{ "act": "propose",
+  "claim": { "name": "an-accept-of-an-elaborations-findings-asks-for-work", "kind": "decision",
+             "origin": [ { "elaboration": { "repository": "boomdrive-cloud",
+                                            "name": "elaboration--a-working-prototype-of-how-a-report-is-written" } } ] } }
+```
+
+| Step | Who | Built or new |
+|---|---|---|
+| The step declares `proposes = [...]` in its kind | the kind | built key; each elaboration kind and this repository's research kind declare it |
+| flume makes the id `elaboration:<repository>/<place>` | flume | built |
+| The agent's session gets `BOOM_ORIGIN=<id>` | flume | new |
+| `boom propose` with no origin reads `BOOM_ORIGIN` | boom | new |
+| Boom groups each waiting version with one id into one batch | boom's judge | new |
+| `boom page --origin <id>`: one review, left and right from claim to claim | boom | new |
+| `boom accept --origin <id>`: one `Accepted` entry for every version | boom | new option, same event |
+| `boom wait --origin <id>` ends the step; a send back resumes it with the notes | flume and boom | built |
+| `blueprints` registered as a repository of Boom's, so a talk here has a repository name for its id | the owner | the person's act |
+
+No store's schema changes.
+
 ## What waits in Boom
 
 The researcher proposed the talk's design to Boom on 2026-12-15 as one
