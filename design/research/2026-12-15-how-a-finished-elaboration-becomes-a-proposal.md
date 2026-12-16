@@ -47,36 +47,59 @@ each fact was read, and when.
    rule in six bolts. Its proposal form from a draft allows both. The
    sample, every input and output:
    [sample-run.md](2026-12-15-how-a-finished-elaboration-becomes-a-proposal/sample-run.md).
-5. **One planning session that reasons plans the work.** The person
-   chose it on 2026-12-15, after the sample, of the researcher's
-   redesign. The person's words on the built run: "you just have a
-   poorly designed system. You got it wrong the first time". A planning
-   run is one Opus session. It reads what is due and why, the
-   elaboration's explanation, the plan's open bolts and queued units,
-   and each due repository's code. It writes the work whole: bolts and
-   units in any mix with the rules, each unit's written outcome, the
-   order of the units, and amend, split, move or cancel for queued
-   units that a changed rule reaches. Code then checks that every due
-   rule has work or says why it needs none, and Rollway's rules judge
-   every change; a refusal goes back to the same session with its
-   reason. Rollway's built question-and-answer step on Haiku is
-   removed, and no second planner stays beside it. Cheap models answer
-   Boom's check of whether each rule holds in each repository, a short
-   question for each rule in each repository.
+5. **The planner follows Boom's design of 2026-11-15.** The person
+   chose it on 2026-12-15, after the sample run and a reading of that
+   design. The person's words that day on the built run: "you just
+   have a poorly designed system. You got it wrong the first time", and
+   on the design of 2026-11-15: "It made a lot of sense when we first
+   designed it and I feel like the agents that read it just didn't get
+   it". A planning run plans two kinds of work in two ways:
+   - **New work**, the rules that no unit covers, such as an
+     elaboration's: one reasoning session, on Opus, designs bolts and
+     units in any mix with the rules, each unit with its written
+     outcome and its order. It reads the constitution, the context map,
+     the elaboration's explanation, the plan and each due repository's
+     code. Code checks that every due rule has work or says why it
+     needs none, and Rollway's rules judge every change. A refusal goes
+     back to the same session with its reason.
+   - **Changed work**, a new version of a rule that bolts already
+     cover, or a signal: code walks the graph to each touched bolt, and
+     a cheap model answers one packet for each bolt with keep, amend,
+     split or cancel, as a small patch. The packet holds the
+     constitution and the short context map first, then the change with
+     its difference from the version the bolt was planned against, the
+     bolt with its units, its neighbours one hop away as one line each,
+     and the design by link. Answers that clash, and a change across a
+     context's edge, go to a larger model. A split or a cancel is a
+     card for the person.
+
+   A cheap model never creates work: it keeps existing bolts current.
+   The constitution is the drive's standing invariants in Boom, and the
+   context map is its contexts in Boom with the relationships between
+   them.
 
 ```mermaid
 flowchart TD
-  due["what is due, and why"] --> s["one planning session, Opus"]
-  ex["the elaboration's explanation"] --> s
-  plan["the plan: open bolts, queued units"] --> s
-  code["each due repository's code"] --> s
-  s --> draft["bolts and units, any mix with the rules,<br/>each with its outcome and its order"]
-  draft --> chk{"code: every due rule has work<br/>or says why not; Rollway's rules"}
+  r["a rule is due"] --> q{"does a bolt already cover it?"}
+  q -->|"no: new work"| s["one reasoning session, Opus<br/>constitution, context map, explanation,<br/>plan, code"]
+  s --> chk{"code: every due rule has work or says why not<br/>Rollway's rules"}
   chk -->|refused, with why| s
-  chk -->|taken| prop["one proposal in Rollway"]
-  prop --> rail["rail card"]
-  prop --> board["Bolt plan card"]
+  q -->|"yes: changed work"| w["code walks the graph<br/>to each touched bolt"]
+  w --> p["one cheap packet per bolt:<br/>keep, amend, split or cancel"]
+  p -->|"clash, or across a context's edge"| big["larger model"]
+  p --> chk
+  big --> chk
+  chk -->|taken| prop["one proposal in Rollway:<br/>rail card and Bolt plan card"]
 ```
+
+6. **The first slice starts with an elaboration launched on the host.**
+   The person chose it on 2026-12-15, from three options. The trial
+   drive's first slice is "finish an elaboration, see the proposal":
+   the elaboration is launched on the host for the trial drive, as
+   talks are launched today. The second slice puts intents in front:
+   `/intent`, the person's accept of the intent, the planning session
+   proposing its next elaboration, and the person's yes launching it.
+   Launching a kind on a host stays a way to start work.
 
 ## The path
 
@@ -86,12 +109,71 @@ flowchart TD
   p --> a["you accept them"]:::built
   a --> d["each repository they cover is due"]:::proposed
   d --> r["a planning run starts with its brief"]:::proposed
-  r --> w["Rollway's planning run proposes bolts and units"]:::built
+  r --> w["one planning session writes the work; code checks it"]:::proposed
   w --> c["Rollway's store copies to Boomdrive Cloud"]:::built
-  c --> s["you see the proposal"]:::proposed
+  c --> s["a rail card and a Bolt plan card"]:::proposed
+  s --> y["you answer at the terminal"]:::built
   classDef built fill:#e6efe1,stroke:#3d6b35,color:#0e1116
   classDef proposed fill:#fdf1dc,stroke:#9a6a12,color:#0e1116
 ```
+
+## Where `/chore`, `/fix` and intents join
+
+```mermaid
+flowchart LR
+  chore["/chore or /fix<br/>in the palette"] --> launch["launched at once<br/>on one repository"] --> board["the board's Construction column"]
+  intent["/intent"] --> cur["curation proposes an intent"] --> acc["you accept it in Boom"] --> due["its next elaboration is due"]
+  due --> plan["the planning session proposes the elaboration"] --> yes["your yes"] --> elab["the elaboration runs"]
+  elab --> acc2["you accept its rules"] --> work["the planning session proposes the work"]
+```
+
+- `/chore` and `/fix` sit beside the path. They launch at once, as the
+  person chose on 2026-12-15 (the proposed version of
+  `work-starts-from-an-accepted-intent`), and no proposal holds them.
+- Intents join in front of the path, in the second slice. The same
+  planning session proposes an intent's next elaboration and, after
+  the elaboration's accept, its work, so the person sees both as
+  proposals in the same two places.
+
+## The pieces of the first slice, in order
+
+My proposal. Each piece names its repository and any change to a
+store's schema.
+
+| # | Piece | Repository | What already stands | Schema change |
+|---|---|---|---|---|
+| 1 | The research elaboration kind, packaged with Boomdrive's own kinds: its last step proposes each finding with the origin `elaboration:<repository>/<name>` | boomdrive-cloud | Boom keeps the origin and waits on it (built); elaborations run from a kind each launch carries | none |
+| 2 | An accept of an elaboration's versions makes each repository they cover due, with the reason `asked` linked to the elaboration, and the cloud launches the planning run with its brief | boomdrive-cloud | the cloud's copy of Boom's store (built); the queued unit that launches each planning run with a brief | the cloud's drive store keeps each due repository and the ask behind it |
+| 3 | The planning run's new-work step: one reasoning session, on Opus, reads the constitution, the context map, the elaboration's explanation, the plan and the code, and writes the work whole; code checks that every due rule has work or says why not | rollway | the brief, the walk's finding of what is due, the checks of Rollway's rules, the draft form and the store (built) | Rollway's store keeps, with a proposal, each due rule that needs no work and why |
+| 4 | The host holds Rollway and its plan kind, and takes the planning launch | boomdrive | the broker's launches (built); the release of every tool before the trial drive | none |
+| 5 | The drive page draws each waiting proposal as a rail card and a Bolt plan card that open one drawer with the sheet, each unit's outcome among it | boomdrive-cloud | the page's copy of Rollway's store (built); the design system's proposal card | none |
+
+The person answers the proposal at the terminal with `rollway approve`
+and their security key, which is built.
+
+## The later slices
+
+My proposal, in order. The plan sets the order; the page names what
+each slice adds.
+
+1. **Intents in front.** `/intent`, curation's proposal, the person's
+   accept in Boom, the planning session proposing the intent's next
+   elaboration, and the person's yes launching it.
+2. **Each repository is a context by default.** Boom gives each
+   repository it holds a context that owns every path no narrower
+   context of that repository owns. The context map then always has a
+   context for each repository, and a relationship between two
+   repositories is a relationship between their contexts. The drive's
+   store holds no context today.
+3. **Changed work by the packets of 2026-11-15.** Code walks the graph
+   from a changed rule to each bolt that covers it, and a cheap model
+   answers one packet for each bolt, in that design's layout. It takes
+   the place of the built walk's question for each queued unit.
+4. **Boom's check of each rule in each repository,** as the research
+   `2026-12-07-where-each-claim-stands-in-each-repository` designs it,
+   which adds "does not hold here" as a reason a repository is due.
+5. **The one-tap answer on the drive page,** as accepted in
+   `a-member-answers-a-proposal-on-the-drive-page-in-one-act`.
 
 ## Where each fact was read
 
@@ -126,6 +208,19 @@ and in crew's plan for the boomdrive drive.
 - Elaborations run today from a kind that the design agent's launch
   carries: flume's status of the boomdrive-cloud place
   `elaboration--a-working-prototype-of-how-a-report-is-written`.
+- The planning design of 2026-11-15: boom
+  `design/research/2026-11-15-planning-and-boom-storage/`, its files
+  `01-planning-pipeline.md`, `02-decision-graph.md` and
+  `03-agent-context-packets.md`; boom `interview.md`, "Reconciliation
+  across repositories"; boom `design/narrative.md`, sections 3 and 5.
+  Boom holds it as `code-finds-a-cheap-model-answers-and-a-larger-model-takes-what-clashes`.
+  The research of 2026-12-10 gave the cheap model the question of new
+  work as well: `2026-12-10-how-a-planning-tool-plans-bolts-and-owns-the-planning-store.md`,
+  its section on the ladder.
+- The drive's store holds no context and no relationship: `boom query
+  --repository boom` on 2026-12-15 gives 108 invariants, 203 decisions,
+  21 terms, 2 assumptions, 41 narratives and 1 outline. No rule on
+  Boom's, the cloud's or Rollway's main makes a repository a context.
 - Boom's reading of each rule in each repository is designed in the
   research `2026-12-07-where-each-claim-stands-in-each-repository`
   (not landed) and not built.
