@@ -11,8 +11,14 @@ Boom), or **my proposal**, and where it was read.
 
 ## What the elaboration settled
 
-Nothing yet. Each decision is added here, with who made it, as the
-person makes it.
+The person decided each of these on 2026-12-15, by picking it from the
+researcher's options.
+
+1. **Nix runs on GitHub's machines only in a job that builds Nix
+   packages.** No tool's action, no workflow that a tool writes, and no
+   job of checks, pages, a publish or a pool installs Nix. The flake's
+   cache job keeps Nix, because only Nix builds the flake's packages.
+   Every other job gets its tools without Nix.
 
 ## How sluice chooses a pool
 
