@@ -314,7 +314,7 @@ pre .x{background:var(--badS);color:var(--bad);display:inline-block;width:100%}
 channel = <span class="s">"alpha/*"</span>
 <span class="hl">runs = { ci = <span class="s">"github-actions"</span> }</span>
 target.cloudflare_workers = { account = <span class="s">"&lt;account id&gt;"</span>,
-  credential = <span class="s">"cloudflare-sites"</span>, preview = <span class="s">"{{channel}}"</span> }
+  credential = <span class="s">"CLOUDFLARE_SITES"</span>, preview = <span class="s">"{{channel}}"</span> }
 
 <span class="c"># the cloud's control plane: sluice runs it on a host</span>
 [installations.control-plane.preview]
@@ -380,7 +380,7 @@ channel = <span class="s">"beta"</span>
 runs = { ci = <span class="s">"github-actions"</span> }
 address = <span class="s">"https://flume.boomdrive.dev"</span>
 target.cloudflare_workers = { account = <span class="s">"&lt;id&gt;"</span>,
-  credential = <span class="s">"cloudflare-sites"</span> }
+  credential = <span class="s">"CLOUDFLARE_SITES"</span> }
 <span class="c"># → a GitHub environment "live", main only</span>
 <span class="c"># → an entry on GitHub for each deploy</span></pre></div>
 <div class="codebox"><div class="h"><b>without GitHub</b><span>deployed by a host of the drive</span></div>
@@ -389,7 +389,7 @@ channel = <span class="s">"beta"</span>
 runs = { kind = <span class="s">"timber/apply"</span> }
 address = <span class="s">"https://flume.boomdrive.dev"</span>
 target.cloudflare_workers = { account = <span class="s">"&lt;id&gt;"</span>,
-  credential = <span class="s">"cloudflare-sites"</span> }
+  credential = <span class="s">"CLOUDFLARE_SITES"</span> }
 <span class="c"># → the key stays a file on the host</span>
 <span class="c"># → Boomdrive Cloud shows the deploy; GitHub does not</span></pre></div>
 </div>
@@ -402,7 +402,7 @@ target.cloudflare_workers = { account = <span class="s">"&lt;id&gt;"</span>,
 <svg viewBox="0 0 1100 370" role="img" aria-label="Your agent runs timber init actions with your sign-in; it reads the policy and the key files on your host, makes each environment on GitHub with main only and one secret, removes a marked one that no install names, and keeps no key.">
   <rect class="b-plain" x="40" y="14" width="200" height="40" rx="6"/><text class="big" x="140" y="39" text-anchor="middle">your agent</text>
   <rect class="b-acc" x="300" y="14" width="200" height="40" rx="6"/><text class="big" x="400" y="39" text-anchor="middle">timber init actions</text>
-  <rect class="b-host" x="580" y="14" width="200" height="40" rx="6"/><text class="big" x="680" y="39" text-anchor="middle">key files on your host</text>
+  <rect class="b-host" x="580" y="14" width="200" height="40" rx="6"/><text class="big" x="680" y="39" text-anchor="middle">SecretSpec · your vault</text>
   <rect class="b-gh" x="860" y="14" width="200" height="40" rx="6"/><text class="big" x="960" y="39" text-anchor="middle">GitHub</text>
   <line class="ll" x1="140" y1="54" x2="140" y2="356"/>
   <line class="ll" x1="400" y1="54" x2="400" y2="356"/>
@@ -410,7 +410,7 @@ target.cloudflare_workers = { account = <span class="s">"&lt;id&gt;"</span>,
   <line class="ll" x1="960" y1="54" x2="960" y2="356"/>
   <path class="ar" d="M140,88 L394,88"/><text class="sm" x="150" y="80">runs it, with your GitHub sign-in</text>
   <rect class="b-plain" x="410" y="104" width="250" height="34" rx="4"/><text class="sm" x="420" y="126">reads the installs that GitHub Actions deploys</text>
-  <path class="ar-host" d="M400,170 L674,170"/><text class="sm" x="410" y="162">reads each key its target names</text>
+  <path class="ar-host" d="M400,170 L674,170"/><text class="sm" x="410" y="162">reads each key its target names, through SecretSpec</text>
   <path class="ar-gh" d="M400,210 L954,210"/><text class="sm" x="410" y="202">makes environment "live": only main may use it</text>
   <path class="ar-gh" d="M400,248 L954,248"/><text class="sm" x="410" y="240">sets TIMBER_CREDENTIALS, marks it timber's</text>
   <path class="ar-gh" d="M400,286 L954,286"/><text class="sm" x="410" y="278">removes a marked one that no install names; leaves the rest</text>
@@ -418,19 +418,38 @@ target.cloudflare_workers = { account = <span class="s">"&lt;id&gt;"</span>,
 </svg>
 </div>
 <div class="pair">
-<div class="codebox"><div class="h"><b>your host's timber bindings</b><span>a path for each key, never the key</span></div>
-<pre>[credentials]
-cloudflare-sites = <span class="s">"~/.config/timber/credentials/cloudflare-sites"</span></pre></div>
+<div class="codebox"><div class="h"><b>~/.config/secretspec/config.toml</b><span>where SecretSpec reads, on each machine</span></div>
+<pre>[defaults]
+provider = <span class="s">"onepassword+token://boomdrive-keys"</span>
+<span class="c"># the drive's 1Password vault, through a service</span>
+<span class="c"># account that reads that vault alone</span></pre></div>
 <div class="codebox"><div class="h"><b>console</b><span>run by your agent through timber's setup skill</span></div>
 <pre>$ timber init actions
 wrote .github/workflows/timber.yml
-GitHub environment live: made · main only · TIMBER_CREDENTIALS (cloudflare-sites)
-GitHub environment preview: made · main only · TIMBER_CREDENTIALS (cloudflare-sites)
+GitHub environment live: made · main only · TIMBER_CREDENTIALS (CLOUDFLARE_SITES)
+GitHub environment preview: made · main only · TIMBER_CREDENTIALS (CLOUDFLARE_SITES)
 GitHub environment cache-x86_64-linux-alpha: removed · no install names it
 GitHub environment sluice: not timber's · left as it is</pre></div>
 </div>
-<p>The secret holds one line for each key, <code>&lt;name&gt;=&lt;value&gt;</code>, the form timber's action already takes. So <code>timber.yml</code> stays the same for every install. The action writes each key to a file for the one run and removes it after. An install whose environment lacks a key it names deploys nothing, and its refusal names the key and <code>timber init actions</code>. GitHub keeps one environment for each name, so the setup refuses two installs that GitHub Actions deploys under one name.</p>
-<p class="cap">The action's key files <span class="pill b">built</span>. One <code>TIMBER_CREDENTIALS</code> secret in <code>timber.yml</code> <span class="pill d">decided</span>. <code>timber init actions</code> writing the workflow <span class="pill d">decided</span>, not built: timber has no <code>init</code> today. Making, marking and removing environments <span class="pill p">proposed</span>.</p>
+<p>The secret holds one line for each key, <code>&lt;NAME&gt;=&lt;value&gt;</code>, the form timber's action already takes. So <code>timber.yml</code> stays the same for every install.</p>
+<h3>Every key comes through SecretSpec</h3>
+<p>timber gets each key that a target names through SecretSpec, as a file that only the user reads, removed when the target's tool ends. On a host, SecretSpec reads where the host's configuration says: the drive's vault by default. In a CI job, it reads the lines of the job's secret. <code>timber init actions</code> reads each value the same way, so a key lives in one place, the vault, and no one puts a key file on a host. A key's name is a SecretSpec name, such as <code>CLOUDFLARE_SITES</code>.</p>
+<div class="fig">
+<svg viewBox="0 0 1100 200" role="img" aria-label="One way for every key: SecretSpec reads the vault on a host and in the setup, and the job's secret in CI, and gives the target's tool a file for the one run.">
+  <rect class="b-host" x="20" y="20" width="220" height="50" rx="6"/><text class="big" x="34" y="50">the drive's vault</text>
+  <rect class="b-gh" x="20" y="120" width="220" height="50" rx="6"/><text class="big" x="34" y="150">TIMBER_CREDENTIALS</text>
+  <rect class="b-acc" x="420" y="70" width="220" height="56" rx="6"/><text class="big" x="434" y="96">SecretSpec</text><text class="sm" x="434" y="114">as_path: a file for one run</text>
+  <rect class="b-plain" x="820" y="20" width="250" height="50" rx="6"/><text class="big" x="834" y="44">the target's tool</text><text class="sm" x="834" y="61">on a host, or in a CI job</text>
+  <rect class="b-plain" x="820" y="120" width="250" height="50" rx="6"/><text class="big" x="834" y="144">timber init actions</text><text class="sm" x="834" y="161">sets the GitHub secret</text>
+  <path class="ar-host" d="M240,45 L414,88"/><text class="sm" x="250" y="32">on a host, in the setup</text>
+  <path class="ar-gh" d="M240,145 L414,110"/><text class="sm" x="250" y="168">in a CI job</text>
+  <path class="ar" d="M640,90 L814,48"/><text class="sm" x="660" y="58">the file's path</text>
+  <path class="ar" d="M640,108 L814,142"/><text class="sm" x="660" y="146">the value</text>
+</svg>
+</div>
+<p class="cap">SecretSpec 0.21.1's <code>as_path</code> was tested with a dummy value: the program got a path to a file that only the user reads, and the file was gone when the program ended <span class="pill b">built</span>, in SecretSpec. Getting timber's keys through it <span class="pill p">proposed</span>; you chose it on 12-17.</p>
+<p> An install whose environment lacks a key it names deploys nothing, and its refusal names the key and <code>timber init actions</code>. GitHub keeps one environment for each name, so the setup refuses two installs that GitHub Actions deploys under one name.</p>
+<p class="cap">The action's own key files <span class="pill b">built</span>, which SecretSpec replaces. One <code>TIMBER_CREDENTIALS</code> secret in <code>timber.yml</code> <span class="pill d">decided</span>. <code>timber init actions</code> writing the workflow <span class="pill d">decided</span>, not built: timber has no <code>init</code> today. Making, marking and removing environments <span class="pill p">proposed</span>.</p>
 
 <!-- ============================================================ -->
 <h2 id="shows">What GitHub shows of a deploy</h2>
@@ -516,6 +535,7 @@ report = timber apply install
   <div><b>A host preview: ask once, then it follows</b>A member asks from the bolt. It moves at each merge and ends with the branch or on Stop.<span class="who">you · 2026-12-17</span></div>
   <div><b>GitHub shows only what anyone can open</b>Host previews show in Boomdrive Cloud only. A tailnet or Boomdrive address that anyone can open fits the same rule.<span class="who">you · 2026-12-17</span></div>
   <div><b>One design across sluice and timber</b>GitHub is an option, not built in. Both kinds of preview get one shape.<span class="who">you · 2026-12-17</span></div>
+  <div><b>Every deploy key through SecretSpec</b>From the vault on a host and in the setup, from the job's secret in CI. No key files placed by hand.<span class="who">you · 2026-12-17</span></div>
   <div class="mine"><b>GitHub taken where each tool already chooses</b>No <code>[forge]</code> table and no cloud setting. Cheap to change.<span class="who">the researcher · 2026-12-17</span></div>
   <div class="mine"><b>One secret per environment</b><code>TIMBER_CREDENTIALS</code>, a line for each key. You accepted it in the workflow record on 12-17.<span class="who">the researcher · 2026-12-16</span></div>
   <div class="mine"><b>The book's chapters</b>Two new chapters, three changed, one withdrawn, all placed in the book's order. See below.<span class="who">the researcher · 2026-12-17</span></div>
@@ -543,6 +563,7 @@ report = timber apply install
   <div class="dec"><span class="pill k">record</span> <span class="pill k">timber</span> <span class="pill p">draft changed</span><b>timber's setup makes each install's GitHub environment.</b>Now takes key names from the target's <code>credential</code>, and sets no registry variable, since the job learns the registry from the cloud.<span class="nm">timbers-setup-makes-each-installations-github-environment</span></div>
   <div class="dec"><span class="pill k">record</span> <span class="pill k">timber, timber-action</span> <span class="pill p">draft changed</span><b>timber's action adds each deploy's entry on GitHub.</b>Now gives previews one row and shows only installs that GitHub Actions deploys.<span class="nm">timbers-action-records-each-deploy-on-github</span></div>
   <div class="dec"><span class="pill k">record</span> <span class="pill k">whole system</span> <span class="pill d">accepted, kept</span><b>Every merge and each deploy runs one timber workflow.</b>Already has <code>deployment: false</code> and <code>TIMBER_CREDENTIALS</code>.<span class="nm">every-merge-and-each-deploy-runs-one-timber-workflow</span></div>
+  <div class="dec"><span class="pill k">record</span> <span class="pill k">timber, timber-action</span> <span class="pill p">new</span><b>timber gets each credential through SecretSpec, as a file for the one run.</b>It changes four accepted claims: a target's credential, timber keeps no credential, SecretSpec on a host, and timber's flake module.<span class="nm">timber-gets-each-credential-through-secretspec</span></div>
   <div class="dec gone"><span class="pill k">explanation</span> <span class="pill x">withdrawn</span><b>How timber's installations keep their GitHub environments and deployments.</b>Named after this talk. Its parts go to the chapters below.<span class="nm">how-timbers-installations-keep-their-github-environments-and-deployments</span></div>
 </div>
 
@@ -626,6 +647,7 @@ report = timber apply install
 <tr><td>A repository keeps no App key; the leading host records a signed result</td><td><span class="pill d">decided</span></td><td>Boom <code>the-leading-host-records-a-pools-signed-result</code></td></tr>
 <tr><td>sluice's forge is GitHub only, behind a <code>Forge</code> seam</td><td><span class="pill b">built</span></td><td>sluice <code>crates/sluice-forge/src/lib.rs:1-41, 223</code></td></tr>
 <tr><td>One <code>timber.yml</code>, <code>deployment: false</code>, <code>TIMBER_CREDENTIALS</code>, no registry input</td><td><span class="pill d">decided</span></td><td>Boom <code>every-merge-and-each-deploy-runs-one-timber-workflow@cd1675e7209f</code></td></tr>
+<tr><td>SecretSpec's <code>as_path</code> gives a program a file that only the user reads, and removes it when the program ends; secret names are letters, digits and underscores</td><td><span class="pill b">built</span></td><td>SecretSpec 0.21.1, tested on this machine with a dummy value, 2026-12-17</td></tr>
 <tr><td>Making an environment needs admin access; a job that names a missing one makes it</td><td>GitHub</td><td>docs.github.com, REST "Deployment environments" and "Managing environments for deployment"</td></tr>
 <tr><td><code>deployment: false</code> keeps the environment's secrets and adds no entry</td><td>GitHub</td><td>GitHub changelog, March 2026; docs "Using environments for deployment"</td></tr>
 <tr><td>15 environments; 80 entries from sluice's signing jobs; sluice's environment open to any branch</td><td>GitHub</td><td>the REST API, read on 2026-12-16</td></tr>

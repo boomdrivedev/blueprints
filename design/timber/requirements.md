@@ -524,7 +524,7 @@ redefine these.
     policy and with the operator's own sign-in: named for the
     installation, admitting the default branch alone, and holding only
     the credentials that the installation's target names, each read
-    from the file the operator's bindings name (118) and kept by timber
+    through the operator's SecretSpec (118) and kept by timber
     no longer than the setup runs (45). The setup marks each
     environment it makes, changes or removes only a marked one, and
     removes a marked one once no installation names it
@@ -925,19 +925,17 @@ redefine these.
     person on a laptop, and every plugin, works with nothing written,
     and the file is for pointing a host at a registry or a key
     service.
-    Its `[credentials]` names each credential a target needs, by the
-    name the environment's target table gives it, in one of two ways:
-    the absolute path of a file that holds only that credential, or a
-    secret of the host's SecretSpec, by its name. timber asks the host's
-    SecretSpec for a secret through SecretSpec's resolver session as a
-    file leased for the one run, and never as its value. (Proposed
-    2026-11-19, timber record 0033's amendment, on the user's card;
-    the SecretSpec secret is accepted only on their yes.) The bindings
-    file never holds a credential: timber hands the path to the
-    target's own tool, which alone reads it, and a leased file ends with
-    the run. An environment whose credential the file doesn't name, or
-    whose SecretSpec answers no file for it, is unread, naming the
-    credential and the file or the secret (45, 64; timber record 0033). On nix-darwin and NixOS, timber's own module,
+    The file names no credential. Each credential a target needs is a
+    secret of the host's SecretSpec, by the name the installation's
+    target table gives it, and the host's SecretSpec configuration
+    names where SecretSpec reads it. timber asks SecretSpec for each
+    one through SecretSpec's resolver session as a file leased for the
+    one run, and never as its value; in a CI job SecretSpec reads the
+    job's secret (146). timber hands the path to the target's own tool,
+    which alone reads it, and the leased file ends with the run. An
+    installation whose SecretSpec answers no file for a credential is
+    unread, naming the credential and where SecretSpec read (45, 64;
+    `timber-gets-each-credential-through-secretspec`). On nix-darwin and NixOS, timber's own module,
     `services.timber`, writes the file from `services.timber.settings`,
     one option per key, each named as the file names it, so a host
     names a credential as
