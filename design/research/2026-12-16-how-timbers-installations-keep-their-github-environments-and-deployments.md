@@ -1,11 +1,14 @@
 # How timber's installs keep their GitHub environments and deployments
 
-When the timber job deploys an install, GitHub needs two things around
-it. Before the deploy, the job needs a GitHub environment that holds
-that install's keys and lets only main use them. After the deploy,
-GitHub shows a deployment record: which version runs where, and its
-address. This page shows who makes each of those today, and the design
-the talk settles for any repository that timber deploys from.
+The talk started from one question: when the timber job deploys an
+install, who makes the GitHub environment that holds its keys, and what
+does GitHub show of the deploy? On 2026-12-17 the person widened it to
+one design across sluice and timber. That design covers a bolt's
+previews, on a host or deployed, and makes GitHub an option of each
+tool rather than a part of it. The page with the diagrams, the settings
+and the mockups is
+[the design page](2026-12-16-how-timbers-installations-keep-their-github-environments-and-deployments.html).
+The person approved it in Crit on 2026-12-17 with no comments.
 
 Each step is marked **built** (on GitHub's main, or read from GitHub,
 where it says), **decided** (an accepted claim in Boom, by name), or
@@ -13,47 +16,77 @@ where it says), **decided** (an accepted claim in Boom, by name), or
 
 ## What the talk decided
 
-Each of the two choices was the person's, on 2026-12-16, from the
-options this page shows.
+The person's choices, each from the options this page and the design
+page show:
 
-1. **timber's setup makes each install's GitHub environment.** The
-   operator's agent runs `timber init actions` with the operator's own
-   GitHub sign-in. It makes each environment from the policy, lets main
-   alone use it, sets its keys, and removes the ones it made that no
-   install names any more. No App permission grows, and the cloud holds
-   no key.
-2. **timber's action makes GitHub's record of each deploy.** The job
-   asks GitHub for no record of its own. The action records the
-   version's tag, the install's address, the run, and success or
-   failure from timber's signed report.
+1. **timber's setup makes each install's GitHub environment**
+   (2026-12-16). The operator's agent runs `timber init actions` with
+   the operator's own GitHub sign-in. It makes each environment from the
+   policy, lets main alone use it, sets its keys, and removes the ones
+   it made that no install names any more.
+2. **timber's action makes GitHub's entry for each deploy**
+   (2026-12-16). The job asks GitHub for no entry of its own. The action
+   adds one with the version's tag, the install's address, the run, and
+   the outcome from timber's signed report.
+3. **Every bolt's deployed preview shows in one `preview` row on
+   GitHub** (2026-12-17), each with the bolt's own address.
+4. **A host preview is asked for once, then follows its bolt**
+   (2026-12-17). It moves at each merge into the bolt, and ends when
+   the branch is deleted or a member stops it.
+5. **GitHub shows only what anyone can open** (2026-12-17). A host
+   preview at a `.localhost` address shows only in Boomdrive Cloud. The
+   person: "the localhost address probably could eventually be
+   configured to use Tailnet addresses. We also might consider tunneling
+   through a Boomdrive address". The rule turns on who can open the
+   address, so such a preview fits it with no change.
+6. **One design across sluice and timber, with GitHub as an option**
+   (2026-12-17). The person: "GitHub isn't baked in. It's an
+   integration option among others".
 
-From those two, my own choices, each cheap to change:
+My own choices, each cheap to change:
 
-- Each GitHub environment holds one secret, `TIMBER_CREDENTIALS`, with
-  a line for each key, so `timber.yml` stays the same for every
-  install.
+- Each tool takes GitHub where it already makes a choice: timber at an
+  install's target and its `runs`, and sluice at its forge settings,
+  pools and signers. No tool gets a GitHub switch.
+- Each GitHub environment holds one secret, `TIMBER_CREDENTIALS`, with a
+  line for each key, so `timber.yml` stays the same for every install.
+  The person accepted this in the workflow record on 2026-12-17.
 - The setup reads each key from the file that the operator's own timber
-  settings name for it, as an apply on a host does.
-- A repository may not give two installs that GitHub Actions deploys
-  the same name, since GitHub has one environment for each name.
-- Every bolt's preview records into the one `preview` environment, and
-  its records close when the bolt's branch is deleted.
-- A GitHub environment that holds a key lets main alone use it. That
-  holds for sluice's environment too, which today lets any branch use
-  it.
+  settings name, and it touches only environments it marked as its own.
+- The book gets two new chapters, three changed ones, and one run of
+  five in Part I of its order.
 
-| Decision | In Boom |
-|---|---|
-| timber's setup makes each install's GitHub environment | `timbers-setup-makes-each-installations-github-environment@2e56d2341ca1` |
-| timber's action records each deploy on GitHub | `timbers-action-records-each-deploy-on-github@55fd372dae51`; changes `every-merge-and-each-deploy-runs-one-timber-workflow` |
-| An environment that holds a key lets main alone use it | `a-github-environment-that-holds-a-key-admits-the-default-branch-alone@46d6e81d960f` |
-| `timber.yml`'s job turns GitHub's record off, may write deployments, and reads `TIMBER_CREDENTIALS` | `every-merge-and-each-deploy-runs-one-timber-workflow@5c56f8861b4e`, a new version |
+## What waits in Boom
 
-The narrative
-`how-timbers-installations-keep-their-github-environments-and-deployments@222715618545`
-includes the four, and waits on the person in Boom, in the boomdrive
-drive. timber's statement holds the two decisions as clauses 146 and
-147.
+All of it waits on the person in the boomdrive drive. Each claim's
+origin is the design page at blueprints `4a7876e`.
+
+| Chapter or claim | Kind | Version |
+|---|---|---|
+| `a-bolts-previews` | new chapter | `887fb2db40bb` |
+| `github-as-an-option-of-each-tool` | new chapter | `f3510e9049e3` |
+| `how-every-merge-runs-one-timber-workflow` | changed chapter | `c7e48b03471f` |
+| `how-timber-applies-an-environment`, titled "How timber applies an installation" | changed chapter | `a0678736e784` |
+| `how-the-familys-tools-run-in-github-actions` | changed chapter | `b5dd0455a105` |
+| `boomdrive-design-book` | the book's order | `136f9d694630` |
+| `a-github-environment-that-holds-a-key-admits-the-default-branch-alone` | rule, whole system | `512219af6714` |
+| `a-forge-shows-a-deploy-only-where-anyone-can-open-it` | rule, whole system | `d9922e0ffbe4` |
+| `a-forges-entry-of-a-deploy-decides-nothing` | rule, whole system | `82453e9f7cc4` |
+| `a-bolts-preview-runs-the-version-its-channel-holds` | rule, whole system | `cf9a7cc3f227` |
+| `every-preview-of-a-bolt-shows-the-same-facts` | rule, whole system | `9afb0883057a` |
+| `each-installation-in-github-actions-has-a-github-environment-of-its-own` | rule, timber | `323f1b701b1c` |
+| `timbers-setup-changes-only-the-github-environments-it-marked` | rule, timber | `4c6758fe60f7` |
+| `an-apply-that-cannot-read-its-credential-changes-nothing` | rule, timber and timber-action | `d2d88c283976` |
+| `timbers-forge-entry-names-the-version-it-applied` | rule, timber and timber-action | `26c31dde4b74` |
+| `each-tool-takes-github-where-it-already-makes-a-choice` | record, whole system | `b9b8fcf82804` |
+| `a-host-preview-is-asked-once-and-then-follows-its-bolt` | record, Boomdrive Cloud and sluice | `319caeec0aa3` |
+| `timbers-setup-makes-each-installations-github-environment` | record, timber | `e7f5451857b3` |
+| `timbers-action-records-each-deploy-on-github` | record, timber and timber-action | `2698815e6a0c` |
+
+The narrative named after this talk,
+`how-timbers-installations-keep-their-github-environments-and-deployments`,
+is withdrawn: its parts are in the chapters above. timber's statement
+holds the setup and the deploy entry as clauses 146 and 147.
 
 ## What GitHub holds today
 
@@ -141,7 +174,7 @@ What `timber init actions` does for each install whose policy says
 2. Sets its rule: main alone may use it. The cloud dispatches the job on
    main, a bolt's preview too, so no other branch needs it.
 3. Sets one secret, `TIMBER_CREDENTIALS`, with a line
-   `<name>=<value>` for each key the install names. It reads each value
+   `<name>=<value>` for each key the install's target names. It reads each value
    from the file that the operator's timber settings name under
    `[credentials]`, as an apply on a host reads it, and never prints
    it.
@@ -149,8 +182,8 @@ What `timber init actions` does for each install whose policy says
    `TIMBER_INSTALLATION`, so a later run finds the ones it made.
 5. Removes a marked environment whose install the policy no longer
    names, and leaves every unmarked one alone.
-6. Sets the repository's variables that `timber.yml` reads,
-   `TIMBER_REGISTRY` and `TIMBER_DRIVE`.
+6. Sets the repository's variable that `timber.yml` reads,
+   `TIMBER_DRIVE`. The job learns the registry from the cloud.
 7. Refuses a policy that gives two installs GitHub Actions deploys the
    same name, naming both: GitHub has one environment for each name.
 
@@ -160,8 +193,7 @@ What `timber init actions` does for each install whose policy says
 channel = "beta"
 runs = { ci = "github-actions" }
 address = "https://flume.boomdrive.dev"
-credentials = { CLOUDFLARE_API_TOKEN = "cloudflare-sites" }
-target.cloudflare_workers = { account = "<production's account id>" }
+target.cloudflare_workers = { account = "<production's account id>", credential = "cloudflare-sites" }
 ```
 
 ```toml
@@ -229,7 +261,6 @@ record of its own. GitHub has supported this since March 2026
     steps:
       - uses: boomdrivedev/timber-action@v1
         with:
-          registry: ${{ vars.TIMBER_REGISTRY }}
           drive: ${{ vars.TIMBER_DRIVE }}
           credentials: ${{ secrets.TIMBER_CREDENTIALS }}
 ```
@@ -277,9 +308,14 @@ to remove at each bolt's end, which no job holds.
 - The `sluice` environment in timber and in sluice admits any branch.
   sluice's own check asks for main alone. A workflow pushed on any
   branch could name the environment and read sluice's App key.
-- GitHub records a deployment for each run of sluice's signing job,
-  which deploys nothing: 80 such records across the two repositories.
-  `deployment: false` on that job ends them.
+- GitHub records a deployment for each run of sluice's two signing
+  jobs, which deploy nothing: 80 such records across the two
+  repositories. sluice never calls GitHub's deployments API. The jobs
+  name `environment: sluice` to read the App key
+  (`crates/sluice/src/profiles/github/workflows/sluice.yml:86,147`,
+  built), and GitHub adds an entry by itself. Accepted design has those
+  jobs hold no key (`the-leading-host-records-a-pools-signed-result`),
+  so they name no environment once it is built.
 
 ## Where each fact was read
 
@@ -291,4 +327,8 @@ read from GitHub's API the same day. GitHub's documentation was read
 the same day: using an environment without a deployment, the
 deployments and deployment statuses calls, and the permission that
 making an environment takes. Boom's claims were read with `boom show`
-and `boom search` in the boomdrive drive at entry 6293.
+and `boom search` in the boomdrive drive at entry 6293, and again at
+entry 6370 on 2026-12-17. On 2026-12-17, sluice's previews, forge
+settings and workflows were read at sluice's main `e375c5837`, and
+timber's policy, reports and action again at main of timber and
+timber-action; the design page lists each file and line.

@@ -522,18 +522,28 @@ redefine these.
 146. Where a forge's CI job applies an installation (C.16), timber's
     setup makes the forge's environment that the job names, from the
     policy and with the operator's own sign-in: named for the
-    installation, admitting the default branch alone, and holding the
-    installation's credentials, each read from the file the operator's
-    bindings name (118) and kept by timber no longer than the setup
-    runs (45). The setup removes an environment it made once no
-    installation names it, and leaves every other alone
-    (`timbers-setup-makes-each-installations-github-environment`).
+    installation, admitting the default branch alone, and holding only
+    the credentials that the installation's target names, each read
+    from the file the operator's bindings name (118) and kept by timber
+    no longer than the setup runs (45). The setup marks each
+    environment it makes, changes or removes only a marked one, and
+    removes a marked one once no installation names it
+    (`timbers-setup-makes-each-installations-github-environment`,
+    `each-installation-in-github-actions-has-a-github-environment-of-its-own`,
+    `timbers-setup-changes-only-the-github-environments-it-marked`).
+    An apply that cannot read a credential changes nothing, and names
+    the credential and where it looked
+    (`an-apply-that-cannot-read-its-credential-changes-nothing`).
 147. The forge's record of a deploy is timber's: the job asks the forge
     for none, and timber's action records each apply by the version's
-    tag, the installation's address and the run, with its outcome from
-    the apply's report. The record decides nothing; the report is what
-    counts (43, 98)
-    (`timbers-action-records-each-deploy-on-github`).
+    tag, the installation, its address and the run, with its outcome
+    from the apply's report. A record stays active only while its
+    version runs there; a bolt's previews share one environment, and
+    their records go inactive when the bolt's branch is deleted. The
+    record decides nothing; the report is what counts (43, 98)
+    (`timbers-action-records-each-deploy-on-github`,
+    `timbers-forge-entry-names-the-version-it-applied`,
+    `a-forges-entry-of-a-deploy-decides-nothing`).
 
 ### A.8 Consumers
 
