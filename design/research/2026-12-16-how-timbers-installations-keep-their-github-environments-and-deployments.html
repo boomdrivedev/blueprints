@@ -160,7 +160,8 @@ pre .x{background:var(--badS);color:var(--bad);display:inline-block;width:100%}
   <a href="#picture">The whole picture</a>
   <a href="#previews">A bolt's previews</a>
   <a href="#github">GitHub is an option</a>
-  <a href="#keys">Keys a job reads</a>
+  <a href="#keys">Keys in the vault</a>
+  <a href="#approve">A changed key waits</a>
   <a href="#shows">What GitHub shows</a>
   <a href="#chose">What was decided</a>
   <a href="#boom">Rules and records</a>
@@ -396,60 +397,105 @@ target.cloudflare_workers = { account = <span class="s">"&lt;id&gt;"</span>,
 <p class="cap">Recommended over a <code>[forge]</code> table in each tool, which would name GitHub a second time beside the choice that already names it. It is also better than one setting in Boomdrive Cloud, which a person who uses timber or sluice without the cloud would not have. As built, sluice's forge is GitHub only. Its forge seam takes another forge as one more profile.</p>
 
 <!-- ============================================================ -->
-<h2 id="keys">Keys a job reads</h2>
-<p>A deploy in GitHub Actions reads its key from a GitHub environment. Any branch's workflow can name any environment, and only the environment's branch rule keeps the key from it. sluice alone moves main, so an environment that lets only main use it gives its key only to workflows that passed the gate. Each install that GitHub Actions deploys has one environment, named for it, holding only the keys that its target names. <code>timber init actions</code> makes each one with your sign-in, because making an environment needs admin access, which neither a job nor the Boomdrive App holds.</p>
+<h2 id="keys">Keys: one copy, in the vault</h2>
+<p>Each install's keys live in one place: a vault of the install's own, such as the 1Password vault <code>boomdrive-site-live</code>. Each install has keys of its own, so production's keys never sit beside a preview's. timber gets each key through SecretSpec 0.22's Rust library, when a deploy runs, on a host and in a CI job alike. No key is copied into GitHub, and no one puts a key file on a host. A deploy in GitHub Actions reads the vault with a token that reads that vault alone, kept in the install's GitHub environment, which only main can use.</p>
 <div class="fig">
-<svg viewBox="0 0 1100 370" role="img" aria-label="Your agent runs timber init actions with your sign-in; it reads the policy and the key files on your host, makes each environment on GitHub with main only and one secret, removes a marked one that no install names, and keeps no key.">
-  <rect class="b-plain" x="40" y="14" width="200" height="40" rx="6"/><text class="big" x="140" y="39" text-anchor="middle">your agent</text>
-  <rect class="b-acc" x="300" y="14" width="200" height="40" rx="6"/><text class="big" x="400" y="39" text-anchor="middle">timber init actions</text>
-  <rect class="b-host" x="580" y="14" width="200" height="40" rx="6"/><text class="big" x="680" y="39" text-anchor="middle">SecretSpec · your vault</text>
-  <rect class="b-gh" x="860" y="14" width="200" height="40" rx="6"/><text class="big" x="960" y="39" text-anchor="middle">GitHub</text>
-  <line class="ll" x1="140" y1="54" x2="140" y2="356"/>
-  <line class="ll" x1="400" y1="54" x2="400" y2="356"/>
-  <line class="ll" x1="680" y1="54" x2="680" y2="356"/>
-  <line class="ll" x1="960" y1="54" x2="960" y2="356"/>
-  <path class="ar" d="M140,88 L394,88"/><text class="sm" x="150" y="80">runs it, with your GitHub sign-in</text>
-  <rect class="b-plain" x="410" y="104" width="250" height="34" rx="4"/><text class="sm" x="420" y="126">reads the installs that GitHub Actions deploys</text>
-  <path class="ar-host" d="M400,170 L674,170"/><text class="sm" x="410" y="162">reads each key its target names, through SecretSpec</text>
-  <path class="ar-gh" d="M400,210 L954,210"/><text class="sm" x="410" y="202">makes environment "live": only main may use it</text>
-  <path class="ar-gh" d="M400,248 L954,248"/><text class="sm" x="410" y="240">sets TIMBER_CREDENTIALS, marks it timber's</text>
-  <path class="ar-gh" d="M400,286 L954,286"/><text class="sm" x="410" y="278">removes a marked one that no install names; leaves the rest</text>
-  <path class="ar-d" d="M400,330 L146,330"/><text class="sm" x="150" y="322">prints what it did, keeps no key</text>
+<svg viewBox="0 0 1100 250" role="img" aria-label="On a host, SecretSpec reads the install's vault with the machine's own sign-in; in a CI job, with the GitHub environment's read-only token. Either way SecretSpec in timber gives the target's tool a file in memory or a variable, for the one run.">
+  <rect class="b-host" x="20" y="30" width="250" height="56" rx="6"/><text class="big" x="34" y="54">on a host</text><text class="sm" x="34" y="74">the machine's SecretSpec settings</text>
+  <rect class="b-gh" x="20" y="150" width="250" height="56" rx="6"/><text class="big" x="34" y="174">in a CI job</text><text class="sm" x="34" y="194">the environment's read-only token</text>
+  <rect class="b-plain" x="360" y="90" width="210" height="56" rx="6"/><text class="big" x="374" y="114">the install's vault</text><text class="sm" x="374" y="134">boomdrive-site-live</text>
+  <rect class="b-acc" x="640" y="90" width="200" height="56" rx="6"/><text class="big" x="654" y="114">SecretSpec in timber</text><text class="sm" x="654" y="134">0.22, the Rust library</text>
+  <rect class="b-plain" x="900" y="40" width="180" height="56" rx="6"/><text class="big" x="914" y="64">the target's tool</text><text class="sm" x="914" y="84">a file in memory</text>
+  <rect class="b-plain" x="900" y="140" width="180" height="56" rx="6"/><text class="big" x="914" y="164">the target's tool</text><text class="sm" x="914" y="184">or a variable</text>
+  <path class="ar-host" d="M270,58 L354,108"/>
+  <path class="ar-gh" d="M270,178 L354,128"/>
+  <path class="ar" d="M570,118 L634,118"/>
+  <path class="ar" d="M840,108 L894,72"/><text class="sm" x="846" y="80">Dash0</text>
+  <path class="ar" d="M840,128 L894,164"/><text class="sm" x="846" y="168">Wrangler</text>
+  <text class="sm" x="640" y="176">its output is redacted</text>
 </svg>
 </div>
 <div class="pair">
-<div class="codebox"><div class="h"><b>~/.config/secretspec/config.toml</b><span>where SecretSpec reads, on each machine</span></div>
-<pre>[defaults]
-provider = <span class="s">"onepassword+token://boomdrive-keys"</span>
-<span class="c"># the drive's 1Password vault, through a service</span>
-<span class="c"># account that reads that vault alone</span></pre></div>
+<div class="codebox"><div class="h"><b>.config/timber.toml</b><span>the one list of keys</span></div>
+<pre>[installations.site.live]
+channel = <span class="s">"beta"</span>
+runs = { ci = <span class="s">"github-actions"</span> }
+target.cloudflare_workers = { account = <span class="s">"&lt;id&gt;"</span>,
+  credential = <span class="s">"CLOUDFLARE_SITES"</span> }
+<span class="c"># timber builds SecretSpec's list from this:</span>
+<span class="c"># no secretspec.toml in the repository</span></pre></div>
+<div class="codebox"><div class="h"><b>~/.config/secretspec/config.toml</b><span>on each host, and the operator's machine</span></div>
+<pre>[defaults.providers]
+<span class="c"># where each install's keys live</span>
+<span class="hl">site-live = <span class="s">"onepassword+token://boomdrive-site-live"</span></span>
+site-preview = <span class="s">"onepassword+token://boomdrive-site-preview"</span></pre></div>
+</div>
+<p>Each target's tool gets a key the way it reads one: Dash0 a file, Wrangler, <code>gh</code> and <code>cachix</code> a variable. SecretSpec 0.22 keeps each file in memory and removes it when the tool ends, and redacts each key from the tool's output. timber names its reason and the install for each read, and SecretSpec's audit log keeps it.</p>
+<p class="cap">SecretSpec 0.22.0 (2026-12-08): building the list in code, <code>as_path</code>, memory-backed files, output redaction <span class="pill b">built</span>, in SecretSpec. timber using it <span class="pill p">proposed</span>; you chose it on 12-17. The action's own key files <span class="pill b">built</span>, which SecretSpec replaces.</p>
+
+<h3>The setup makes each environment</h3>
+<p><code>timber init actions</code>, run by your agent with your GitHub and 1Password sign-ins, makes each install's GitHub environment, which only main may use. It makes a 1Password service account that reads the install's vault alone, and puts its token in the environment, never printed. The token is the environment's one secret. <code>timber.yml</code> stays the same for every install.</p>
+<div class="fig">
+<svg viewBox="0 0 1100 340" role="img" aria-label="Your agent runs timber init actions with your sign-ins; it makes a read-only service account for the install's vault, makes the GitHub environment with main only, sets the token and the vault's address, marks it, removes a marked one no install names, and keeps nothing.">
+  <rect class="b-plain" x="40" y="14" width="200" height="40" rx="6"/><text class="big" x="140" y="39" text-anchor="middle">your agent</text>
+  <rect class="b-acc" x="300" y="14" width="200" height="40" rx="6"/><text class="big" x="400" y="39" text-anchor="middle">timber init actions</text>
+  <rect class="b-host" x="580" y="14" width="200" height="40" rx="6"/><text class="big" x="680" y="39" text-anchor="middle">1Password</text>
+  <rect class="b-gh" x="860" y="14" width="200" height="40" rx="6"/><text class="big" x="960" y="39" text-anchor="middle">GitHub</text>
+  <line class="ll" x1="140" y1="54" x2="140" y2="326"/>
+  <line class="ll" x1="400" y1="54" x2="400" y2="326"/>
+  <line class="ll" x1="680" y1="54" x2="680" y2="326"/>
+  <line class="ll" x1="960" y1="54" x2="960" y2="326"/>
+  <path class="ar" d="M140,86 L394,86"/><text class="sm" x="150" y="78">runs it, with your sign-ins</text>
+  <path class="ar-host" d="M400,126 L674,126"/><text class="sm" x="410" y="118">service account: boomdrive-site-live, read only</text>
+  <path class="ar-gh" d="M400,166 L954,166"/><text class="sm" x="410" y="158">makes environment "live": only main may use it</text>
+  <path class="ar-gh" d="M400,206 L954,206"/><text class="sm" x="410" y="198">sets the token, the vault's address, and timber's mark</text>
+  <path class="ar-gh" d="M400,246 L954,246"/><text class="sm" x="410" y="238">removes a marked one that no install names; leaves the rest</text>
+  <path class="ar-d" d="M400,296 L146,296"/><text class="sm" x="150" y="288">prints what it did, keeps no token</text>
+</svg>
+</div>
 <div class="codebox"><div class="h"><b>console</b><span>run by your agent through timber's setup skill</span></div>
 <pre>$ timber init actions
 wrote .github/workflows/timber.yml
-GitHub environment live: made · main only · TIMBER_CREDENTIALS (CLOUDFLARE_SITES)
-GitHub environment preview: made · main only · TIMBER_CREDENTIALS (CLOUDFLARE_SITES)
+GitHub environment live: made · main only · reads vault boomdrive-site-live
+GitHub environment preview: made · main only · reads vault boomdrive-site-preview
 GitHub environment cache-x86_64-linux-alpha: removed · no install names it
 GitHub environment sluice: not timber's · left as it is</pre></div>
-</div>
-<p>The secret holds one line for each key, <code>&lt;NAME&gt;=&lt;value&gt;</code>, the form timber's action already takes. So <code>timber.yml</code> stays the same for every install.</p>
-<h3>Every key comes through SecretSpec</h3>
-<p>timber gets each key that a target names through SecretSpec, as a file that only the user reads, removed when the target's tool ends. On a host, SecretSpec reads where the host's configuration says: the drive's vault by default. In a CI job, it reads the lines of the job's secret. <code>timber init actions</code> reads each value the same way, so a key lives in one place, the vault, and no one puts a key file on a host. A key's name is a SecretSpec name, such as <code>CLOUDFLARE_SITES</code>.</p>
+<p>An install whose key SecretSpec cannot read deploys nothing, and its refusal names the key and where SecretSpec looked. GitHub keeps one environment for each name, so the setup refuses two installs that GitHub Actions deploys under one name.</p>
+<p class="cap"><code>op service-account create &lt;name&gt; --vault &lt;vault&gt;:read_items</code> makes a read-only account for one vault; its token shows once, and its vaults cannot change later (1Password's docs). The setup making it <span class="pill p">proposed</span>. <code>timber init actions</code> <span class="pill d">decided</span>, not built.</p>
+
+<h2 id="approve">A changed key waits for your yes</h2>
+<p>A key that changes in an install's vault reaches that install as a version does. Each deploy's signed report names a fingerprint of each key it used: a keyed hash, never the key. An install that moves on its own, such as beta or a bolt's preview, takes a changed key at its next deploy. An install that waits on your yes, such as production, refuses a key whose fingerprint changed, until your passkey signs that key's move. So a vault edit never creeps into production, and the vault stays the one copy.</p>
 <div class="fig">
-<svg viewBox="0 0 1100 200" role="img" aria-label="One way for every key: SecretSpec reads the vault on a host and in the setup, and the job's secret in CI, and gives the target's tool a file for the one run.">
-  <rect class="b-host" x="20" y="20" width="220" height="50" rx="6"/><text class="big" x="34" y="50">the drive's vault</text>
-  <rect class="b-gh" x="20" y="120" width="220" height="50" rx="6"/><text class="big" x="34" y="150">TIMBER_CREDENTIALS</text>
-  <rect class="b-acc" x="420" y="70" width="220" height="56" rx="6"/><text class="big" x="434" y="96">SecretSpec</text><text class="sm" x="434" y="114">as_path: a file for one run</text>
-  <rect class="b-plain" x="820" y="20" width="250" height="50" rx="6"/><text class="big" x="834" y="44">the target's tool</text><text class="sm" x="834" y="61">on a host, or in a CI job</text>
-  <rect class="b-plain" x="820" y="120" width="250" height="50" rx="6"/><text class="big" x="834" y="144">timber init actions</text><text class="sm" x="834" y="161">sets the GitHub secret</text>
-  <path class="ar-host" d="M240,45 L414,88"/><text class="sm" x="250" y="32">on a host, in the setup</text>
-  <path class="ar-gh" d="M240,145 L414,110"/><text class="sm" x="250" y="168">in a CI job</text>
-  <path class="ar" d="M640,90 L814,48"/><text class="sm" x="660" y="58">the file's path</text>
-  <path class="ar" d="M640,108 L814,142"/><text class="sm" x="660" y="146">the value</text>
+<svg viewBox="0 0 1100 250" role="img" aria-label="A key changes in the vault; beta deploys with it at once; production refuses it and Boomdrive Cloud shows that a new key waits for your yes; your passkey signs the key's move, and production deploys.">
+  <rect class="b-plain" x="20" y="96" width="200" height="56" rx="6"/><text class="big" x="34" y="120">CLOUDFLARE_SITES</text><text class="sm" x="34" y="140">changed in its install's vault</text>
+  <rect class="b-ok" x="300" y="20" width="230" height="56" rx="6"/><text class="big" x="314" y="44">beta, a preview</text><text class="sm" x="314" y="64">deploys with its new key at once</text>
+  <rect class="b-bad" x="300" y="170" width="230" height="56" rx="6"/><text class="big" x="314" y="194">production</text><text class="sm" x="314" y="214">refuses: a new key waits</text>
+  <rect class="b-acc" x="600" y="170" width="230" height="56" rx="6"/><text class="big" x="614" y="194">your yes</text><text class="sm" x="614" y="214">your passkey signs the key's move</text>
+  <rect class="b-ok" x="880" y="170" width="200" height="56" rx="6"/><text class="big" x="894" y="194">production</text><text class="sm" x="894" y="214">deploys with the new key</text>
+  <path class="ar" d="M220,112 L294,52"/>
+  <path class="ar" d="M220,136 L294,194"/>
+  <path class="ar-acc" d="M530,198 L594,198"/>
+  <path class="ar" d="M830,198 L874,198"/>
+  <text class="sm" x="600" y="120">each report names the key's fingerprint,</text>
+  <text class="sm" x="600" y="138">so a change shows at the next deploy</text>
 </svg>
 </div>
-<p class="cap">SecretSpec 0.21.1's <code>as_path</code> was tested with a dummy value: the program got a path to a file that only the user reads, and the file was gone when the program ended <span class="pill b">built</span>, in SecretSpec. Getting timber's keys through it <span class="pill p">proposed</span>; you chose it on 12-17.</p>
-<p> An install whose environment lacks a key it names deploys nothing, and its refusal names the key and <code>timber init actions</code>. GitHub keeps one environment for each name, so the setup refuses two installs that GitHub Actions deploys under one name.</p>
-<p class="cap">The action's own key files <span class="pill b">built</span>, which SecretSpec replaces. One <code>TIMBER_CREDENTIALS</code> secret in <code>timber.yml</code> <span class="pill d">decided</span>. <code>timber init actions</code> writing the workflow <span class="pill d">decided</span>, not built: timber has no <code>init</code> today. Making, marking and removing environments <span class="pill p">proposed</span>.</p>
+<div class="pair">
+<div class="mock" style="margin:0">
+  <div class="bar"><b>Waiting on you</b><span>boomdrive</span></div>
+  <div class="prow" style="grid-template-columns:1fr 110px"><span><span class="t">A new key for production</span><br><span class="v">CLOUDFLARE_SITES changed in boomdrive-site-production · first read 14:20 · production runs v0.3.2 with the earlier key</span></span><span class="btns"><span class="btn pri">Approve…</span></span></div>
+  <div class="prow" style="grid-template-columns:1fr 110px"><span><span class="t">stable → v0.4.0</span><br><span class="v">production waits for this version too</span></span><span class="btns"><span class="btn">Promote…</span></span></div>
+</div>
+<div class="codebox"><div class="h"><b>timber apply, before it changes anything</b><span>sketch</span></div>
+<pre><span class="k">for</span> name <span class="k">in</span> install.target.credentials:
+  key = secretspec.resolve(name, reason = <span class="s">"timber apply site/production"</span>)
+  fp  = fingerprint(key)                 <span class="c"># keyed hash, never the key</span>
+  <span class="k">if</span> install.waits_on_a_yes <span class="k">and</span> fp != approved(install, name):
+    refuse(<span class="s">"CLOUDFLARE_SITES changed: it waits for a yes"</span>)
+apply(...)
+report.credentials = { name: fp, ... }  <span class="c"># signed with the report</span></pre></div>
+</div>
+<p class="cap">A mockup and a sketch, both <span class="pill p">proposed</span>; you chose this on 12-17 over copying keys into GitHub and over no approval. The fingerprint's own key is a secret that SecretSpec makes in the install's vault on first use, so a fingerprint tells nothing to someone who reads the report. The first deploy of an install that waits on your yes asks for its keys' yes too.</p>
 
 <!-- ============================================================ -->
 <h2 id="shows">What GitHub shows of a deploy</h2>
@@ -467,7 +513,7 @@ GitHub environment sluice: not timber's · left as it is</pre></div>
   <line class="ll" x1="810" y1="54" x2="810" y2="318"/>
   <line class="ll" x1="1005" y1="54" x2="1005" y2="318"/>
   <path class="ar" d="M110,84 L344,84"/><text class="sm" x="118" y="76">dispatch: live, channel beta</text>
-  <path class="ar-gh" d="M804,112 L356,112"/><text class="sm" x="420" y="104">key from environment "live", no entry of GitHub's own</text>
+  <path class="ar-gh" d="M804,112 L356,112"/><text class="sm" x="420" y="104">the vault's read-only token from "live"; no entry of GitHub's own</text>
   <path class="ar-gh" d="M590,152 L804,152"/><text class="sm" x="598" y="144">new entry: v0.4.0, "live"</text>
   <path class="ar-gh" d="M590,188 L804,188"/><text class="sm" x="598" y="180">in progress · the run</text>
   <path class="ar" d="M590,224 L999,224"/><text class="sm" x="830" y="216">deploys v0.4.0's files</text>
@@ -476,7 +522,7 @@ GitHub environment sluice: not timber's · left as it is</pre></div>
 </svg>
 </div>
 <div class="pair">
-<div class="codebox"><div class="h"><b>.github/workflows/timber.yml</b><span>the job, as accepted on 12-17</span></div>
+<div class="codebox"><div class="h"><b>.github/workflows/timber.yml</b><span>the job: no key, only the vault's read-only token</span></div>
 <pre>jobs:
   timber:
     runs-on: ubuntu-latest
@@ -488,11 +534,13 @@ GitHub environment sluice: not timber's · left as it is</pre></div>
 <span class="hl">      deployments: write</span>
       id-token: write
       packages: write
+<span class="hl">    env:</span>
+<span class="hl">      SECRETSPEC_PROVIDER: ${{ vars.TIMBER_VAULT }}</span>
+<span class="hl">      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}</span>
     steps:
       - uses: boomdrivedev/timber-action@v1
         with:
-          drive: ${{ vars.TIMBER_DRIVE }}
-<span class="hl">          credentials: ${{ secrets.TIMBER_CREDENTIALS }}</span></pre></div>
+          drive: ${{ vars.TIMBER_DRIVE }}</pre></div>
 <div class="codebox"><div class="h"><b>timber's action, around each deploy</b><span>sketch</span></div>
 <pre>entry = github.deployments.create(
   ref         = tag(version),          <span class="c"># v0.4.0, never main</span>
@@ -535,9 +583,10 @@ report = timber apply install
   <div><b>A host preview: ask once, then it follows</b>A member asks from the bolt. It moves at each merge and ends with the branch or on Stop.<span class="who">you · 2026-12-17</span></div>
   <div><b>GitHub shows only what anyone can open</b>Host previews show in Boomdrive Cloud only. A tailnet or Boomdrive address that anyone can open fits the same rule.<span class="who">you · 2026-12-17</span></div>
   <div><b>One design across sluice and timber</b>GitHub is an option, not built in. Both kinds of preview get one shape.<span class="who">you · 2026-12-17</span></div>
-  <div><b>Every deploy key through SecretSpec</b>From the vault on a host and in the setup, from the job's secret in CI. No key files placed by hand.<span class="who">you · 2026-12-17</span></div>
+  <div><b>Every deploy key through SecretSpec</b>Its Rust library, 0.22, on a host and in CI. No key files placed by hand, nothing to parse.<span class="who">you · 2026-12-17</span></div>
   <div class="mine"><b>GitHub taken where each tool already chooses</b>No <code>[forge]</code> table and no cloud setting. Cheap to change.<span class="who">the researcher · 2026-12-17</span></div>
-  <div class="mine"><b>One secret per environment</b><code>TIMBER_CREDENTIALS</code>, a line for each key. You accepted it in the workflow record on 12-17.<span class="who">the researcher · 2026-12-16</span></div>
+  <div><b>The vault is the one copy, and you approve key changes</b>CI reads the install's vault with a read-only token. Production refuses a changed key until your passkey signs its move.<span class="who">you · 2026-12-17</span></div>
+  <div class="mine"><b>A vault and a read-only token for each install</b>So each GitHub environment reaches its own install's keys alone.<span class="who">the researcher · 2026-12-17</span></div>
   <div class="mine"><b>The book's chapters</b>Two new chapters, three changed, one withdrawn, all placed in the book's order. See below.<span class="who">the researcher · 2026-12-17</span></div>
 </div>
 
@@ -551,7 +600,7 @@ report = timber apply install
   <div class="dec"><span class="pill k">rule</span> <span class="pill k">whole system</span> <span class="pill p">new</span><b>A forge's entry of a deploy decides nothing.</b>What runs is read from timber's signed reports and sluice's preview events, never from GitHub.<span class="nm">a-forges-entry-of-a-deploy-decides-nothing</span></div>
   <div class="dec"><span class="pill k">rule</span> <span class="pill k">whole system</span> <span class="pill p">new</span><b>A bolt's preview, on a host or deployed, runs the version its channel holds, moves at each merge into the bolt, and ends when the bolt's branch is deleted.</b><span class="nm">a-bolts-preview-runs-the-version-its-channel-holds</span></div>
   <div class="dec"><span class="pill k">rule</span> <span class="pill k">whole system</span> <span class="pill p">new</span><b>Every preview of a bolt shows the same facts in Boomdrive Cloud, wherever it runs.</b>Its version, its address, where it runs, since when, and how it ended.<span class="nm">every-preview-of-a-bolt-shows-the-same-facts</span></div>
-  <div class="dec"><span class="pill k">rule</span> <span class="pill k">timber</span> <span class="pill p">new</span><b>Each install that GitHub Actions deploys has one GitHub environment, named for it, holding only the keys its target names.</b><span class="nm">each-install-in-github-actions-has-a-github-environment-of-its-own</span></div>
+  <div class="dec"><span class="pill k">rule</span> <span class="pill k">timber</span> <span class="pill p">new</span><b>Each install that GitHub Actions deploys has one GitHub environment, named for it, whose token reads only that install's keys.</b><span class="nm">each-install-in-github-actions-has-a-github-environment-of-its-own</span></div>
   <div class="dec"><span class="pill k">rule</span> <span class="pill k">timber</span> <span class="pill p">new</span><b>timber's setup changes or removes only a GitHub environment that carries its mark.</b><span class="nm">timbers-setup-changes-only-the-github-environments-it-marked</span></div>
   <div class="dec"><span class="pill k">rule</span> <span class="pill k">timber</span> <span class="pill p">new</span><b>A deploy that cannot read a key its install names changes nothing.</b>Its refusal names the key and the command that sets it.<span class="nm">a-deploy-without-its-key-changes-nothing</span></div>
   <div class="dec"><span class="pill k">rule</span> <span class="pill k">timber, timber-action</span> <span class="pill p">new</span><b>timber's entry on a forge names the version's tag, the install's address and the outcome, and stays active only while that version runs there.</b><span class="nm">timbers-forge-entry-names-the-version-it-deployed</span></div>
@@ -562,8 +611,12 @@ report = timber apply install
   <div class="dec"><span class="pill k">record</span> <span class="pill k">Boomdrive Cloud, sluice</span> <span class="pill p">new</span><b>A host preview is asked for once, then follows its bolt.</b>It changes the record that a preview stays at the revision it was asked for.<span class="nm">a-host-preview-is-asked-once-and-then-follows-its-bolt</span></div>
   <div class="dec"><span class="pill k">record</span> <span class="pill k">timber</span> <span class="pill p">draft changed</span><b>timber's setup makes each install's GitHub environment.</b>Now takes key names from the target's <code>credential</code>, and sets no registry variable, since the job learns the registry from the cloud.<span class="nm">timbers-setup-makes-each-installations-github-environment</span></div>
   <div class="dec"><span class="pill k">record</span> <span class="pill k">timber, timber-action</span> <span class="pill p">draft changed</span><b>timber's action adds each deploy's entry on GitHub.</b>Now gives previews one row and shows only installs that GitHub Actions deploys.<span class="nm">timbers-action-records-each-deploy-on-github</span></div>
-  <div class="dec"><span class="pill k">record</span> <span class="pill k">whole system</span> <span class="pill d">accepted, kept</span><b>Every merge and each deploy runs one timber workflow.</b>Already has <code>deployment: false</code> and <code>TIMBER_CREDENTIALS</code>.<span class="nm">every-merge-and-each-deploy-runs-one-timber-workflow</span></div>
-  <div class="dec"><span class="pill k">record</span> <span class="pill k">timber, timber-action</span> <span class="pill p">new</span><b>timber gets each credential through SecretSpec, as a file for the one run.</b>It changes four accepted claims: a target's credential, timber keeps no credential, SecretSpec on a host, and timber's flake module.<span class="nm">timber-gets-each-credential-through-secretspec</span></div>
+  
+  <div class="dec"><span class="pill k">record</span> <span class="pill k">timber, timber-action</span> <span class="pill p">new</span><b>timber gets each credential through SecretSpec's Rust library, from the installation's vault, on a host and in CI.</b>It changes four accepted claims: a target's credential, timber keeps no credential, SecretSpec on a host, and timber's flake module.<span class="nm">timber-gets-each-credential-through-secretspec</span></div>
+  <div class="dec"><span class="pill k">record</span> <span class="pill k">timber, Boomdrive Cloud</span> <span class="pill p">new</span><b>A changed credential reaches an installation that waits on a yes only by a signed move.</b>Options weighed: a copy in GitHub per key, and no approval.<span class="nm">a-changed-credential-reaches-a-waiting-installation-by-a-signed-move</span></div>
+  <div class="dec"><span class="pill k">rule</span> <span class="pill k">timber</span> <span class="pill p">new</span><b>An installation that waits on a person's yes deploys with a changed credential only after that person signs its move.</b><span class="nm">a-waiting-installation-takes-a-changed-credential-only-on-a-yes</span></div>
+  <div class="dec"><span class="pill k">rule</span> <span class="pill k">timber</span> <span class="pill p">new</span><b>Each apply's signed report names a keyed fingerprint of each credential it used, and never the credential.</b><span class="nm">each-report-names-a-fingerprint-of-each-credential-it-used</span></div>
+  <div class="dec"><span class="pill k">record</span> <span class="pill k">whole system</span> <span class="pill p">changed</span><b>Every merge and each deploy runs one timber workflow.</b>Its job reads the install's vault with a read-only token, and passes no key.<span class="nm">every-merge-and-each-deploy-runs-one-timber-workflow</span></div>
   <div class="dec gone"><span class="pill k">explanation</span> <span class="pill x">withdrawn</span><b>How timber's installations keep their GitHub environments and deployments.</b>Named after this talk. Its parts go to the chapters below.<span class="nm">how-timbers-installations-keep-their-github-environments-and-deployments</span></div>
 </div>
 
@@ -646,7 +699,9 @@ report = timber apply install
 <tr><td>sluice's signing jobs name <code>environment: sluice</code> for the App key</td><td><span class="pill b">built</span></td><td>sluice <code>crates/sluice/src/profiles/github/workflows/sluice.yml:86,138-139,147,200-201</code></td></tr>
 <tr><td>A repository keeps no App key; the leading host records a signed result</td><td><span class="pill d">decided</span></td><td>Boom <code>the-leading-host-records-a-pools-signed-result</code></td></tr>
 <tr><td>sluice's forge is GitHub only, behind a <code>Forge</code> seam</td><td><span class="pill b">built</span></td><td>sluice <code>crates/sluice-forge/src/lib.rs:1-41, 223</code></td></tr>
-<tr><td>One <code>timber.yml</code>, <code>deployment: false</code>, <code>TIMBER_CREDENTIALS</code>, no registry input</td><td><span class="pill d">decided</span></td><td>Boom <code>every-merge-and-each-deploy-runs-one-timber-workflow@cd1675e7209f</code></td></tr>
+<tr><td>One <code>timber.yml</code>, <code>deployment: false</code>, <code>TIMBER_CREDENTIALS</code> (which this design replaces), no registry input</td><td><span class="pill d">decided</span></td><td>Boom <code>every-merge-and-each-deploy-runs-one-timber-workflow@cd1675e7209f</code></td></tr>
+<tr><td>SecretSpec's latest release is 0.22.0, of 2026-12-08: memory-backed key files, output redaction; building the list in code since 0.20</td><td><span class="pill b">built</span></td><td>github.com/cachix/secretspec releases and CHANGELOG; crates.io; docs on main read 2026-12-17</td></tr>
+<tr><td>A 1Password service account reads only the vaults it was made for; its token shows once; its vaults cannot change</td><td>1Password</td><td>developer.1password.com, <code>op service-account create</code> and "Get started with service accounts"</td></tr>
 <tr><td>SecretSpec's <code>as_path</code> gives a program a file that only the user reads, and removes it when the program ends; secret names are letters, digits and underscores</td><td><span class="pill b">built</span></td><td>SecretSpec 0.21.1, tested on this machine with a dummy value, 2026-12-17</td></tr>
 <tr><td>Making an environment needs admin access; a job that names a missing one makes it</td><td>GitHub</td><td>docs.github.com, REST "Deployment environments" and "Managing environments for deployment"</td></tr>
 <tr><td><code>deployment: false</code> keeps the environment's secrets and adds no entry</td><td>GitHub</td><td>GitHub changelog, March 2026; docs "Using environments for deployment"</td></tr>
