@@ -380,7 +380,7 @@ installation = <span class="s">"control-plane.production"</span>
 
 <div class="grid2" style="margin-top:18px">
   <div>
-    <p class="file">the drive's phase list <span class="tag decided">decided</span> <code>access-is-granted-by-phase</code></p>
+    <p class="file">the drive's phase list, as you accepted it on 12-14 <span class="tag decided">decided</span> <code>access-is-granted-by-phase</code>: kept by the drive in Boomdrive Cloud, shown on its Phases page, and sent to each host</p>
 <pre><span class="k">[phases]</span>
 inception    = <span class="s">"read"</span>
 construction = <span class="s">"read"</span>
@@ -842,207 +842,161 @@ labels = [<span class="s">"operation"</span>]</pre>
 </div>
 
 <!-- ───────────────────────────────────────────── keys for tools -->
-<h2>11. Keys for tools, and one gateway for agents and tools</h2>
-<p class="lede" style="font-size:16px">Four questions from 2026-12-17: one token to each drive's store of keys, kept in the cloud; whether a key is pushed to a host or pulled by it; stores other than 1Password; and one gateway for agents and for tools such as timber's deploy and a reader of meetings.</p>
-
-<h3>Three kinds of key, three homes</h3>
-<figure>
-<div class="svgwrap">
-<svg viewBox="0 0 960 300" role="img" aria-label="A vendor key an agent uses lives in the gateway; a key a tool must hold lives in the installation's store; a person's own sign-in lives on each machine today">
-  <defs><marker id="k1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-  <rect x="10"  y="20" width="300" height="104" rx="10" class="box"/>
-  <text x="28" y="50" class="t">A vendor key an agent uses</text>
-  <text x="28" y="76" class="ms">workos.production</text>
-  <text x="28" y="100" class="s">the agent asks for a call</text>
-  <rect x="330" y="20" width="300" height="104" rx="10" class="box"/>
-  <text x="348" y="50" class="t">A key a tool must hold</text>
-  <text x="348" y="76" class="ms">wrangler's Cloudflare token</text>
-  <text x="348" y="100" class="s">the tool reads a file or a variable</text>
-  <rect x="650" y="20" width="300" height="104" rx="10" class="box"/>
-  <text x="668" y="50" class="t">A person's own sign-in</text>
-  <text x="668" y="76" class="ms">Wispr Flow, one member</text>
-  <text x="668" y="100" class="s">each renewal ends the old token</text>
-  <path d="M160,124 L160,168" class="ln" marker-end="url(#k1)"/>
-  <path d="M480,124 L480,168" class="ln" marker-end="url(#k1)"/>
-  <path d="M800,124 L800,168" class="ln" marker-end="url(#k1)"/>
-  <rect x="10"  y="172" width="300" height="110" rx="10" class="box ok"/>
-  <text x="28" y="202" class="t">the drive's gateway</text>
-  <text x="28" y="228" class="s">makes the call itself;</text>
-  <text x="28" y="248" class="s">the key never leaves</text>
-  <text x="28" y="272" class="ms">decided</text>
-  <rect x="330" y="172" width="300" height="110" rx="10" class="box ok"/>
-  <text x="348" y="202" class="t">the installation's store</text>
-  <text x="348" y="228" class="s">read at use by SecretSpec;</text>
-  <text x="348" y="248" class="s">gone when the tool ends</text>
-  <text x="348" y="272" class="ms">decided 2026-12-17</text>
-  <rect x="650" y="172" width="300" height="110" rx="10" class="box acc"/>
-  <text x="668" y="202" class="t">each machine's keychain</text>
-  <text x="668" y="228" class="s">a browser on each machine;</text>
-  <text x="668" y="248" class="s">the open question below</text>
-  <text x="668" y="272" class="ms">built</text>
-</svg>
-</div>
-<figcaption>No gateway can make wrangler's, <code>gh</code>'s, cachix's or Dash0's calls for them: each reads its key itself. So the middle kind always needs a store.</figcaption>
-</figure>
-
-<h3>The cloud's rule, and one token to a drive's store</h3>
-<p><span class="tag decided">decided</span> The cloud keeps no customer's key, other than a renewing grant to Boomdrive's own app (<code>the-control-plane-keeps-no-customers-credential</code>). A 1Password service account's token is a fixed key that reads a customer's store, which is the case the rule names: "a customer's … API key stored anywhere in the cloud".</p>
-<figure>
-<div class="svgwrap">
-<svg viewBox="0 0 960 250" role="img" aria-label="What the cloud would keep, from allowed to breaking the rule">
-  <rect x="10" y="14"  width="940" height="66" rx="10" class="box ok"/>
-  <text x="28" y="42" class="t">A renewing grant to Boomdrive's app</text>
-  <text x="28" y="64" class="s">made in the browser by an admin or a member; the gateway uses it</text>
-  <text x="820" y="52" class="t okt">allowed</text>
-  <rect x="10" y="92" width="940" height="66" rx="10" class="box acc"/>
-  <text x="28" y="120" class="t">A key that reaches one vendor environment, for one connection</text>
-  <text x="28" y="142" class="s">the gateway uses it and never gives it out; one leak opens one environment</text>
-  <text x="780" y="130" class="t acct">asked 12-15, section 4</text>
-  <rect x="10" y="170" width="940" height="66" rx="10" class="box bad"/>
-  <text x="28" y="198" class="t">One token that reads every key of the drive</text>
-  <text x="28" y="220" class="s">it exists to give keys out; one leak opens every installation's keys</text>
-  <text x="810" y="208" class="t badt">breaks it</text>
-</svg>
-</div>
-<figcaption>timber's accepted design gives each installation a store and a token of its own, so that one leak opens one installation. A token to the whole drive's store undoes that.</figcaption>
-</figure>
-
-<h3>Push or pull</h3>
-<figure>
-<div class="svgwrap">
-<svg viewBox="0 0 960 330" role="img" aria-label="Four ways a key reaches a host, and where a token to the store lives in each">
-  <defs><marker id="p1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-  <!-- A -->
-  <rect x="10" y="10" width="225" height="310" rx="10" class="panel"/>
-  <text x="26" y="36" class="t">A. Pull, token on the host</text>
-  <rect x="40" y="60" width="160" height="50" rx="8" class="box"/><text x="56" y="90" class="m">store</text>
-  <rect x="40" y="200" width="160" height="70" rx="8" class="box"/><text x="56" y="228" class="m">host</text><circle cx="176" cy="222" r="9" style="fill:var(--ap-bad)"/><text x="56" y="252" class="s">its token</text>
-  <path d="M120,200 L120,114" class="ln" marker-end="url(#p1)"/>
-  <text x="26" y="306" class="ms">decided 2026-12-17</text>
-  <!-- B -->
-  <rect x="245" y="10" width="225" height="310" rx="10" class="panel"/>
-  <text x="261" y="36" class="t">B. Push from the cloud</text>
-  <rect x="275" y="60" width="160" height="50" rx="8" class="box"/><text x="291" y="90" class="m">store</text>
-  <rect x="275" y="130" width="160" height="50" rx="8" class="box bad"/><text x="291" y="160" class="m">cloud</text><circle cx="411" cy="152" r="9" style="fill:var(--ap-bad)"/>
-  <rect x="275" y="220" width="160" height="50" rx="8" class="box bad"/><text x="291" y="250" class="m">host: every key</text>
-  <path d="M355,130 L355,114" class="ln"/><path d="M355,180 L355,216" class="ln bad" marker-end="url(#p1)"/>
-  <text x="261" y="306" class="ms badt">breaks the cloud's rule</text>
-  <!-- C -->
-  <rect x="480" y="10" width="225" height="310" rx="10" class="panel"/>
-  <text x="496" y="36" class="t">C. Pull through the cloud</text>
-  <rect x="510" y="60" width="160" height="50" rx="8" class="box"/><text x="526" y="90" class="m">store</text>
-  <rect x="510" y="130" width="160" height="50" rx="8" class="box bad"/><text x="526" y="160" class="m">cloud</text><circle cx="646" cy="152" r="9" style="fill:var(--ap-bad)"/>
-  <rect x="510" y="220" width="160" height="50" rx="8" class="box"/><text x="526" y="250" class="m">host</text>
-  <path d="M590,130 L590,114" class="ln"/><path d="M590,216 L590,184" class="ln" marker-end="url(#p1)"/>
-  <text x="496" y="306" class="ms badt">breaks it; every key passes</text>
-  <!-- D -->
-  <rect x="715" y="10" width="235" height="310" rx="10" class="box acc"/>
-  <text x="731" y="36" class="t">D. Pull, with an identity</text>
-  <rect x="745" y="60" width="170" height="50" rx="8" class="box ok"/><text x="761" y="82" class="m">store</text><text x="761" y="100" class="ms">trusts the cloud</text>
-  <rect x="745" y="130" width="170" height="50" rx="8" class="box"/><text x="761" y="152" class="m">cloud</text><text x="761" y="170" class="ms">signs, for minutes</text>
-  <rect x="745" y="220" width="170" height="50" rx="8" class="box"/><text x="761" y="250" class="m">host</text>
-  <path d="M770,216 L770,184" class="ln" marker-end="url(#p1)"/>
-  <path d="M890,216 C940,180 940,120 905,112" class="ln ok" marker-end="url(#p1)"/>
-  <text x="731" y="306" class="ms acct">no token · recommended</text>
-</svg>
-</div>
-<figcaption>A red dot is a token that reads the store. In D, the host asks the cloud for an identity that lasts minutes and shows it to the store, which gives short access to one installation's keys.</figcaption>
-</figure>
-
-<div class="tablewrap"><table>
-  <tr><th></th><th>A. Token on each host</th><th>B. Push</th><th>C. Through the cloud</th><th>D. An identity the cloud signs</th></tr>
-  <tr><td>Costs</td><td>a token placed once on each host, and placed again at each change</td><td>every key sits on every host it reaches; a host taken over holds them all</td><td>every key passes through the cloud</td><td>the store must trust the cloud's identities: Vault and OpenBao do; Infisical and Doppler by their own sign-in; 1Password only for GitHub Actions, in preview</td></tr>
-</table></div>
-<p style="margin-top:12px"><span class="tag mine">my proposal</span> D, with A until the drive's store trusts the cloud. The drive sets the trust up once, in the store, and it holds on every host, which keeps what you liked about one setup per drive. The cloud issues the identity only when the installation's gate lets the deploy go, as it already issues an acting identity while a yes holds. So a <code>manual</code> installation's keys are read only after a yes. A host with no cloud keeps A.</p>
+<h2>11. One design for every key</h2>
+<p class="lede" style="font-size:16px">One design covers every key in the family. Most of it is decided, and it needs nothing new in the short term. It follows the common practice: keys in a secrets manager, read at the moment of use, one environment per key, a person's yes for production, and later, signed identities in place of stored tokens.</p>
 
 <div class="grid2">
-  <div>
-    <p class="file">OpenBao or Vault: trust the cloud for one installation (sketch)</p>
-<pre>bao write auth/jwt/config \
-  oidc_discovery_url=<span class="s">"https://app.boomdrive.dev"</span> \
-  bound_issuer=<span class="s">"https://app.boomdrive.dev"</span>
-bao write auth/jwt/role/site-live \
-  bound_audiences=<span class="s">"openbao"</span> \
-  bound_subject=<span class="s">"drive:boomdrive:phase:operation:access:site.live"</span> \
-  token_policies=<span class="s">"site-live-read"</span> token_ttl=<span class="s">"10m"</span></pre>
+  <div class="card">
+    <h3>The rules</h3>
+    <ul>
+      <li><b>No key in a repository, ever.</b> <span class="tag decided">decided</span></li>
+      <li><b>A tool's key lives in the drive's own secrets manager</b>, one vault for each installation, read at the moment of use for one run. <span class="tag decided">decided 12-17</span></li>
+      <li><b>An agent never holds a key.</b> The gateway makes its calls. <span class="tag decided">decided</span></li>
+      <li><b>A person's own sign-in stays on the person's machine</b>, as Wispr's does. <span class="tag built">built</span></li>
+      <li><b>One set of rules says who gets what</b>: the phase list and each installation's gate. <span class="tag decided">decided</span></li>
+      <li><b>Later, store by store, a signed identity replaces each stored token</b>, with nothing else changing. <span class="tag mine">my proposal</span></li>
+    </ul>
   </div>
-  <div>
-    <p class="file">~/.config/secretspec/config.toml on a host (sketch)</p>
-<pre><span class="k">[defaults.providers]</span>
-<span class="c"># D: the identity from the cloud, no token</span>
-site-live = <span class="s">"vault://bao.example.com/kv/site-live?auth=jwt"</span>
-
-<span class="c"># A, until the store trusts the cloud</span>
-cache = <span class="s">"onepassword+token://boomdrive-cache"</span></pre>
-    <p class="small" style="margin-top:8px">In a CI job, GitHub's own identity does the same: 1Password's Credential Broker trusts it today, in preview.</p>
+  <div class="card">
+    <h3>Why a tool and an agent differ</h3>
+    <p style="font-size:14px">timber, sluice and eddy are code from a release that a person reviewed. They may hold a key for one run, as any deploy does. An agent runs code that a model wrote a minute ago. So it never holds a key, and the gateway makes its calls. The gateway serves agents alone, and no tool goes through it.</p>
   </div>
 </div>
 
-<h3>Stores other than 1Password, and a sign-in in the browser</h3>
-<div class="tablewrap"><table>
-  <tr><th></th><th>A. Any store, its own token</th><th>B. The cloud signs in to the store</th><th>C. The setup makes the store trust the cloud</th></tr>
-  <tr><td>How</td><td>the drive names its store; SecretSpec reads it, one of 34 it knows</td><td>the person signs the cloud in to their store, in the browser; the cloud reads keys and passes them on</td><td>the person signs in to their own store once, in their browser; the setup makes the trust, as it already makes a 1Password service account</td></tr>
-  <tr><td>The cloud keeps</td><td>nothing</td><td>a grant to a store that holds every key</td><td>nothing</td></tr>
-  <tr><td>Costs</td><td>a token on each host</td><td>push or pull through the cloud, by another door; few stores offer it</td><td>only stores that trust a signed identity; others stay with A</td></tr>
-</table></div>
-<p style="margin-top:12px"><span class="tag mine">my proposal</span> C beside A. SecretSpec stays the one reader on every host and in every job. Where the store trusts a signed identity, no token exists; where it does not, as 1Password today outside GitHub Actions, the host keeps the store's token.</p>
-
-<h3>One gateway for agents and tools</h3>
+<h3>Where each thing is, physically</h3>
 <figure>
 <div class="svgwrap">
-<svg viewBox="0 0 960 300" role="img" aria-label="The cloud signs an identity for agents, readers and deploys; calls go through the gateway, held keys come from the store; one phase list and one gate decide both">
-  <defs><marker id="o1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-  <rect x="10" y="110" width="190" height="80" rx="10" class="box acc"/>
-  <text x="26" y="142" class="t">Boomdrive Cloud</text>
-  <text x="26" y="166" class="s">signs a short identity</text>
-  <rect x="250" y="20"  width="180" height="60" rx="10" class="box"/><text x="266" y="56" class="t">an agent</text>
-  <rect x="250" y="120" width="180" height="60" rx="10" class="box"/><text x="266" y="148" class="t">a reader</text><text x="266" y="168" class="ms">eddy</text>
-  <rect x="250" y="220" width="180" height="60" rx="10" class="box"/><text x="266" y="248" class="t">a deploy</text><text x="266" y="268" class="ms">timber apply</text>
-  <path d="M200,140 L246,52"  class="ln" marker-end="url(#o1)"/>
-  <path d="M200,150 L246,150" class="ln" marker-end="url(#o1)"/>
-  <path d="M200,160 L246,248" class="ln" marker-end="url(#o1)"/>
-  <rect x="510" y="40" width="220" height="110" rx="10" class="box ok"/>
-  <text x="526" y="72" class="t">the gateway</text><text x="526" y="98" class="s">makes calls;</text><text x="526" y="118" class="s">the key never leaves</text>
-  <rect x="510" y="190" width="220" height="90" rx="10" class="box ok"/>
-  <text x="526" y="222" class="t">the installation's store</text><text x="526" y="248" class="s">a key for one run</text>
-  <path d="M430,50 L506,80"  class="ln" marker-end="url(#o1)"/>
-  <path d="M430,150 L506,110" class="ln" marker-end="url(#o1)"/>
-  <path d="M430,250 L506,238" class="ln" marker-end="url(#o1)"/>
-  <rect x="770" y="90" width="180" height="120" rx="10" class="panel"/>
-  <text x="786" y="122" class="t">one phase list</text>
-  <text x="786" y="150" class="t">one gate for each</text><text x="786" y="172" class="t">installation</text>
-  <path d="M770,130 L734,100" class="ln" stroke-dasharray="5 4"/>
-  <path d="M770,170 L734,230" class="ln" stroke-dasharray="5 4"/>
+<svg viewBox="0 0 960 600" role="img" aria-label="Six places: the repository, 1Password, Boomdrive Cloud, a GitHub environment, a host and a member's machine, with what each holds">
+  <defs><marker id="ph" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+  <marker id="pho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah ok"/></marker></defs>
+  <!-- top row -->
+  <rect x="10" y="10" width="300" height="230" rx="10" class="box"/>
+  <text x="26" y="38" class="t">The repository, on GitHub</text>
+  <text x="26" y="66" class="ms">.config/timber.toml</text>
+  <text x="26" y="86" class="s">each installation, its gate, and</text>
+  <text x="26" y="104" class="s">its key's name: CLOUDFLARE_SITES</text>
+  <text x="26" y="134" class="ms">devenv.nix</text>
+  <text x="26" y="154" class="s">its MCP servers, with no key</text>
+  <text x="26" y="196" class="t badt">no key, ever</text>
+
+  <rect x="330" y="10" width="300" height="230" rx="10" class="box acc"/>
+  <text x="346" y="38" class="t">1Password, the drive's</text>
+  <text x="346" y="66" class="ms">vault boomdrive-site-live</text>
+  <text x="346" y="86" class="s">CLOUDFLARE_SITES</text>
+  <text x="346" y="116" class="ms">vault boomdrive-cache</text>
+  <text x="346" y="136" class="s">CACHIX_TOKEN</text>
+  <text x="346" y="170" class="s">one service account for each vault,</text>
+  <text x="346" y="190" class="s">which reads that vault alone</text>
+  <text x="346" y="222" class="ms">made by timber's setup</text>
+
+  <rect x="650" y="10" width="300" height="230" rx="10" class="box"/>
+  <text x="666" y="38" class="t">Boomdrive Cloud</text>
+  <text x="666" y="66" class="s">the drive's phase list</text>
+  <text x="666" y="92" class="s">the gateway: agents' connections,</text>
+  <text x="666" y="112" class="s">their keys and sign-ins</text>
+  <text x="666" y="138" class="s">signs each agent's identity</text>
+  <text x="666" y="196" class="t okt">no vault's token</text>
+
+  <!-- bottom row -->
+  <rect x="10" y="330" width="300" height="250" rx="10" class="box"/>
+  <text x="26" y="358" class="t">GitHub environment live</text>
+  <text x="26" y="386" class="s">secret: the token of</text>
+  <text x="26" y="404" class="s">vault boomdrive-site-live alone</text>
+  <text x="26" y="432" class="s">variable: TIMBER_VAULT</text>
+  <text x="26" y="460" class="s">used by main alone</text>
+  <text x="26" y="496" class="ms">runs: timber apply site/live</text>
+  <text x="26" y="562" class="ms">made by timber's setup</text>
+
+  <rect x="330" y="330" width="300" height="250" rx="10" class="box"/>
+  <text x="346" y="358" class="t">A host, such as deneb</text>
+  <text x="346" y="386" class="s">keychain: the token of each vault</text>
+  <text x="346" y="404" class="s">whose installations it deploys</text>
+  <text x="346" y="432" class="ms">~/.config/secretspec/config.toml</text>
+  <text x="346" y="452" class="s">which vault for each installation</text>
+  <text x="346" y="482" class="s">flume host, timber, sluice</text>
+  <text x="346" y="502" class="s">agents, with the gateway in their list</text>
+  <text x="346" y="562" class="ms">tokens put there once, at its setup</text>
+
+  <rect x="650" y="330" width="300" height="250" rx="10" class="box"/>
+  <text x="666" y="358" class="t">A member's own machine</text>
+  <text x="666" y="386" class="s">eddy</text>
+  <text x="666" y="412" class="s">keychain: their own Wispr</text>
+  <text x="666" y="430" class="s">sign-in, renewed there</text>
+  <text x="666" y="466" class="s">a person's sign-in, not the drive's</text>
+  <text x="666" y="562" class="ms">as built</text>
+
+  <!-- arrows -->
+  <path d="M200,330 L400,244" class="ln ok" marker-end="url(#pho)"/>
+  <text x="200" y="300" class="ms okt">reads one vault</text>
+  <path d="M480,330 L480,244" class="ln ok" marker-end="url(#pho)"/>
+  <text x="488" y="300" class="ms okt">reads its vaults</text>
+  <path d="M600,400 L700,244" class="ln" marker-end="url(#ph)"/>
+  <text x="640" y="296" class="ms">an agent's call</text>
 </svg>
 </div>
+<figcaption>Every box above is decided or built. A key moves only along a green arrow: SecretSpec reads it at the moment of use, gives it to one run, and it is gone when the run ends.</figcaption>
 </figure>
-<div class="tablewrap"><table>
-  <tr><th></th><th>A. One identity, two doors</th><th>B. Tools call the gateway too</th><th>C. The gateway gives keys out</th></tr>
-  <tr><td>How</td><td>calls go through the gateway, for agents and readers; a key a tool must hold comes from the store; both ask the same identity</td><td>timber's deploy makes every vendor call through the gateway</td><td>the gateway gives a tool a connection's key for one run</td></tr>
-  <tr><td>Costs</td><td>two doors; a reader needs an identity of its own</td><td>wrangler, <code>gh</code>, cachix and Dash0's command cannot; each deploy stops when the cloud is down</td><td>breaks the gateway's first rule: no caller holds the key</td></tr>
-</table></div>
-<p style="margin-top:12px"><span class="tag mine">my proposal</span> A. What joins agents and tools is the identity and the rules, not the door.</p>
 
-<h3>A person's own sign-in that renews: Wispr</h3>
-<div class="grid2">
-  <div class="tablewrap"><table>
-    <tr><th></th><th>Where it lives</th><th>Costs</th></tr>
-    <tr><td>A <span class="tag built">built</span></td><td>each machine's keychain</td><td>a browser on each machine</td></tr>
-    <tr><td>B <span class="tag mine">my proposal</span></td><td>the drive's gateway, as the member's own connection; the reader calls through it</td><td>meetings pass through the cloud; the reader needs an identity; the phase list gives Wispr to no agent; to check: Wispr takes a sign-in made for a web client</td></tr>
-    <tr><td>C, held</td><td>the drive's store, through SecretSpec</td><td>two machines renewing one sign-in end each other's</td></tr>
-  </table></div>
+<h3>Three runs, traced</h3>
+<div class="grid3">
   <div>
-    <p class="file">the Connections page, with B</p>
-    <div class="mock"><div class="chrome"><span class="dots"><i></i><i></i><i></i></span>Boomdrive Cloud · boomdrive · Access · Connections</div><div class="body">
-      <table>
-        <tr><th>Connection</th><th>Key</th><th>Read by</th></tr>
-        <tr><td><code>workos.production</code></td><td>made in Production</td><td>every phase, by the phase list</td></tr>
-        <tr><td><code>wispr.meetings</code></td><td>a member's own sign-in, renewed here</td><td>eddy alone; no agent</td></tr>
-      </table>
-    </div></div>
-    <p class="small" style="margin-top:8px">The member signs in once, here, and never again on each machine. A machine the cloud does not serve keeps A. C stays held: a sign-in that renews never goes in a store.</p>
+    <p class="file">timber's deploy, in GitHub Actions</p>
+<pre class="term"><span class="pr">timber apply site/live</span>
+<span class="dim">env live, main</span>
+SecretSpec reads
+  CLOUDFLARE_SITES
+  from boomdrive-site-live
+  with live's token
+wrangler gets it as a
+  file in memory; deploys
+<span class="ok">gone</span> when wrangler ends
+the log shows ****</pre>
+  </div>
+  <div>
+    <p class="file">an agent reads WorkOS, on deneb</p>
+<pre class="term"><span class="pr">workos.staging.list_users()</span>
+<span class="dim">construction, as _boomdrive-build</span>
+flume's headers helper
+  gives its identity
+the gateway checks
+  construction reads
+the gateway calls WorkOS
+  with its own key
+<span class="ok">the agent never sees it</span></pre>
+  </div>
+  <div>
+    <p class="file">eddy reads meetings, on a member's machine</p>
+<pre class="term"><span class="pr">eddy's Wispr part</span>
+<span class="dim">the member's own machine</span>
+reads the member's sign-in
+  from the keychain
+renews it there
+lists the meetings in
+  the folders it names
+<span class="ok">no drive key involved</span></pre>
   </div>
 </div>
+
+<h3>Now, and later</h3>
+<div class="tablewrap"><table>
+  <tr><th></th><th>Now: what you accepted</th><th>Later, store by store</th></tr>
+  <tr><td>A tool's key</td><td>a vault for each installation; a read-only token for each vault, in each GitHub environment and each deploying host's keychain, made by timber's setup and each host's <span class="tag decided">decided 12-17</span></td><td>the vault trusts a run's signed identity, and its token goes. One line of SecretSpec's settings changes; no repository changes</td></tr>
+  <tr><td>An agent's key</td><td>in the gateway <span class="tag decided">decided</span></td><td>the same</td></tr>
+  <tr><td>A person's own sign-in</td><td>on the person's machine <span class="tag built">built</span></td><td>the same</td></tr>
+</table></div>
+<p class="small" style="margin-top:8px">The later step waits on the store: 1Password's Credential Broker does it for GitHub Actions in public preview, with no command line or API yet. Nothing in the short term needs it. SecretSpec reads 34 stores, so a drive can choose a store other than 1Password with no change to any tool.</p>
+
+<h3>How it fits timber, flume and sluice</h3>
+<div class="tablewrap"><table>
+  <tr><th>Tool</th><th>Its part</th></tr>
+  <tr><td>timber</td><td>An installation is the unit: one vault, one gate, one GitHub environment. Its setup makes all three with the operator's own sign-ins, and its apply reads each key through SecretSpec. <span class="tag decided">decided 12-17</span></td></tr>
+  <tr><td>flume</td><td>Starts each run, and gives an agent its server list and its identity. It never touches a key. <span class="tag talk">this talk</span></td></tr>
+  <tr><td>sluice</td><td>A gate job that needs a key, such as a check against staging, takes it as timber's apply does, from a vault of its own. Today sluice's GitHub environment holds its App key itself. <span class="tag mine">my proposal</span></td></tr>
+  <tr><td>Boomdrive Cloud</td><td>The phase list, the gateway and each agent's identity. It holds no vault's token. <span class="tag decided">decided</span></td></tr>
+</table></div>
+
+<h3>One token for the drive, kept in the cloud</h3>
+<p>Not taken. The cloud keeps no customer's key, other than a renewing grant to Boomdrive's own app (<code>the-control-plane-keeps-no-customers-credential</code>). A vault's token is a fixed key, and one that reads every installation's keys would open them all at once. timber's setup already gives the set-up-once that the idea was after: it makes each vault's token and puts it in each GitHub environment, and a host takes it once, at its setup.</p>
 
 <!-- ───────────────────────────────────────────── 9 -->
 <h2>12. What the talk settled</h2>
