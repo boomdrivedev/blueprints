@@ -95,7 +95,8 @@ timber's store to another registry carries each copy that the cleanup
 keeps: my design, which the person read in Crit and took with the rest.
 
 The researcher proposed the claims to Boom on 2026-12-17, in the
-boomdrive drive, as one batch: the narrative
+boomdrive drive, as one batch. The person accepted the batch the same
+day, in entry 6460: the narrative
 `how-a-publish-always-finds-the-archives-its-checks-built@f4ee8c4fcf11`,
 which includes:
 
