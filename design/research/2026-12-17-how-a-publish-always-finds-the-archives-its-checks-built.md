@@ -29,6 +29,16 @@ taken).
    months still finds its copies when it merges into main. The cleanup
    reads those passes from sluice's records, as the publish reads them.
 
+3. **A pool's run passes only when every step of its job passed.** The
+   person chose it from the options on 2026-12-17. sluice signs a run's
+   passes only when the whole run job passed, the repository's own
+   steps after the checks among them. A save of a copy that fails leaves
+   the run's checks with no result, and sluice runs them again, as it
+   does when a machine is lost. sluice still knows nothing of timber:
+   any failed step of the repository's own does the same.
+
+The cleanup keeps what each branch needs:
+
 ```mermaid
 flowchart LR
   main["main<br/>newest merge"] -->|passes name| a(["copy A, copy B"])
