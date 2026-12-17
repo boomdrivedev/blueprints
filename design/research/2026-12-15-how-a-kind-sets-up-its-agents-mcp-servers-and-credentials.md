@@ -478,6 +478,174 @@ The event holds names and where each came from: never a key, a header,
 a command's output or an address with a token in it. `flume status`
 reads the same facts.
 
+## 9. Keys for tools, and one gateway for agents and tools
+
+The talk came back on 2026-12-17 with four questions: whether each drive
+may have one token to its store of keys, kept in Boomdrive Cloud;
+whether a key is pushed to a host or pulled by it; stores other than
+1Password, a sign-in in the browser among them; and whether one gateway
+can serve agents and tools such as timber's deploy and a reader of
+meetings.
+
+### Where things stand
+
+Read on 2026-12-17 in Boom, at timber main `ac033804` and boomdrive-cloud
+main `09cba307`, and on the stores' own pages.
+
+| What | State | Where it was read |
+|---|---|---|
+| timber's deploy reads each key that a target names through SecretSpec, at the moment of use, from a store of that installation's own. A CI job holds one token, which reads that store alone | decided by you, 2026-12-17 | Boom: `timber-gets-each-credential-through-secretspec`, `timbers-setup-makes-each-installations-github-environment`, `timber-keeps-no-credential`, `a-targets-credential-is-a-file-the-host-names` |
+| A host's SecretSpec reads by default from the drive's 1Password store, through a service account that reads that store alone. The account's token is kept in the host's keychain | decided by you, 2026-12-17 | Boom: `secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server` |
+| eddy's reader of Wispr Flow signs in once on each machine, in a browser, and keeps and renews that sign-in in the machine's keychain | decided, built | Boom: `eddys-wispr-part-reads-wispr-flows-remote-mcp-server` |
+| The cloud keeps no customer's key, other than a renewing grant to Boomdrive's own app | decided | Boom: `the-control-plane-keeps-no-customers-credential` |
+| The gateway keeps each drive's vendor sign-ins and makes each call itself, so no agent holds a sign-in. A connection may hold a member's own sign-in | decided | Boom: `vendor-sign-ins-live-in-the-drives-gateway`, `a-connection-says-whose-sign-in-it-holds` |
+| The cloud signs each agent's identity, for minutes, and publishes the key that checks it, so a vendor can trust the identity and hold no secret of the cloud's | decided, not built | Boom: `an-agents-identity-names-its-drive-phase-and-place` |
+| SecretSpec reads 34 stores. Its Vault and OpenBao readers sign in with a signed identity in place of a token. Its 1Password reader takes the desktop app or a service account's token. A program outside SecretSpec can serve as a store, through its provider protocol | read | secretspec.dev, providers and provider protocol, 0.21 and later |
+| 1Password's Credential Broker trades a GitHub Actions job's identity for the keys that the job may read, with no token kept. Other identities are in beta. It has no command line or API yet, and is for 1Password's Enterprise Password Manager customers | read, public preview | 1password.com, the Credential Broker's pages of 2026-06-15 and 2026-07-28 |
+| Infisical and Doppler trade a signed identity for a short token of their own | read | infisical.com and docs.doppler.com, their OIDC pages |
+
+### Three kinds of key
+
+```mermaid
+flowchart LR
+  subgraph calls["a call made for you"]
+    agentkey["a vendor key an agent uses<br/>workos.production"]
+  end
+  subgraph held["a key a tool must hold"]
+    toolkey["a deploy's key<br/>wrangler's Cloudflare token"]
+  end
+  subgraph own["a person's own sign-in that renews"]
+    signin["Wispr Flow's sign-in<br/>for one member's meetings"]
+  end
+  agentkey --> gateway["the drive's gateway<br/>makes the call; the key never leaves"]
+  toolkey --> store["the installation's store<br/>read at use; gone when the tool ends"]
+  signin --> keychain["each machine's keychain<br/>today"]
+```
+
+1. **A vendor key that an agent uses.** The gateway holds it and makes
+   each call itself. The key never leaves the gateway.
+2. **A key that a tool must hold.** wrangler, `gh`, cachix and Dash0's
+   command each read their key from a file or a variable. No gateway can
+   make their calls for them. timber reads the key at use, through
+   SecretSpec, and it is gone when the tool ends.
+3. **A person's own sign-in that renews.** Wispr Flow's sign-in reads
+   one member's meetings, and each renewal gives a new token that ends
+   the old one. It is the member's, never the drive's.
+
+### The cloud's rule, and one token to a drive's store
+
+A 1Password service account's token is a fixed key that reads a
+customer's store. The cloud's rule
+(`the-control-plane-keeps-no-customers-credential`) names that case:
+"a customer's … API key stored anywhere in the cloud" breaks it.
+
+| What the cloud would keep | The rule |
+|---|---|
+| A renewing grant to Boomdrive's own app, made by an admin or by a member in the browser | allowed |
+| A key that reaches one vendor environment alone, for one connection, which the gateway uses and never gives out | asked of you by this talk on 2026-12-15, section 3 |
+| One token that reads every key of the drive, which the cloud gives out to hosts and jobs | breaks it |
+
+The third is larger than the second in two ways. The gateway uses a
+connection's key and never gives it out. A store's token exists to give
+keys out. And one token to the drive's store opens every installation's
+keys, where timber's accepted design gives each installation a store and
+a token of its own, so a leak of one opens one.
+
+### Push or pull
+
+| | A. Pull, with a token on each host | B. Push from the cloud | C. Pull through the cloud | D. Pull, with an identity the cloud signs |
+|---|---|---|---|---|
+| How it works | each host and CI job holds a token that reads its store; SecretSpec reads at use | the cloud holds the drive's token and sends keys to hosts | a host asks the cloud; the cloud reads the store with the drive's token and passes one key on | the host asks the cloud for a short identity; the store trusts the cloud's identities and gives short access to the one installation's keys |
+| A token to the store lives | on each host, in its keychain | in the cloud | in the cloud | nowhere |
+| State | decided, 2026-12-17 | | | my proposal |
+| Costs | a token placed once on each host, and placed again at each change | breaks the cloud's rule; every key sits on every host it reaches; a host taken over holds every key pushed to it | breaks the cloud's rule; every key passes through the cloud | the store must trust the cloud's identities: Vault and OpenBao do today, Infisical and Doppler by their own sign-in, 1Password not yet |
+
+I recommend D, with A until the drive's store trusts the cloud's
+identities. Neither the cloud nor a host then keeps a token to the
+store. The drive sets the trust up once, in the store, and it holds on
+every host. So a drive works on any host with one setup, and nothing of
+it waits on a host. A host with no cloud has no identity to give, and
+keeps A.
+
+The cloud issues the identity only when the installation's gate lets
+the deploy go, as it already issues an acting identity for one
+installation while a yes holds (`an-agents-identity-names-its-drive-phase-and-place`).
+So the store's trust follows timber's gate: a `manual` installation's
+keys are read only after a yes.
+
+```hcl
+# OpenBao or Vault: trust Boomdrive Cloud's identities for one installation (sketch)
+bao write auth/jwt/config \
+  oidc_discovery_url="https://app.boomdrive.dev" bound_issuer="https://app.boomdrive.dev"
+bao write auth/jwt/role/site-live \
+  bound_audiences="openbao" \
+  bound_subject="drive:boomdrive:phase:operation:access:site.live" \
+  token_policies="site-live-read" token_ttl="10m"
+```
+
+```toml
+# ~/.config/secretspec/config.toml on a host (sketch)
+[defaults.providers]
+site-live = "vault://bao.example.com/kv/site-live?auth=jwt"   # the identity from the cloud
+```
+
+In a CI job, GitHub's own identity does the same: 1Password's Credential
+Broker trusts it today, in preview, and Vault, OpenBao, Infisical and
+Doppler trust it too.
+
+### Stores other than 1Password, and a sign-in in the browser
+
+| | A. Any store SecretSpec reads, with its own token | B. A sign-in to the store in the cloud's page | C. The setup makes the store trust the cloud |
+|---|---|---|---|
+| How it works | the drive names its store; each host's SecretSpec reads it with that store's token | the person signs the cloud in to their store in the browser; the cloud reads keys and passes them on | the person signs in to their own store once, in their browser; the setup makes the store trust the cloud's identities, as timber's setup already makes a 1Password service account |
+| The cloud keeps | nothing | a renewing grant, which its rule allows, to a store that holds every key | nothing |
+| Costs | a token on each host | the cloud reads and passes on every key: push or pull through the cloud, by another door; few stores offer such a sign-in to another app | only stores that trust a signed identity; a store that does not stays with A |
+
+I recommend C beside A: SecretSpec stays the one reader on every host
+and in every job, of any of its 34 stores. Where the store trusts a
+signed identity, the setup makes that trust and no token exists. Where
+it does not, as 1Password today outside GitHub Actions, the host keeps
+the store's token.
+
+### One gateway for agents and tools
+
+| | A. One identity, two doors | B. Tools call the gateway too | C. The gateway gives keys out |
+|---|---|---|---|
+| How it works | the cloud signs identities for agents and tools alike. The gateway makes calls for anything whose work is calls: agents' code and a reader's calls. A tool that must hold a key reads it from its store with the same identity. One phase list and one gate decide both | timber's deploy makes every vendor call through the gateway | the gateway gives a tool a connection's key for one run |
+| Costs | two doors to explain; a reader that calls through the gateway needs an identity of its own from the cloud | wrangler, `gh`, cachix and Dash0's command cannot; each deploy stops when the cloud is down | breaks the gateway's first rule: no caller holds the key |
+
+I recommend A. What joins agents and tools is the identity and the
+rules, not the door. The gateway is the door for calls, and the store
+is the door for keys a tool must hold. Both ask the same identity, and
+the same phase list and installation gate decide both.
+
+```mermaid
+flowchart LR
+  cloud["Boomdrive Cloud<br/>signs a short identity"] --> agent["an agent"]
+  cloud --> reader["a reader<br/>eddy"]
+  cloud --> deploy["timber's deploy"]
+  agent --> gateway["the gateway<br/>makes calls"]
+  reader --> gateway
+  deploy --> store["the installation's store<br/>gives a key for one run"]
+  rules["one phase list<br/>one gate per installation"] -.-> gateway
+  rules -.-> store
+```
+
+### A person's own sign-in that renews
+
+| | A. Each machine's keychain | B. The drive's gateway, as the member's own connection | C. The drive's store, through SecretSpec |
+|---|---|---|---|
+| How it works | the member signs in on each machine; the reader renews there | the member signs in once, on the cloud's Connections page; the gateway renews it; the reader calls through the gateway | the sign-in is a key of the drive's store, and each machine renews it there |
+| State | decided, built | my proposal | weir's step that would read it, held |
+| Costs | a browser on each machine | the meetings pass through the cloud; the reader needs an identity of its own; the phase list must give Wispr to no agent, so that only the reader reads it; to check: Wispr's server takes a sign-in made for a web client, as WorkOS's did in the spike | two machines that renew one sign-in end each other's, since each renewal ends the old token |
+
+I recommend B on a machine that the cloud serves, and A on one it does
+not. The rule already allows a member's renewing grant
+(`a-connection-says-whose-sign-in-it-holds`), so the member signs in
+once and never again on each machine. C does not work for a sign-in
+that renews, so weir's held step reads only fixed keys, never a sign-in
+that renews.
+
 ## The choices
 
 ### How a connection reaches one environment
