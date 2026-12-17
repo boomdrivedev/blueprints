@@ -8,9 +8,11 @@ that context, and writes each decision and rule where it belongs? The
 answer holds for any system a drive works on: a website, a business
 process or a family of command-line tools.
 
-Each step says whether it is **built**, **decided** (accepted in Boom,
-with nothing built), or **my proposal**. The last section says where
-each fact was read, and when.
+Each step says whether it is **built**, or **decided** (accepted in Boom,
+with nothing built), and whose it is: the person's ruling, or the
+researcher's design. The person accepted the whole design in Boom on
+2026-12-17, at entry 6461. The last section says where each fact was
+read, and when.
 
 ## What the talk settled
 
@@ -60,7 +62,7 @@ each fact was read, and when.
    the terminology of domain-driven design because […] what we're
    building is a live context map from that methodology." Shared
    kernel is one of the method's relationship patterns, and Boom gives
-   no context a special kind. My proposal, from that ruling: a
+   no context a special kind. The researcher's design, from that ruling: a
    partnership or a shared kernel joins two equals with no direction,
    and each other relationship names an upstream and a downstream
    context and the role of each side. The accepted relationship
@@ -90,14 +92,14 @@ it in the claims it already keeps.
 |---|---|---|
 | bounded context | a context: its name, what it is responsible for, its paths | built |
 | its language | the terms bound to the context | built; no term binds a context |
-| an aggregate, an entity or a domain event | a term of its context | my proposal |
-| an invariant of the model | an invariant bound to the context that keeps it | my proposal |
-| a choice about the model | a decision bound to each context whose model it changes | my proposal |
+| an aggregate, an entity or a domain event | a term of its context | decided |
+| an invariant of the model | an invariant bound to the context that keeps it | in the accepted narrative |
+| a choice about the model | a decision bound to each context whose model it changes | in the accepted narrative |
 | a line on the map | a relationship between two contexts | decided |
 | partnership, shared kernel, customer and supplier, conformist, anticorruption layer, open host service, published language | the pattern a relationship names | decided |
-| two equals: partnership, shared kernel | a relationship with no direction | my proposal |
-| each side's role: open host service and published language upstream; conformist or anticorruption layer downstream | an end of a relationship | my proposal |
-| separate ways | no relationship | my proposal |
+| two equals: partnership, shared kernel | a relationship with no direction | decided |
+| each side's role: open host service and published language upstream; conformist or anticorruption layer downstream | an end of a relationship | decided |
+| separate ways | no relationship | decided |
 | words that many contexts share | a context the team draws and names, such as `shop-kernel`, related to each context that uses it | the person, 2026-12-16 and 2026-12-17 |
 | a chapter of the design book | a narrative that explains a context or a relationship | built |
 
@@ -109,8 +111,9 @@ alone, and that is a rule of the context.
 
 ## How an agent reasons across the map
 
-My proposal. An agent that designs or plans reads the whole map: each
-context with what it is responsible for, and each relationship with
+Decided, the researcher's design. An agent that designs or plans
+reads the whole map: each context with what it is responsible for,
+and each relationship with
 its pattern and what crosses it. For each need in its design, it names
 the context responsible, and the work goes there.
 
@@ -139,7 +142,7 @@ flowchart LR
 Planning then proposes one unit in Deployments for the workflow, and a
 unit in each other repository that calls it, after the first.
 
-The rest of the design is mine, each part cheap to change:
+The rest of the design is the researcher's, and each part is decided:
 
 - **The brief carries the whole map.** Each design and planning launch
   gets one line for each context, with what it is responsible for and
@@ -226,11 +229,12 @@ boomdrive-cloud (`bb271a1c0`) and flume (`685dc02a5`).
   each: `flywheel-next/design/models/context-map/model.md`, read for
   reference.
 
-## What waits on the person in Boom
+## What the person accepted in Boom
 
 The researcher proposed the talk's design to Boom as one narrative
 that includes eight versions. No narrative owned how agents reason
-across the map, so the narrative is new. One accept takes all nine:
+across the map, so the narrative is new. The person accepted all nine
+with one accept on 2026-12-17, at entry 6461:
 
 ```console
 $ boom accept the-context-map-and-how-design-and-planning-reason-across-it@f47a05cb95b9 --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
