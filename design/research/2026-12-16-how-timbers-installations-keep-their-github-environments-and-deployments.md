@@ -74,10 +74,12 @@ My own choices, each cheap to change:
 - The book gets two new chapters, three changed ones, and one run of
   five in Part I of its order.
 
-## What waits in Boom
+## What Boom holds
 
-All of it waits on the person in the boomdrive drive. Each claim's
-origin is the design page at blueprints `4a7876e`.
+The person accepted all of it on 2026-12-17, in one signed entry, 6445,
+of the boomdrive drive's store: 28 versions, five chapters with what
+they include, the book's order, and the SecretSpec record with its four
+changes.
 
 | Chapter or claim | Kind | Version |
 |---|---|---|
