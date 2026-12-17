@@ -522,10 +522,10 @@ redefine these.
 146. Where a forge's CI job applies an installation (C.16), timber's
     setup makes the forge's environment that the job names, from the
     policy and with the operator's own sign-in: named for the
-    installation, admitting the default branch alone, and holding only
-    the credentials that the installation's target names, each read
-    through the operator's SecretSpec (118) and kept by timber
-    no longer than the setup runs (45). The setup marks each
+    installation, admitting the default branch alone, and holding one
+    secret: a token that reads only the installation's store (118),
+    which the setup makes with the operator's sign-in to the store and
+    keeps no longer than it runs (45). The setup marks each
     environment it makes, changes or removes only a marked one, and
     removes a marked one once no installation names it
     (`timbers-setup-makes-each-installations-github-environment`,
@@ -544,6 +544,17 @@ redefine these.
     (`timbers-action-records-each-deploy-on-github`,
     `timbers-forge-entry-names-the-version-it-applied`,
     `a-forges-entry-of-a-deploy-decides-nothing`).
+148. A credential that changes in its installation's store reaches an
+    installation that waits on a person's yes only by an approver's
+    signed move, as a version does (41, 97): each apply's signed
+    report names a keyed fingerprint of each credential it used, and
+    never the credential; an installation that waits refuses, before it
+    changes anything, a credential whose fingerprint differs from its
+    last signed move; every other installation takes the change at its
+    next apply
+    (`a-changed-credential-reaches-a-waiting-installation-by-a-signed-move`,
+    `a-waiting-installation-takes-a-changed-credential-only-on-a-yes`,
+    `each-report-names-a-fingerprint-of-each-credential-it-used`).
 
 ### A.8 Consumers
 
@@ -926,15 +937,15 @@ redefine these.
     and the file is for pointing a host at a registry or a key
     service.
     The file names no credential. Each credential a target needs is a
-    secret of the host's SecretSpec, by the name the installation's
-    target table gives it, and the host's SecretSpec configuration
-    names where SecretSpec reads it. timber asks SecretSpec for each
-    one through SecretSpec's resolver session as a file leased for the
-    one run, and never as its value; in a CI job SecretSpec reads the
-    job's secret (146). timber hands the path to the target's own tool,
-    which alone reads it, and the leased file ends with the run. An
-    installation whose SecretSpec answers no file for a credential is
-    unread, naming the credential and where SecretSpec read (45, 64;
+    secret in its installation's own store, by the name the
+    installation's target table gives it, and the host's SecretSpec
+    configuration names that store. timber reads it through
+    SecretSpec's Rust library when the apply runs, and gives it to the
+    target's own tool as the tool reads it: a file held in memory that
+    ends with the run, or a variable of that run alone. In a CI job,
+    SecretSpec reads the store with a token that reads it alone (146).
+    An installation whose store answers nothing for a credential is
+    unread, naming the credential and the store (45, 64;
     `timber-gets-each-credential-through-secretspec`). On nix-darwin and NixOS, timber's own module,
     `services.timber`, writes the file from `services.timber.settings`,
     one option per key, each named as the file names it, so a host

@@ -44,24 +44,33 @@ page show:
    integration option among others".
 7. **timber gets every deploy key through SecretSpec** (2026-12-17).
    The person asked "Do you think we could improve the design here if
-   we used Secret Spec?" and chose to fold it in. On a host SecretSpec
-   reads where the host's configuration says, by default the drive's
-   1Password vault. In a CI job it reads the job's secret, and
-   `timber init actions` reads each value the same way. No one puts a
-   key file on a host by hand. A key's name becomes a SecretSpec name,
-   such as `CLOUDFLARE_SITES`. SecretSpec 0.21.1's `as_path` was tested
-   with a dummy value: it gave the program a file that only the user
-   reads, and removed it when the program ended.
+   we used Secret Spec?" and chose to fold it in. The person then asked
+   for no custom code and for the latest release: SecretSpec 0.22.0, of
+   2026-12-08. timber uses its Rust library and builds its list of keys
+   from the policy, so no repository keeps a `secretspec.toml`. Each
+   tool gets a key as it reads one, a file held in memory or a
+   variable, and SecretSpec redacts keys from the tool's output.
+8. **The vault is the one copy, and the person approves key changes**
+   (2026-12-17). Each install's keys live in a store of its own, such
+   as a 1Password vault. A CI job reads it with a read-only token that
+   the install's GitHub environment holds, which `timber init actions`
+   makes with `op service-account create`. Nothing parses a secret.
+   Each deploy's report names a keyed fingerprint of each key. An
+   install that waits on a yes refuses a changed key until an approver
+   signs its move. The person: "I just always thought that felt
+   wrong", of a vault edit that reaches production at once.
 
 My own choices, each cheap to change:
 
 - Each tool takes GitHub where it already makes a choice: timber at an
   install's target and its `runs`, and sluice at its forge settings,
   pools and signers. No tool gets a GitHub switch.
-- Each GitHub environment holds one secret, `TIMBER_CREDENTIALS`, with a
-  line for each key, so `timber.yml` stays the same for every install.
-  The person accepted this in the workflow record on 2026-12-17.
+- Each GitHub environment holds one secret, a token that reads the
+  install's vault alone, so `timber.yml` stays the same for every
+  install.
 - The setup touches only the environments it marked as its own.
+- Each install has a vault and keys of its own, so production's keys
+  never sit beside a preview's.
 - The book gets two new chapters, three changed ones, and one run of
   five in Part I of its order.
 
@@ -73,35 +82,40 @@ origin is the design page at blueprints `4a7876e`.
 | Chapter or claim | Kind | Version |
 |---|---|---|
 | `a-bolts-previews` | new chapter | `e03d73834f4a` |
-| `github-as-an-option-of-each-tool` | new chapter | `f02c11fc3bde` |
-| `how-every-merge-runs-one-timber-workflow` | changed chapter | `c7e48b03471f` |
-| `how-timber-applies-an-environment`, titled "How timber applies an installation" | changed chapter | `4b666e8c68d9` |
-| `how-the-familys-tools-run-in-github-actions` | changed chapter | `9d27515ae414` |
-| `boomdrive-design-book` | the book's order | `1dc057ee18a5` |
-| `a-github-environment-that-holds-a-key-admits-the-default-branch-alone` | rule, whole system | `22a875182c98` |
+| `github-as-an-option-of-each-tool` | new chapter | `a4ecfd220e78` |
+| `how-every-merge-runs-one-timber-workflow` | changed chapter | `df675e42ecfa` |
+| `how-timber-applies-an-environment`, titled "How timber applies an installation" | changed chapter | `270aa496899a` |
+| `how-the-familys-tools-run-in-github-actions` | changed chapter | `77e1f1340c84` |
+| `boomdrive-design-book` | the book's order | `8b3447fd994a` |
+| `every-merge-and-each-deploy-runs-one-timber-workflow` | changed record, built on the design role's draft `7f26827cd36a` | `9eb5f64c64a0` |
+| `a-github-environment-that-holds-a-key-admits-the-default-branch-alone` | rule, whole system | `7b07caccc831` |
 | `a-forge-shows-a-deploy-only-where-anyone-can-open-it` | rule, whole system | `d9922e0ffbe4` |
 | `a-forges-entry-of-a-deploy-decides-nothing` | rule, whole system | `82453e9f7cc4` |
 | `a-bolts-preview-runs-the-version-its-channel-holds` | rule, whole system | `cf9a7cc3f227` |
 | `every-preview-of-a-bolt-shows-the-same-facts` | rule, whole system | `9afb0883057a` |
-| `each-installation-in-github-actions-has-a-github-environment-of-its-own` | rule, timber | `2e6bf93df722` |
-| `timbers-setup-changes-only-the-github-environments-it-marked` | rule, timber | `04f7e68186be` |
-| `an-apply-that-cannot-read-its-credential-changes-nothing` | rule, timber and timber-action | `2ce4453ad0f2` |
+| `each-installation-in-github-actions-has-a-github-environment-of-its-own` | rule, timber | `c98170b27846` |
+| `timbers-setup-changes-only-the-github-environments-it-marked` | rule, timber | `fcc5b0a32fe7` |
+| `an-apply-that-cannot-read-its-credential-changes-nothing` | rule, timber and timber-action | `7d5eed66c47b` |
 | `timbers-forge-entry-names-the-version-it-applied` | rule, timber and timber-action | `26c31dde4b74` |
+| `a-waiting-installation-takes-a-changed-credential-only-on-a-yes` | rule, timber | `4922bb017508` |
+| `each-report-names-a-fingerprint-of-each-credential-it-used` | rule, timber and timber-action | `2453ac80da5c` |
 | `each-tool-takes-github-where-it-already-makes-a-choice` | record, whole system | `ecc533f6ae89` |
 | `a-host-preview-is-asked-once-and-then-follows-its-bolt` | record, Boomdrive Cloud and sluice | `319caeec0aa3` |
-| `timbers-setup-makes-each-installations-github-environment` | record, timber | `04155f064c4b` |
+| `timbers-setup-makes-each-installations-github-environment` | record, timber | `b9ab45538369` |
 | `timbers-action-records-each-deploy-on-github` | record, timber and timber-action | `2698815e6a0c` |
-| `timber-gets-each-credential-through-secretspec` | record, timber and timber-action; the cause of the four below | `21d3bd3a48e7` |
-| `a-targets-credential-is-a-file-the-host-names` | accepted record, changed by SecretSpec | `80952fab99b0` |
-| `timber-keeps-no-credential` | accepted rule, changed by SecretSpec | `03b7f6fe1242` |
-| `secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server` | accepted record, changed by SecretSpec | `9ce2b7c1f009` |
-| `the-flakes-module-writes-the-hosts-bindings-file-alone` | accepted rule, changed by SecretSpec | `0bbc6e26e7df` |
+| `a-changed-credential-reaches-a-waiting-installation-by-a-signed-move` | record, timber and Boomdrive Cloud | `d88e5d14d85c` |
+| `timber-gets-each-credential-through-secretspec` | record, timber and timber-action; the cause of the four below | `e565f20a69ad` |
+| `a-targets-credential-is-a-file-the-host-names` | accepted record, changed by SecretSpec | `3cbffe84a71c` |
+| `timber-keeps-no-credential` | accepted rule, changed by SecretSpec | `9f1fbdd83602` |
+| `secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server` | accepted record, changed by SecretSpec | `6158506b4f96` |
+| `the-flakes-module-writes-the-hosts-bindings-file-alone` | accepted rule, changed by SecretSpec | `f561b761a51e` |
 
 The narrative named after this talk,
 `how-timbers-installations-keep-their-github-environments-and-deployments`,
 is withdrawn: its parts are in the chapters above. timber's statement
-holds the setup and the deploy entry as clauses 146 and 147, and
-clause 118 gets each key through SecretSpec.
+holds the setup and the deploy entry as clauses 146 and 147, clause
+118 gets each key through SecretSpec, and clause 148 holds a changed
+key's signed move.
 
 ## What GitHub holds today
 
@@ -188,10 +202,12 @@ What `timber init actions` does for each install whose policy says
 1. Makes or updates the GitHub environment named for the install.
 2. Sets its rule: main alone may use it. The cloud dispatches the job on
    main, a bolt's preview too, so no other branch needs it.
-3. Sets one secret, `TIMBER_CREDENTIALS`, with a line
-   `<name>=<value>` for each key the install's target names. It reads
-   each value through SecretSpec, as an apply on a host reads it, and
-   never prints it.
+3. Makes a 1Password service account that reads the install's vault
+   alone, with the operator's own 1Password sign-in
+   (`op service-account create <name> --vault <vault>:read_items`). It
+   sets the account's token as the environment's one secret, never
+   prints it, and sets the vault's address as the variable
+   `TIMBER_VAULT`.
 4. Marks the environment as timber's with the variable
    `TIMBER_INSTALLATION`, so a later run finds the ones it made.
 5. Removes a marked environment whose install the policy no longer
@@ -211,15 +227,15 @@ target.cloudflare_workers = { account = "<production's account id>", credential 
 ```
 
 ```toml
-# ~/.config/secretspec/config.toml on the operator's machine
-[defaults]
-provider = "onepassword+token://boomdrive-keys"
+# ~/.config/secretspec/config.toml on a host and on the operator's machine
+[defaults.providers]
+site-live = "onepassword+token://boomdrive-site-live"
 ```
 
 ```console
 $ timber init actions
 wrote .github/workflows/timber.yml
-GitHub environment live: made; main alone; TIMBER_CREDENTIALS set (CLOUDFLARE_SITES)
+GitHub environment live: made; main alone; reads vault boomdrive-site-live
 GitHub environment cache-x86_64-linux-alpha: removed, no install names it
 GitHub environment sluice: not timber's, left
 ```
@@ -227,10 +243,11 @@ GitHub environment sluice: not timber's, left
 ```mermaid
 flowchart LR
   policy[".config/timber.toml<br/>installs"] --> setup["timber init actions<br/>operator's sign-in"]
-  files["SecretSpec: the vault"] -->|values| setup
+  vault["1Password"] -->|read-only account| setup
   setup -->|writes| wf["timber.yml"]
-  setup -->|makes| env["GitHub environment<br/>main alone, TIMBER_CREDENTIALS"]
-  env -->|keys| job["timber job on main"]
+  setup -->|makes| env["GitHub environment<br/>main alone, vault token"]
+  env -->|token| job["timber job on main"]
+  vault -->|keys, through SecretSpec| job
   job -->|creates| rec["deployment record<br/>tag, address, status"]
   job --> report["signed report"]
   report -->|status| rec
@@ -272,11 +289,13 @@ record of its own. GitHub has supported this since March 2026
       deployments: write
       id-token: write
       packages: write
+    env:
+      SECRETSPEC_PROVIDER: ${{ vars.TIMBER_VAULT }}
+      OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}
     steps:
       - uses: boomdrivedev/timber-action@v1
         with:
           drive: ${{ vars.TIMBER_DRIVE }}
-          credentials: ${{ secrets.TIMBER_CREDENTIALS }}
 ```
 
 | Step | The action's call | What it holds |
