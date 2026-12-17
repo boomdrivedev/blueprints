@@ -21,6 +21,21 @@ taken).
    saves the copy and in timber's cleanup. The publish builds no
    archive. A copy that is still missing refuses the version, naming the
    archive, as it does now.
+2. **timber's cleanup keeps every copy that a branch still needs.** The
+   person chose it from the options on 2026-12-17. The cleanup never
+   removes a copy that the passes of the newest merged commit of main,
+   or of any bolt, name, however old the copy is. It removes every
+   other copy once the keeping time has passed. So a bolt held for
+   months still finds its copies when it merges into main. The cleanup
+   reads those passes from sluice's records, as the publish reads them.
+
+```mermaid
+flowchart LR
+  main["main<br/>newest merge"] -->|passes name| a(["copy A, copy B"])
+  bolt["bolt/x<br/>newest merge"] -->|passes name| c(["copy C"])
+  a & c --> keep["kept,<br/>however old"]
+  rest(["every other copy"]) -->|older than the keeping time| gone["removed"]
+```
 
 ## How an archive goes missing
 
