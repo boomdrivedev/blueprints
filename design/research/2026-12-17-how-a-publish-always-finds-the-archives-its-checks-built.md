@@ -87,6 +87,42 @@ packages at no cost. So the cleanup saves the family nothing, and a
 customer who keeps private packages, or uses Boomdrive's own registry,
 pays for each copy kept. sluice's three archives are 24 to 29 MB each.
 
+## What changes, and what Boom holds
+
+The person approved the design in Crit on 2026-12-17, with no comments,
+over the steps and the claims' words before and after. A move of
+timber's store to another registry carries each copy that the cleanup
+keeps: my design, which the person read in Crit and took with the rest.
+
+The researcher proposed the claims to Boom on 2026-12-17, in the
+boomdrive drive, as one batch: the narrative
+`how-a-publish-always-finds-the-archives-its-checks-built@f4ee8c4fcf11`,
+which includes:
+
+| Claim | Before | Now |
+|---|---|---|
+| `each-cache-entry-a-branchs-newest-landing-names-stays-in-timbers-store@6084665790f2`, new, the whole system | No rule kept a copy in the store until its publish. | Each copy that a pass of a branch's newest merge names is in timber's store, and a publish takes it and builds none. A move of the store carries it. A copy lost by a fault refuses the version, and the next change to its inputs builds it again. |
+| `a-launched-run-runs-in-one-job-and-is-signed-in-another@85dbba28cf17`, sluice | The sign job signed the result whatever the run job's steps answered. | The sign job signs only when every step of the run job passed, the save of the copies among them. Otherwise the claim lapses and the run opens again. |
+| `prune-removes-each-cache-entry-once-its-keeping-time-has-passed@8a3b8072ce17`, timber | The cleanup removed each copy once its keeping time had passed, so a merge had to be published within that time. | The cleanup keeps each copy that a pass of a branch's newest merge names, however old, and removes each other copy after the keeping time. |
+
+These stay as they are, and the elaboration holds each of them:
+`a-publish-with-verdicts-asks-the-build-seam-for-nothing`,
+`publish-offers-only-what-the-verdicts-name-and-moves-nothing`,
+`a-publish-runs-no-build-tool`,
+`only-a-publish-makes-an-artifact-of-a-cache-entry` and
+`each-file-is-built-once-and-taken-everywhere-by-its-digest`.
+
+### The work this changes
+
+| Work | State | What changes |
+|---|---|---|
+| sluice-action's sign step, in the bolt `sluice-action-runs-and-signs-a-pools-run` | building | It signs nothing when the checks job has a failed step. |
+| the workflow that `sluice init actions` writes | built, sluice `cfd0e10e` | The sign job signs only after the checks job passed. sluice's own `sluice.yml` signs after a failed save today. |
+| `millpond-writes-a-pool-as-sluices-action` | planned | The pool it writes keeps the same rule. |
+| `timber prune` | built, timber `5438db19` | It keeps each copy that a pass of the newest merge of each branch that the policy's channels name names. |
+| a move of a family store to Boomdrive's own registry | no unit | It carries each copy that the cleanup keeps. |
+| `a-publish-runs-no-build-tool`, the bolt in timber | merged on its bolt, waits to land | No change: it takes each copy and builds none. |
+
 ## Where each fact was read
 
 On 2026-12-16 and 2026-12-17, at GitHub's main of each repository:
