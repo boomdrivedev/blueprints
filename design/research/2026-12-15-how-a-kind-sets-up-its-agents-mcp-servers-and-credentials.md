@@ -198,28 +198,94 @@ reaches every environment of the team, so no connection holds it.
 Stripe's restricted keys work the same way: one for the sandbox, one
 for live.
 
+A person who adds a connection gives three things: its name, its key,
+and the timber installation whose gate its acts pass. The key goes in
+once, on the Connections page, and never in a file. Nothing else is a
+setting of the connection:
+
 ```toml
 # the drive's connections, as Boomdrive Cloud keeps them (sketch)
 [connections."workos.staging"]
-vendor       = "workos"                    # the catalog's
-key          = "…"                         # made in WorkOS Staging; kept encrypted
-acts-as      = "drive"                     # or a member
-installation = "control-plane.staging"     # timber's
-most         = "act"
+installation = "control-plane.staging"
 
 [connections."workos.production"]
-vendor       = "workos"
-key          = "…"                         # made in WorkOS Production
-acts-as      = "drive"
-installation = "control-plane.production"  # manual: the person's yes
-most         = "act"
+installation = "control-plane.production"
+
+[connections."stripe.live"]
+installation = "control-plane.production"
 ```
+
+| What | Where it comes from | State |
+|---|---|---|
+| The vendor | the name's first part | this talk |
+| Whose name the vendor's own log shows | what was added: a key made in WorkOS shows as that key, the drive's | this talk |
+| Which phase reads and which acts | the drive's phase list | decided: `access-is-granted-by-phase` |
+| Whether an act waits for a person, and whose yes | the installation's gate in the repository's `.config/timber.toml`: `policy`, `approvers` and `access` | built in timber `ac033804`; decided for agents' acts: `an-agents-act-passes-its-installations-rules` |
+| What the vendor lets the key do | the key's own permissions, such as a Stripe restricted key made to read only | the vendor's |
+
+```toml
+# the drive's phase list (decided)
+[phases]
+inception    = "read"
+construction = "read"
+operation    = "act"
+
+[[exceptions]]
+connection = "stripe.live"
+phase      = "operation"
+gets       = "read"
+```
+
+```toml
+# boomdrive-cloud's .config/timber.toml: the gate a promotion passes,
+# with access for agents' acts
+[installations.control-plane.staging.agents]
+policy = "auto"                 # acts go at once
+
+[installations.control-plane.production.agents]
+policy    = "manual"            # each act waits
+approvers = ["@release"]        # a team of the account
+access    = "1h"                # a yes covers one task, up to 1h
+```
+
+An operation agent's act on `workos.production` passes three steps.
+The phase list gives operation acts. The gate of
+`control-plane.production` is `manual`, so the act waits, and a card
+goes to `@release`. A member of `@release` says yes with their passkey,
+and the task may act for up to an hour
+(`a-yes-grants-temporary-access-for-one-task`). Then the gateway calls
+WorkOS with the key made in Production, which reaches nothing else. A
+construction agent's act stops at the first step. A staging act passes
+the same steps, and its gate is `auto`, so it goes at once.
+
+```mermaid
+flowchart LR
+  agent["operation agent<br/>workos.production<br/>.update_organization"] --> phases["1. phase list<br/>operation acts"]
+  phases --> gate["2. the gate<br/>control-plane.production<br/>manual: waits"]
+  gate --> vendor["3. WorkOS<br/>the Production key"]
+  gate -.-> card["a card for @release<br/>a yes, signed: up to 1h"]
+  phases -.-> stop["a construction agent<br/>stops here"]
+  classDef ok fill:#e3f4e8,stroke:#2e7d32,color:#000
+  classDef bad fill:#fde2e1,stroke:#c0392b,color:#000
+  classDef acc fill:#efe5c8,stroke:#7d6110,color:#000
+  class phases ok
+  class gate acc
+  class stop bad
+```
+
+The cloud keeps a connection's installation today, with its vendor, its
+environment and the most it gives any phase, read or act (boomdrive-cloud
+`packages/page-socket/src/answer-claim.ts`, `09cba307`). The phase list
+and the gate say the same once each, so the connection drops the most it
+gives.
 
 This changes two accepted claims. `vendor-sign-ins-live-in-the-drives-gateway`
 let two connections share one sign-in where the vendor's sign-in reaches
-both, and the gateway pinned each call to its environment. Its new
-version gives each connection a key or sign-in that reaches its
-environment alone. `the-control-plane-keeps-no-customers-credential`
+both, and the gateway pinned each call to its environment, and gave each
+connection the most it gives any phase. Its new version gives each
+connection a key or sign-in that reaches its environment alone and its
+installation, and leaves what each phase gets to the phase list.
+`the-control-plane-keeps-no-customers-credential`
 lets the cloud keep a customer's rotating grant alone. Its new version
 also lets it keep a key that reaches one vendor environment alone,
 which a person adds for a connection, kept encrypted as a grant's token
@@ -481,6 +547,7 @@ drive.
 | A sign-in that reaches staging and production | on the page's review: "If I had one sign-in, that sign-in would have to access staging and production and then I'd be giving agents access to both"; then A key per environment | you, 2026-12-15 | Section 3: each connection holds a key that reaches its environment alone; new versions of `vendor-sign-ins-live-in-the-drives-gateway` and `the-control-plane-keeps-no-customers-credential`. |
 | What the page shows of each agent | "since we know the agent type, the model setting, and the MCP servers, we should make these all disclosable in the UI. Maybe have a Claude icon for Claude and then be able to drill in somewhere and see the details of the servers" | you, 2026-12-15 | Section 8: each run in a piece of work's drawer shows its agent and opens to its servers; flume tells the drive in an event at each start. |
 | Whether a step's needs vary within a kind | on the page's review: "Can vary by stage within the kind too, right?" | the researcher, on your question, 2026-12-15 | Section 2: each step names its own needs; the phase holds for the whole piece of work. |
+| What a connection holds, and when an act waits | on the page's review: the wait "needs to be translated into actual config and policy… line up with our existing policy language for gates"; and the connection's own fields for the most it gives and whose sign-in it holds: "awful" | the researcher, on your notes, 2026-12-17; waits on your review of the page | Section 3: a connection holds its name, its key and its installation; an act waits as the installation's gate in timber says; the phase list alone says what each phase gets. |
 | The order of names, the gateway's headers helper, and flume's hold on Claude Code's keys for MCP servers | my choices, cheap to change | the researcher | Sections 2, 4 and 5. |
 
 ## Where I read it, 2026-12-15

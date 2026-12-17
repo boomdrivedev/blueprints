@@ -341,54 +341,135 @@ servers = <span class="s">"account"</span>   <span class="c"># the default is "l
   <text x="510" y="150" class="t acct">the environment</text>
   <text x="510" y="170" class="s">the drive's name for this account,</text>
   <text x="510" y="188" class="s">as its timber installation</text>
-  <rect x="40"  y="214" width="280" height="68" rx="8" class="box"/><text x="56" y="238" class="ms">key</text><text x="56" y="262" class="s">made in WorkOS Staging; reaches it alone</text>
-  <rect x="340" y="214" width="280" height="68" rx="8" class="box"/><text x="356" y="238" class="ms">its acts pass</text><text x="356" y="262" class="s">installation control-plane.staging</text>
-  <rect x="640" y="214" width="280" height="68" rx="8" class="box"/><text x="656" y="238" class="ms">the most it gives a phase</text><text x="656" y="262" class="s">act</text>
+  <rect x="40"  y="214" width="420" height="68" rx="8" class="box"/><text x="56" y="238" class="ms">its key</text><text x="56" y="262" class="s">made in WorkOS Staging, and reaches it alone</text>
+  <rect x="500" y="214" width="420" height="68" rx="8" class="box acc"/><text x="516" y="238" class="ms">its acts pass the gate of</text><text x="516" y="262" class="s">timber's installation control-plane.staging</text>
 </svg>
 </div>
 <figcaption>WorkOS's own sign-in reaches every environment of the team, so no connection holds it. Each WorkOS connection holds a key made in its environment, which WorkOS refuses anywhere else. Stripe's restricted keys work the same way: one for the sandbox, one for live.</figcaption>
 </figure>
 
+<h3>What a connection holds: its name, its key and its installation</h3>
+<p><span class="tag talk">this talk</span> A person who adds a connection gives three things: its name, its key, and the timber installation whose gate its acts pass. The key goes in once, on the Connections page, and never in a file. Nothing else is a setting of the connection: each other fact comes from a list or a gate that already exists.</p>
 <div class="grid2">
   <div>
     <p class="file">the drive's connections, as Boomdrive Cloud keeps them (sketch)</p>
 <pre><span class="k">[connections."workos.staging"]</span>
-vendor       = <span class="s">"workos"</span>                   <span class="c"># the catalog's</span>
-key          = <span class="s">"…"</span>                        <span class="c"># made in WorkOS Staging; kept encrypted</span>
-acts-as      = <span class="s">"drive"</span>                    <span class="c"># or a member</span>
-installation = <span class="s">"control-plane.staging"</span>    <span class="c"># timber's</span>
-most         = <span class="s">"act"</span>
+installation = <span class="s">"control-plane.staging"</span>
 
 <span class="k">[connections."workos.production"]</span>
-vendor       = <span class="s">"workos"</span>
-key          = <span class="s">"…"</span>                        <span class="c"># made in WorkOS Production</span>
-acts-as      = <span class="s">"drive"</span>
-installation = <span class="s">"control-plane.production"</span> <span class="c"># manual: your yes</span>
-most         = <span class="s">"act"</span>
+installation = <span class="s">"control-plane.production"</span>
+
+<span class="k">[connections."stripe.sandbox"]</span>
+installation = <span class="s">"control-plane.staging"</span>
 
 <span class="k">[connections."stripe.live"]</span>
-vendor       = <span class="s">"stripe"</span>
-key          = <span class="s">"…"</span>                        <span class="c"># a restricted key of live mode</span>
-acts-as      = <span class="s">"drive"</span>
 installation = <span class="s">"control-plane.production"</span>
-most         = <span class="s">"read"</span></pre>
+
+<span class="c"># each key: pasted on the Connections page,</span>
+<span class="c"># kept encrypted in the drive's gateway</span></pre>
   </div>
+  <div class="tablewrap"><table>
+    <tr><th>What</th><th>Where it comes from</th></tr>
+    <tr><td>the vendor</td><td>the name's first part: <code>workos.staging</code> is WorkOS's</td></tr>
+    <tr><td>whose name the vendor's own log shows</td><td>what was added: a key made in WorkOS shows as that key, the drive's</td></tr>
+    <tr><td>which phase reads, which acts</td><td>the drive's phase list <span class="tag decided">decided</span></td></tr>
+    <tr><td>whether an act waits for a person, and whose yes</td><td>the installation's gate in <code>.config/timber.toml</code>: <code>policy</code>, <code>approvers</code>, <code>access</code> <span class="tag built">built</span> in timber</td></tr>
+    <tr><td>what the vendor itself lets the key do</td><td>the key's own permissions, such as a Stripe restricted key made to read only</td></tr>
+  </table></div>
+</div>
+
+<div class="grid2" style="margin-top:18px">
+  <div>
+    <p class="file">the drive's phase list <span class="tag decided">decided</span> <code>access-is-granted-by-phase</code></p>
+<pre><span class="k">[phases]</span>
+inception    = <span class="s">"read"</span>
+construction = <span class="s">"read"</span>
+operation    = <span class="s">"act"</span>
+
+<span class="c"># where one connection differs</span>
+<span class="k">[[exceptions]]</span>
+connection = <span class="s">"stripe.live"</span>
+phase      = <span class="s">"operation"</span>
+gets       = <span class="s">"read"</span></pre>
+  </div>
+  <div>
+    <p class="file">boomdrive-cloud's <code>.config/timber.toml</code> <span class="tag built">built</span> in timber <span class="tag decided">decided</span> for agents' acts</p>
+<pre><span class="c"># the same gate a promotion passes:</span>
+<span class="c"># policy and approvers, with access for agents</span>
+<span class="k">[installations.control-plane.staging.agents]</span>
+policy = <span class="s">"auto"</span>                <span class="c"># acts go at once</span>
+
+<span class="k">[installations.control-plane.production.agents]</span>
+policy    = <span class="s">"manual"</span>          <span class="c"># each act waits</span>
+approvers = [<span class="s">"@release"</span>]       <span class="c"># a team of the account</span>
+access    = <span class="s">"1h"</span>              <span class="c"># a yes covers one task, up to 1h</span></pre>
+  </div>
+</div>
+
+<h3>An act in production, step by step</h3>
+<figure>
+<div class="svgwrap">
+<svg viewBox="0 0 960 300" role="img" aria-label="An operation agent's act on workos.production passes the phase list, then the installation's gate, then reaches WorkOS with the Production key">
+  <defs>
+    <marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker>
+    <marker id="g1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah bad"/></marker>
+  </defs>
+  <rect x="10" y="40" width="200" height="104" rx="10" class="box"/>
+  <text x="26" y="68" class="t">operation agent</text>
+  <text x="26" y="96" class="ms">workos.production</text>
+  <text x="26" y="116" class="ms">.update_organization(…)</text>
+  <path d="M210,92 L246,92" class="ln" marker-end="url(#g1)"/>
+  <rect x="250" y="40" width="210" height="104" rx="10" class="box ok"/>
+  <text x="266" y="68" class="t">1. phase list</text>
+  <text x="266" y="96" class="s">operation acts</text>
+  <text x="266" y="116" class="ms okt">passes</text>
+  <path d="M460,92 L496,92" class="ln" marker-end="url(#g1)"/>
+  <rect x="500" y="40" width="210" height="104" rx="10" class="box acc"/>
+  <text x="516" y="68" class="t">2. the gate</text>
+  <text x="516" y="96" class="s">control-plane.production</text>
+  <text x="516" y="116" class="ms">manual: waits</text>
+  <path d="M710,92 L746,92" class="ln" marker-end="url(#g1)"/>
+  <rect x="750" y="40" width="200" height="104" rx="10" class="box"/>
+  <text x="766" y="68" class="t">3. WorkOS</text>
+  <text x="766" y="96" class="s">with the Production key</text>
+  <text x="766" y="116" class="s">and nothing else</text>
+  <path d="M605,144 L605,186" class="ln" marker-end="url(#g1)"/>
+  <rect x="470" y="190" width="270" height="92" rx="10" class="box"/>
+  <text x="486" y="216" class="t">a card for @release</text>
+  <text x="486" y="240" class="s">a member says yes with their passkey:</text>
+  <text x="486" y="260" class="s">this task acts, up to 1h</text>
+  <path d="M355,144 L355,196" class="ln bad" marker-end="url(#g1b)"/>
+  <rect x="200" y="200" width="240" height="82" rx="10" class="box bad"/>
+  <text x="216" y="226" class="t">a construction agent</text>
+  <text x="216" y="250" class="s">stops here: construction reads</text>
+</svg>
+</div>
+<figcaption>A staging act passes the same steps, and its gate is <code>auto</code>, so it goes at once. No step asks the connection what it allows: the phase list, the gate and the key each say it once.</figcaption>
+</figure>
+
+<div class="grid2">
   <div>
     <p class="file">the console's Connections page</p>
     <div class="mock"><div class="chrome"><span class="dots"><i></i><i></i><i></i></span>Boomdrive Cloud · boomdrive · Access · Connections</div><div class="body">
       <table>
-        <tr><th>Vendor</th><th>Connection</th><th>Key</th><th>Most</th></tr>
-        <tr><td><b>WorkOS</b></td><td><code>workos.staging</code></td><td>made in Staging</td><td>act</td></tr>
-        <tr><td></td><td><code>workos.production</code></td><td>made in Production</td><td>act, your yes</td></tr>
-        <tr><td><b>Stripe</b></td><td><code>stripe.sandbox</code></td><td>sandbox, restricted</td><td>act</td></tr>
-        <tr><td></td><td><code>stripe.live</code></td><td>live, restricted</td><td>read</td></tr>
+        <tr><th>Connection</th><th>Key</th><th>Installation</th><th>An operation act</th></tr>
+        <tr><td><code>workos.staging</code></td><td>made in Staging</td><td>control-plane.staging</td><td>goes at once</td></tr>
+        <tr><td><code>workos.production</code></td><td>made in Production</td><td>control-plane.production</td><td>waits for @release, up to 1h</td></tr>
+        <tr><td><code>stripe.sandbox</code></td><td>restricted, sandbox</td><td>control-plane.staging</td><td>goes at once</td></tr>
+        <tr><td><code>stripe.live</code></td><td>restricted, live, reads only</td><td>control-plane.production</td><td>none: the phase list gives read</td></tr>
       </table>
     </div></div>
-    <p class="file" style="margin-top:16px">what a construction agent writes in a codemode run</p>
+  </div>
+  <div>
+    <p class="file">what agents write in a codemode run</p>
 <pre><span class="c">// the connection's name is the object the agent calls</span>
-const users = await workos.staging.list_users();
-const prod  = await workos.production.list_users();  <span class="c">// reads</span>
-await workos.production.update_organization(…);  <span class="c">// refused</span></pre>
+<span class="c">// a construction agent</span>
+await workos.production.list_users();           <span class="c">// reads</span>
+await workos.production.update_organization(…); <span class="c">// refused</span>
+
+<span class="c">// an operation agent</span>
+await workos.staging.update_organization(…);    <span class="c">// at once</span>
+await workos.production.update_organization(…); <span class="c">// waits</span></pre>
   </div>
 </div>
 
@@ -605,7 +686,7 @@ label = <span class="x">"operation"</span>   <span class="c"># counts for its sh
   <text x="436" y="138" class="s">Claude folders:</text>
   <text x="436" y="158" class="s">· the sign-in</text><text x="436" y="178" class="s">· the install's plugins</text>
   <text x="436" y="212" class="s">servers: flume's list</text>
-  <text x="436" y="246" class="s">gateway: acts, with your</text><text x="436" y="266" class="s">yes in production</text>
+  <text x="436" y="246" class="s">gateway: acts, as each</text><text x="436" y="266" class="s">installation's gate says</text>
   <rect x="640" y="10" width="310" height="340" rx="12" class="panel"/>
   <text x="658" y="38" class="t">Your own computer, no cloud</text>
   <rect x="658" y="56" width="274" height="276" rx="8" class="box"/>
@@ -797,7 +878,7 @@ labels = [<span class="s">"operation"</span>]</pre>
 <div class="claimdraft"><span class="nm">the-gateways-headers-come-from-flume-host-for-each-agent</span><span class="kd">decision · flume, boomdrive-cloud</span>
 <p>The gateway is one server in each agent's list, whose headers helper asks flume host for that agent's identity; the host's key never leaves the host user.</p></div>
 <div class="claimdraft"><span class="nm">vendor-sign-ins-live-in-the-drives-gateway</span><span class="kd">decision · boomdrive-cloud · a new version</span>
-<p>Each drive's vendor keys and sign-ins live in its gateway, added once by a person in the browser, and an agent reaches a vendor only through the gateway, by its own identity; each connection is one vendor account or environment, and holds a key or sign-in that reaches that environment alone.</p></div>
+<p>Each drive's vendor keys and sign-ins live in its gateway, added once by a person in the browser, and an agent reaches a vendor only through the gateway, by its own identity; each connection is one vendor account or environment, named for its vendor and environment, and holds only a key or sign-in that reaches that environment alone and the timber installation whose gate its acts pass. What each phase gets comes from the drive's phase list alone.</p></div>
 <div class="claimdraft"><span class="nm">the-control-plane-keeps-no-customers-credential</span><span class="kd">invariant · boomdrive-cloud · a new version</span>
 <p>It adds one thing the cloud may keep: a key that reaches one vendor environment alone, which a person adds for a connection, kept encrypted as a grant's token is and deleted when the connection goes.</p></div>
 <div class="claimdraft"><span class="nm">the-page-shows-each-runs-agent-and-its-servers</span><span class="kd">decision · boomdrive-cloud, flume</span>
