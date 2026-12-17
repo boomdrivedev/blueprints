@@ -37,6 +37,19 @@ taken).
    does when a machine is lost. sluice still knows nothing of timber:
    any failed step of the repository's own does the same.
 
+4. **A copy the store loses comes back with the next change to its
+   inputs.** The person chose it from the options on 2026-12-17. The
+   publish refuses the version, naming the archive, and claims no
+   version name. sluice takes the old pass again for any merge with the
+   same inputs, so the next merge that changes the archive's inputs
+   builds a fresh copy, and its publish ships every commit since the
+   last version. No tool runs a merged commit's check again.
+
+So a publish never builds an archive that a pass names. Every archive
+it ships is the bytes a check built and saved, and its signed record of
+where it came from names that check's build, as it does now. No rebuilt
+bytes exist to weigh against the tested ones.
+
 The cleanup keeps what each branch needs:
 
 ```mermaid
