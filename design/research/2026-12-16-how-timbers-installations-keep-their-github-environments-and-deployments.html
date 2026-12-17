@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Previews, keys and GitHub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f7f6f2;--bg2:#e9e7e0;--bg3:#f2f1ec;--line:#c9c7bf;--soft:#dedbd2;
+  --fg:#0e1116;--fg2:#2f343d;--fg3:#5d6370;--fg4:#8c92a0;
+  --ok:#1f8a4c;--okS:#e3f1e8;--warn:#8a5a00;--warnS:#f6ead2;--bad:#c0392b;--badS:#fbebe8;
+  --acc:#7d6110;--accS:#f0e7cc;--gh:#2f5597;--ghS:#e3eaf6;--host:#2f6e7a;--hostS:#e0eff1;
+  --card:#fbfaf7;--code:#f1efe8;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1116;--bg2:#161a21;--bg3:#1b2029;--line:#2a2f38;--soft:#20252d;
+  --fg:#f2f1ec;--fg2:#c9cbd2;--fg3:#8c92a0;--fg4:#5d6370;
+  --ok:#45c27a;--okS:#15291f;--warn:#e9b44c;--warnS:#2c2412;--bad:#f08a7e;--badS:#2e1b1a;
+  --acc:#c9a227;--accS:#2a2415;--gh:#8fb0ea;--ghS:#18223a;--host:#7fb8c4;--hostS:#142a2e;
+  --card:#161a21;--code:#12161c;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1116;--bg2:#161a21;--bg3:#1b2029;--line:#2a2f38;--soft:#20252d;
+  --fg:#f2f1ec;--fg2:#c9cbd2;--fg3:#8c92a0;--fg4:#5d6370;
+  --ok:#45c27a;--okS:#15291f;--warn:#e9b44c;--warnS:#2c2412;--bad:#f08a7e;--badS:#2e1b1a;
+  --acc:#c9a227;--accS:#2a2415;--gh:#8fb0ea;--ghS:#18223a;--host:#7fb8c4;--hostS:#142a2e;
+  --card:#161a21;--code:#12161c;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1120px;margin:0 auto;padding:40px 16px 80px}
+h1,h2,h3{font-family:"Space Grotesk",sans-serif;letter-spacing:-.01em;line-height:1.15}
+h1{font-size:40px;margin:0 0 8px}
+h2{font-size:28px;margin:72px 0 6px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:19px;margin:28px 0 8px}
+p,li{max-width:74ch;color:var(--fg2)}
+.lede{font-size:19px;color:var(--fg2);max-width:72ch}
+code{font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--code);padding:1px 4px;border-radius:3px}
+.kicker{font:500 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em;color:var(--fg3)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px;margin:18px 0 0;font-size:14px}
+nav a{color:var(--acc);text-decoration:none}
+.fig{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px;margin:18px 0;overflow-x:auto}
+.fig svg{display:block;width:100%;height:auto;min-width:860px}
+.cap{font-size:14px;color:var(--fg3);margin:8px 0 0}
+svg text{font-family:"IBM Plex Sans",sans-serif;fill:var(--fg)}
+svg .big{font:600 14.5px "Space Grotesk",sans-serif}
+svg .sm{font-size:12px;fill:var(--fg3)}
+svg .mono{font:12px "IBM Plex Mono",monospace;fill:var(--fg2)}
+svg .lane{font:600 12px "Space Grotesk",sans-serif;fill:var(--fg3);letter-spacing:.08em}
+svg .bad{fill:var(--bad)}
+.b-host{fill:var(--hostS);stroke:var(--host);stroke-width:1.5}
+.b-gh{fill:var(--ghS);stroke:var(--gh);stroke-width:1.5}
+.b-acc{fill:var(--accS);stroke:var(--acc);stroke-width:1.5}
+.b-ok{fill:var(--okS);stroke:var(--ok);stroke-width:1.5}
+.b-plain{fill:var(--bg3);stroke:var(--line);stroke-width:1.2}
+.b-bad{fill:var(--badS);stroke:var(--bad);stroke-width:1.5;stroke-dasharray:5 4}
+.band{fill:var(--bg3);stroke:none}
+.ar{stroke:var(--fg3);stroke-width:1.6;fill:none;marker-end:url(#ah)}
+.ar-d{stroke:var(--fg3);stroke-width:1.4;fill:none;stroke-dasharray:5 4;marker-end:url(#ah)}
+.ar-acc{stroke:var(--acc);stroke-width:2;fill:none;marker-end:url(#aha)}
+.ar-gh{stroke:var(--gh);stroke-width:1.8;fill:none;marker-end:url(#ahg)}
+.ar-host{stroke:var(--host);stroke-width:1.8;fill:none;marker-end:url(#ahh)}
+.ll{stroke:var(--line);stroke-width:1.2;stroke-dasharray:3 4}
+.seg-acc{fill:var(--acc)}
+.seg-host{fill:var(--host)}
+.seg-gh{fill:var(--gh)}
+.seg-off{fill:var(--soft)}
+.tick{stroke:var(--fg4);stroke-width:1;stroke-dasharray:2 3}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--fg3);margin:14px 0 0}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.pill{display:inline-block;font:500 11.5px "IBM Plex Mono",monospace;padding:1px 7px;border-radius:999px;white-space:nowrap}
+.pill.b{background:var(--okS);color:var(--ok)}
+.pill.d{background:var(--ghS);color:var(--gh)}
+.pill.p{background:var(--accS);color:var(--acc)}
+.pill.x{background:var(--badS);color:var(--bad)}
+.pill.k{background:var(--bg2);color:var(--fg3)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:12px 0}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--soft);color:var(--fg2)}
+th{font:500 12px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;color:var(--fg3);border-bottom:1px solid var(--line)}
+.wrap{overflow-x:auto}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:860px){.pair{grid-template-columns:1fr}}
+.codebox{border:1px solid var(--line);border-radius:6px;background:var(--card);overflow:hidden;min-width:0}
+.codebox .h{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;border-bottom:1px solid var(--line);font:500 12.5px "IBM Plex Mono",monospace;color:var(--fg3);background:var(--bg2)}
+.codebox .h b{color:var(--fg);font-weight:500}
+pre{margin:0;padding:12px 14px;overflow-x:auto;font:12.5px/1.6 "IBM Plex Mono",monospace;color:var(--fg2);background:var(--code)}
+pre .c{color:var(--fg4)}
+pre .k{color:var(--gh)}
+pre .s{color:var(--ok)}
+pre .hl{background:var(--accS);color:var(--fg);display:inline-block;width:100%}
+pre .x{background:var(--badS);color:var(--bad);display:inline-block;width:100%}
+.note{border-left:3px solid var(--acc);background:var(--accS);padding:10px 14px;border-radius:0 6px 6px 0;margin:16px 0;color:var(--fg2);max-width:80ch}
+.note.bad{border-color:var(--bad);background:var(--badS)}
+.decs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin:18px 0}
+.dec{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;font-size:14.5px;color:var(--fg2)}
+.dec b{display:block;font-family:"Space Grotesk",sans-serif;font-size:15.5px;margin:6px 0 4px;color:var(--fg)}
+.dec .nm{display:block;margin-top:8px;font:12px "IBM Plex Mono",monospace;color:var(--fg3);word-break:break-all}
+.dec.gone{opacity:.65;border-style:dashed}
+.chose{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:18px 0}
+.chose div{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:12px 14px;font-size:14.5px;color:var(--fg2)}
+.chose div b{display:block;font-family:"Space Grotesk",sans-serif;font-size:15.5px;color:var(--fg);margin-bottom:4px}
+.chose .who{display:block;margin-top:8px;font:12px "IBM Plex Mono",monospace;color:var(--fg3)}
+.chose .mine{border-style:dashed}
+/* mockups */
+.mock{border:1px solid var(--line);border-radius:8px;background:var(--card);overflow:hidden;margin:16px 0;min-width:0}
+.mock .bar{display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--bg2);border-bottom:1px solid var(--line);font:500 13px "IBM Plex Mono",monospace;color:var(--fg3)}
+.mock .bar b{color:var(--fg);font-family:"Space Grotesk",sans-serif;font-size:15px}
+.prow{display:grid;grid-template-columns:150px 1fr 120px 92px;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--soft);font-size:14px;color:var(--fg2)}
+.prow:last-child{border-bottom:0}
+.prow .t{font-family:"Space Grotesk",sans-serif;font-weight:600;color:var(--fg)}
+.prow .a{font:12.5px "IBM Plex Mono",monospace;color:var(--gh);word-break:break-all}
+.prow .v{font:12px "IBM Plex Mono",monospace;color:var(--fg3)}
+.prow .btns{display:flex;gap:6px;justify-content:flex-end}
+.btn{font:500 12px "IBM Plex Sans",sans-serif;border:1px solid var(--line);border-radius:5px;padding:3px 9px;background:var(--bg3);color:var(--fg2)}
+.btn.pri{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.where{display:inline-block;font:500 11.5px "IBM Plex Mono",monospace;padding:1px 7px;border-radius:999px}
+.where.h{background:var(--hostS);color:var(--host)}
+.where.d{background:var(--accS);color:var(--acc)}
+@media (max-width:760px){.prow{grid-template-columns:1fr}.prow .btns{justify-content:flex-start}}
+.ghm{display:grid;grid-template-columns:180px 1fr}
+@media (max-width:760px){.ghm{grid-template-columns:1fr}}
+.ghm .side{border-right:1px solid var(--soft);padding:12px 14px;font-size:13.5px}
+.ghm .side div{padding:4px 0;color:var(--fg2)}
+.ghm .side .on{font-weight:600;color:var(--fg)}
+.ghm .list .r{display:grid;grid-template-columns:84px 1fr 84px;gap:10px;padding:10px 14px;border-bottom:1px solid var(--soft);font-size:13.5px;align-items:start}
+.ghm .list .r:last-child{border-bottom:0}
+.ghm .env{font:600 12.5px "IBM Plex Mono",monospace;color:var(--fg)}
+.ghm .ref{font:12.5px "IBM Plex Mono",monospace;color:var(--fg)}
+.ghm .url{display:block;font:12px "IBM Plex Mono",monospace;color:var(--gh);word-break:break-all}
+.st{font:500 11.5px "IBM Plex Mono",monospace;padding:1px 7px;border-radius:999px;justify-self:end}
+.st.a{background:var(--okS);color:var(--ok)}
+.st.i{background:var(--bg2);color:var(--fg4)}
+.st.f{background:var(--badS);color:var(--bad)}
+.toc{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+@media (max-width:860px){.toc{grid-template-columns:1fr}}
+.toc .part{border:1px solid var(--line);border-radius:6px;background:var(--card);padding:12px 14px}
+.toc h4{margin:0 0 8px;font:600 13px "Space Grotesk",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--fg3)}
+.toc ol{margin:0;padding-left:22px}
+.toc li{margin:3px 0;font-size:14px;max-width:none}
+.toc li.dim{color:var(--fg4)}
+.toc li .n{font:12px "IBM Plex Mono",monospace;color:var(--fg3);display:block}
+.toc li.new,.toc li.chg{background:var(--accS);border-radius:4px;padding:3px 6px;margin-left:-6px}
+.toc li.gone{text-decoration:line-through;color:var(--fg4)}
+.toc .grp{margin:10px 0 4px;font:500 12px "IBM Plex Mono",monospace;color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<div class="kicker">Research talk · 2026-12-16 and 17 · blueprints</div>
+<h1>Previews, keys and GitHub</h1>
+<p class="lede">How a bolt's previews work, on a host or deployed, as one design. Where each tool takes GitHub as an option. Which GitHub environments hold keys, who makes them, and what GitHub shows of each deploy. Then the rules and records this puts in Boom, and where each sits in the design book.</p>
+<div class="legend">
+  <span><span class="pill b">built</span> on main of the tool's repository</span>
+  <span><span class="pill d">decided</span> accepted in Boom, maybe not built</span>
+  <span><span class="pill p">proposed</span> this talk's design, waits on you</span>
+</div>
+<nav>
+  <a href="#picture">The whole picture</a>
+  <a href="#previews">A bolt's previews</a>
+  <a href="#github">GitHub is an option</a>
+  <a href="#keys">Keys a job reads</a>
+  <a href="#shows">What GitHub shows</a>
+  <a href="#chose">What was decided</a>
+  <a href="#boom">Rules and records</a>
+  <a href="#book">The design book</a>
+  <a href="#found">Found while reading</a>
+  <a href="#sources">Where each fact was read</a>
+</nav>
+
+<!-- ============================================================ -->
+<h2 id="picture">The whole picture</h2>
+<p>Everything lands on main. Each merge into main is a release that <code>beta</code> takes, and a person's yes promotes it to <code>stable</code>. A bolt is a short-lived branch. Each merge into the bolt moves a channel of the bolt's own, <code>alpha/&lt;bolt&gt;</code>, and the bolt's previews run what that channel holds. Boomdrive Cloud shows every preview and every install the same way. GitHub, where a repository chooses it, shows only the deploys that anyone can open.</p>
+<div class="fig">
+<svg viewBox="0 0 1100 380" role="img" aria-label="Branches feed channels, channels feed installs, and installs show in Boomdrive Cloud and, for open addresses, on GitHub.">
+  <defs>
+    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--fg3)"/></marker>
+    <marker id="aha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--acc)"/></marker>
+    <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--gh)"/></marker>
+    <marker id="ahh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--host)"/></marker>
+  </defs>
+  <text class="lane" x="30" y="22">BRANCHES</text>
+  <text class="lane" x="270" y="22">CHANNELS</text>
+  <text class="lane" x="500" y="22">INSTALLS</text>
+  <text class="lane" x="850" y="22">WHERE IT SHOWS</text>
+
+  <rect class="b-acc" x="30" y="48" width="180" height="62" rx="6"/>
+  <text class="big" x="44" y="74">bolt/checkout</text>
+  <text class="sm" x="44" y="95">short-lived, gated by sluice</text>
+  <rect class="b-plain" x="30" y="232" width="180" height="62" rx="6"/>
+  <text class="big" x="44" y="258">main</text>
+  <text class="sm" x="44" y="279">every merge passed its checks</text>
+  <path class="ar-d" d="M120,110 L120,228"/>
+  <text class="sm" x="128" y="175">merged when done</text>
+
+  <rect class="b-acc" x="270" y="48" width="170" height="62" rx="6"/>
+  <text class="big" x="284" y="74">alpha/checkout</text>
+  <text class="sm" x="284" y="95">one for each bolt</text>
+  <rect class="b-ok" x="270" y="196" width="170" height="54" rx="6"/>
+  <text class="big" x="284" y="220">beta</text>
+  <text class="sm" x="284" y="239">each release</text>
+  <rect class="b-ok" x="270" y="296" width="170" height="54" rx="6"/>
+  <text class="big" x="284" y="320">stable</text>
+  <text class="sm" x="284" y="339">on a person's yes</text>
+  <path class="ar-acc" d="M210,79 L266,79"/>
+  <text class="sm" x="214" y="70">each merge</text>
+  <path class="ar" d="M210,255 L266,228"/>
+  <path class="ar" d="M355,250 L355,292"/>
+  <text class="sm" x="362" y="277">promotion</text>
+
+  <rect class="b-host" x="500" y="34" width="270" height="56" rx="6"/>
+  <text class="big" x="514" y="57">preview on a host</text>
+  <text class="sm" x="514" y="77">sluice · asked once, then follows</text>
+  <rect class="b-acc" x="500" y="100" width="270" height="56" rx="6"/>
+  <text class="big" x="514" y="123">deployed preview</text>
+  <text class="sm" x="514" y="143">timber · at each merge into the bolt</text>
+  <rect class="b-ok" x="500" y="196" width="270" height="54" rx="6"/>
+  <text class="big" x="514" y="219">live site</text>
+  <text class="sm" x="514" y="238">timber · follows beta</text>
+  <rect class="b-ok" x="500" y="296" width="270" height="54" rx="6"/>
+  <text class="big" x="514" y="319">production</text>
+  <text class="sm" x="514" y="338">timber · follows stable</text>
+  <path class="ar-host" d="M440,72 L496,62"/>
+  <path class="ar-acc" d="M440,90 L496,124"/>
+  <path class="ar" d="M440,223 L496,223"/>
+  <path class="ar" d="M440,323 L496,323"/>
+
+  <rect class="b-plain" x="850" y="34" width="230" height="140" rx="6"/>
+  <text class="big" x="864" y="60">Boomdrive Cloud</text>
+  <text class="sm" x="864" y="84">every preview and install</text>
+  <text class="sm" x="864" y="104">the same facts for each:</text>
+  <text class="sm" x="864" y="124">version · address · where</text>
+  <text class="sm" x="864" y="144">since when · how it ended</text>
+  <rect class="b-gh" x="850" y="200" width="230" height="150" rx="6"/>
+  <text class="big" x="864" y="226">GitHub, if chosen</text>
+  <text class="sm" x="864" y="250">deploys anyone can open</text>
+  <text class="sm" x="864" y="270">one row: preview</text>
+  <text class="sm" x="864" y="290">rows: live, production</text>
+  <text class="sm" x="864" y="316">no host previews</text>
+  <path class="ar" d="M770,58 L846,70"/>
+  <path class="ar" d="M770,124 L846,100"/>
+  <path class="ar" d="M770,220 L846,140"/>
+  <path class="ar" d="M770,318 L846,160"/>
+  <path class="ar-gh" d="M770,134 L846,250"/>
+  <path class="ar-gh" d="M770,228 L846,276"/>
+  <path class="ar-gh" d="M770,330 L846,300"/>
+</svg>
+</div>
+<div class="legend">
+  <span><span class="sw" style="background:var(--accS);border:1px solid var(--acc)"></span>the bolt's</span>
+  <span><span class="sw" style="background:var(--okS);border:1px solid var(--ok)"></span>main's releases</span>
+  <span><span class="sw" style="background:var(--hostS);border:1px solid var(--host)"></span>runs on a host</span>
+  <span><span class="sw" style="background:var(--ghS);border:1px solid var(--gh)"></span>GitHub</span>
+</div>
+<p class="cap">Branches, channels and the promotion <span class="pill d">decided</span>. The bolt's own channel and its close <span class="pill d">decided</span>, not built. Host previews <span class="pill b">built</span>. "Asked once, then follows" and "GitHub shows only what anyone can open" <span class="pill p">proposed</span>.</p>
+
+<!-- ============================================================ -->
+<h2 id="previews">A bolt's previews: one shape, two places</h2>
+<p>A preview of a bolt is an install that follows <code>alpha/*</code>. Its <code>runs</code> says who runs it. timber deploys it to a target, at an address anyone can open. sluice runs it on a host that a member picks, at an address that opens on that host's network. Each kind follows the same three rules. It runs the version the bolt's channel holds. It moves at each merge into the bolt. It ends when the bolt's branch is deleted. Only the start differs: a deployed preview starts at the bolt's first merge, and a host preview starts when a member asks once, because it uses that host's room.</p>
+
+<div class="fig">
+<svg viewBox="0 0 1100 300" role="img" aria-label="Timeline of one bolt: a deployed preview starts at the first merge, a host preview starts at the member's ask, both move at each merge, both end when the branch is deleted; GitHub shows entries only for the deployed one.">
+  <text class="lane" x="20" y="22">ONE BOLT, FROM ITS FIRST MERGE TO ITS BRANCH'S DELETE</text>
+  <line class="tick" x1="230" y1="40" x2="230" y2="268"/>
+  <line class="tick" x1="390" y1="40" x2="390" y2="268"/>
+  <line class="tick" x1="550" y1="40" x2="550" y2="268"/>
+  <line class="tick" x1="710" y1="40" x2="710" y2="268"/>
+  <line class="tick" x1="890" y1="40" x2="890" y2="268"/>
+  <text class="sm" x="230" y="288" text-anchor="middle">unit 1 merged</text>
+  <text class="sm" x="390" y="288" text-anchor="middle">member asks</text>
+  <text class="sm" x="550" y="288" text-anchor="middle">unit 2 merged</text>
+  <text class="sm" x="710" y="288" text-anchor="middle">unit 3 merged</text>
+  <text class="sm" x="890" y="288" text-anchor="middle">branch deleted</text>
+
+  <text class="big" x="20" y="82">deployed</text>
+  <text class="sm" x="20" y="100">timber</text>
+  <rect class="seg-acc" x="230" y="68" width="318" height="26" rx="4"/>
+  <rect class="seg-acc" x="552" y="68" width="156" height="26" rx="4" opacity=".85"/>
+  <rect class="seg-acc" x="712" y="68" width="176" height="26" rx="4" opacity=".7"/>
+  <text class="mono" x="240" y="86" style="fill:var(--bg)">…-bolt.checkout.1</text>
+  <text class="mono" x="562" y="86" style="fill:var(--bg)">….2</text>
+  <text class="mono" x="722" y="86" style="fill:var(--bg)">….3</text>
+  <text class="sm" x="900" y="86">removed</text>
+
+  <text class="big" x="20" y="152">on a host</text>
+  <text class="sm" x="20" y="170">sluice</text>
+  <rect class="seg-host" x="390" y="138" width="158" height="26" rx="4"/>
+  <rect class="seg-host" x="552" y="138" width="156" height="26" rx="4" opacity=".85"/>
+  <rect class="seg-host" x="712" y="138" width="176" height="26" rx="4" opacity=".7"/>
+  <text class="mono" x="400" y="156" style="fill:var(--bg)">….1 on deneb</text>
+  <text class="mono" x="562" y="156" style="fill:var(--bg)">….2</text>
+  <text class="mono" x="722" y="156" style="fill:var(--bg)">….3</text>
+  <text class="sm" x="900" y="156">stopped</text>
+
+  <text class="big" x="20" y="222">GitHub</text>
+  <text class="sm" x="20" y="240">row: preview</text>
+  <rect class="seg-gh" x="230" y="208" width="318" height="12" rx="3"/>
+  <rect class="seg-off" x="552" y="208" width="336" height="12" rx="3"/>
+  <rect class="seg-gh" x="552" y="224" width="156" height="12" rx="3"/>
+  <rect class="seg-off" x="712" y="224" width="176" height="12" rx="3"/>
+  <rect class="seg-gh" x="712" y="240" width="176" height="12" rx="3"/>
+  <rect class="seg-off" x="892" y="240" width="140" height="12" rx="3"/>
+  <text class="sm" x="900" y="220">active → inactive</text>
+</svg>
+</div>
+<p class="cap">The host preview never shows on GitHub: its address opens only where the host is reached. When a host preview's address opens to anyone, through the tailnet or a Boomdrive address, the same rule lets it show. The rule turns on who can open the address, not on which tool runs the preview.</p>
+
+<h3>What you write</h3>
+<div class="pair">
+<div class="codebox"><div class="h"><b>.config/timber.toml</b><span>the repository's policy</span></div>
+<pre><span class="c"># a site: timber deploys each bolt to its own address</span>
+[installations.site.preview]
+channel = <span class="s">"alpha/*"</span>
+<span class="hl">runs = { ci = <span class="s">"github-actions"</span> }</span>
+target.cloudflare_workers = { account = <span class="s">"&lt;account id&gt;"</span>,
+  credential = <span class="s">"cloudflare-sites"</span>, preview = <span class="s">"{{channel}}"</span> }
+
+<span class="c"># the cloud's control plane: sluice runs it on a host</span>
+[installations.control-plane.preview]
+channel = <span class="s">"alpha/*"</span>
+<span class="hl">runs = { sluice = <span class="s">"preview"</span> }</span></pre></div>
+<div class="codebox"><div class="h"><b>.config/sluice.toml</b><span>what a host preview runs</span></div>
+<pre>[checkout]
+ports = [<span class="s">"web"</span>, <span class="s">"api"</span>]
+
+[preview]
+command = <span class="s">"scripts/preview-up"</span>
+addresses = {
+  web = <span class="s">"https://{name.web}.localhost"</span>,
+  api = <span class="s">"https://{name.api}.localhost/docs"</span> }
+
+[tests]
+release = <span class="s">"scripts/preview-down"</span>  <span class="c"># ends it</span></pre></div>
+</div>
+<p class="cap"><code>runs = { ci = … }</code> <span class="pill b">built</span>. <code>runs = { sluice = "preview" }</code> <span class="pill d">decided</span>, not built: timber refuses the key today. <code>[preview]</code> <span class="pill b">built</span> in sluice. A target's <code>credential</code> name <span class="pill b">built</span>.</p>
+
+<h3>How Boomdrive Cloud keeps each preview with its bolt</h3>
+<p>sluice starts and stops a preview only when Boomdrive Cloud asks, so the cloud does the following. timber's job does the same for a deployed preview at each move of the channel.</p>
+<div class="codebox"><div class="h"><b>Boomdrive Cloud</b><span>on each move of a bolt's channel, and on its branch's delete</span></div>
+<pre><span class="k">on</span> alpha/&lt;bolt&gt; moved to version v:
+  <span class="k">for</span> install <span class="k">in</span> policy.installs following <span class="s">"alpha/*"</span>:
+    <span class="k">match</span> install.runs:
+      ci     → dispatch timber.yml (install, channel = alpha/&lt;bolt&gt;)       <span class="c"># deploys v</span>
+      sluice → <span class="k">for</span> each host preview of &lt;bolt&gt; that is up:
+                 ask sluice on that host: preview &lt;bolt&gt; at v's revision
+                 <span class="k">when</span> it is up: ask the older one to stop                 <span class="c"># no gap</span>
+
+<span class="k">on</span> bolt/&lt;bolt&gt; deleted:
+  dispatch timber.yml (delete)   <span class="c"># closes alpha/&lt;bolt&gt;, removes deployed previews,</span>
+                                 <span class="c"># marks their GitHub entries inactive</span>
+  ask each host preview of &lt;bolt&gt; to stop</pre></div>
+<p class="cap">The ask and stop events and the lease are <span class="pill b">built</span> in sluice. Moving a host preview to each new merge, and stopping it on the branch's delete, are <span class="pill p">proposed</span>. As built, a host preview stays at its revision until someone stops it or its lease ends.</p>
+
+<h3>The bolt in Boomdrive Cloud</h3>
+<p>Both kinds show the same facts in the same row. A member asks for a host preview once. After that it keeps up with the bolt by itself.</p>
+<div class="mock">
+  <div class="bar"><b>bolt/checkout</b><span>3 units merged · v0.4.0-bolt.checkout.3</span></div>
+  <div class="prow"><span class="t">site</span><span><span class="where d">deployed</span> <span class="a">https://alpha-checkout-site.boomdrive.workers.dev</span></span><span class="v">….checkout.3<br>since 14:02</span><span class="btns"><span class="btn pri">Open</span></span></div>
+  <div class="prow"><span class="t">control plane</span><span><span class="where h">on deneb</span> <span class="a">https://web-2eb676c--bolt-checkout--boomdrive-cloud.localhost</span></span><span class="v">….checkout.3<br>since 14:03</span><span class="btns"><span class="btn pri">Open</span><span class="btn">Stop</span></span></div>
+  <div class="prow"><span class="t">control plane</span><span class="v">no preview on a host</span><span></span><span class="btns"><span class="btn">Preview on…</span></span></div>
+</div>
+<p class="cap">A mockup. The second row shows a host preview after a member asked. The third shows the ask button on another host. The host name and address come from sluice's start event <span class="pill b">built</span>.</p>
+
+<!-- ============================================================ -->
+<h2 id="github">GitHub is an option of each tool</h2>
+<p>No tool has a switch called GitHub. A repository takes GitHub where a tool already makes a choice, and leaving it out is choosing something else at the same place. timber's core names no forge, and sluice reaches GitHub through its forge profile. So a repository on another forge, or on none, uses the same tools with other choices.</p>
+<div class="wrap"><table>
+<tr><th>tool</th><th>where you choose GitHub</th><th>what the tool then does on GitHub</th><th></th></tr>
+<tr><td>sluice</td><td>the host's <code>[forge]</code>, with its App</td><td>moves branches, opens and reads pull requests, posts its check</td><td><span class="pill b">built</span></td></tr>
+<tr><td>sluice</td><td><code>[pools.*] github</code>, <code>[signers.*] github</code></td><td>runs checks in GitHub Actions and signs each result with the workflow</td><td><span class="pill b">built</span></td></tr>
+<tr><td>timber</td><td><code>target.github_release</code></td><td>makes a release for each version's tag</td><td><span class="pill b">built</span></td></tr>
+<tr><td>timber</td><td><code>runs = { ci = "github-actions" }</code></td><td>writes <code>timber.yml</code>, makes the install's GitHub environment, adds an entry for each deploy</td><td><span class="pill d">decided</span> <span class="pill p">proposed</span></td></tr>
+<tr><td>Boomdrive Cloud</td><td>the one Boomdrive App</td><td>starts <code>timber.yml</code>, reads pushes</td><td><span class="pill d">decided</span></td></tr>
+</table></div>
+<div class="pair">
+<div class="codebox"><div class="h"><b>with GitHub</b><span>deployed by a GitHub Actions job</span></div>
+<pre>[installations.site.live]
+channel = <span class="s">"beta"</span>
+runs = { ci = <span class="s">"github-actions"</span> }
+address = <span class="s">"https://flume.boomdrive.dev"</span>
+target.cloudflare_workers = { account = <span class="s">"&lt;id&gt;"</span>,
+  credential = <span class="s">"cloudflare-sites"</span> }
+<span class="c"># → a GitHub environment "live", main only</span>
+<span class="c"># → an entry on GitHub for each deploy</span></pre></div>
+<div class="codebox"><div class="h"><b>without GitHub</b><span>deployed by a host of the drive</span></div>
+<pre>[installations.site.live]
+channel = <span class="s">"beta"</span>
+runs = { kind = <span class="s">"timber/apply"</span> }
+address = <span class="s">"https://flume.boomdrive.dev"</span>
+target.cloudflare_workers = { account = <span class="s">"&lt;id&gt;"</span>,
+  credential = <span class="s">"cloudflare-sites"</span> }
+<span class="c"># → the key stays a file on the host</span>
+<span class="c"># → Boomdrive Cloud shows the deploy; GitHub does not</span></pre></div>
+</div>
+<p class="cap">Recommended over a <code>[forge]</code> table in each tool, which would name GitHub a second time beside the choice that already names it. It is also better than one setting in Boomdrive Cloud, which a person who uses timber or sluice without the cloud would not have. As built, sluice's forge is GitHub only. Its forge seam takes another forge as one more profile.</p>
+
+<!-- ============================================================ -->
+<h2 id="keys">Keys a job reads</h2>
+<p>A deploy in GitHub Actions reads its key from a GitHub environment. Any branch's workflow can name any environment, and only the environment's branch rule keeps the key from it. sluice alone moves main, so an environment that lets only main use it gives its key only to workflows that passed the gate. Each install that GitHub Actions deploys has one environment, named for it, holding only the keys that its target names. <code>timber init actions</code> makes each one with your sign-in, because making an environment needs admin access, which neither a job nor the Boomdrive App holds.</p>
+<div class="fig">
+<svg viewBox="0 0 1100 370" role="img" aria-label="Your agent runs timber init actions with your sign-in; it reads the policy and the key files on your host, makes each environment on GitHub with main only and one secret, removes a marked one that no install names, and keeps no key.">
+  <rect class="b-plain" x="40" y="14" width="200" height="40" rx="6"/><text class="big" x="140" y="39" text-anchor="middle">your agent</text>
+  <rect class="b-acc" x="300" y="14" width="200" height="40" rx="6"/><text class="big" x="400" y="39" text-anchor="middle">timber init actions</text>
+  <rect class="b-host" x="580" y="14" width="200" height="40" rx="6"/><text class="big" x="680" y="39" text-anchor="middle">key files on your host</text>
+  <rect class="b-gh" x="860" y="14" width="200" height="40" rx="6"/><text class="big" x="960" y="39" text-anchor="middle">GitHub</text>
+  <line class="ll" x1="140" y1="54" x2="140" y2="356"/>
+  <line class="ll" x1="400" y1="54" x2="400" y2="356"/>
+  <line class="ll" x1="680" y1="54" x2="680" y2="356"/>
+  <line class="ll" x1="960" y1="54" x2="960" y2="356"/>
+  <path class="ar" d="M140,88 L394,88"/><text class="sm" x="150" y="80">runs it, with your GitHub sign-in</text>
+  <rect class="b-plain" x="410" y="104" width="250" height="34" rx="4"/><text class="sm" x="420" y="126">reads the installs that GitHub Actions deploys</text>
+  <path class="ar-host" d="M400,170 L674,170"/><text class="sm" x="410" y="162">reads each key its target names</text>
+  <path class="ar-gh" d="M400,210 L954,210"/><text class="sm" x="410" y="202">makes environment "live": only main may use it</text>
+  <path class="ar-gh" d="M400,248 L954,248"/><text class="sm" x="410" y="240">sets TIMBER_CREDENTIALS, marks it timber's</text>
+  <path class="ar-gh" d="M400,286 L954,286"/><text class="sm" x="410" y="278">removes a marked one that no install names; leaves the rest</text>
+  <path class="ar-d" d="M400,330 L146,330"/><text class="sm" x="150" y="322">prints what it did, keeps no key</text>
+</svg>
+</div>
+<div class="pair">
+<div class="codebox"><div class="h"><b>your host's timber bindings</b><span>a path for each key, never the key</span></div>
+<pre>[credentials]
+cloudflare-sites = <span class="s">"~/.config/timber/credentials/cloudflare-sites"</span></pre></div>
+<div class="codebox"><div class="h"><b>console</b><span>run by your agent through timber's setup skill</span></div>
+<pre>$ timber init actions
+wrote .github/workflows/timber.yml
+GitHub environment live: made · main only · TIMBER_CREDENTIALS (cloudflare-sites)
+GitHub environment preview: made · main only · TIMBER_CREDENTIALS (cloudflare-sites)
+GitHub environment cache-x86_64-linux-alpha: removed · no install names it
+GitHub environment sluice: not timber's · left as it is</pre></div>
+</div>
+<p>The secret holds one line for each key, <code>&lt;name&gt;=&lt;value&gt;</code>, the form timber's action already takes. So <code>timber.yml</code> stays the same for every install. The action writes each key to a file for the one run and removes it after. An install whose environment lacks a key it names deploys nothing, and its refusal names the key and <code>timber init actions</code>. GitHub keeps one environment for each name, so the setup refuses two installs that GitHub Actions deploys under one name.</p>
+<p class="cap">The action's key files <span class="pill b">built</span>. One <code>TIMBER_CREDENTIALS</code> secret in <code>timber.yml</code> <span class="pill d">decided</span>. <code>timber init actions</code> writing the workflow <span class="pill d">decided</span>, not built: timber has no <code>init</code> today. Making, marking and removing environments <span class="pill p">proposed</span>.</p>
+
+<!-- ============================================================ -->
+<h2 id="shows">What GitHub shows of a deploy</h2>
+<p>GitHub adds an entry by itself for each job that names an environment, and that entry names main, not the version deployed. So no job asks GitHub for its own entry. timber's job names its environment with <code>deployment: false</code>, and timber's action adds the entry for the version it deployed. It names the version's tag, gives the install's address, and ends with the outcome. The entry decides nothing: Boomdrive Cloud and <code>timber status</code> read timber's signed report.</p>
+<div class="fig">
+<svg viewBox="0 0 1100 330" role="img" aria-label="Boomdrive Cloud dispatches timber.yml on main; the job takes the key from environment live with no GitHub entry of its own; the action adds an entry for the tag, marks it in progress, deploys, signs the report, and marks the entry success with the address.">
+  <rect class="b-plain" x="20" y="14" width="180" height="40" rx="6"/><text class="big" x="110" y="39" text-anchor="middle">Boomdrive Cloud</text>
+  <rect class="b-acc" x="250" y="14" width="200" height="40" rx="6"/><text class="big" x="350" y="39" text-anchor="middle">timber.yml on main</text>
+  <rect class="b-acc" x="500" y="14" width="180" height="40" rx="6"/><text class="big" x="590" y="39" text-anchor="middle">timber's action</text>
+  <rect class="b-gh" x="730" y="14" width="160" height="40" rx="6"/><text class="big" x="810" y="39" text-anchor="middle">GitHub</text>
+  <rect class="b-plain" x="930" y="14" width="150" height="40" rx="6"/><text class="big" x="1005" y="39" text-anchor="middle">Cloudflare</text>
+  <line class="ll" x1="110" y1="54" x2="110" y2="318"/>
+  <line class="ll" x1="350" y1="54" x2="350" y2="318"/>
+  <line class="ll" x1="590" y1="54" x2="590" y2="318"/>
+  <line class="ll" x1="810" y1="54" x2="810" y2="318"/>
+  <line class="ll" x1="1005" y1="54" x2="1005" y2="318"/>
+  <path class="ar" d="M110,84 L344,84"/><text class="sm" x="118" y="76">dispatch: live, channel beta</text>
+  <path class="ar-gh" d="M804,112 L356,112"/><text class="sm" x="420" y="104">key from environment "live", no entry of GitHub's own</text>
+  <path class="ar-gh" d="M590,152 L804,152"/><text class="sm" x="598" y="144">new entry: v0.4.0, "live"</text>
+  <path class="ar-gh" d="M590,188 L804,188"/><text class="sm" x="598" y="180">in progress · the run</text>
+  <path class="ar" d="M590,224 L999,224"/><text class="sm" x="830" y="216">deploys v0.4.0's files</text>
+  <path class="ar-d" d="M584,260 L116,260"/><text class="sm" x="300" y="252">signed report: live runs v0.4.0</text>
+  <path class="ar-gh" d="M590,298 L804,298"/><text class="sm" x="598" y="290">success · flume.boomdrive.dev</text>
+</svg>
+</div>
+<div class="pair">
+<div class="codebox"><div class="h"><b>.github/workflows/timber.yml</b><span>the job, as accepted on 12-17</span></div>
+<pre>jobs:
+  timber:
+    runs-on: ubuntu-latest
+<span class="hl">    environment:</span>
+<span class="hl">      name: ${{ inputs.environment }}</span>
+<span class="hl">      deployment: false</span>
+    permissions:
+      contents: write
+<span class="hl">      deployments: write</span>
+      id-token: write
+      packages: write
+    steps:
+      - uses: boomdrivedev/timber-action@v1
+        with:
+          drive: ${{ vars.TIMBER_DRIVE }}
+<span class="hl">          credentials: ${{ secrets.TIMBER_CREDENTIALS }}</span></pre></div>
+<div class="codebox"><div class="h"><b>timber's action, around each deploy</b><span>sketch</span></div>
+<pre>entry = github.deployments.create(
+  ref         = tag(version),          <span class="c"># v0.4.0, never main</span>
+  environment = install.name,          <span class="c"># live, or preview</span>
+  transient   = install.channel <span class="k">is</span> a pattern,
+  required_contexts = [],
+  payload     = { drive, component, install, channel, version })
+status(entry, <span class="s">in_progress</span>, log_url = run)
+report = timber apply install
+<span class="k">if</span> report.signed:
+  status(entry, <span class="s">success</span>, environment_url = address)
+  <span class="c"># GitHub greys the earlier entry of this row</span>
+<span class="k">else</span>:
+  status(entry, <span class="s">failure</span>, description = timber's answer)</pre></div>
+</div>
+<p class="cap"><code>deployment: false</code> and <code>deployments: write</code> in <code>timber.yml</code> <span class="pill d">decided</span>, not built. The entry and its statuses <span class="pill p">proposed</span>: timber's action makes none today. For a preview, the address is the one the deploy gives for that bolt.</p>
+
+<h3>GitHub's Deployments page</h3>
+<div class="mock">
+  <div class="bar"><b>boomdrivedev/flume</b><span>Deployments</span></div>
+  <div class="ghm">
+    <div class="side"><div class="on">All environments</div><div>live</div><div>preview</div><div>production</div></div>
+    <div class="list">
+      <div class="r"><span class="env">preview</span><span><span class="ref">v0.4.0-bolt.checkout.3</span><span class="url">https://alpha-checkout-site.boomdrive.workers.dev</span></span><span class="st a">Active</span></div>
+      <div class="r"><span class="env">preview</span><span><span class="ref">v0.4.0-bolt.search.5</span><span class="url">https://alpha-search-site.boomdrive.workers.dev</span></span><span class="st a">Active</span></div>
+      <div class="r"><span class="env">preview</span><span><span class="ref">v0.4.0-bolt.checkout.2</span><span class="url">replaced by .3</span></span><span class="st i">Inactive</span></div>
+      <div class="r"><span class="env">live</span><span><span class="ref">v0.3.2</span><span class="url">https://flume.boomdrive.dev</span></span><span class="st a">Active</span></div>
+      <div class="r"><span class="env">production</span><span><span class="ref">v0.3.1</span><span class="url">refused: timber's answer in one line</span></span><span class="st f">Failure</span></div>
+    </div>
+  </div>
+</div>
+<p class="cap">A mockup. Previews share one row, <code>preview</code>, with each bolt's own address (you chose this on 12-17). A row for each bolt would leave an environment behind in GitHub's settings for each bolt, and only an admin sign-in removes one. When a bolt's branch is deleted, its entries go inactive.</p>
+
+<!-- ============================================================ -->
+<h2 id="chose">What was decided, and who decided it</h2>
+<div class="chose">
+  <div><b>timber's setup makes each environment</b>From the policy, with your sign-in, main only. Not by hand, not by the cloud's App, not by a second list in Terraform.<span class="who">you · 2026-12-16</span></div>
+  <div><b>timber's own entry on GitHub</b>The job turns GitHub's entry off. timber's action adds one for the version it deployed.<span class="who">you · 2026-12-16</span></div>
+  <div><b>One preview row on GitHub</b>Every bolt's deployed preview shows in the one <code>preview</code> environment, each with its own address.<span class="who">you · 2026-12-17</span></div>
+  <div><b>A host preview: ask once, then it follows</b>A member asks from the bolt. It moves at each merge and ends with the branch or on Stop.<span class="who">you · 2026-12-17</span></div>
+  <div><b>GitHub shows only what anyone can open</b>Host previews show in Boomdrive Cloud only. A tailnet or Boomdrive address that anyone can open fits the same rule.<span class="who">you · 2026-12-17</span></div>
+  <div><b>One design across sluice and timber</b>GitHub is an option, not built in. Both kinds of preview get one shape.<span class="who">you · 2026-12-17</span></div>
+  <div class="mine"><b>GitHub taken where each tool already chooses</b>No <code>[forge]</code> table and no cloud setting. Cheap to change.<span class="who">the researcher · 2026-12-17</span></div>
+  <div class="mine"><b>One secret per environment</b><code>TIMBER_CREDENTIALS</code>, a line for each key. You accepted it in the workflow record on 12-17.<span class="who">the researcher · 2026-12-16</span></div>
+  <div class="mine"><b>The book's chapters</b>Two new chapters, three changed, one withdrawn, all placed in the book's order. See below.<span class="who">the researcher · 2026-12-17</span></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="boom">Rules and records for Boom</h2>
+<p>One design: each rule says what must stay true, each record keeps a choice and its reasons, and each changed record matches the rules. Rules bind where they hold: the whole system, or one tool. Nothing goes to Boom until you approve this page.</p>
+<h3>Rules</h3>
+<div class="decs">
+  <div class="dec"><span class="pill k">rule</span> <span class="pill k">whole system</span> <span class="pill p">draft changed</span><b>A GitHub environment that holds a key lets only main use it.</b>Breaks it: sluice's environment in timber and sluice today, open to any branch; boomdrive's <code>cachix</code>, open to tags.<span class="nm">a-github-environment-that-holds-a-key-admits-the-default-branch-alone</span></div>
+  <div class="dec"><span class="pill k">rule</span> <span class="pill k">whole system</span> <span class="pill p">new</span><b>A forge shows a deploy only where timber deployed a version to an address that anyone who reads the repository can open.</b>No job asks the forge for an entry of its own. Breaks it: sluice's signing jobs today; a host preview at <code>.localhost</code> on GitHub.<span class="nm">a-forge-shows-a-deploy-only-where-timber-deployed-one-that-anyone-can-open</span></div>
+  <div class="dec"><span class="pill k">rule</span> <span class="pill k">whole system</span> <span class="pill p">new</span><b>A forge's entry of a deploy decides nothing.</b>What runs is read from timber's signed reports and sluice's preview events, never from GitHub.<span class="nm">a-forges-entry-of-a-deploy-decides-nothing</span></div>
+  <div class="dec"><span class="pill k">rule</span> <span class="pill k">whole system</span> <span class="pill p">new</span><b>A bolt's preview, on a host or deployed, runs the version its channel holds, moves at each merge into the bolt, and ends when the bolt's branch is deleted.</b><span class="nm">a-bolts-preview-runs-the-version-its-channel-holds</span></div>
+  <div class="dec"><span class="pill k">rule</span> <span class="pill k">whole system</span> <span class="pill p">new</span><b>Every preview of a bolt shows the same facts in Boomdrive Cloud, wherever it runs.</b>Its version, its address, where it runs, since when, and how it ended.<span class="nm">every-preview-of-a-bolt-shows-the-same-facts</span></div>
+  <div class="dec"><span class="pill k">rule</span> <span class="pill k">timber</span> <span class="pill p">new</span><b>Each install that GitHub Actions deploys has one GitHub environment, named for it, holding only the keys its target names.</b><span class="nm">each-install-in-github-actions-has-a-github-environment-of-its-own</span></div>
+  <div class="dec"><span class="pill k">rule</span> <span class="pill k">timber</span> <span class="pill p">new</span><b>timber's setup changes or removes only a GitHub environment that carries its mark.</b><span class="nm">timbers-setup-changes-only-the-github-environments-it-marked</span></div>
+  <div class="dec"><span class="pill k">rule</span> <span class="pill k">timber</span> <span class="pill p">new</span><b>A deploy that cannot read a key its install names changes nothing.</b>Its refusal names the key and the command that sets it.<span class="nm">a-deploy-without-its-key-changes-nothing</span></div>
+  <div class="dec"><span class="pill k">rule</span> <span class="pill k">timber, timber-action</span> <span class="pill p">new</span><b>timber's entry on a forge names the version's tag, the install's address and the outcome, and stays active only while that version runs there.</b><span class="nm">timbers-forge-entry-names-the-version-it-deployed</span></div>
+</div>
+<h3>Records</h3>
+<div class="decs">
+  <div class="dec"><span class="pill k">record</span> <span class="pill k">whole system</span> <span class="pill p">new</span><b>Each tool takes GitHub where it already makes a choice.</b>timber at its target and its <code>runs</code>; sluice at its forge profile, pools and signers. No tool has a switch of its own for GitHub.<span class="nm">each-tool-takes-github-where-it-already-makes-a-choice</span></div>
+  <div class="dec"><span class="pill k">record</span> <span class="pill k">Boomdrive Cloud, sluice</span> <span class="pill p">new</span><b>A host preview is asked for once, then follows its bolt.</b>It changes the record that a preview stays at the revision it was asked for.<span class="nm">a-host-preview-is-asked-once-and-then-follows-its-bolt</span></div>
+  <div class="dec"><span class="pill k">record</span> <span class="pill k">timber</span> <span class="pill p">draft changed</span><b>timber's setup makes each install's GitHub environment.</b>Now takes key names from the target's <code>credential</code>, and sets no registry variable, since the job learns the registry from the cloud.<span class="nm">timbers-setup-makes-each-installations-github-environment</span></div>
+  <div class="dec"><span class="pill k">record</span> <span class="pill k">timber, timber-action</span> <span class="pill p">draft changed</span><b>timber's action adds each deploy's entry on GitHub.</b>Now gives previews one row and shows only installs that GitHub Actions deploys.<span class="nm">timbers-action-records-each-deploy-on-github</span></div>
+  <div class="dec"><span class="pill k">record</span> <span class="pill k">whole system</span> <span class="pill d">accepted, kept</span><b>Every merge and each deploy runs one timber workflow.</b>Already has <code>deployment: false</code> and <code>TIMBER_CREDENTIALS</code>.<span class="nm">every-merge-and-each-deploy-runs-one-timber-workflow</span></div>
+  <div class="dec gone"><span class="pill k">explanation</span> <span class="pill x">withdrawn</span><b>How timber's installations keep their GitHub environments and deployments.</b>Named after this talk. Its parts go to the chapters below.<span class="nm">how-timbers-installations-keep-their-github-environments-and-deployments</span></div>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="book">Where it sits in the design book</h2>
+<p>Most of the book's delivery chapters are not in its order yet, and they overlap. This design adds two chapters where no chapter covers the subject, changes the three chapters whose subject it touches, and places all five as one run in Part I. timber's and sluice's own chapters in Part II stay as they are. A rule you accepted on 12-15 makes new work change the chapter that covers its subject, and a new chapter is only for a new subject.</p>
+<div class="toc">
+  <div class="part">
+    <h4>Part I · the system</h4>
+    <ol>
+      <li class="dim">What Boomdrive delivers</li>
+      <li class="dim">The drive's records</li>
+      <li class="dim">How each store keeps its log</li>
+      <li class="dim">The lineage · its links · the residents</li>
+      <li class="dim">Claim status on the rail</li>
+      <li class="dim">The drive's architecture · plugins · decisions that check themselves</li>
+    </ol>
+    <div class="grp">delivery, placed by this design</div>
+    <ol start="7">
+      <li class="chg">How every merge runs one timber workflow <span class="pill p">changed</span><span class="n">its job example takes the accepted one; previews move out to their own chapter</span></li>
+      <li class="chg">How timber applies an install <span class="pill p">changed</span><span class="n">was "…an environment"; adds <code>runs = { sluice = "preview" }</code>; its CI keys section takes the setup's environments</span></li>
+      <li class="new">A bolt's previews <span class="pill p">new</span><span class="n">both kinds, how each follows its bolt, what each shows</span></li>
+      <li class="chg">How the family's tools run in GitHub Actions <span class="pill p">changed</span><span class="n">its deploy job example takes the accepted one</span></li>
+      <li class="new">GitHub as an option of each tool <span class="pill p">new</span><span class="n">where each tool takes it, the keys it keeps there, what it shows</span></li>
+      <li class="gone">How timber's installations keep their GitHub environments and deployments</li>
+    </ol>
+  </div>
+  <div class="part">
+    <h4>Part II · each repository</h4>
+    <ol>
+      <li class="dim">sluice · the merge queue · <b>sluice on GitHub</b> · plugins · its store</li>
+      <li class="dim">timber · <b>timber's delivery</b> · its store</li>
+      <li class="dim">Boom · millpond · the account's ledger</li>
+    </ol>
+    <div class="grp">still outside the book's order, for its keeper</div>
+    <ol>
+      <li class="dim">How a version soaks on an install</li>
+      <li class="dim">Every promotion passes one gate</li>
+      <li class="dim">A release reaches the machines through each gate</li>
+      <li class="dim">Where Boomdrive's own sites are served</li>
+      <li class="dim">How each file is built once (the Nix cache)</li>
+    </ol>
+  </div>
+</div>
+<div class="fig">
+<svg viewBox="0 0 1100 250" role="img" aria-label="Which chapter takes which rules and records.">
+  <text class="lane" x="20" y="20">EACH CHAPTER TAKES</text>
+  <rect class="b-acc" x="20" y="34" width="200" height="56" rx="6"/><text class="big" x="34" y="58">A bolt's previews</text><text class="sm" x="34" y="78">new</text>
+  <text class="sm" x="240" y="52">the preview's version, its move and its end · same facts for each</text>
+  <text class="sm" x="240" y="72">host preview asked once · a preview is timber's or sluice's (accepted)</text>
+  <rect class="b-gh" x="20" y="100" width="200" height="56" rx="6"/><text class="big" x="34" y="124">GitHub as an option</text><text class="sm" x="34" y="144">new</text>
+  <text class="sm" x="240" y="118">where each tool takes GitHub · main only for a key · deploys anyone can open</text>
+  <text class="sm" x="240" y="138">an entry decides nothing · setup makes environments · entries name the version</text>
+  <rect class="b-plain" x="20" y="166" width="200" height="56" rx="6"/><text class="big" x="34" y="190">How timber applies</text><text class="sm" x="34" y="210">changed</text>
+  <text class="sm" x="240" y="184">one environment for each install, its keys alone · no key, no change</text>
+  <text class="sm" x="240" y="204">setup touches only its own · the bindings, with sluice's</text>
+</svg>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="found">Found while reading</h2>
+<div class="note bad"><b>sluice's key is open to every branch.</b> The <code>sluice</code> GitHub environment in timber and in sluice holds sluice's App key and lets any branch use it (GitHub, 2026-12-16). A workflow pushed on any branch can read the key. sluice's own check already refuses this setting (<code>check.rs:342-351</code>), so running <code>sluice forge check</code> there shows it. The fix: let only main use that environment. It is a fix for ops, outside blueprints.</div>
+<div class="note"><b>Where the 80 false entries come from.</b> sluice never calls GitHub's deploy API. Its two signing jobs name <code>environment: sluice</code> to read the App key, and GitHub adds an entry by itself for each run. The accepted design has those jobs hold no key, and the host records the result. Once that is built, the jobs name no environment and the entries stop. Until then, <code>deployment: false</code> on those two jobs stops them.</div>
+<div class="note"><b>Decided but not built, in timber.</b> An install's <code>setup</code> key, its <code>runs = { sluice = "preview" }</code>, closing a bolt's channel on the branch's delete, and <code>timber init actions</code>. timber refuses the first two keys today, which makes the whole policy unreadable.</div>
+
+<!-- ============================================================ -->
+<h2 id="sources">Where each fact was read</h2>
+<div class="wrap"><table>
+<tr><th>fact</th><th></th><th>where</th></tr>
+<tr><td>Host preview: <code>[preview] command</code>, addresses, start, up and end events</td><td><span class="pill b">built</span></td><td>sluice <code>openspec/specs/preview/spec.md:10-115</code>, <code>crates/sluice-store/src/previewed.rs:12-20</code></td></tr>
+<tr><td>A host preview ends on release, a stop ask, its lease or a failure, but not on a new merge or a branch's delete</td><td><span class="pill b">built</span></td><td>sluice <code>openspec/specs/preview-release/spec.md:31-74</code>, <code>preview-asks/spec.md:96-140</code></td></tr>
+<tr><td>sluice starts a preview only when Boomdrive Cloud asks</td><td><span class="pill b">built</span> <span class="pill d">decided</span></td><td>sluice <code>crates/sluice/src/host_process/asks.rs:1-50</code>; Boom <code>sluice-starts-a-preview-only-at-the-clouds-asking</code></td></tr>
+<tr><td>A preview is an install of <code>alpha/*</code>, run by timber or by sluice</td><td><span class="pill d">decided</span></td><td>Boom <code>a-bolts-preview-is-deployed-by-timber-or-run-by-sluice-as-its-installation-says</code></td></tr>
+<tr><td><code>runs</code> takes <code>ci</code>, <code>kind</code> or <code>schedule</code>; <code>ci</code> only <code>github-actions</code></td><td><span class="pill b">built</span></td><td>timber <code>crates/timber/src/profiles/policy/file/mod.rs:1793-1818</code></td></tr>
+<tr><td>A key is named by the target's <code>credential</code> and found in the host's <code>[credentials]</code></td><td><span class="pill b">built</span></td><td>timber <code>crates/timber/src/bindings/mod.rs:683-712</code></td></tr>
+<tr><td>The action writes each <code>name=value</code> line to its own file and removes it</td><td><span class="pill b">built</span></td><td>timber-action <code>openspec/specs/credential-files/spec.md:8-82</code></td></tr>
+<tr><td>A deploy's signed report names install, version, digest and time, but no address</td><td><span class="pill b">built</span></td><td>timber <code>crates/timber-core/src/apply.rs:120-130, 552-581</code></td></tr>
+<tr><td>timber's core names no forge</td><td><span class="pill b">built</span></td><td>timber <code>crates/timber-core/src/lib.rs:2-4</code></td></tr>
+<tr><td>No GitHub deploy API call in timber, timber-action or sluice</td><td><span class="pill b">built</span></td><td>searched <code>deployments</code>, <code>deployment_status</code> on main of each</td></tr>
+<tr><td>sluice's signing jobs name <code>environment: sluice</code> for the App key</td><td><span class="pill b">built</span></td><td>sluice <code>crates/sluice/src/profiles/github/workflows/sluice.yml:86,138-139,147,200-201</code></td></tr>
+<tr><td>A repository keeps no App key; the leading host records a signed result</td><td><span class="pill d">decided</span></td><td>Boom <code>the-leading-host-records-a-pools-signed-result</code></td></tr>
+<tr><td>sluice's forge is GitHub only, behind a <code>Forge</code> seam</td><td><span class="pill b">built</span></td><td>sluice <code>crates/sluice-forge/src/lib.rs:1-41, 223</code></td></tr>
+<tr><td>One <code>timber.yml</code>, <code>deployment: false</code>, <code>TIMBER_CREDENTIALS</code>, no registry input</td><td><span class="pill d">decided</span></td><td>Boom <code>every-merge-and-each-deploy-runs-one-timber-workflow@cd1675e7209f</code></td></tr>
+<tr><td>Making an environment needs admin access; a job that names a missing one makes it</td><td>GitHub</td><td>docs.github.com, REST "Deployment environments" and "Managing environments for deployment"</td></tr>
+<tr><td><code>deployment: false</code> keeps the environment's secrets and adds no entry</td><td>GitHub</td><td>GitHub changelog, March 2026; docs "Using environments for deployment"</td></tr>
+<tr><td>15 environments; 80 entries from sluice's signing jobs; sluice's environment open to any branch</td><td>GitHub</td><td>the REST API, read on 2026-12-16</td></tr>
+</table></div>
+</main>
+</body>
+</html>
