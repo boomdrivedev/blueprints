@@ -32,11 +32,16 @@ each fact was read, and when.
    the link to the context whose data it reads. In a shop, "Checkout
    charges the price that Catalog published when the item entered the
    cart" binds Checkout and cites the link from Catalog.
-4. **Words that many contexts share are a shared kernel, and the
-   shared kernel is a context.** The person ruled it on 2026-12-16,
-   reading that 19 terms bind the whole system today. The shared
-   kernel is a context of its own that holds those terms, and each
-   context that uses them links to it.
+4. **Words that many contexts share bind a context of their own.** The
+   person ruled it on 2026-12-16, reading that 19 terms bind the whole
+   system today: "Theoretically this is a shared kernel so that needs
+   to be defined as a context". On 2026-12-17 the person set how it
+   is named: "a team might have a context called "core utils," which
+   might be their shared kernel." The team draws and names that
+   context like any other, such as `shop-kernel`. Each context that
+   uses the words relates to it by the pattern that fits: a shared
+   kernel when the teams own the words together, or a published
+   language when one team owns them.
 5. **A context can span repositories.** The person chose it on
    2026-12-16, from two options. A context is a part of the model, so
    it holds paths in each repository where its code lives, and the
@@ -50,6 +55,17 @@ each fact was read, and when.
    context is responsible for. Design work proposes the narrower
    contexts and the relationships, and proposes a new version of each
    as the design moves. The person accepts each version.
+7. **The map is a live context map of domain-driven design, in that
+   method's words.** The person ruled it on 2026-12-17: "I want to use
+   the terminology of domain-driven design because […] what we're
+   building is a live context map from that methodology." Shared
+   kernel is one of the method's relationship patterns, and Boom gives
+   no context a special kind. My proposal, from that ruling: a
+   partnership or a shared kernel joins two equals with no direction,
+   and each other relationship names an upstream and a downstream
+   context and the role of each side. The accepted relationship
+   decision gives every relationship an upstream and a downstream, so
+   it takes a new version.
 
 ## What stands today
 
@@ -78,7 +94,11 @@ it in the claims it already keeps.
 | an invariant of the model | an invariant bound to the context that keeps it | my proposal |
 | a choice about the model | a decision bound to each context whose model it changes | my proposal |
 | a line on the map | a relationship between two contexts | decided |
-| a shared kernel | a context that holds the shared terms, linked to each context that uses them | the person, 2026-12-16 |
+| partnership, shared kernel, customer and supplier, conformist, anticorruption layer, open host service, published language | the pattern a relationship names | decided |
+| two equals: partnership, shared kernel | a relationship with no direction | my proposal |
+| each side's role: open host service and published language upstream; conformist or anticorruption layer downstream | an end of a relationship | my proposal |
+| separate ways | no relationship | my proposal |
+| words that many contexts share | a context the team draws and names, such as `shop-kernel`, related to each context that uses it | the person, 2026-12-16 and 2026-12-17 |
 | a chapter of the design book | a narrative that explains a context or a relationship | built |
 
 Relationships join contexts only. Two aggregates in different contexts
@@ -112,8 +132,8 @@ flowchart LR
   dep["Deployments<br/>builds, publishes and<br/>promotes each release"] -->|"open host service:<br/>one deploy workflow"| web["Web"]
   dep --> api["API"]
   dep --> docs["Docs"]
-  kernel["Shared kernel<br/>release, channel,<br/>promotion"] -. shared kernel .- dep
-  kernel -. shared kernel .- web
+  kernel["release-kernel<br/>release, channel,<br/>promotion"] ---|"shared kernel"| dep
+  kernel ---|"shared kernel"| web
 ```
 
 Planning then proposes one unit in Deployments for the workflow, and a
@@ -133,9 +153,9 @@ The rest of the design is mine, each part cheap to change:
   agent reasons over those words, so a context that names only its
   paths gives it nothing.
 - **A context's language is the terms that bind it.** Each term binds
-  the context that defines it, and the shared kernel holds the terms
-  that many contexts share. An aggregate or an event is a term of its
-  context, with no mark of its own.
+  the context that defines it, and the words that many contexts share
+  bind a context the team draws for them. An aggregate or an event is
+  a term of its context, with no mark of its own.
 - **A need that no context is responsible for** gets a new context, or
   a wider responsibility for an existing one, which design work
   proposes and the person accepts.
@@ -148,11 +168,16 @@ An example of the map's lines in a brief, for the shop:
 context catalog (web, api): keeps each product and its price; offers prices to every context
 context checkout (web, api): takes a cart to a placed order; keeps each order's total
 context shipping (api): ships each placed order once
-context shop-kernel (web, api): the words every context shares: money, customer
-relationship catalog -> checkout: published language; price crosses, catalog defines it
-relationship checkout -> shipping: customer and supplier; order-placed crosses
-relationship shop-kernel -- catalog, checkout, shipping: shared kernel
+context shop-kernel (web, api): money and customer, the words that catalog, checkout and shipping share
+relationship catalog -> checkout: catalog offers an open host service and a published language; checkout conforms; price crosses
+relationship checkout -> shipping: customer and supplier; order-placed crosses, checkout defines it
+relationship shop-kernel -- catalog: shared kernel; money and customer cross
+relationship shop-kernel -- checkout: shared kernel; money and customer cross
+relationship shop-kernel -- shipping: shared kernel; customer crosses
 ```
+
+An arrow, `->`, runs from upstream to downstream. A plain line, `--`,
+joins two equals.
 
 ## What this changes elsewhere
 
@@ -164,8 +189,15 @@ relationship shop-kernel -- catalog, checkout, shipping: shared kernel
   drawn where a responsibility differs, so that guidance changes with
   Boom's next change to its skills.
 - `the-context-map-is-a-second-view-of-the-book` draws each context
-  inside one repository. Its new version draws a context once across
-  its repositories.
+  inside one repository, and each relationship as an arrow. Its new
+  version draws a context once across its repositories, a line with
+  no arrow between two equals, and each side's role at its end.
+- `a-relationship-between-two-contexts-is-a-claim-of-its-own-kind`
+  gives every relationship an upstream and a downstream. Its new
+  version joins two equals with no direction and names each side's
+  role. The held change that builds the relationship kind in Boom,
+  `change--boom-holds-each-relationship-between-two-contexts`, takes
+  those fields before it is built.
 
 ## Where each fact was read
 
@@ -183,6 +215,10 @@ boomdrive-cloud (`bb271a1c0`) and flume (`685dc02a5`).
 - No relationship kind in boom's code, and the held change that adds
   it: `git grep` on boom's main, and `flume status` of the bolt for
   Boom's contexts and relationships.
+- The accepted relationship decision, with an upstream and a
+  downstream for every pattern: `boom show
+  a-relationship-between-two-contexts-is-a-claim-of-its-own-kind`, on
+  2026-12-17 at entry 6451.
 - Rollway reads no context: `git grep` on rollway's main.
 - Boom's first design left open whether the map holds parts finer than
   a context: boom `interview.md`.
@@ -192,22 +228,21 @@ boomdrive-cloud (`bb271a1c0`) and flume (`685dc02a5`).
 
 ## What waits on the person in Boom
 
-The researcher proposed the talk's design to Boom on 2026-12-16 as one
-narrative that includes eight versions. No narrative owned how agents
-reason across the map, so the narrative is new. One accept takes all
-nine:
+The researcher proposed the talk's design to Boom as one narrative
+that includes eight versions. No narrative owned how agents reason
+across the map, so the narrative is new. One accept takes all nine:
 
 ```console
-$ boom accept the-context-map-and-how-design-and-planning-reason-across-it@baf7bfbdd0f0 --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
+$ boom accept the-context-map-and-how-design-and-planning-reason-across-it@f47a05cb95b9 --drive 32eaa027-ca86-8bc8-aaa8-f77481c0a7c1
 ```
 
 | Version | What it says |
 |---|---|
-| `the-context-map-and-how-design-and-planning-reason-across-it@baf7bfbdd0f0` | the narrative, with the shop and the deploy workflow as its examples |
+| `the-context-map-and-how-design-and-planning-reason-across-it@f47a05cb95b9` | the narrative, with the shop and the deploy workflow as its examples |
 | `a-context-states-what-it-is-responsible-for@ccbe330738a9` | a context's statement is its responsibility; its body, what it offers and leaves |
-| `the-context-map-is-a-second-view-of-the-book@f0a354b7ace0` | the Map draws a context once, across its repositories (a new version) |
-| `a-contexts-language-is-the-terms-that-bind-it@b733a0b4da79` | each term binds the context that defines it; aggregates and events are terms |
-| `the-shared-kernel-is-a-context-of-its-own@7b6adc0766fb` | shared words bind a shared-kernel context |
+| `the-context-map-is-a-second-view-of-the-book@fe19202188b1` | the Map draws a context once across its repositories, and a line with no arrow between equals (a new version) |
+| `a-contexts-language-is-the-terms-that-bind-it@17fdd2146705` | each term binds the context that defines it; shared words bind a context the team names |
+| `a-relationship-between-two-contexts-is-a-claim-of-its-own-kind@0b9d2cbe08af` | each relationship uses domain-driven design's patterns as given: two equals, or upstream and downstream with each side's role (a new version) |
 | `design-and-planning-read-the-whole-context-map@e2015497a7ab` | each design and planning brief carries the whole map |
 | `a-capability-is-built-once-in-the-context-responsible-for-it@978c1dd5fda6` | each capability is built once, where it belongs, and used elsewhere |
 | `a-rule-about-another-contexts-data-binds-the-context-that-keeps-it@24b9365d15d1` | such a rule binds the keeping context, citing the relationship |
