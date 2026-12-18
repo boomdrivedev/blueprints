@@ -283,10 +283,36 @@ for builds and tests.
 | GitHub's machines for checks, the pool, and its bolts (`sluice-proves-its-actions-pool-live`, `millpond-writes-a-pool-as-sluices-action`) | planned | They stand. A run on GitHub's machine reads the drive's results like every machine, so `a-pools-runner-holds-the-sandbox-as-the-runs-own-machine` takes a new version: its run restores nothing that no trusted pass names. |
 | The cleanup chores `<repo>-runs-only-its-pool-and-timber-workflow`, 12 repositories | planned | No change. |
 | The push of saved files after a run on GitHub's machine (`timbers-action-pushes-a-checks-jobs-cache-entries`) | decided | It stays the one way files reach the registry, and the signed pass names each file's digest. |
+| sluice's run record and its sign step | built | Each pass names the digest of each file its checks made. |
+| `timber sync` | built for moon, from a merge's passes | It takes each file by the digest its pass names, writes a test's result from its pass alone, and writes only what the cache lacks. A repository runs it as each copy is made ready. |
+| timber's build profiles | moon built | A profile and a cache layout for Nix, Bazel, Gradle, Nx and Turborepo. |
+| Each repository's instructions for its agents | built | They name `sluice exec` for each build and test (principle 11). |
+| A paid host, for sluice and the broker | no unit | The host's keeper marks it paid; the broker and sluice host hold work for its usual start time. |
 
-## Choices for the person
+## What waits in Boom
 
-None waits. The person takes the claims below in Boom.
+The researcher proposed the elaboration's claims to Boom on 2026-12-17,
+in the boomdrive drive, as one batch: the narrative
+`how-a-drives-hosts-run-and-share-the-builds-and-tests-of-many-agents@22de21ba3986`,
+which includes the accepted claims it cites and these new versions:
+
+| Claim | Kind | What it says | Whose |
+|---|---|---|---|
+| `an-agents-builds-and-tests-run-on-its-own-host@42168355cb03` | decision, the whole system | an agent builds and tests on its own host; only a merge's checks go to other machines | my design |
+| `every-build-and-test-of-an-agent-counts-in-its-hosts-room@c56ecbfe9ef5` | invariant, the whole system | every build and test of an agent goes through `sluice exec` and counts in the host's room | the person's, 2 |
+| `a-paid-machine-takes-only-work-that-has-waited@d0ddea89ffbe` | decision, boomdrive-cloud and sluice | a paid machine takes a launch or a check only after the work waited its usual start time | the person's, 1 |
+| `a-machine-that-only-builds-is-a-host-with-no-agents@ca1e26ce2f79` | decision, the whole system | a build machine runs the runner, holds no agents, and gives the gate the whole machine | the person's, 3 |
+| `a-copy-takes-the-drives-results-before-its-first-build@9808afb2943e` | decision, timber and timber-action | before a copy builds, `timber sync` writes the drive's trusted results into the build tool's own cache; no remote cache protocol | the person's, 4 |
+| `timber-reaches-each-popular-build-tool-through-its-own-cache@b3d50bc73106` | decision, timber | moon, Nix, Bazel, Gradle, Nx and Turborepo, each by a profile and its own local cache | the person's, 4; Gradle, Nx and Turborepo are my picks |
+| `a-pass-names-the-digest-of-each-file-its-check-made@57ec1c98b5a8` | invariant, sluice and timber | a pass names each file's digest, and a file is taken only by that digest | my design |
+| `a-run-record-is-an-in-toto-statement-in-a-dsse-envelope@352b3bf1112d` | invariant, sluice, a new version | a run record's subjects hold each file's digest too | follows the digest rule |
+| `a-places-checks-share-the-hosts-caches-with-the-merge-queue@afeb6ab05374` | invariant, a new version | a place's sync may write the host's shared cache, only with trusted results | follows copying ahead |
+| `a-pools-runner-holds-the-sandbox-as-the-runs-own-machine@5f25c642861f` | decision, sluice, a new version | GitHub's machine syncs the drive's results before its checks, and restores nothing from GitHub's cache | follows copying ahead |
+
+timber's statement holds the decisions as clauses 149 and 150 and the
+profiles as C.18 (`design/timber/requirements.md`), and its design book
+holds them in the cache chapter, whose open question this elaboration
+settles (`books/timber/src/cache.md`, `books/timber/src/open.md`).
 
 ## Where each fact was read
 
