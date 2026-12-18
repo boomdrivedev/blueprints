@@ -100,7 +100,7 @@ flowchart TD
 |---|---|---|
 | An agent's edits, builds and tests | its own host, in its worktree, reading the host's caches | built (`a-places-checks-share-the-hosts-caches-with-the-merge-queue`, `the-set-keeps-the-hosts-check-caches`) |
 | An agent's checks before it submits | its own host, through `sluice exec`, counted in the host's room | built (sluice `crates/sluice/src/exec.rs`) |
-| The checks a merge needs | any host of the drive whose system matches and has room; GitHub's machines only for a system no host has, or once no host had room for GitHub's usual start time | decided (`a-pool-gets-a-run-only-when-no-live-host-has-room`, `a-policy-lists-where-a-check-may-run`); room counted in cores and memory is decided, not built |
+| The checks a merge needs | any host of the drive whose system matches and has room; GitHub's machines only for a system no host has, or once no host had room for GitHub's usual start time | decided (`a-pool-gets-a-run-only-when-no-live-host-has-room`, `a-policy-lists-where-a-check-may-run`); a check's cost and where it may run are built (sluice `68ca90d83`, `[costs]`, `[place]`) |
 | A publish and a deploy | timber's one GitHub job, or a host | decided (`every-merge-and-each-deploy-runs-one-timber-workflow`) |
 | A host that only builds | the same runner, with no agents and all its room for checks | the person's |
 
@@ -123,6 +123,81 @@ Cost follows the rule that sluice already keeps for GitHub's machines
 only after the launch has waited longer than that host's usual start
 time. So a drive's own hosts fill first, and paid hosts take only what
 waits. The same rule holds for agents and for checks.
+
+### A pool on another provider: AWS CodeBuild
+
+The person asked on 2026-12-18, through boomdrive-design, in their own
+spelling:
+<!-- vale Vale.Terms = NO -->
+"If we wanted to support AWS CodeBuild pools, does that change anything
+with our design in terms of Timber and Nix or Sluice and Nix?"
+<!-- vale Vale.Terms = YES -->
+
+sluice has a CodeBuild pool on main (built, sluice `68ca90d83`,
+`crates/sluice/src/profiles/codebuild/`). `sluice init codebuild` writes
+a CloudFormation stack: for each Linux system, a fleet of reserved
+machines and a run project that holds no key, one sign project, a key
+in AWS KMS that only the sign project's role may use, and a start role
+that may start a run with its claim and nothing else. The stack's
+build steps are CodeBuild's form of "a tool runs as one step of its own
+action": a repository writes none of sluice's commands.
+
+```mermaid
+flowchart LR
+  lead["the leading host"] -->|"start, with the claim"| run["run project<br/>no key"]
+  run -->|"report and files"| ho[("hand-over<br/>S3")]
+  run -->|"ends"| sign["sign project<br/>KMS key"]
+  ho --> sign
+  sign -->|"signed result"| lead
+```
+
+| | GitHub's machine | a CodeBuild fleet |
+|---|---|---|
+| The machine | made for one run and discarded | a reserved machine that runs build after build and keeps its disk |
+| The executor | open: the run's own machine (decided) | the one the policy names, as on a host (decided, `a-pools-runner-holds-the-sandbox-as-the-runs-own-machine`) |
+| Its setup | the pool names it, and sluice's action installs each by its digest (decided) | the repository's own toolchain: the build steps install Nix by its install script, and sluice by its version from the old `agentplot/sluice` address, neither by digest (built) |
+| Its signer | the sign job's workflow identity, with no key (built) | the KMS key that only the sign project may use (built) |
+| How the drive pays | by the minute of each run | by the minute for each machine while it stands ready, 60 minutes at the least; a Mac machine 24 hours at the least (AWS's pricing page, read 2026-12-18) |
+| Its systems | Linux on x86 and Arm, and macOS | Linux on x86 and Arm in sluice's stack; AWS also offers Macs in five regions |
+
+What CodeBuild changes, and what stays:
+
+- **Copying ahead is the same.** The run project runs `timber sync`
+  before its checks, into a cache folder that the machine keeps between
+  builds, so each build writes only what is new (my design).
+- **A machine the drive pays for while it stands ready takes work at
+  once.** Its cost does not grow with use, so making work wait for it
+  wastes it. A fleet's reserved machines take a run as soon as no host
+  has room; a machine that the fleet adds past them is paid by use and
+  takes only work that waited (my design, within the person's rule).
+- **A Mac fleet could build the Mac archive with no Mac host.** It costs
+  24 hours of a Mac at the least, so it suits a drive that builds for
+  Macs every day.
+- **timber's publish stays one GitHub job.** It takes the files from the
+  registry and builds nothing, so a pool on any provider changes nothing
+  in it (decided, `every-merge-and-each-deploy-runs-one-timber-workflow`).
+
+Two things do change, and each waits on the person's word:
+
+1. **Who puts a pool run's files in the registry.** A CI job that is not
+   main's publish job may download from the drive's registry and never
+   upload (decided, `only-a-drives-machines-upload-to-its-registry`). A
+   CodeBuild run has neither a host's key nor GitHub's token. GitHub's
+   run job pushes with its own token (decided,
+   `timbers-action-pushes-a-checks-jobs-cache-entries`), against that
+   rule, as the adversarial review of 2026-12-17 found. My design: the
+   files come back with the run's report, as the hand-over already
+   carries it, and the leading host checks each digest against the pass
+   and pushes them, as it pushes its own runs' files. No pool machine
+   then holds a key that writes the registry.
+2. **How a CodeBuild machine gets its setup.** The rule under GitHub's
+   is that a pool's machine gets its setup by digest and builds none of
+   it as a run starts. My design: every pool names its setup, and sluice
+   installs each by its digest; a reserved machine keeps it while the
+   digest matches. Nix is installed only where the setup names it, for
+   checks that build Nix packages. A machine image with the setup built
+   in starts faster, but it is a second thing to build, publish and
+   keep current.
 
 ## How a machine finds a result before it runs
 
@@ -222,6 +297,30 @@ in the registry under any name, written by anyone with access, and only
 the bytes that a trusted pass names are ever used. Trust lives in the
 signed result, and the registry only keeps bytes.
 
+### The signer of each machine type
+
+A result counts only through a signer that the branch's policy trusts
+(decided, `a-run-counts-only-through-a-signer-the-gate-trusts`). A
+pool's type decides its signer's type, and a policy that pairs them
+otherwise is refused (built, sluice `68ca90d83`,
+`crates/sluice-core/src/policy.rs`, `POOL_SIGNERS`).
+
+| Where the run ran | Signer type | What signs | How a reader checks it, with no call out |
+|---|---|---|---|
+| a host | `ssh` | the host's own key | the public half that the policy lists |
+| GitHub's machine | `github` | the sign job's workflow identity, through Sigstore, with no key | the roots that sluice carries in its build, and the workflow and ref that the policy names |
+| a CodeBuild fleet | `kms` | a P-256 key in AWS KMS that only the sign project's role may use | the public half that the policy lists |
+
+The machine that runs the checks holds no key in any of them: a host's
+run is the host's own, and each pool signs in a second job that runs
+none of the checked code (decided,
+`a-launched-run-runs-in-one-job-and-is-signed-in-another`). timber reads
+sluice's signed records whole and counts each by the signers its own
+policy names; it has a KMS signer of its own (built, timber
+`crates/timber/src/profiles/signer/kms`). A pool on another provider
+adds a signer type only where that provider gives its sign job an
+identity of its own.
+
 ## One registry for releases and saved files
 
 timber's registry holds both (decided):
@@ -316,7 +415,12 @@ settles (`books/timber/src/cache.md`, `books/timber/src/open.md`).
 
 ## Where each fact was read
 
-On 2026-12-17: sluice main `d38a011a8` (`crates/sluice/src/exec.rs`,
+On 2026-12-18: sluice main `68ca90d83`
+(`crates/sluice/src/profiles/codebuild/`, its `templates/stack.yml`,
+`crates/sluice-core/src/policy.rs`), timber main
+(`crates/timber/src/profiles/signer/`,
+`crates/timber/src/profiles/landing/sluice/`), AWS CodeBuild's pricing
+page and its page on reserved fleets. On 2026-12-17: sluice main `d38a011a8` (`crates/sluice/src/exec.rs`,
 `crates/sluice/src/profiles/moon.rs`, `crates/sluice-core/src/records.rs`),
 timber main `2bf1d7928` (`crates/timber-core/src/cache.rs`,
 `crates/timber/src/profiles/projection/`), deneb's sluice settings
