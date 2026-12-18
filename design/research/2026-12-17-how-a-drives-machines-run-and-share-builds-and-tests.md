@@ -45,6 +45,48 @@ researcher's options.
    (`books/timber/src/cache.md`), and this settles its open question
    on whether moon's remote protocol must be served as well.
 
+The person decided three more on 2026-12-18, on their question of a
+pool on AWS CodeBuild, each picked from the researcher's options after
+the person's questions on it:
+
+5. **A pool's machine uploads its own run's files.** A GitHub job or a
+   CodeBuild build uploads its run's files, report and signed result to
+   the drive's registry, and never a version or a channel. A CodeBuild
+   build signs in with its AWS role, as a GitHub job signs in with
+   GitHub's token. The person asked first:
+   <!-- vale Blueprints.Hedges = NO -->
+   "That seems like unnecessary network traffic. What problem are we
+   trying to mitigate exactly? What is the issue with the GitHub check
+   job uploading?"
+   <!-- vale Blueprints.Hedges = YES -->
+6. **A team names its tools by a setup from sluice's list or by its own
+   image.** On every machine of the drive, a team's tools come from a
+   manager on sluice's list, installed by its digest, or from the
+   team's own container image, by its digest. A provider's machine image
+   only makes a start faster. The person asked first, in their own
+   spelling:
+   <!-- vale Vale.Terms = NO -->
+   "You listed tools like Nix, Proto, and Sluice but I think you mean
+   this to be generic. For example, if another team was using this and
+   they used Bazel, or let's say mise, they needed to call mise to
+   install their tools. I assume we would have a custom image with a
+   supported number of toolchain options. The question is whether we'd
+   probably be shutting out all the teams that are pretty Docker-centric
+   with this approach."
+   <!-- vale Vale.Terms = YES -->
+7. **A pool's run hands over through the drive's registry, on every
+   provider.** The run pushes its report beside its files, the signing
+   job pushes the signed result beside them, and the leading host pulls
+   it. GitHub's artifacts and CodeBuild's S3 bucket go. The person asked
+   first, in their own spelling:
+   <!-- vale Vale.Terms = NO -->
+   "In terms of the report uploading to a GitHub artifact and then the
+   Sluice lead host downloading, I just want to make sure we don't have
+   any options that might be better than that so we could avoid it" and
+   "Or even if we put the stuff in timber, why wouldn't we? Why are we
+   using the GitHub service instead of timber?"
+   <!-- vale Vale.Terms = YES -->
+
 ## The design in one picture
 
 An agent and its own builds and tests stay on one host. Three things
@@ -177,27 +219,34 @@ What CodeBuild changes, and what stays:
   registry and builds nothing, so a pool on any provider changes nothing
   in it (decided, `every-merge-and-each-deploy-runs-one-timber-workflow`).
 
-Two things do change, and each waits on the person's word:
+Three things change, each the person's (decisions 5 to 7):
 
-1. **Who puts a pool run's files in the registry.** A CI job that is not
-   main's publish job may download from the drive's registry and never
-   upload (decided, `only-a-drives-machines-upload-to-its-registry`). A
-   CodeBuild run has neither a host's key nor GitHub's token. GitHub's
-   run job pushes with its own token (decided,
-   `timbers-action-pushes-a-checks-jobs-cache-entries`), against that
-   rule, as the adversarial review of 2026-12-17 found. My design: the
-   files come back with the run's report, as the hand-over already
-   carries it, and the leading host checks each digest against the pass
-   and pushes them, as it pushes its own runs' files. No pool machine
-   then holds a key that writes the registry.
-2. **How a CodeBuild machine gets its setup.** The rule under GitHub's
-   is that a pool's machine gets its setup by digest and builds none of
-   it as a run starts. My design: every pool names its setup, and sluice
-   installs each by its digest; a reserved machine keeps it while the
-   digest matches. Nix is installed only where the setup names it, for
-   checks that build Nix packages. A machine image with the setup built
-   in starts faster, but it is a second thing to build, publish and
-   keep current.
+```mermaid
+flowchart LR
+  run["run job<br/>no key"] -->|"files, report"| reg[("drive's registry")]
+  reg -->|"report"| sign["signing job"]
+  sign -->|"signed result"| reg
+  reg -->|"signed result"| lead["leading host"]
+```
+
+1. **The run's machine uploads its own run's files, report and result.**
+   With each file taken only by the digest a signed pass names, false
+   bytes from a run reach no reader, so a run's upload risks nothing.
+   The upload rule gains one line: a pool's run uploads its own run's
+   files, report and signed result alone.
+2. **The hand-over is the drive's registry, on every provider.** sluice's
+   artifact code for GitHub and the stack's S3 bucket for CodeBuild go.
+   The signing still happens in the signing job, never on the host: the
+   checked code runs in the run job, and any step of a job can reach
+   that job's identity. The leading host only checks the signature and
+   records the result, since only hosts write sluice's store.
+3. **A team's tools come from a setup on sluice's list or the team's
+   own image, by digest, on every provider.** sluice knows proto, Nix
+   and devenv (built, `crates/sluice-setup`); mise, Bazel's installer
+   and more join the list. A team built on containers names its own
+   image, and the checks run inside it. sluice's container executor is
+   named in its policy and not built. A reserved machine keeps an
+   installed setup while its digest matches.
 
 ## How a machine finds a result before it runs
 
@@ -387,26 +436,39 @@ for builds and tests.
 | timber's build profiles | moon built | A profile and a cache layout for Nix, Bazel, Gradle, Nx and Turborepo. |
 | Each repository's instructions for its agents | built | They name `sluice exec` for each build and test (principle 11). |
 | A paid host, for sluice and the broker | no unit | The host's keeper marks it paid; the broker and sluice host hold work for its usual start time. |
+| sluice's CodeBuild stack | built, sluice `68ca90d83` | The build installs its setup by digest, from the setup list or the team's image, where it installs Nix by script and sluice by version from the old `agentplot/sluice` address. A slot before the checks runs `timber sync`. The S3 bucket goes. |
+| sluice's action on GitHub | built, sluice-action `ae218a1` | The report and the signed result go to the drive's registry, in place of the workflow run's artifacts. |
+| The leading host's record of a pool's result | decided | It pulls the signed result from the registry. |
+| The registry's sign-in | built for hosts and GitHub | It takes a CodeBuild build's AWS role, and gives a pool's run a token for its own files, report and result alone. |
+| sluice's setup list | proto, Nix and devenv built | mise and Bazel's installer join; a pool may name the team's own image, which needs sluice's container executor. |
 
 ## What waits in Boom
 
-The researcher proposed the elaboration's claims to Boom on 2026-12-17,
-in the boomdrive drive, as one batch: the narrative
-`how-a-drives-hosts-run-and-share-the-builds-and-tests-of-many-agents@22de21ba3986`,
+The researcher proposed the elaboration's claims to Boom on 2026-12-17
+and 2026-12-18, in the boomdrive drive, as one batch: the narrative
+`how-a-drives-hosts-run-and-share-the-builds-and-tests-of-many-agents@3be1bb9fc01b`,
 which includes the accepted claims it cites and these new versions:
 
 | Claim | Kind | What it says | Whose |
 |---|---|---|---|
 | `an-agents-builds-and-tests-run-on-its-own-host@42168355cb03` | decision, the whole system | an agent builds and tests on its own host; only a merge's checks go to other machines | my design |
 | `every-build-and-test-of-an-agent-counts-in-its-hosts-room@c56ecbfe9ef5` | invariant, the whole system | every build and test of an agent goes through `sluice exec` and counts in the host's room | the person's, 2 |
-| `a-paid-machine-takes-only-work-that-has-waited@d0ddea89ffbe` | decision, boomdrive-cloud and sluice | a paid machine takes a launch or a check only after the work waited its usual start time | the person's, 1 |
+| `a-paid-machine-takes-only-work-that-has-waited@b8b1723dfccd` | decision, boomdrive-cloud and sluice | a machine paid by use takes a launch or a check only after the work waited its usual start time; one paid while it stands ready takes it at once | the person's, 1; the reading of a reserved fleet is mine |
 | `a-machine-that-only-builds-is-a-host-with-no-agents@ca1e26ce2f79` | decision, the whole system | a build machine runs the runner, holds no agents, and gives the gate the whole machine | the person's, 3 |
 | `a-copy-takes-the-drives-results-before-its-first-build@9808afb2943e` | decision, timber and timber-action | before a copy builds, `timber sync` writes the drive's trusted results into the build tool's own cache; no remote cache protocol | the person's, 4 |
 | `timber-reaches-each-popular-build-tool-through-its-own-cache@b3d50bc73106` | decision, timber | moon, Nix, Bazel, Gradle, Nx and Turborepo, each by a profile and its own local cache | the person's, 4; Gradle, Nx and Turborepo are my picks |
 | `a-pass-names-the-digest-of-each-file-its-check-made@57ec1c98b5a8` | invariant, sluice and timber | a pass names each file's digest, and a file is taken only by that digest | my design |
 | `a-run-record-is-an-in-toto-statement-in-a-dsse-envelope@352b3bf1112d` | invariant, sluice, a new version | a run record's subjects hold each file's digest too | follows the digest rule |
 | `a-places-checks-share-the-hosts-caches-with-the-merge-queue@afeb6ab05374` | invariant, a new version | a place's sync may write the host's shared cache, only with trusted results | follows copying ahead |
-| `a-pools-runner-holds-the-sandbox-as-the-runs-own-machine@5f25c642861f` | decision, sluice, a new version | GitHub's machine syncs the drive's results before its checks, and restores nothing from GitHub's cache | follows copying ahead |
+| `a-pools-runner-holds-the-sandbox-as-the-runs-own-machine@72b99086817a` | decision, sluice, a new version | GitHub's machine syncs the drive's results before its checks, restores nothing from GitHub's cache, and runs the checks inside the team's image where the pool names one | follows decisions 4 and 6 |
+| `a-pool-gets-a-run-only-when-no-live-host-has-room@8e41ba8cf1f1` | invariant, sluice, a new version | a pool of reserved machines takes a run at once when no host has room | follows decision 1 |
+| `a-pools-run-hands-over-through-the-drives-registry@2e5bf6fdd885` | decision, sluice and sluice-action | a pool's run leaves its report and signed result in the drive's registry, beside its files, on every provider | the person's, 7 |
+| `a-launched-run-runs-in-one-job-and-is-signed-in-another@2df66af468b0` | invariant, sluice, a new version | the report reaches the signing job, and the result the host, through the registry | follows decision 7 |
+| `the-leading-host-records-a-pools-signed-result@4c9c32582675` | decision, sluice, a new version | the leading host pulls the signed result from the registry | follows decision 7 |
+| `only-a-drives-machines-upload-to-its-registry@06e02c10d082` | decision, boomdrive-cloud, a new version | a pool's run uploads its own files, report and signed result alone | the person's, 5 |
+| `a-host-signs-in-to-the-registry-with-its-key-and-a-job-with-githubs-token@c938f8621db7` | decision, boomdrive-cloud and timber, a new version | a CodeBuild build signs in with its AWS role, by a request to AWS that it signs | follows decision 5; the way is mine |
+| `a-pool-names-the-setup-of-its-machines@b1304945a884` | decision, sluice, a new version | every pool, on any provider, names a setup from sluice's list or the team's own image, each by digest | the person's, 6 |
+| `a-pools-type-decides-its-signers-type@054d0c87a031` | invariant, sluice | a GitHub pool signs with its workflow's identity, a CodeBuild pool with a KMS key only its signing project may use | built behaviour no claim held |
 
 timber's statement holds the decisions as clauses 149 and 150 and the
 profiles as C.18 (`design/timber/requirements.md`), and its design book
