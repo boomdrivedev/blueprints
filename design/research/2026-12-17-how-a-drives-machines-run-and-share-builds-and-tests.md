@@ -86,6 +86,20 @@ the person's questions on it:
    "Or even if we put the stuff in timber, why wouldn't we? Why are we
    using the GitHub service instead of timber?"
    <!-- vale Vale.Terms = YES -->
+8. **A pool works on every drive, and the leading host records its
+   result.** The person's words, 2026-12-18: "A GitHub or AWS pool works
+   on every drive, with or without an account. Its jobs never touch
+   sluice's store; the result comes back to the leading host, which
+   records it." A sluice store syncs only on a Boomdrive plan, and on a
+   timber plan alone the cloud refuses a host its token
+   (boomdrive-cloud `workers/control-plane/src/account/host-attached.ts`),
+   so a job that recorded the result itself would make a pool a paid
+   feature. The person, in their own spelling:
+   <!-- vale Vale.Terms = NO -->
+   "I could use Sluice in this action by itself. It would work by
+   bringing back the result to the host to record in the store. I think
+   that's the right answer."
+   <!-- vale Vale.Terms = YES -->
 
 ## The design in one picture
 
@@ -464,7 +478,7 @@ for builds and tests.
 
 The researcher proposed the elaboration's claims to Boom on 2026-12-17
 and 2026-12-18, in the boomdrive drive, as one batch: the narrative
-`how-a-drives-hosts-run-and-share-the-builds-and-tests-of-many-agents@3be1bb9fc01b`,
+`how-a-drives-hosts-run-and-share-the-builds-and-tests-of-many-agents@ff4f8c361bb7`,
 which includes the accepted claims it cites and these new versions:
 
 | Claim | Kind | What it says | Whose |
@@ -480,11 +494,11 @@ which includes the accepted claims it cites and these new versions:
 | `a-places-checks-share-the-hosts-caches-with-the-merge-queue@afeb6ab05374` | invariant, a new version | a place's sync may write the host's shared cache, only with trusted results | follows copying ahead |
 | `a-pools-runner-holds-the-sandbox-as-the-runs-own-machine@72b99086817a` | decision, sluice, a new version | GitHub's machine syncs the drive's results before its checks, restores nothing from GitHub's cache, and runs the checks inside the team's image where the pool names one | follows decisions 4 and 6 |
 | `a-pool-gets-a-run-only-when-no-live-host-has-room@8e41ba8cf1f1` | invariant, sluice, a new version | a pool of reserved machines takes a run at once when no host has room | follows decision 1 |
-| `a-pools-run-hands-over-through-the-drives-registry@2e5bf6fdd885` | decision, sluice and sluice-action | a pool's run leaves its report and signed result in the drive's registry, beside its files, on every provider | the person's, 7 |
-| `a-launched-run-runs-in-one-job-and-is-signed-in-another@2df66af468b0` | invariant, sluice, a new version | the report reaches the signing job, and the result the host, through the registry | follows decision 7 |
-| `the-leading-host-records-a-pools-signed-result@4c9c32582675` | decision, sluice, a new version | the leading host pulls the signed result from the registry | follows decision 7 |
-| `only-a-drives-machines-upload-to-its-registry@06e02c10d082` | decision, boomdrive-cloud, a new version | a pool's run uploads its own files, report and signed result alone | the person's, 5 |
-| `a-host-signs-in-to-the-registry-with-its-key-and-a-job-with-githubs-token@c938f8621db7` | decision, boomdrive-cloud and timber, a new version | a CodeBuild build signs in with its AWS role, by a request to AWS that it signs | follows decision 5; the way is mine |
+| `a-pools-run-hands-over-through-the-drives-registry@41fe417b4b43` | decision, sluice and sluice-action | a pool's run leaves its report and signed result in the drive's registry, beside its files, on every provider and every drive; the leading host records the result | the person's, 7 and 8 |
+| `a-launched-run-runs-in-one-job-and-is-signed-in-another@ae4bda51c2e8` | invariant, sluice, a new version | the report reaches the signing job, and the result the host, through the registry | follows decision 7 |
+| `the-leading-host-records-a-pools-signed-result@cc2a435fba3b` | decision, sluice, a new version | the leading host pulls the signed result from the registry | follows decision 7 |
+| `only-a-drives-machines-upload-to-its-registry@045051e3c834` | decision, boomdrive-cloud, a new version | a pool's run uploads its own files, report and signed result alone | the person's, 5 |
+| `a-host-signs-in-to-the-registry-with-its-key-and-a-job-with-githubs-token@3a96759e4bcd` | decision, boomdrive-cloud and timber, a new version | a CodeBuild build signs in with its AWS role, by a request to AWS that it signs | follows decision 5; the way is mine |
 | `a-pool-names-the-setup-of-its-machines@b1304945a884` | decision, sluice, a new version | every pool, on any provider, names a setup from sluice's list or the team's own image, each by digest | the person's, 6 |
 | `a-pools-type-decides-its-signers-type@054d0c87a031` | invariant, sluice | a GitHub pool signs with its workflow's identity, a CodeBuild pool with a KMS key only its signing project may use | built behaviour no claim held |
 
