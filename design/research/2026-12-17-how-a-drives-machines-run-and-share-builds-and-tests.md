@@ -502,10 +502,11 @@ for builds and tests.
 | timber's sluice landing | built, reads sluice's records from git, where sluice no longer keeps them | It reads sluice's store on a host and carries each signed result into timber's store; its CI jobs read them there. |
 | sluice's setup list | proto, Nix and devenv built | mise and Bazel's installer join; a pool may name the team's own image, which needs sluice's container executor. |
 
-## What waits in Boom
+## What Boom holds
 
 The researcher proposed the elaboration's claims to Boom on 2026-12-17
-and 2026-12-18, in the boomdrive drive, as one batch: the narrative
+and 2026-12-18, in the boomdrive drive, as one batch. The person
+accepted the batch on 2026-12-18, in entry 6618: the narrative
 `how-a-drives-hosts-run-and-share-the-builds-and-tests-of-many-agents@f40e3f379fda`,
 which includes the accepted claims it cites and these new versions:
 
