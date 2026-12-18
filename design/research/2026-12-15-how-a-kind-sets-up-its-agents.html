@@ -1036,7 +1036,7 @@ credentials = { service_account_token = { provider = <span class="s">"weir"</spa
 </div>
 
 <h3>SecretSpec and weir: one library, one store on each machine</h3>
-<p>SecretSpec's own keychain store has a catch, in its own words: "macOS binds every keychain item to the code signature of the program that created it". A build from Nix gets a new signature with each release, so "macOS therefore asks for the login keychain password the first time the new build reads each secret". On a host nobody sits at, a deploy would then wait after every update. weir already solved this for the host's own key: it reads through macOS's own <code>security</code> command, so an updated tool reads with no ask <span class="tag decided">decided</span>. On a Linux server it writes through <code>systemd-creds</code>, where SecretSpec's systemd store only reads.</p>
+<p>SecretSpec's own keychain store has a catch, in its own words: "macOS binds every keychain item to the code signature of the program that created it". A build from Nix gets a new signature with each release, so "macOS therefore asks for the login keychain password the first time the new build reads each secret". It asks once for each key, not at every read, but again after every release of the tool that reads it: Always Allow lasts until the next build. So after each update someone types the password for each key, and a deploy waits until they do. weir already solved this for the host's own key: it reads through macOS's own <code>security</code> command, so an updated tool reads with no ask <span class="tag decided">decided</span>. On a Linux server it writes through <code>systemd-creds</code>, where SecretSpec's systemd store only reads.</p>
 <figure>
 <div class="svgwrap">
 <svg viewBox="0 0 960 230" role="img" aria-label="Tools read through SecretSpec; SecretSpec reads a vault, or the machine's own store through weir">
@@ -1058,7 +1058,7 @@ credentials = { service_account_token = { provider = <span class="s">"weir"</spa
 <div class="tablewrap"><table>
   <tr><th></th><th>A. weir serves SecretSpec as the machine's store</th><th>B. SecretSpec's keychain store reads through <code>security</code></th><th>C. SecretSpec's keychain store as it is</th></tr>
   <tr><td>How</td><td>weir answers SecretSpec's provider protocol, 0.21 and later, as <code>weir</code>; a tool names it for a key kept on the machine</td><td>a change to SecretSpec itself, sent upstream</td><td>"Always Allow" at each new build</td></tr>
-  <tr><td>Costs</td><td>weir grows a small program for the protocol, which is new</td><td>waits on SecretSpec's maintainers, and Linux servers still can't write</td><td>a host nobody sits at stalls after every update</td></tr>
+  <tr><td>Costs</td><td>weir grows a small program for the protocol, which is new</td><td>waits on SecretSpec's maintainers, and Linux servers still can't write</td><td>after every update, the password once for each key, and a deploy waits for it</td></tr>
 </table></div>
 <p style="margin-top:12px"><span class="tag mine">my proposal</span> A. Every tool reads its keys through SecretSpec, and SecretSpec reads a machine's own keys through weir, which never asks and can write on a server. The host's own key stays weir's to read directly, as decided, since weir is what proves who the host is.</p>
 

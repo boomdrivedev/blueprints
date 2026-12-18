@@ -666,8 +666,11 @@ SecretSpec's own keychain store has a catch, in its own words: "macOS
 binds every keychain item to the code signature of the program that
 created it". A build from Nix gets a new signature with each release, so
 "macOS therefore asks for the login keychain password the first time the
-new build reads each secret" (secretspec.dev, its keyring store). On a
-host that nobody sits at, a deploy would then wait after every update.
+new build reads each secret" (secretspec.dev, its keyring store). It
+asks once for each key, not at every read, but again after every release
+of the tool that reads it, since Always Allow lasts until the next build.
+So after each update someone types the password for each key, and a
+deploy waits until they do.
 weir already solved this for the host's own key: it reads through
 macOS's own `security`, so an updated tool reads with no ask
 (`the-hosts-key-is-read-through-macos-own-security`, decided). On a
@@ -684,8 +687,8 @@ flowchart LR
 
 | | A. weir serves SecretSpec as the machine's store | B. SecretSpec's keychain store reads through `security` | C. SecretSpec's keychain store as it is |
 |---|---|---|---|
-| How | weir answers SecretSpec's provider protocol, 0.21 and later, as `weir`; a tool names it for a key kept on the machine | a change to SecretSpec itself, sent upstream | "Always Allow" at each new build |
-| Costs | weir grows a small program for the protocol, which is new | waits on SecretSpec's maintainers, and Linux servers still can't write | a host that nobody sits at stalls after every update |
+| How | weir answers SecretSpec's provider protocol, 0.21 and later, as `weir`; a tool names it for a key kept on the machine | a change to SecretSpec itself, sent upstream | Always Allow at each new build |
+| Costs | weir grows a small program for the protocol, which is new | waits on SecretSpec's maintainers, and Linux servers still can't write | after every update, the password once for each key, and a deploy waits for it |
 
 I recommend A. Every tool reads its keys through SecretSpec, and
 SecretSpec reads a machine's own keys through weir, which never asks and
