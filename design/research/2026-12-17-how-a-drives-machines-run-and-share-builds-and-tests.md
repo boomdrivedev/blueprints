@@ -7,8 +7,27 @@ which go to other machines, what crosses between machines, and what is
 left for GitHub.
 
 Each step is marked **built** (on GitHub's main, where it says),
-**decided** (an accepted claim in Boom, by name), or **my design** (this
-page's, for the person to take or change).
+**decided** (an accepted claim in Boom, by name), **the person's**
+(decided in this elaboration) or **my design** (this page's, for the
+person to take or change).
+
+## What the elaboration decided
+
+The person decided each of these on 2026-12-17, by picking it from the
+researcher's options.
+
+1. **A paid host takes only what waits.** A host that the drive pays
+   for by the hour takes an agent's launch or a check only after the
+   work has waited longer than that host's usual start time. The
+   drive's own hosts fill first. It is the rule that sluice keeps for
+   GitHub's machines, now for every paid machine and for agents too.
+2. **Every build and test of an agent counts in its host's room.** An
+   agent runs its builds and tests through sluice, which counts each in
+   the host's one count of cores and memory. An agent waits for room to
+   build, never for room to think.
+3. **A machine that only builds and tests is an ordinary host.** It
+   runs the same runner, holds no agents, and gives all its room to
+   checks. Boomdrive adds no machine type for it.
 
 ## The design in one picture
 
@@ -67,7 +86,7 @@ flowchart TD
 | An agent's checks before it submits | its own host, through `sluice exec`, counted in the host's room | built (sluice `crates/sluice/src/exec.rs`) |
 | The checks a merge needs | any host of the drive whose system matches and has room; GitHub's machines only for a system no host has, or once no host had room for GitHub's usual start time | decided (`a-pool-gets-a-run-only-when-no-live-host-has-room`, `a-policy-lists-where-a-check-may-run`); room counted in cores and memory is decided, not built |
 | A publish and a deploy | timber's one GitHub job, or a host | decided (`every-merge-and-each-deploy-runs-one-timber-workflow`) |
-| A host that only builds | the same runner, with no agents and all its room for checks | my design |
+| A host that only builds | the same runner, with no agents and all its room for checks | the person's |
 
 An agent's inner loop stays beside it. Its builds are incremental in
 its own worktree, and a build sent to another machine would wait for
@@ -84,50 +103,50 @@ takes a launch only when it holds the repository and has room for one
 more agent (built, flume's bounds by stream).
 
 Cost follows the rule that sluice already keeps for GitHub's machines
-(my design): a host the drive pays for by the hour takes a launch only
-after the launch has waited longer than that host's usual start time.
-So a drive's own hosts fill first, and paid hosts take only what waits.
-The same rule then holds for agents and for checks.
+(the person's): a host the drive pays for by the hour takes a launch
+only after the launch has waited longer than that host's usual start
+time. So a drive's own hosts fill first, and paid hosts take only what
+waits. The same rule holds for agents and for checks.
 
 ## How a machine finds a result before it runs
 
 moon decides whether to run a check from the fingerprint of the check's
-inputs, and it learns that fingerprint only as it runs. So the one way
-for moon to skip a check that another machine passed is to ask a cache
-by that fingerprint, as it starts the check. moon 2.6 asks a remote
-cache over HTTP or gRPC (read 2026-12-17, moon v2.6.1).
+inputs, and it learns that fingerprint only as it starts the check. It
+skips the check when it finds a saved result under that fingerprint,
+in its own cache folder on the machine or in a remote cache that it
+asks over HTTP or gRPC (read 2026-12-17, moon v2.6.1). moon's remote
+cache speaks Bazel's remote cache protocol, so a Bazel cache server
+answers it.
 
-My design: timber's one process on each machine answers moon's
-questions, from sluice's signed results and timber's registry.
+So a result that another machine made reaches moon in one of two ways.
+Both read the same signed results and the same registry, and both use
+a file only by the digest that a trusted pass names.
 
 ```mermaid
-sequenceDiagram
-  participant m as moon
-  participant t as timber, on the same machine
-  participant s as sluice's signed results
-  participant r as timber's registry
-  m->>t: a result for this fingerprint?
-  t->>s: a pass the branch trusts, for it, on this system?
-  alt no pass
-    t-->>m: none, so moon runs the check
-  else a test that makes no files
-    t-->>m: passed, so moon skips it
-  else a check that makes files
-    t->>r: each file, by the digest the pass names
-    t-->>m: passed, with its files
-  end
+flowchart LR
+  rec[("signed results")] & reg[("files by digest")] --> t["timber"]
+  t -->|"ahead of time:<br/>writes moon's own cache files"| f[("moon's cache<br/>on the machine")]
+  f --> m1["moon"]
+  t -->|"at the moment moon asks:<br/>answers as a Bazel cache server"| m2["moon"]
 ```
 
-- moon only reads from the cache, on every machine. The files reach
-  the registry only by timber's push after a run, which a merge's
-  signing waits on (decided,
+| | timber copies ahead of time | timber answers as moon asks |
+|---|---|---|
+| What runs | `timber sync` writes moon's own cache files on the machine. On a host it follows the drive's signed results as they arrive; on GitHub's machine it runs once, before the checks. | timber's one process on the machine answers moon's questions, as a Bazel cache server does. |
+| What moon needs | nothing new: it reads its own folder, as each worktree on a host reads the host's shared cache today (built) | moon's remote cache turned on, with timber's address |
+| A result made a minute ago on another host | seen at the next copy | seen at once |
+| What it copies | every result the rule names for the machine's system, used or not | only what moon asks for |
+| What is built | `timber sync` fills a worktree from a merge's passes (built, timber `crates/timber-core/src/cache.rs`), through moon's layout (built, the moon cache projection) | none: timber speaks no remote cache protocol |
+| Trouble the review found | none of it: no second server and no protocol | moon drops an upload that fails or takes over 300 seconds; moon's form of a saved result differs from timber's; the process must run on every GitHub machine |
+
+In both:
+
+- A test that makes no files needs no saved bytes: the signed pass is
+  its whole result, and timber writes it in moon's form.
+- Files reach the registry only by timber's push after a run, which a
+  merge's signing waits on (decided,
   `a-launched-run-runs-in-one-job-and-is-signed-in-another`,
   `timbers-action-pushes-a-checks-jobs-cache-entries`).
-- A test that makes no files needs no saved bytes at all: the signed
-  pass is its whole result.
-- The one process that timber runs on a host answers these questions
-  too, so no second process starts (decided,
-  `one-serving-process-answers-a-host`).
 - What counts for a merge stays sluice's rule: a result taken from a
   cache counts only through a trusted pass for its fingerprint, system
   and executor (decided,
@@ -193,11 +212,15 @@ builds and tests are what cost the host. So:
   sluice keeps for the host (decided,
   `the-hosts-bound-is-one-count-that-sluice-host-keeps`, by each
   check's declared cost, `each-run-gets-the-cores-of-its-cost`);
-- an agent waits for room for its checks, never for room to think.
+- every build and test of an agent goes through sluice and counts in
+  that count, so an agent waits for room to build, never for room to
+  think (the person's).
 
-Today an agent's own `cargo build` or `moon run` counts nowhere: only
-`sluice exec` counts (built). Twenty agents that build at once can each
-take every core.
+Today only `sluice exec` counts (built); an agent's own `cargo build` or
+`moon run` counts nowhere, so twenty agents that build at once can each
+take every core. `sluice exec -- <command>` runs any command under the
+host's count (built), and each repository's agent instructions name it
+for builds and tests.
 
 ## What this changes in queued work
 
@@ -209,12 +232,9 @@ take every core.
 
 ## Choices for the person
 
-These wait on the person's word in the elaboration.
-
-1. How a machine finds the drive's results before it runs.
-2. Whether a paid host takes work only after the work has waited.
-3. Whether every build and test of an agent counts in its host's room.
-4. Whether a host that builds for others is an ordinary host.
+This waits on the person's word in the elaboration: how a machine finds
+the drive's results before it runs, copied ahead of time or answered as
+moon asks.
 
 ## Where each fact was read
 
