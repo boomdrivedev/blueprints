@@ -658,6 +658,23 @@ redefine these.
     below the task: timber carries none of it between hosts and names
     none, and a verifier's rebuild (30, 55) reads no such cache another
     party wrote, the party on one host being the host.
+149. Before a checkout builds, `sync` writes into the build tool's own
+    cache each result that a trusted pass of the drive names for the
+    host's system, for the newest merge of the branch the checkout
+    starts from, with each file by the digest that the pass names; a
+    test that left no files is written from its pass alone. A checkout
+    takes this as it is made ready: an agent's worktree, a place where
+    sluice runs checks, and a forge's machine before its checks. No
+    process of timber answers a build tool's remote cache protocol
+    (C.18) (`a-copy-takes-the-drives-results-before-its-first-build`;
+    the person, 2026-12-17, in
+    `design/research/2026-12-17-how-a-drives-machines-run-and-share-builds-and-tests.md`).
+150. A pass names the digest of each file its check made, and `sync`,
+    a publish and every other reader take a check's file only by the
+    digest that a trusted pass names, never by its cache name alone
+    (52, 53), so a file under a build identity is anyone's and only the
+    bytes a pass names are used
+    (`a-pass-names-the-digest-of-each-file-its-check-made`).
 
 ### A.10 Askers and surfaces
 
@@ -1127,6 +1144,18 @@ whole, its signatures and their key ids as sluice wrote them. sluice's
 log and refs are read on the remote where it answers, and from the
 host's copy as last fetched where it does not, saying when (77).
 
+sluice keeps a branch's records as events of sluice's store of the
+drive, which reaches the cloud only on a Boomdrive plan, and a CI job
+reaches only timber's store. So on a host, timber reads sluice's store
+and carries into timber's store each signed run record that a landing's
+verdicts rest on, as sluice's signer wrote it, envelope whole, once. A
+publish in a CI job and a `sync` on a forge's machine read sluice's
+records from timber's store alone, and count each through a signer that
+the policy names (104)
+(`timber-carries-sluices-signed-results-into-its-store`; the person,
+2026-12-18, in
+`design/research/2026-12-17-how-a-drives-machines-run-and-share-builds-and-tests.md`).
+
 ### C.6 The landing: a git branch
 
 Where sluice does not run a branch, a revision is landed when the
@@ -1371,6 +1400,32 @@ question to the person, the operator's choice and no seam (C.16). The
 store, the ledger and the policy stay where they are, in one form, and
 Boomdrive imports nothing when it takes over (agentplot/strategy
 decision #46, accepted by the user on 2026-11-11).
+
+### C.18 The build: each popular build tool
+
+timber reaches each popular build tool the way it reaches moon (C.3):
+a build profile reads the tool's own records for `report` and `left`,
+and `sync` writes the tool's own local cache, which the tool reads
+before it builds (149). Each profile reads the tool's format at the
+version it is built against, and passes the one conformance suite.
+
+| build tool | build identity | the cache `sync` writes |
+|---|---|---|
+| moon | the task's hash | its outputs folder, one archive for each hash (C.3) |
+| Nix | the store path | the host's Nix store, which Nix fills by its own copy from the drive's Nix cache |
+| Bazel | the action's digest | its disk cache, action results and files by digest |
+| Gradle | the task's cache key | its local build cache |
+| Nx | the task's hash | its local cache folder |
+| Turborepo | the task's hash | its local cache folder |
+
+(`timber-reaches-each-popular-build-tool-through-its-own-cache`; the
+person, 2026-12-17, in their own spelling:
+<!-- vale Vale.Terms = NO -->
+"we need to plan on supporting lots of different tools, like Moon,
+Nix, and Bazel, including the popular ones";
+<!-- vale Vale.Terms = YES -->
+Gradle, Nx and Turborepo are the researcher's picks of the popular
+ones.)
 
 <!-- ANCHOR_END: part-c -->
 <!-- ANCHOR: invariants -->

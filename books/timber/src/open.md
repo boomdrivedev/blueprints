@@ -45,13 +45,6 @@ it touches.
   follow a channel of its own (C.10, 125). The lean: the policy
   declares kinds, a roster seam supplies instances.
 
-## The cache and Nix
-
-- Whether the landed task hashes alone give the cache hit rate a fleet
-  needs, or moon's remote protocol must be served over the store as
-  well (C.3, C.11); a measurement on one host with many worktrees
-  answers it.
-
 ## Trust
 
 - The signer the family starts with: a key in a key service, a host key
