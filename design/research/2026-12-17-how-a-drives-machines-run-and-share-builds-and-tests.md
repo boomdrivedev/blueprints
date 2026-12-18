@@ -425,11 +425,30 @@ Sharing builds and tests between hosts happens only on a drive with an
 account. A drive with no account lives on one host, and nothing of it
 leaves that host (decided,
 `a-host-with-no-account-keeps-each-of-its-drives-on-the-host`). timber's
-cloud runs only as Boomdrive's hosted service, and no one runs it
-themselves (decided, `the-control-plane-runs-on-cloudflare-alone`). The
-person, 2026-12-18: "I don't want to support a self-hosted timber that
-gives away how the system works in Cloudflare" and "I think there's only
-timber cloud."
+cloud is never offered to the public to run themselves (decided,
+`the-control-plane-runs-on-cloudflare-alone`). The person, 2026-12-18:
+"I don't want to support a self-hosted timber that gives away how the
+system works in Cloudflare." An install on an Enterprise customer's own
+premises stays open for later; the person answered on Pending You the
+same day: "Still open for Enterprise, later." Nothing is built for it.
+
+No part of this design makes such an install impossible. Each claim
+names the hosted cloud's role, not Cloudflare: a job learns the drive's
+registry at sign-in, the registry's sign-in trades a machine's own
+identity for a short token, and the broker offers work. An install of
+its own would fill each role at its own addresses. Two parts would take
+new versions then:
+
+- `a-pools-type-decides-its-signers-type` pairs a GitHub pool with
+  signing by the workflow's identity through public Sigstore, against
+  roots that sluice carries in its build. A GitHub server inside a
+  customer's network has its own token issuer, which public Sigstore
+  does not vouch for, so its pool would sign with a key, such as one in
+  a key service, or with a Sigstore of the customer's own. That takes a
+  new pairing (my reading).
+- `the-control-plane-runs-on-cloudflare-alone`, accepted before this
+  elaboration, refuses any self-hosted runtime. An Enterprise install
+  takes a new version of it when the person opens that work.
 
 On one host with no account, the agents share through the host's own
 caches, and timber's command line publishes to a registry that the
