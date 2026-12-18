@@ -986,6 +986,60 @@ lists the meetings in
 </table></div>
 <p class="small" style="margin-top:8px">The later step waits on the store: 1Password's Credential Broker does it for GitHub Actions in public preview, with no command line or API yet. Nothing in the short term needs it. SecretSpec reads 34 stores, so a drive can choose a store other than 1Password with no change to any tool.</p>
 
+<h3>Making and filling the vaults: one command, driven by an agent</h3>
+<p><span class="tag mine">my proposal</span> Every deploy key belongs to an installation, so the installation is the one list. timber's setup already makes each installation's service account and GitHub environment <span class="tag decided">decided 12-17</span>. It grows two steps: it makes the vault itself where it is missing, and it asks you for each key the vault lacks. SecretSpec's own check already asks for each missing value and stores it. You run it through timber's setup skill: your agent drives it, and you paste each key when it asks. Run again, it changes nothing already in place and asks only for what is missing.</p>
+<div class="grid2">
+  <div>
+    <p class="file">timber's setup, the first time (sketch)</p>
+<pre class="term"><span class="pr">$ timber init actions</span>
+site/live
+  vault boomdrive-site-live     <span class="ok">made</span>
+  service account               <span class="ok">made</span>, reads this vault alone
+  GitHub environment live       <span class="ok">made</span>, main alone
+  CLOUDFLARE_SITES              <span class="wn">missing</span>: paste it (hidden) ▸
+cache/beta
+  vault boomdrive-cache-beta    there
+  CACHIX_TOKEN                  set</pre>
+  </div>
+  <div>
+    <p class="file">where the list of keys comes from</p>
+<pre><span class="c"># .config/timber.toml: each target names its key</span>
+<span class="k">[installations.site.live]</span>
+runs   = { ci = <span class="s">"github-actions"</span> }
+target.cloudflare_workers = { account = <span class="s">"…"</span>, credential = <span class="s">"CLOUDFLARE_SITES"</span> }
+
+<span class="c"># a repository whose own program reads keys, as the</span>
+<span class="c"># cloud's deploy does, lists them in secretspec.toml,</span>
+<span class="c"># and SecretSpec's check asks for them the same way</span></pre>
+  </div>
+</div>
+<div class="tablewrap" style="margin-top:14px"><table>
+  <tr><th></th><th>A. timber's setup, driven by its skill</th><th>B. An agent alone</th><th>C. A new tool</th></tr>
+  <tr><td>Costs</td><td>timber's setup grows two steps</td><td>each run improvised from <code>op</code> and <code>gh</code> commands; nothing does it the same way twice</td><td>a tool to build, release and keep, for steps timber already does half of</td></tr>
+</table></div>
+<p class="small" style="margin-top:8px">A vault for each installation means one leak opens one installation's keys. The command makes and checks every vault, so the number of vaults costs you no work. One vault for each stage would mean fewer vaults, but a staging job's token would then read every staging key.</p>
+
+<h3>A GitHub environment names no store</h3>
+<p><code>TIMBER_VAULT</code> holds the store's address in SecretSpec's own form, so it can name any of the 34 stores. What ties the decided job to 1Password is the secret's name, <code>OP_SERVICE_ACCOUNT_TOKEN</code>. <span class="tag mine">my proposal</span> The environment holds <code>TIMBER_VAULT_TOKEN</code> instead, and timber hands it to whatever store the address names, as that store's own credential, through SecretSpec's library. Then <code>timber.yml</code> names no store, and a drive changes store by running the setup again.</p>
+<div class="grid2">
+  <div>
+    <p class="file">the job, as decided on 12-17</p>
+<pre>env:
+  SECRETSPEC_PROVIDER: ${{ vars.TIMBER_VAULT }}
+  <span class="x">OP_SERVICE_ACCOUNT_TOKEN</span>: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}</pre>
+  </div>
+  <div>
+    <p class="file">the job, naming no store</p>
+<pre>env:
+  TIMBER_VAULT:       ${{ vars.TIMBER_VAULT }}         <span class="c"># onepassword+token://…, awssm://…</span>
+  TIMBER_VAULT_TOKEN: ${{ secrets.TIMBER_VAULT_TOKEN }}</pre>
+  </div>
+</div>
+
+<h3>A host's settings over time</h3>
+<p>A host holds two things: which vault each installation reads, and the token of each vault it deploys from. <span class="tag mine">my proposal</span> The vault addresses are not secret, so they come from the drive, as timber already learns the registry from the cloud at sign-in. The drive keeps each installation's vault on its Installations page, and each host and timber's setup read it from there. A new installation then reaches every host with nothing done on the host.</p>
+<p>A token goes only on a host that deploys that installation itself, once, at its setup. Most deploys run in GitHub Actions, so a host holds few tokens. To replace a token, the setup makes a new one and puts it where the old one was. A host with no cloud names its vaults in SecretSpec's own file.</p>
+
 <h3>How it fits timber, flume and sluice</h3>
 <div class="tablewrap"><table>
   <tr><th>Tool</th><th>Its part</th></tr>
@@ -1011,8 +1065,12 @@ lists the meetings in
   <tr><td>Identity around connections</td><td>A name for each server</td><td>one name for each server and connection, everywhere</td></tr>
   <tr><td>A sign-in that reaches staging and production</td><td>"If I had one sign-in, that sign-in would have to access staging and production and then I'd be giving agents access to both"; then a key per environment</td><td>each connection holds a key that reaches its environment alone; the cloud may keep such a key</td></tr>
   <tr><td>What the page shows of each agent</td><td>"since we know the agent type, the model setting, and the MCP servers, we should make these all disclosable in the UI. Maybe have a Claude icon for Claude and then be able to drill in somewhere and see the details of the servers"</td><td>each run in a piece of work's drawer shows its agent and opens to its servers</td></tr>
+  <tr><td>What a connection holds, and when an act waits</td><td>the wait in "actual config and policy… our existing policy language for gates"; a connection's most and whose sign-in it holds, "awful"</td><td>a connection holds its name, its key and its installation; an act waits as timber's gate says</td></tr>
+  <tr><td>One design for every key</td><td>"a best-practice, overall overarching design"</td><td>section 11</td></tr>
+  <tr><td>Where Wispr's sign-in lives</td><td>"a personal connection versus a team connection"</td><td>it stays on the member's machine, as built</td></tr>
+  <tr><td>Making the vaults</td><td>"a little utility… to help me set up, manage, and initialize all of the vaults"</td><td>timber's setup makes and fills each installation's vault, driven by its skill</td></tr>
 </table></div>
-<p class="small" style="margin-top:8px">All decided by you, 2026-12-15. The order of names, the headers helper and flume's hold on Claude Code's MCP keys are my choices.</p>
+<p class="small" style="margin-top:8px">The first nine were decided by you on 2026-12-15. The last four came from your notes of 2026-12-17 and wait on your review of this page. The order of names, the headers helper and flume's hold on Claude Code's MCP keys are my choices.</p>
 
 <!-- ───────────────────────────────────────────── 10 -->
 <h2>13. What I will propose to Boom</h2>
@@ -1042,13 +1100,25 @@ lists the meetings in
 <p>Each run in a piece of work's drawer shows its agent's program by its icon, its model, effort and mode, and opens to its servers, each with where it came from and what it reaches; flume tells the drive these facts in an event at each start, which holds no key, header or address with a token.</p></div>
 <div class="claimdraft"><span class="nm">an-agent-users-claude-folders-hold-its-sign-in-and-the-installs-plugins</span><span class="kd">decision · boomdrive, flume</span>
 <p>On a host with agent users, the install makes a Claude folder for each account and agent user, which the person signs in once, holding the install's plugins and nothing of the person's.</p></div>
+<div class="claimdraft"><span class="nm">an-agent-never-holds-a-key-and-a-tool-holds-one-for-one-run</span><span class="kd">invariant · the whole system</span>
+<p>An agent never holds a vendor's key: the gateway makes its calls. A tool from a release holds a key for one run, read at use from its installation's vault, and no tool's call goes through the gateway.</p></div>
+<div class="claimdraft"><span class="nm">a-sign-in-that-renews-stays-where-it-renews</span><span class="kd">invariant · the whole system</span>
+<p>A person's own sign-in that renews stays where it renews: on the machine of the tool that uses it, or in the gateway for agents; never in a vault, where two machines would share it.</p></div>
+<div class="claimdraft"><span class="nm">timbers-setup-makes-each-installations-github-environment</span><span class="kd">decision · timber · a new version</span>
+<p>It adds that the setup makes each installation's vault where it is missing and asks for each key the vault lacks, driven by an agent through timber's setup skill, and that the environment holds <code>TIMBER_VAULT</code> and <code>TIMBER_VAULT_TOKEN</code>, naming no store.</p></div>
+<div class="claimdraft"><span class="nm">timber-gets-each-credential-through-secretspec</span><span class="kd">decision · timber · a new version</span>
+<p>It adds that timber hands the vault's token to the store as that store's own credential, and that a host reads each installation's vault from the drive's Installations page; a host with no cloud names it in SecretSpec's own file.</p></div>
+<div class="claimdraft"><span class="nm">a-signed-identity-replaces-a-stored-token-where-the-store-trusts-it</span><span class="kd">decision · timber, flume, boomdrive-cloud</span>
+<p>Where an installation's store trusts a signed identity, from the cloud or from GitHub, a run shows that identity in place of a token, and no token to that store is kept.</p></div>
 
-<h2>Where I read it, 2026-12-15</h2>
+<h2>Where I read it, 2026-12-15 and 2026-12-17</h2>
 <ul class="small">
   <li>Boom: <code>access-is-granted-by-phase</code>, <code>an-mcp-server-reaches-only-the-labels-it-names</code>, <code>the-drive-keeps-what-each-phase-gets</code>, <code>the-gateway-runs-agents-code-in-code-mode</code>, <code>vendor-sign-ins-live-in-the-drives-gateway</code>, <code>a-connection-says-whose-sign-in-it-holds</code>, <code>an-agents-identity-names-its-drive-phase-and-place</code>, <code>agents-run-as-two-users-of-their-own</code>, <code>a-persons-own-mac-with-no-cloud-runs-agents-as-the-person</code>, <code>secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server</code>, and the proposals of 2026-12-15 on each phase's user.</li>
   <li>flume main <code>1c49a216</code>: the agent profile, own settings, <code>settings.rs</code>, <code>withheld.rs</code>, its plugin's <code>.mcp.json</code>; flume's statement, clauses 29, 32, 144, 180, 183, 195.</li>
   <li>boomdrive-cloud main <code>598f94c8</code>: the gateway spike and <code>devenv.nix</code>; boomdrive main <code>b6f8f1a7</code>: <code>devenv.nix</code>.</li>
   <li>deneb: flume's host settings, a Claude folder, and Claude Code 2.1.327 run three times with and without <code>--strict-mcp-config</code>.</li>
+  <li>2026-12-17, Boom: the accepted batch of entry 6445 (<code>timber-gets-each-credential-through-secretspec</code>, <code>timbers-setup-makes-each-installations-github-environment</code>, <code>secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server</code>, <code>timber-keeps-no-credential</code>, <code>a-targets-credential-is-a-file-the-host-names</code>, <code>the-flakes-module-writes-the-hosts-bindings-file-alone</code>), <code>an-agents-act-passes-its-installations-rules</code>, <code>the-control-plane-keeps-no-customers-credential</code>, <code>eddys-wispr-part-reads-wispr-flows-remote-mcp-server</code>, <code>timber-binds-the-registry-of-the-checkouts-drive</code>.</li>
+  <li>2026-12-17: timber main <code>ac033804</code>, its policy file's agents gate; boomdrive-cloud main <code>09cba307</code>, <code>answer-claim.ts</code> and <code>.config/timber.toml</code>; secretspec.dev, its providers and provider protocol; 1password.com, the Credential Broker's pages.</li>
   <li>The page beside this one: <code>2026-12-15-how-a-kind-sets-up-its-agents-mcp-servers-and-credentials.md</code>.</li>
 </ul>
 
