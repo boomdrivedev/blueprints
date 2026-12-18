@@ -1144,6 +1144,18 @@ whole, its signatures and their key ids as sluice wrote them. sluice's
 log and refs are read on the remote where it answers, and from the
 host's copy as last fetched where it does not, saying when (77).
 
+sluice keeps a branch's records as events of sluice's store of the
+drive, which reaches the cloud only on a Boomdrive plan, and a CI job
+reaches only timber's store. So on a host, timber reads sluice's store
+and carries into timber's store each signed run record that a landing's
+verdicts rest on, as sluice's signer wrote it, envelope whole, once. A
+publish in a CI job and a `sync` on a forge's machine read sluice's
+records from timber's store alone, and count each through a signer that
+the policy names (104)
+(`timber-carries-sluices-signed-results-into-its-store`; the person,
+2026-12-18, in
+`design/research/2026-12-17-how-a-drives-machines-run-and-share-builds-and-tests.md`).
+
 ### C.6 The landing: a git branch
 
 Where sluice does not run a branch, a revision is landed when the
