@@ -39,5 +39,34 @@ rendering an entry is a link, never a copy; the unpacking that follows
 is moon's own, as on any hit. A step after a landing pushes the archives
 that landing's build left. Nothing speaks moon's remote protocol, since
 the directory is what moon reads first; a registry profile that cannot
-link renders by one copy. Nix store paths are the second entry,
-the subject of an [open question](open.md).
+link renders by one copy.
+
+Every checkout takes the drive's results this way, before its first
+build, as it is made ready: an agent's worktree, a place where sluice
+runs checks, and a forge's machine before its checks (149). `sync`
+writes each result that a trusted pass names for the host's system,
+for the newest merge of the branch the checkout starts from. A test
+that left no files needs no bytes: its pass is its whole result, and
+`sync` writes it in the build tool's form.
+
+A pass names the digest of each file its check made, and every reader
+takes a check's file by that digest alone (150). So any host may write
+a cache entry under any build identity, and only the bytes that a
+trusted pass names are ever used.
+
+Each popular build tool joins the same way, by a build profile that
+reads its records and a cache that `sync` writes in the tool's own
+form (C.18):
+
+| build tool | the cache `sync` writes |
+|---|---|
+| moon | its outputs folder, one archive for each task hash |
+| Nix | the host's Nix store, which Nix fills from the drive's Nix cache |
+| Bazel | its disk cache, by action digest |
+| Gradle | its local build cache |
+| Nx | its local cache folder |
+| Turborepo | its local cache folder |
+
+No process of timber speaks a build tool's remote cache protocol. A
+result that arrives after a checkout was made ready runs once more in
+that checkout, which costs that one run.
