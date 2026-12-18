@@ -794,6 +794,34 @@ drive.
 | SecretSpec's keychain, and weir | on the page's review: "SecretSpec supports macOS Keychain. Will we be using that to keep consistency with the Eddy code?"; then "Can we use SecretSpec instead of inside of Weir too?", "is it a one-time thing or all the time?" and "Are you sure it's not too convoluted…" | the researcher, on your questions, 2026-12-17; you approved the page in Crit, 2026-12-17 | Section 9: two places for keys, weir's store for what is on the machine and SecretSpec for what is in a vault; Wispr's sign-in stays in weir's store, as decided. |
 | The order of names, the gateway's headers helper, and flume's hold on Claude Code's keys for MCP servers | my choices, cheap to change | the researcher | Sections 2, 4 and 5. |
 
+## In Boom
+
+Proposed on 2026-12-17, after the person approved this page in Crit:
+the narrative `how-a-kind-sets-up-its-agents@98bab1eb7c42`, which
+includes each claim below. One accept of the narrative accepts them all.
+
+| Claim | Version | |
+|---|---|---|
+| `flume-gives-each-agent-only-the-servers-it-lists` | `da10d1050768` | new |
+| `agents-that-run-as-their-person-may-keep-that-persons-claude-setup` | `12102cb7e0fb` | new |
+| `a-repositorys-mcp-servers-are-its-tools` | `08bcae8fc92b` | new |
+| `a-places-phase-comes-from-the-hosts-settings-alone` | `13fea8445446` | new |
+| `each-server-and-connection-has-one-name-everywhere` | `24869b617295` | new |
+| `a-step-names-the-servers-it-cannot-work-without` | `7b93b45bc7d8` | new |
+| `a-server-name-comes-from-the-first-level-that-gives-it` | `74d35be74431` | new |
+| `the-gateways-headers-come-from-flume-host-for-each-agent` | `708521461ec1` | new |
+| `the-page-shows-each-runs-agent-and-its-servers` | `edd8a7ed2a78` | new |
+| `an-agent-users-claude-folders-hold-its-sign-in-and-the-installs-plugins` | `f37eace62489` | new |
+| `an-agent-never-holds-a-key-and-a-tool-holds-one-for-one-run` | `1b5bd1af2df6` | new |
+| `a-key-on-the-machine-is-weirs-and-a-key-in-a-vault-comes-through-secretspec` | `abcb1203da93` | new |
+| `a-sign-in-that-renews-stays-where-it-renews` | `15f3c65e3ace` | new |
+| `a-signed-identity-replaces-a-stored-token-where-the-store-trusts-it` | `d72ee504253e` | new |
+| `vendor-sign-ins-live-in-the-drives-gateway` | `4f0ee177d3d6` | a new version |
+| `the-control-plane-keeps-no-customers-credential` | `c268c375af11` | a new version |
+| `timbers-setup-makes-each-installations-github-environment` | `49ba9b5f7d96` | a new version |
+| `timber-gets-each-credential-through-secretspec` | `d5d0a6b47446` | a new version |
+| `secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server` | `b19d61c3601d` | a new version |
+
 ## Where I read it, 2026-12-15
 
 - Boom: `access-is-granted-by-phase`,
