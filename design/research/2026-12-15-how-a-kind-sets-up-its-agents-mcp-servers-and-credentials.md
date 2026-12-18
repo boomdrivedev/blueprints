@@ -497,7 +497,7 @@ Read on 2026-12-17 in Boom and on the stores' own pages.
 |---|---|---|
 | timber's deploy reads each key that a target names through SecretSpec, at the moment of use, from a vault of that installation's own. timber's setup makes the vault's read-only service account and puts its token in the installation's GitHub environment | decided by you, 2026-12-17 | Boom: `timber-gets-each-credential-through-secretspec`, `timbers-setup-makes-each-installations-github-environment`, `timber-keeps-no-credential`, `a-targets-credential-is-a-file-the-host-names` |
 | A host's SecretSpec reads by default from the drive's 1Password vault, through a service account that reads that vault alone, whose token the host keeps in its keychain | decided by you, 2026-12-17 | Boom: `secretspec-reads-each-key-a-host-holds-for-a-reader-or-an-mcp-server` |
-| eddy's reader of Wispr Flow signs in once on each machine and keeps and renews that sign-in in the machine's keychain | decided, built | Boom: `eddys-wispr-part-reads-wispr-flows-remote-mcp-server` |
+| eddy's reader of Wispr Flow signs in once on each machine and keeps and renews that sign-in in the machine's keychain | decided; eddy has no code yet | Boom: `eddys-wispr-part-reads-wispr-flows-remote-mcp-server`; eddy main `3f2e7f5` |
 | The cloud keeps no customer's key, other than a renewing grant to Boomdrive's own app | decided | Boom: `the-control-plane-keeps-no-customers-credential` |
 | The gateway keeps agents' vendor keys and sign-ins and makes each call itself | decided | Boom: `vendor-sign-ins-live-in-the-drives-gateway`, `the-gateway-runs-agents-code-in-code-mode` |
 | SecretSpec reads 34 stores | read | secretspec.dev, its providers |
@@ -511,7 +511,7 @@ Read on 2026-12-17 in Boom and on the stores' own pages.
    Decided, 2026-12-17.
 3. An agent never holds a key. The gateway makes its calls. Decided.
 4. A person's own sign-in stays on the person's machine, as Wispr's
-   does. Built.
+   does. Decided.
 5. One set of rules says who gets what: the phase list and each
    installation's gate. Decided.
 6. Later, store by store, a signed identity replaces each stored token,
@@ -568,28 +568,46 @@ it. 1Password's Credential Broker does it for GitHub Actions, in public
 preview. Since SecretSpec reads 34 stores, a drive can choose a store
 other than 1Password with no change to any tool.
 
-### Making and filling the vaults
+### One command for every vault: timber init
 
-Every deploy key belongs to an installation, so the installation is the
-one list. timber's setup already makes each installation's service
-account and GitHub environment (decided, 2026-12-17). My proposal: it
-grows two steps. It makes the vault itself where it is missing, and it
-asks for each key that the vault lacks, as SecretSpec's own check
-already asks for each missing value and stores it. The person runs it
-through timber's setup skill: their agent drives it, and they paste each
-key when it asks. Run again, it changes nothing already in place and
-asks only for what is missing.
+My proposal: the person runs one command in a repository, through
+timber's setup skill, so their agent drives it and they only paste keys.
+It reads timber's policy, which already lists each installation, the
+keys its deploy needs, and where its deploy runs. For each installation
+it does four things, and run again it does only what is missing:
+
+1. It makes the 1Password vault, if there is none.
+2. It makes the service account that reads that vault alone.
+3. It asks the person to paste each key the vault lacks.
+4. It puts the vault's token where the deploy runs: the installation's
+   GitHub environment for a deploy in GitHub Actions, or the keychain of
+   the host it runs on for a deploy that runs as a flume run.
 
 ```
-$ timber init actions                                          (sketch)
-site/live
-  vault boomdrive-site-live     made
-  service account               made, reads this vault alone
-  GitHub environment live       made, main alone
-  CLOUDFLARE_SITES              missing: paste it (hidden) ▸
-cache/beta
-  vault boomdrive-cache-beta    there
-  CACHIX_TOKEN                  set
+$ timber init                                  boomdrive-cloud, on deneb (sketch)
+installation              deploy runs in   vault   keys     token
+control-plane/staging     GitHub Actions   there   2 of 2   GitHub environment staging
+control-plane/production  GitHub Actions   made    1 of 2   GitHub environment production
+docs/live                 a flume run      there   1 of 1   this host's keychain
+
+WORKOS_API_KEY for control-plane/production is missing.
+paste it (hidden) ▸
+all set. run timber init again any time; it does only what is missing.
+```
+
+A deploy that runs as a flume run goes to any host of the drive that can
+take it, and Boomdrive Cloud offers it only to such hosts
+(`an-apply-runs-wherever-the-operator-binds-it`, decided). A host can
+take it once it holds that vault's token, so running `timber init` on a
+host is how that host becomes able to deploy that installation. Most
+deploys run in GitHub Actions, so most hosts never need it. On a host,
+`timber init` writes SecretSpec's own file, which the person never edits:
+
+```toml
+# ~/.config/secretspec/config.toml (sketch)
+[providers.docs-live]
+uri         = "onepassword+token://boomdrive-docs-live"
+credentials = { service_account_token = { provider = "weir", ref = "docs-live" } }
 ```
 
 The list of keys comes from what each repository already declares:
@@ -597,12 +615,12 @@ timber's policy names each target's key, and a repository whose own
 program reads keys, as the cloud's deploy does, lists them in its
 `secretspec.toml`.
 
-| | A. timber's setup, driven by its skill | B. An agent alone | C. A new tool |
+| | A. timber init, driven by its skill | B. An agent alone | C. A new tool |
 |---|---|---|---|
-| Costs | timber's setup grows two steps | each run improvised from `op` and `gh` commands; nothing does it the same way twice | a tool to build, release and keep, for steps timber already does half of |
+| Costs | timber's setup grows these steps | each run improvised from `op` and `gh` commands; nothing does it the same way twice | a tool to build, release and keep, for steps timber already does half of |
 
 I recommend A. A vault for each installation means one leak opens one
-installation's keys. The command makes and checks every vault, so the
+installation's keys. `timber init` makes and checks every vault, so the
 number of vaults costs the person no work. One vault for each stage
 would mean fewer vaults, but a staging job's token would then read every
 staging key.
@@ -614,38 +632,13 @@ store reads its own token from a variable of its own, such as
 1Password's `OP_SERVICE_ACCOUNT_TOKEN`. SecretSpec has no store-neutral
 name for a token (secretspec.dev, its provider credentials). My
 proposal: the GitHub environment holds those names as they are, and
-nothing of timber's. timber's setup writes the store's own token name
-for the store it makes, so a drive changes store by running the setup
-again.
+nothing of timber's. `timber init` writes the store's own token name
+for the store it makes, so a drive changes store by running it again.
 
 ```yaml
 env:
   SECRETSPEC_PROVIDER: ${{ vars.SECRETSPEC_PROVIDER }}             # was vars.TIMBER_VAULT
   OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.OP_SERVICE_ACCOUNT_TOKEN }}  # the store's own name
-```
-
-### A host's settings over time
-
-A host keeps SecretSpec's own file, which names the vault for each
-installation that the host deploys itself. SecretSpec keeps each
-vault's token in the host's keychain (decided, 2026-12-17). My proposal:
-timber's setup adds an installation's entry when a host takes its
-deploy, and asks for the token through SecretSpec's own login command,
-which stores it in the keychain. To replace a token, the setup runs that
-command again. Most deploys run in GitHub Actions, so a host keeps few
-entries.
-
-```toml
-# ~/.config/secretspec/config.toml on a host (sketch)
-[providers.site-live]
-uri         = "onepassword+token://boomdrive-site-live"
-credentials = { service_account_token = "keyring" }
-```
-
-```
-$ secretspec config provider login site-live
-service_account_token for site-live (hidden) ▸
-kept in the keychain
 ```
 
 ### How it fits timber, flume and sluice
@@ -663,26 +656,52 @@ Not taken. The cloud keeps no customer's key, other than a renewing
 grant to Boomdrive's own app
 (`the-control-plane-keeps-no-customers-credential`). A vault's token is
 a fixed key, and one that reads every installation's keys would open
-them all at once. timber's setup already gives the set-up-once that the
-idea was after: it makes each vault's token and puts it in each GitHub
-environment, and a host takes it once, at its setup.
+them all at once. `timber init` already gives the set-up-once that the
+idea was after: it makes each vault's token and puts it where each
+deploy runs.
+
+### SecretSpec and weir
+
+SecretSpec's own keychain store has a catch, in its own words: "macOS
+binds every keychain item to the code signature of the program that
+created it". A build from Nix gets a new signature with each release, so
+"macOS therefore asks for the login keychain password the first time the
+new build reads each secret" (secretspec.dev, its keyring store). On a
+host that nobody sits at, a deploy would then wait after every update.
+weir already solved this for the host's own key: it reads through
+macOS's own `security`, so an updated tool reads with no ask
+(`the-hosts-key-is-read-through-macos-own-security`, decided). On a
+Linux server it writes through `systemd-creds`
+(`weir-attach-keeps-a-hosts-key-on-linux-beside-its-host-toml`), where
+SecretSpec's systemd store only reads.
+
+```mermaid
+flowchart LR
+  tools["timber · eddy · weir<br/>every tool that reads a key"] --> ss["SecretSpec<br/>the one library"]
+  ss --> vault["a vault, such as 1Password<br/>the installation's keys"]
+  ss --> weir["weir: the machine's own store<br/>Keychain via security, no ask<br/>systemd-creds, writes"]
+```
+
+| | A. weir serves SecretSpec as the machine's store | B. SecretSpec's keychain store reads through `security` | C. SecretSpec's keychain store as it is |
+|---|---|---|---|
+| How | weir answers SecretSpec's provider protocol, 0.21 and later, as `weir`; a tool names it for a key kept on the machine | a change to SecretSpec itself, sent upstream | "Always Allow" at each new build |
+| Costs | weir grows a small program for the protocol, which is new | waits on SecretSpec's maintainers, and Linux servers still can't write | a host that nobody sits at stalls after every update |
+
+I recommend A. Every tool reads its keys through SecretSpec, and
+SecretSpec reads a machine's own keys through weir, which never asks and
+can write on a server. The host's own key stays weir's to read directly,
+as decided, since weir is what proves who the host is.
 
 ### Wispr
 
 Wispr's sign-in is a person's own, not the drive's, so it stays on the
-member's machine. eddy has no code yet. The keychain code that exists is
-weir's own, which keeps a host's key through macOS's `security` and
-Linux's `systemd-creds` (weir main `ebd2824e`). My proposal: eddy's
-Wispr part reads and renews the sign-in through SecretSpec's keychain
-store from the start. That store writes as well as reads, on macOS's
-Keychain and on a Linux desktop's Secret Service. So every key that a
-tool of the family reads goes through one library. SecretSpec's systemd
-store only reads, so a Linux machine with no desktop session can't keep
-a renewing sign-in. A person's notetaker runs on the person's own
-machine, so that costs nothing today. weir's held step, which reads a
-reader's key through SecretSpec, can then go ahead. A sign-in that
-renews never goes in a vault, since two machines that renew one sign-in
-end each other's.
+member's machine. eddy has no code yet (eddy main `3f2e7f5`). My
+proposal: its Wispr part reads and renews the sign-in through SecretSpec
+from the start, naming weir's store. An update of eddy then reads it
+with no ask, and every key that a tool of the family reads goes through
+one library. weir's held step, which reads a reader's key through
+SecretSpec, can then go ahead. A sign-in that renews never goes in a
+vault, since two machines that renew one sign-in end each other's.
 
 ## The choices
 
@@ -756,9 +775,10 @@ drive.
 | What a connection holds, and when an act waits | on the page's review: the wait "needs to be translated into actual config and policy… line up with our existing policy language for gates"; and the connection's own fields for the most it gives and whose sign-in it holds: "awful" | the researcher, on your notes, 2026-12-17; waits on your review of the page | Section 3: a connection holds its name, its key and its installation; an act waits as the installation's gate in timber says; the phase list alone says what each phase gets. |
 | One design for every key | asked for on 2026-12-17: "a best-practice, overall overarching design", loosely tied to the common practice and easy to adopt | the researcher, on your words, 2026-12-17; waits on your review of the page | Section 9: a tool's key in the drive's vault for each installation, read at use; an agent's key in the gateway; a person's own sign-in on their machine; later, a signed identity in place of each stored token. |
 | Where Wispr's sign-in lives | on the page's review: "we should stick with the way we built it as is because the whole point is that it's a personal connection versus a team connection" | your lean, 2026-12-17; waits on your review of the page | Section 9: it stays on the member's machine, as built. |
-| Making the vaults | "a little utility… to help me set up, manage, and initialize all of the vaults" | the researcher, on your words, 2026-12-17; waits on your review of the page | Section 9: timber's setup makes and fills each installation's vault, driven by its skill, and adds a host's entry through SecretSpec's own login. |
+| Making the vaults | "a little utility… to help me set up, manage, and initialize all of the vaults" | the researcher, on your words, 2026-12-17; waits on your review of the page | Section 9: one command, `timber init`, makes and fills each installation's vault and puts its token where the deploy runs. |
 | The job's names | on the page's review: "make sure there don't exist already predefined SecretSpec environment variables we should be using instead" | the researcher, on your note, 2026-12-17; waits on your review of the page | Section 9: `SECRETSPEC_PROVIDER` and the store's own token name, nothing of timber's. |
-| Wispr through SecretSpec | on the page's review: "SecretSpec supports macOS Keychain. Will we be using that to keep consistency with the Eddy code?" | the researcher, on your question, 2026-12-17; waits on your review of the page | Section 9: eddy reads and renews the sign-in through SecretSpec's keychain store. |
+| Wispr through SecretSpec | on the page's review: "SecretSpec supports macOS Keychain. Will we be using that to keep consistency with the Eddy code?" | the researcher, on your question, 2026-12-17; waits on your review of the page | Section 9: eddy reads and renews the sign-in through SecretSpec, from weir's store. |
+| SecretSpec in weir | "Can we use SecretSpec instead of inside of Weir too?" | the researcher, on your question, 2026-12-17; waits on your review of the page | Section 9: the other way round: weir serves SecretSpec as each machine's own store, since SecretSpec's keychain store asks after every new build. |
 | The order of names, the gateway's headers helper, and flume's hold on Claude Code's keys for MCP servers | my choices, cheap to change | the researcher | Sections 2, 4 and 5. |
 
 ## Where I read it, 2026-12-15
