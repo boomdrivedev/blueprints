@@ -100,6 +100,14 @@ the person's questions on it:
    bringing back the result to the host to record in the store. I think
    that's the right answer."
    <!-- vale Vale.Terms = YES -->
+9. **timber carries sluice's signed results into its own store.** A CI
+   job reaches only timber's store, and sluice's store stays on the
+   host unless the plan syncs it. So timber on a host copies each of
+   sluice's signed results that a merge rests on into timber's store,
+   unchanged, and timber's publish on GitHub and its copying ahead on
+   GitHub's machine read them there, on every plan. The person chose it
+   from the researcher's options on 2026-12-18. timber's statement holds
+   it in C.5.
 
 ## The design in one picture
 
@@ -472,13 +480,14 @@ for builds and tests.
 | sluice's action on GitHub | built, sluice-action `ae218a1` | The report and the signed result go to the drive's registry, in place of the workflow run's artifacts. |
 | The leading host's record of a pool's result | decided | It pulls the signed result from the registry. |
 | The registry's sign-in | built for hosts and GitHub | It takes a CodeBuild build's AWS role, and gives a pool's run a token for its own files, report and result alone. |
+| timber's sluice landing | built, reads sluice's records from git, where sluice no longer keeps them | It reads sluice's store on a host and carries each signed result into timber's store; its CI jobs read them there. |
 | sluice's setup list | proto, Nix and devenv built | mise and Bazel's installer join; a pool may name the team's own image, which needs sluice's container executor. |
 
 ## What waits in Boom
 
 The researcher proposed the elaboration's claims to Boom on 2026-12-17
 and 2026-12-18, in the boomdrive drive, as one batch: the narrative
-`how-a-drives-hosts-run-and-share-the-builds-and-tests-of-many-agents@ff4f8c361bb7`,
+`how-a-drives-hosts-run-and-share-the-builds-and-tests-of-many-agents@f40e3f379fda`,
 which includes the accepted claims it cites and these new versions:
 
 | Claim | Kind | What it says | Whose |
@@ -500,6 +509,7 @@ which includes the accepted claims it cites and these new versions:
 | `only-a-drives-machines-upload-to-its-registry@045051e3c834` | decision, boomdrive-cloud, a new version | a pool's run uploads its own files, report and signed result alone | the person's, 5 |
 | `a-host-signs-in-to-the-registry-with-its-key-and-a-job-with-githubs-token@3a96759e4bcd` | decision, boomdrive-cloud and timber, a new version | a CodeBuild build signs in with its AWS role, by a request to AWS that it signs | follows decision 5; the way is mine |
 | `a-pool-names-the-setup-of-its-machines@b1304945a884` | decision, sluice, a new version | every pool, on any provider, names a setup from sluice's list or the team's own image, each by digest | the person's, 6 |
+| `timber-carries-sluices-signed-results-into-its-store@cd5f2140e0a6` | decision, timber | timber on a host copies sluice's signed results into timber's store, unchanged, for its CI jobs | the person's, 9 |
 | `a-pools-type-decides-its-signers-type@054d0c87a031` | invariant, sluice | a GitHub pool signs with its workflow's identity, a CodeBuild pool with a KMS key only its signing project may use | built behaviour no claim held |
 
 timber's statement holds the decisions as clauses 149 and 150 and the
