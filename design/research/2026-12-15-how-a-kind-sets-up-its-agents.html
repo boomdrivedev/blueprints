@@ -852,7 +852,7 @@ labels = [<span class="s">"operation"</span>]</pre>
       <li><b>No key in a repository, ever.</b> <span class="tag decided">decided</span></li>
       <li><b>A tool's key lives in the drive's own secrets manager</b>, one vault for each installation, read at the moment of use for one run. <span class="tag decided">decided 12-17</span></li>
       <li><b>An agent never holds a key.</b> The gateway makes its calls. <span class="tag decided">decided</span></li>
-      <li><b>A person's own sign-in stays on the person's machine</b>, as Wispr's does. <span class="tag decided">decided</span></li>
+      <li><b>A key kept on a machine is in weir's store</b>: the host's own key, a person's own sign-in such as Wispr's, and a vault's token on a host. <span class="tag built">built</span></li>
       <li><b>One set of rules says who gets what</b>: the phase list and each installation's gate. <span class="tag decided">decided</span></li>
       <li><b>Later, store by store, a signed identity replaces each stored token</b>, with nothing else changing. <span class="tag mine">my proposal</span></li>
     </ul>
@@ -968,10 +968,10 @@ the gateway calls WorkOS
     <p class="file">eddy reads meetings, on a member's machine</p>
 <pre class="term"><span class="pr">eddy's Wispr part</span>
 <span class="dim">the member's own machine</span>
-SecretSpec reads the
-  member's sign-in from
-  weir's store, and
-  stores each renewal
+reads the member's
+  sign-in from weir's
+  store, and stores
+  each renewal there
 lists the meetings in
   the folders it names
 <span class="ok">no drive key involved</span></pre>
@@ -1009,8 +1009,8 @@ paste it (hidden) ▸
 <pre><span class="c"># ~/.config/secretspec/config.toml</span>
 <span class="k">[providers.docs-live]</span>
 uri         = <span class="s">"onepassword+token://boomdrive-docs-live"</span>
-credentials = { service_account_token = { provider = <span class="s">"weir"</span>, ref = <span class="s">"docs-live"</span> } }
-<span class="c"># the token, in this host's own keychain, kept by weir</span></pre>
+<span class="c"># the vault's token is not here: timber init keeps it in weir's store,</span>
+<span class="c"># and timber gives it to SecretSpec when a deploy runs</span></pre>
 <div class="tablewrap" style="margin-top:14px"><table>
   <tr><th></th><th>A. timber init, driven by its skill</th><th>B. An agent alone</th><th>C. A new tool</th></tr>
   <tr><td>Costs</td><td>timber's setup grows these steps</td><td>each run improvised from <code>op</code> and <code>gh</code> commands; nothing does it the same way twice</td><td>a tool to build, release and keep, for steps timber already does half of</td></tr>
@@ -1035,35 +1035,38 @@ credentials = { service_account_token = { provider = <span class="s">"weir"</spa
   </div>
 </div>
 
-<h3>SecretSpec and weir: one library, one store on each machine</h3>
-<p>SecretSpec's own keychain store has a catch, in its own words: "macOS binds every keychain item to the code signature of the program that created it". A build from Nix gets a new signature with each release, so "macOS therefore asks for the login keychain password the first time the new build reads each secret". It asks once for each key, not at every read, but again after every release of the tool that reads it: Always Allow lasts until the next build. So after each update someone types the password for each key, and a deploy waits until they do. weir already solved this for the host's own key: it reads through macOS's own <code>security</code> command, so an updated tool reads with no ask <span class="tag decided">decided</span>. On a Linux server it writes through <code>systemd-creds</code>, where SecretSpec's systemd store only reads.</p>
+<h3>Two places for keys, one job each</h3>
+<p>A key lives in one of two places, and each has one way in. <b>A key kept on the machine</b>, such as the host's own key, a person's own sign-in or a vault's token on a host, goes in weir's store: macOS's keychain through its own <code>security</code> command, or a Linux user's <code>systemd-creds</code> <span class="tag built">built</span>. An updated tool reads it with no ask, and weir can write it on a Linux server. <b>A key kept in a vault</b>, such as an installation's deploy key, comes through SecretSpec <span class="tag decided">decided 12-17</span>. Where the two meet, in a deploy on a host, timber takes the vault's token from weir's store and gives it to SecretSpec in the store's own variable, as GitHub Actions gives it from the environment's secret.</p>
 <figure>
 <div class="svgwrap">
-<svg viewBox="0 0 960 230" role="img" aria-label="Tools read through SecretSpec; SecretSpec reads a vault, or the machine's own store through weir">
-  <defs><marker id="sw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
-  <rect x="10" y="80" width="200" height="70" rx="10" class="box"/>
-  <text x="26" y="110" class="t">timber · eddy · weir</text><text x="26" y="132" class="s">every tool that reads a key</text>
-  <path d="M210,115 L286,115" class="ln" marker-end="url(#sw)"/>
-  <rect x="290" y="80" width="200" height="70" rx="10" class="box acc"/>
-  <text x="306" y="110" class="t">SecretSpec</text><text x="306" y="132" class="s">the one library</text>
-  <path d="M490,100 L586,52" class="ln" marker-end="url(#sw)"/>
-  <path d="M490,130 L586,178" class="ln" marker-end="url(#sw)"/>
-  <rect x="590" y="14" width="360" height="76" rx="10" class="box"/>
-  <text x="606" y="44" class="t">a vault, such as 1Password</text><text x="606" y="68" class="s">the installation's keys</text>
-  <rect x="590" y="140" width="360" height="76" rx="10" class="box ok"/>
-  <text x="606" y="168" class="t">weir: the machine's own store</text><text x="606" y="192" class="s">Keychain via security, no ask · systemd-creds, writes</text>
+<svg viewBox="0 0 960 250" role="img" aria-label="A tool reads a machine's key from weir's store and a vault's key through SecretSpec; on a host, the vault's token comes from weir's store">
+  <defs><marker id="tw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="ah"/></marker></defs>
+  <rect x="10" y="90" width="200" height="70" rx="10" class="box"/>
+  <text x="26" y="120" class="t">a tool</text><text x="26" y="142" class="s">timber · eddy · flume host</text>
+  <path d="M210,110 L396,52" class="ln" marker-end="url(#tw)"/>
+  <path d="M210,140 L396,196" class="ln" marker-end="url(#tw)"/>
+  <rect x="400" y="14" width="250" height="76" rx="10" class="box ok"/>
+  <text x="416" y="44" class="t">weir's store</text><text x="416" y="68" class="s">keys kept on the machine</text>
+  <rect x="400" y="160" width="250" height="76" rx="10" class="box acc"/>
+  <text x="416" y="190" class="t">SecretSpec</text><text x="416" y="214" class="s">reads a vault</text>
+  <path d="M650,198 L736,198" class="ln" marker-end="url(#tw)"/>
+  <rect x="740" y="160" width="210" height="76" rx="10" class="box"/>
+  <text x="756" y="190" class="t">a vault</text><text x="756" y="214" class="s">an installation's keys</text>
+  <path d="M525,90 L525,156" class="ln" stroke-dasharray="5 4" marker-end="url(#tw)"/>
+  <text x="535" y="130" class="ms">on a host: the vault's token</text>
 </svg>
 </div>
+<figcaption>Each read is one step to its place. SecretSpec's own keychain store is not used: it asks for the login password once for each key after every release, since "macOS binds every keychain item to the code signature of the program that created it".</figcaption>
 </figure>
 <div class="tablewrap"><table>
-  <tr><th></th><th>A. weir serves SecretSpec as the machine's store</th><th>B. SecretSpec's keychain store reads through <code>security</code></th><th>C. SecretSpec's keychain store as it is</th></tr>
-  <tr><td>How</td><td>weir answers SecretSpec's provider protocol, 0.21 and later, as <code>weir</code>; a tool names it for a key kept on the machine</td><td>a change to SecretSpec itself, sent upstream</td><td>"Always Allow" at each new build</td></tr>
-  <tr><td>Costs</td><td>weir grows a small program for the protocol, which is new</td><td>waits on SecretSpec's maintainers, and Linux servers still can't write</td><td>after every update, the password once for each key, and a deploy waits for it</td></tr>
+  <tr><th></th><th>A. Two places, one job each</th><th>B. weir as one of SecretSpec's stores</th><th>C. SecretSpec's keychain store</th></tr>
+  <tr><td>How</td><td>weir's store for what is on the machine; SecretSpec for what is in a vault</td><td>every tool reads through SecretSpec, which reads the machine's keys through a weir program</td><td>every tool reads through SecretSpec, which reads the keychain itself</td></tr>
+  <tr><td>Costs</td><td>two libraries in a tool that needs both</td><td>an extra step and a program for SecretSpec's new protocol, and weir reading through SecretSpec, which reads through weir</td><td>after every update, the password once for each key, and a deploy waits for it</td></tr>
 </table></div>
-<p style="margin-top:12px"><span class="tag mine">my proposal</span> A. Every tool reads its keys through SecretSpec, and SecretSpec reads a machine's own keys through weir, which never asks and can write on a server. The host's own key stays weir's to read directly, as decided, since weir is what proves who the host is.</p>
+<p style="margin-top:12px"><span class="tag mine">my proposal</span> A. It is what weir and SecretSpec already do, each read is one step, and nothing calls back into itself.</p>
 
-<h3>Wispr's sign-in, through SecretSpec and weir</h3>
-<p><span class="tag mine">my proposal</span> eddy has no code yet, so its Wispr part reads and renews the member's sign-in through SecretSpec from the start, naming weir's store. The sign-in stays on the member's machine, an update of eddy reads it with no ask, and every key a tool of the family reads goes through one library. weir's held step, which reads a reader's key through SecretSpec, can then go ahead.</p>
+<h3>Wispr</h3>
+<p>No change. eddy's Wispr part keeps and renews the member's sign-in in the machine's own store, as its accepted claim says, through weir's store, which already keeps a tool's secret <span class="tag decided">decided</span>. weir's held step, which reads a reader's key through SecretSpec, fits a fixed key kept in a vault. A sign-in that renews stays in weir's store, since two machines that renew one sign-in end each other's.</p>
 
 <h3>How it fits timber, flume and sluice</h3>
 <div class="tablewrap"><table>
@@ -1095,8 +1098,7 @@ credentials = { service_account_token = { provider = <span class="s">"weir"</spa
   <tr><td>Where Wispr's sign-in lives</td><td>"a personal connection versus a team connection"</td><td>it stays on the member's machine, as built</td></tr>
   <tr><td>Making the vaults</td><td>"a little utility… to help me set up, manage, and initialize all of the vaults"</td><td>one command, timber init, makes and fills each installation's vault and puts its token where the deploy runs</td></tr>
   <tr><td>The job's names</td><td>"make sure there don't exist already predefined SecretSpec environment variables we should be using instead"</td><td><code>SECRETSPEC_PROVIDER</code> and the store's own token name; nothing of timber's</td></tr>
-  <tr><td>Wispr through SecretSpec</td><td>"SecretSpec supports macOS Keychain. Will we be using that to keep consistency with the Eddy code?"</td><td>eddy reads and renews the sign-in through SecretSpec, from weir's store</td></tr>
-  <tr><td>SecretSpec in weir</td><td>"Can we use SecretSpec instead of inside of Weir too?"</td><td>the other way round: weir serves SecretSpec as each machine's own store</td></tr>
+  <tr><td>SecretSpec's keychain, and weir</td><td>"SecretSpec supports macOS Keychain. Will we be using that…"; "Can we use SecretSpec instead of inside of Weir too?"; "is it a one-time thing or all the time?"; "Are you sure it's not too convoluted…"</td><td>two places for keys: weir's store for what is on the machine, SecretSpec for what is in a vault; Wispr's sign-in stays in weir's store, as decided</td></tr>
 </table></div>
 <p class="small" style="margin-top:8px">The first nine were decided by you on 2026-12-15. The last seven came from your notes of 2026-12-17 and wait on your review of this page. The order of names, the headers helper and flume's hold on Claude Code's MCP keys are my choices.</p>
 
@@ -1136,12 +1138,8 @@ credentials = { service_account_token = { provider = <span class="s">"weir"</spa
 <p>It adds that the setup makes each installation's vault where it is missing and asks for each key the vault lacks, driven by an agent through timber's setup skill; that it puts each vault's token where the installation's deploy runs, in its GitHub environment or in the keychain of the host it runs on, through SecretSpec's own file; and that the environment holds <code>SECRETSPEC_PROVIDER</code> and the store's own token, and nothing of timber's.</p></div>
 <div class="claimdraft"><span class="nm">timber-gets-each-credential-through-secretspec</span><span class="kd">decision · timber · a new version</span>
 <p>Its job reads the store's address from the GitHub variable <code>SECRETSPEC_PROVIDER</code>, in place of <code>TIMBER_VAULT</code>.</p></div>
-<div class="claimdraft"><span class="nm">eddys-wispr-part-reads-wispr-flows-remote-mcp-server</span><span class="kd">decision · eddy · a new version</span>
-<p>The part keeps and renews the member's sign-in through SecretSpec, in weir's store of the member's own machine.</p></div>
-<div class="claimdraft"><span class="nm">weir-serves-secretspec-as-each-machines-own-store</span><span class="kd">decision · weir</span>
-<p>weir answers SecretSpec's provider protocol as a store of the machine's own credentials: macOS's keychain through <code>/usr/bin/security</code>, so an updated tool reads with no ask, and a Linux user's <code>systemd-creds</code>, which can write; a tool reads and writes a key kept on its machine only through SecretSpec, naming weir's store.</p></div>
-<div class="claimdraft"><span class="nm">a-signed-identity-replaces-a-stored-token-where-the-store-trusts-it</span><span class="kd">decision · timber, flume, boomdrive-cloud</span>
-<p>Where an installation's store trusts a signed identity, from the cloud or from GitHub, a run shows that identity in place of a token, and no token to that store is kept.</p></div>
+<div class="claimdraft"><span class="nm">a-key-on-the-machine-is-weirs-and-a-key-in-a-vault-comes-through-secretspec</span><span class="kd">invariant · the whole system</span>
+<p>A key kept on a machine, the host's own, a person's own sign-in or a vault's token, is kept and read only through weir's store, so an updated tool reads it with no ask; a key kept in a vault is read only through SecretSpec; on a host, a tool gives SecretSpec the vault's token from weir's store, in the store's own variable.</p></div>
 
 <h2>Where I read it, 2026-12-15 and 2026-12-17</h2>
 <ul class="small">

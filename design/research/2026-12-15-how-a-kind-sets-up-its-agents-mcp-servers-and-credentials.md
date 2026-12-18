@@ -510,8 +510,9 @@ Read on 2026-12-17 in Boom and on the stores' own pages.
    each installation, and is read at the moment of use for one run.
    Decided, 2026-12-17.
 3. An agent never holds a key. The gateway makes its calls. Decided.
-4. A person's own sign-in stays on the person's machine, as Wispr's
-   does. Decided.
+4. A key kept on a machine is in weir's store: the host's own key, a
+   person's own sign-in such as Wispr's, and a vault's token on a host.
+   Built.
 5. One set of rules says who gets what: the phase list and each
    installation's gate. Decided.
 6. Later, store by store, a signed identity replaces each stored token,
@@ -601,13 +602,15 @@ take it, and Boomdrive Cloud offers it only to such hosts
 take it once it holds that vault's token, so running `timber init` on a
 host is how that host becomes able to deploy that installation. Most
 deploys run in GitHub Actions, so most hosts never need it. On a host,
-`timber init` writes SecretSpec's own file, which the person never edits:
+`timber init` writes SecretSpec's own file, which the person never
+edits, and keeps the vault's token in weir's store:
 
 ```toml
 # ~/.config/secretspec/config.toml (sketch)
 [providers.docs-live]
 uri         = "onepassword+token://boomdrive-docs-live"
-credentials = { service_account_token = { provider = "weir", ref = "docs-live" } }
+# the vault's token is not here: timber init keeps it in weir's store,
+# and timber gives it to SecretSpec when a deploy runs
 ```
 
 The list of keys comes from what each repository already declares:
@@ -660,51 +663,59 @@ them all at once. `timber init` already gives the set-up-once that the
 idea was after: it makes each vault's token and puts it where each
 deploy runs.
 
-### SecretSpec and weir
+### Two places for keys, one job each
 
-SecretSpec's own keychain store has a catch, in its own words: "macOS
-binds every keychain item to the code signature of the program that
-created it". A build from Nix gets a new signature with each release, so
-"macOS therefore asks for the login keychain password the first time the
-new build reads each secret" (secretspec.dev, its keyring store). It
-asks once for each key, not at every read, but again after every release
-of the tool that reads it, since Always Allow lasts until the next build.
-So after each update someone types the password for each key, and a
-deploy waits until they do.
-weir already solved this for the host's own key: it reads through
-macOS's own `security`, so an updated tool reads with no ask
-(`the-hosts-key-is-read-through-macos-own-security`, decided). On a
-Linux server it writes through `systemd-creds`
-(`weir-attach-keeps-a-hosts-key-on-linux-beside-its-host-toml`), where
-SecretSpec's systemd store only reads.
+A key lives in one of two places, and each has one way in.
+
+1. A key kept on the machine, such as the host's own key, a person's own
+   sign-in or a vault's token on a host, goes in weir's store: macOS's
+   keychain through its own `security`, or a Linux user's `systemd-creds`
+   (built, weir main `ebd2824e`:
+   `weir-attach-keeps-a-tools-secret-under-its-folder-its-tool-and-its-name`).
+   An updated tool reads it with no ask
+   (`the-hosts-key-is-read-through-macos-own-security`), and weir can
+   write it on a Linux server.
+2. A key kept in a vault, such as an installation's deploy key, comes
+   through SecretSpec (decided, 2026-12-17).
+
+Where the two meet, in a deploy on a host, timber takes the vault's
+token from weir's store and gives it to SecretSpec in the store's own
+variable, as GitHub Actions gives it from the environment's secret.
 
 ```mermaid
 flowchart LR
-  tools["timber · eddy · weir<br/>every tool that reads a key"] --> ss["SecretSpec<br/>the one library"]
-  ss --> vault["a vault, such as 1Password<br/>the installation's keys"]
-  ss --> weir["weir: the machine's own store<br/>Keychain via security, no ask<br/>systemd-creds, writes"]
+  tool["a tool<br/>timber · eddy · flume host"] --> weir["weir's store<br/>keys kept on the machine"]
+  tool --> ss["SecretSpec<br/>reads a vault"]
+  ss --> vault["a vault<br/>an installation's keys"]
+  weir -.->|on a host: the vault's token| ss
 ```
 
-| | A. weir serves SecretSpec as the machine's store | B. SecretSpec's keychain store reads through `security` | C. SecretSpec's keychain store as it is |
-|---|---|---|---|
-| How | weir answers SecretSpec's provider protocol, 0.21 and later, as `weir`; a tool names it for a key kept on the machine | a change to SecretSpec itself, sent upstream | Always Allow at each new build |
-| Costs | weir grows a small program for the protocol, which is new | waits on SecretSpec's maintainers, and Linux servers still can't write | after every update, the password once for each key, and a deploy waits for it |
+SecretSpec's own keychain store is not used. In its own words, "macOS
+binds every keychain item to the code signature of the program that
+created it", and a build from Nix gets a new signature with each
+release, so "macOS therefore asks for the login keychain password the
+first time the new build reads each secret" (secretspec.dev, its keyring
+store). It asks once for each key, not at every read, but again after
+every release of the tool that reads it. So after each update someone
+types the password for each key, and a deploy waits until they do.
 
-I recommend A. Every tool reads its keys through SecretSpec, and
-SecretSpec reads a machine's own keys through weir, which never asks and
-can write on a server. The host's own key stays weir's to read directly,
-as decided, since weir is what proves who the host is.
+| | A. Two places, one job each | B. weir as one of SecretSpec's stores | C. SecretSpec's keychain store |
+|---|---|---|---|
+| How | weir's store for what is on the machine; SecretSpec for what is in a vault | every tool reads through SecretSpec, which reads the machine's keys through a weir program | every tool reads through SecretSpec, which reads the keychain itself |
+| Costs | two libraries in a tool that needs both | an extra step and a program for SecretSpec's new protocol, and weir reading through SecretSpec, which reads through weir | after every update, the password once for each key, and a deploy waits for it |
+
+I recommend A. It is what weir and SecretSpec already do, each read is
+one step, and nothing calls back into itself.
 
 ### Wispr
 
-Wispr's sign-in is a person's own, not the drive's, so it stays on the
-member's machine. eddy has no code yet (eddy main `3f2e7f5`). My
-proposal: its Wispr part reads and renews the sign-in through SecretSpec
-from the start, naming weir's store. An update of eddy then reads it
-with no ask, and every key that a tool of the family reads goes through
-one library. weir's held step, which reads a reader's key through
-SecretSpec, can then go ahead. A sign-in that renews never goes in a
-vault, since two machines that renew one sign-in end each other's.
+No change. eddy's Wispr part keeps and renews the member's sign-in in
+the machine's own store, as its accepted claim says, through weir's
+store, which already keeps a tool's secret. eddy has no code yet (eddy
+main `3f2e7f5`). weir's held step, which reads a reader's key through
+SecretSpec, fits a fixed key kept in a vault. A sign-in that renews
+stays in weir's store, since two machines that renew one sign-in end
+each other's.
 
 ## The choices
 
@@ -780,8 +791,7 @@ drive.
 | Where Wispr's sign-in lives | on the page's review: "we should stick with the way we built it as is because the whole point is that it's a personal connection versus a team connection" | your lean, 2026-12-17; waits on your review of the page | Section 9: it stays on the member's machine, as built. |
 | Making the vaults | "a little utility… to help me set up, manage, and initialize all of the vaults" | the researcher, on your words, 2026-12-17; waits on your review of the page | Section 9: one command, `timber init`, makes and fills each installation's vault and puts its token where the deploy runs. |
 | The job's names | on the page's review: "make sure there don't exist already predefined SecretSpec environment variables we should be using instead" | the researcher, on your note, 2026-12-17; waits on your review of the page | Section 9: `SECRETSPEC_PROVIDER` and the store's own token name, nothing of timber's. |
-| Wispr through SecretSpec | on the page's review: "SecretSpec supports macOS Keychain. Will we be using that to keep consistency with the Eddy code?" | the researcher, on your question, 2026-12-17; waits on your review of the page | Section 9: eddy reads and renews the sign-in through SecretSpec, from weir's store. |
-| SecretSpec in weir | "Can we use SecretSpec instead of inside of Weir too?" | the researcher, on your question, 2026-12-17; waits on your review of the page | Section 9: the other way round: weir serves SecretSpec as each machine's own store, since SecretSpec's keychain store asks after every new build. |
+| SecretSpec's keychain, and weir | on the page's review: "SecretSpec supports macOS Keychain. Will we be using that to keep consistency with the Eddy code?"; then "Can we use SecretSpec instead of inside of Weir too?", "is it a one-time thing or all the time?" and "Are you sure it's not too convoluted…" | the researcher, on your questions, 2026-12-17; waits on your review of the page | Section 9: two places for keys, weir's store for what is on the machine and SecretSpec for what is in a vault; Wispr's sign-in stays in weir's store, as decided. |
 | The order of names, the gateway's headers helper, and flume's hold on Claude Code's keys for MCP servers | my choices, cheap to change | the researcher | Sections 2, 4 and 5. |
 
 ## Where I read it, 2026-12-15
