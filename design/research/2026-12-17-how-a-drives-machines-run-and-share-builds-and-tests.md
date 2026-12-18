@@ -397,6 +397,24 @@ every release's bytes, with its own sign-in and its own keeping rules.
 A drive that runs Linux checks every day adds a Linux host, and
 GitHub's machines then take only overflow.
 
+## A drive with no account
+
+Sharing builds and tests between hosts happens only on a drive with an
+account. A drive with no account lives on one host, and nothing of it
+leaves that host (decided,
+`a-host-with-no-account-keeps-each-of-its-drives-on-the-host`). timber's
+cloud runs only as Boomdrive's hosted service, and no one runs it
+themselves (decided, `the-control-plane-runs-on-cloudflare-alone`). The
+person, 2026-12-18: "I don't want to support a self-hosted timber that
+gives away how the system works in Cloudflare" and "I think there's only
+timber cloud."
+
+On one host with no account, the agents share through the host's own
+caches, and timber's command line publishes to a registry that the
+owner names, or a folder on the host. The host may still send the
+checks a merge needs to GitHub's machines, which hand over through a
+registry that the pool's policy names.
+
 ## How many agents a host holds
 
 On deneb, 2026-12-17: an Apple M5 Max with 18 cores (6 fast, 12
