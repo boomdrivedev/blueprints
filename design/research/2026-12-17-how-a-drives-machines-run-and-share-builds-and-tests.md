@@ -28,6 +28,22 @@ researcher's options.
 3. **A machine that only builds and tests is an ordinary host.** It
    runs the same runner, holds no agents, and gives all its room to
    checks. Boomdrive adds no machine type for it.
+4. **timber copies the drive's results ahead of time, into each build
+   tool's own cache, for many build tools.** Before a copy of a
+   repository builds, timber writes into the build tool's own local
+   cache the results and files of the drive that the tool may need.
+   No machine answers a build tool's remote cache protocol. The
+   person, choosing it, in their own spelling:
+   <!-- vale Vale.Terms = NO -->
+   "We can do copy ahead but we need to plan on
+   supporting lots of different tools, like Moon, Nix, and Bazel,
+   including the popular ones. This should all be in our original
+   concept documentation. In order to get them in, we're going to want
+   broad support."
+   <!-- vale Vale.Terms = YES -->
+   timber's design book holds the same design for moon
+   (`books/timber/src/cache.md`), and this settles its open question
+   on whether moon's remote protocol must be served as well.
 
 ## The design in one picture
 
@@ -118,31 +134,69 @@ asks over HTTP or gRPC (read 2026-12-17, moon v2.6.1). moon's remote
 cache speaks Bazel's remote cache protocol, so a Bazel cache server
 answers it.
 
-So a result that another machine made reaches moon in one of two ways.
-Both read the same signed results and the same registry, and both use
-a file only by the digest that a trusted pass names.
+So a result that another machine made reaches moon in one of two ways:
+timber writes it into moon's own cache folder ahead of time, or
+timber answers moon's remote cache as moon asks, as a Bazel cache
+server does. The person chose the first.
 
 ```mermaid
 flowchart LR
-  rec[("signed results")] & reg[("files by digest")] --> t["timber"]
-  t -->|"ahead of time:<br/>writes moon's own cache files"| f[("moon's cache<br/>on the machine")]
-  f --> m1["moon"]
-  t -->|"at the moment moon asks:<br/>answers as a Bazel cache server"| m2["moon"]
+  rec[("signed results")] & reg[("files by digest")] --> s["timber sync"]
+  s -->|"before the first build"| f[("the build tool's<br/>own cache")]
+  f --> b["moon, Bazel, Nix ..."]
 ```
 
-| | timber copies ahead of time | timber answers as moon asks |
+| | timber copies ahead of time (chosen) | timber answers as moon asks |
 |---|---|---|
-| What runs | `timber sync` writes moon's own cache files on the machine. On a host it follows the drive's signed results as they arrive; on GitHub's machine it runs once, before the checks. | timber's one process on the machine answers moon's questions, as a Bazel cache server does. |
-| What moon needs | nothing new: it reads its own folder, as each worktree on a host reads the host's shared cache today (built) | moon's remote cache turned on, with timber's address |
-| A result made a minute ago on another host | seen at the next copy | seen at once |
+| What runs | `timber sync` writes the build tool's own cache files on the machine, before the first build | timber's one process on the machine answers moon's questions |
+| What the build tool needs | nothing new: it reads its own folder, as each worktree on a host reads the host's shared cache today (built) | its remote cache turned on, with timber's address |
+| A result made a minute ago on another host | seen at the next copy; at worst the check runs again | seen at once |
 | What it copies | every result the rule names for the machine's system, used or not | only what moon asks for |
 | What is built | `timber sync` fills a worktree from a merge's passes (built, timber `crates/timber-core/src/cache.rs`), through moon's layout (built, the moon cache projection) | none: timber speaks no remote cache protocol |
 | Trouble the review found | none of it: no second server and no protocol | moon drops an upload that fails or takes over 300 seconds; moon's form of a saved result differs from timber's; the process must run on every GitHub machine |
 
-In both:
+### When a copy takes the drive's results
+
+My design: each new copy of a repository takes them as it is made
+ready, before its first build, and takes only what the host's shared
+cache lacks.
+
+| The copy | What it takes |
+|---|---|
+| an agent's worktree, as flume makes it ready | every result of the drive's trusted passes for the host's system, of the newest merge of the branch it starts from, into the host's shared cache |
+| a place where sluice runs checks, as sluice makes it ready | the same, for the branch under check |
+| GitHub's machine, before sluice's checks | the same, into the machine's own cache, which ends with the job |
+
+A copy that lives long takes them again on `timber sync`. A result that
+arrives after the copy was made runs once more there, and costs that
+one run.
+
+### Each build tool's own cache
+
+timber's statement already names how it reaches a build tool: a build
+profile reads the tool's own records (statement C.3, C.4), and a
+projection writes the tool's own layout (C.11). moon's cache is the
+first such layout (built). Copying ahead takes one projection for each
+build tool, and no protocol, so each popular build tool joins the same
+way:
+
+| Build tool | Its fingerprint of a step | Its own cache that timber fills | State |
+|---|---|---|---|
+| moon | the task's hash | its outputs folder, one archive for each hash | built |
+| Nix | the store path | the host's Nix store, from the drive's Nix cache | the person's |
+| Bazel | the action's digest | its disk cache, actions and files by digest | the person's |
+| Gradle | the task's cache key | its local build cache | my pick of a popular tool |
+| Nx | the task's hash | its local cache folder | my pick of a popular tool |
+| Turborepo | the task's hash | its local cache folder | my pick of a popular tool |
+
+Each projection reads the tool's own format at the version it is built
+against. A tool joins when its profile passes timber's one conformance
+suite (decided, `every-profile-passes-the-one-conformance-suite`).
+
+For every tool:
 
 - A test that makes no files needs no saved bytes: the signed pass is
-  its whole result, and timber writes it in moon's form.
+  its whole result, and timber writes it in the tool's form.
 - Files reach the registry only by timber's push after a run, which a
   merge's signing waits on (decided,
   `a-launched-run-runs-in-one-job-and-is-signed-in-another`,
@@ -232,9 +286,7 @@ for builds and tests.
 
 ## Choices for the person
 
-This waits on the person's word in the elaboration: how a machine finds
-the drive's results before it runs, copied ahead of time or answered as
-moon asks.
+None waits. The person takes the claims below in Boom.
 
 ## Where each fact was read
 
