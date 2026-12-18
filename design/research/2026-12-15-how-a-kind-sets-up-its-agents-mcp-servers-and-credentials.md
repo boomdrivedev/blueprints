@@ -796,9 +796,9 @@ drive.
 
 ## In Boom
 
-Proposed on 2026-12-17, after the person approved this page in Crit:
-the narrative `how-a-kind-sets-up-its-agents@98bab1eb7c42`, which
-includes each claim below. One accept of the narrative accepts them all.
+Proposed on 2026-12-17, after the person approved this page in Crit,
+and accepted by the person the same day, at entry 6581: the narrative
+`how-a-kind-sets-up-its-agents@98bab1eb7c42` and each claim below.
 
 | Claim | Version | |
 |---|---|---|
