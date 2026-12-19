@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 35,
+  "branch": "main",
+  "head": "fbdf9964769ca14181c132da50bab4387d6197b6",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/56",
+    "head": "design/a-digests-page-is-its-sends-outcome"
+  },
+  "submitted": "2026-12-14T06:53:45Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "d5476a0f1aa0551b16c883ddd5f36d5cf64af4b1",
+    "on": "8f93668f8d8a8d20701d8a744e4f7256a4efe77a",
+    "submissions": [
+      35
+    ]
+  },
+  "result": "passed",
+  "landed_as": "be39adb30944567828318734332b0670a9fd1612",
+  "subject": "design/a-digests-page-is-its-sends-outcome",
+  "under_test_ms": 9000,
+  "span": "00-84cded9683f87e683c2474c99a339212-29363ab17faf460f-01"
+}

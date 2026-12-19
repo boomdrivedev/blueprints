@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 39,
+  "branch": "main",
+  "head": "2ff554554be41ed6707c5fe5fd37e60d98296de8",
+  "from": {
+    "agent": "research/how-a-rules-work-names-its-readers-and-a-digest-is-laid-out",
+    "worktree": "pull/60",
+    "head": "research/how-a-rules-work-names-its-readers-and-a-digest-is-laid-out"
+  },
+  "submitted": "2026-12-15T04:58:25Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "782c176652809af6bc295ed947e8e33ba55ebcf8",
+    "on": "a0fa300269d9c7768df20209171ff495665e73b1",
+    "submissions": [
+      39
+    ]
+  },
+  "result": "passed",
+  "landed_as": "d011705e3a24daa1addfb0e6ca23d738088ab441",
+  "subject": "research/how-a-rules-work-names-its-readers-and-a-digest-is-laid-out",
+  "under_test_ms": 8000,
+  "span": "00-c2a65891cb24a3aadff350d1e613ba39-eaa48b0c249ea583-01"
+}

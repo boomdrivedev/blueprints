@@ -1,0 +1,27 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 9,
+  "branch": "main",
+  "head": "24d81842837fce047e5beea2909f2d0b6ae9b0f3",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/30",
+    "head": "design/deploys-signed-by-their-mover"
+  },
+  "submitted": "2026-12-08T02:17:25Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "c93521f498fc2da007ddbeecefd2934885a1289f",
+    "on": "757662b2141cfe10c885149509aa4b42261032e6",
+    "submissions": [
+      9
+    ]
+  },
+  "result": "passed",
+  "landed_as": "d1ea6403d2f23e4b5a1d5b7d0c3d8fb5c76e0f67",
+  "subject": "design/deploys-signed-by-their-mover",
+  "under_test_ms": 13000
+}

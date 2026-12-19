@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 28,
+  "branch": "main",
+  "head": "db0928f56461f28ba1f4187021cc8f0112ea2634",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/49",
+    "head": "design/research-talk-end"
+  },
+  "submitted": "2026-12-14T03:15:47Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "efb47203284d8908ba91c74730146fff684cdc96",
+    "on": "27bf13c148b46373c6f99cbab1dbcecfcbc8a8c0",
+    "submissions": [
+      28
+    ]
+  },
+  "result": "passed",
+  "landed_as": "6a51a4cca5e3c3ca57f81c4e11c6e8ea31984003",
+  "subject": "design/research-talk-end",
+  "under_test_ms": 8000,
+  "span": "00-97e4d3992d45ad8e403709b83c1c48bf-23ec92c32ff6a774-01"
+}

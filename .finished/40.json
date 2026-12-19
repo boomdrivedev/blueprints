@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 40,
+  "branch": "main",
+  "head": "d00ef69965b99de654ade0979d8669efc0ccc2a7",
+  "from": {
+    "agent": "research/how-crew-and-rollway-plan-a-drive-side-by-side",
+    "worktree": "pull/61",
+    "head": "research/how-crew-and-rollway-plan-a-drive-side-by-side"
+  },
+  "submitted": "2026-12-15T22:36:21Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "a59ca0bd5dcf9e786c75bdd0b9412a6e0e3496b0",
+    "on": "d011705e3a24daa1addfb0e6ca23d738088ab441",
+    "submissions": [
+      40
+    ]
+  },
+  "result": "passed",
+  "landed_as": "445f1c1ba2a8315ae848dce5d71b6b1a7e5f507b",
+  "subject": "research/how-crew-and-rollway-plan-a-drive-side-by-side",
+  "under_test_ms": 8000,
+  "span": "00-84d534141fd7bc164fac11ffbe9baa5a-2ce30cdcbd0a6a8a-01"
+}

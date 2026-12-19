@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 47,
+  "branch": "main",
+  "head": "076a5f02d6ae3a0eca1554bac1d171a61d3d97e1",
+  "from": {
+    "agent": "research/how-timbers-installations-keep-their-github-environments-and-deployments",
+    "worktree": "pull/68",
+    "head": "research/how-timbers-installations-keep-their-github-environments-and-deployments"
+  },
+  "submitted": "2026-12-17T19:42:04Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "a6f3891320855ac38090594b8e2174b019c4106e",
+    "on": "2e0219b728096610731c5a3986ee735b1acdc68d",
+    "submissions": [
+      47
+    ]
+  },
+  "result": "passed",
+  "landed_as": "86b5d8cae93183495890fc9bcbc1be54002eef6d",
+  "subject": "research/how-timbers-installations-keep-their-github-environments-and-deployments",
+  "under_test_ms": 9000,
+  "span": "00-dea91d8154b7178471e2e4ab4242409f-2e3ec61df78f72e7-01"
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 26,
+  "branch": "main",
+  "head": "db1755a8232980624248100fea5b3305fe08a075",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/47",
+    "head": "design/timber-approvers"
+  },
+  "submitted": "2026-12-14T02:00:15Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "83ac637b8a6643bcfbbd6ed3cd9acdb39a4e9a2f",
+    "on": "df750352a04c2d8a365a5a54000c64ff7cb32913",
+    "submissions": [
+      26
+    ]
+  },
+  "result": "passed",
+  "landed_as": "5910b20bda11b3fe6221b2aa4f1237e07dbe55a5",
+  "subject": "design/timber-approvers",
+  "under_test_ms": 9000,
+  "span": "00-487d0ebb1132ff89620d32c3da387213-7e973481206ff3bf-01"
+}

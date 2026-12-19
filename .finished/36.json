@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 36,
+  "branch": "main",
+  "head": "4f17b77d33e57dfc5f73ad1920fd5e4209169b75",
+  "from": {
+    "agent": "research/how-a-version-soaks-on-an-installation",
+    "worktree": "pull/57",
+    "head": "research/how-a-version-soaks-on-an-installation"
+  },
+  "submitted": "2026-12-15T00:23:24Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "e8b7b658a0cb119f3a3519af58a39444d6e45284",
+    "on": "be39adb30944567828318734332b0670a9fd1612",
+    "submissions": [
+      36
+    ]
+  },
+  "result": "passed",
+  "landed_as": "a83490527154d11cd9e47295b946fca203adacd3",
+  "subject": "research/how-a-version-soaks-on-an-installation",
+  "under_test_ms": 9000,
+  "span": "00-1754f80ae86462d6a8f3ea58fb8b5dca-4c7cda71b599364f-01"
+}

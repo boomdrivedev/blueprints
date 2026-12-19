@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 30,
+  "branch": "main",
+  "head": "0961cefeab18b1e41bed45f1515583c4686f576a",
+  "from": {
+    "agent": "research/how-a-drives-members-share-and-own-its-work",
+    "worktree": "pull/51",
+    "head": "research/how-a-drives-members-share-and-own-its-work"
+  },
+  "submitted": "2026-12-14T04:30:45Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "12e149b5765f1a74c2a2e176e0255c452d5df3de",
+    "on": "a4e418b33102defce1c704c7baa7a3a6a33217c5",
+    "submissions": [
+      30
+    ]
+  },
+  "result": "passed",
+  "landed_as": "aec17a1b20ce69411fc30ad60388d676afdb1e48",
+  "subject": "research/how-a-drives-members-share-and-own-its-work",
+  "under_test_ms": 8000,
+  "span": "00-c060b0c3edd6c4f824eaaf0e21195e47-557fd72f235b0892-01"
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 27,
+  "branch": "main",
+  "head": "cf53bbb80672808e421ee9b645b07a2c3f462d58",
+  "from": {
+    "agent": "research/the-drives-signed-history-and-how-long-it-is-kept",
+    "worktree": "pull/48",
+    "head": "research/the-drives-signed-history-and-how-long-it-is-kept"
+  },
+  "submitted": "2026-12-14T03:06:22Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "d86e2d91876e65fb112d2414ddc3ca54761937f7",
+    "on": "5910b20bda11b3fe6221b2aa4f1237e07dbe55a5",
+    "submissions": [
+      27
+    ]
+  },
+  "result": "passed",
+  "landed_as": "27bf13c148b46373c6f99cbab1dbcecfcbc8a8c0",
+  "subject": "research/the-drives-signed-history-and-how-long-it-is-kept",
+  "under_test_ms": 8000,
+  "span": "00-6a829a6b4177c3c6f857425d30911615-218b1afc3564ff89-01"
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 43,
+  "branch": "main",
+  "head": "a47e757d085f363ad7565f05e20c7e6b26d8a806",
+  "from": {
+    "agent": "research/how-a-copy-of-a-stores-tables-knows-the-build-that-made-it",
+    "worktree": "pull/64",
+    "head": "research/how-a-copy-of-a-stores-tables-knows-the-build-that-made-it"
+  },
+  "submitted": "2026-12-16T16:56:14Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "cab315f3a9d7bd3c782fcf936321afd3bcf7b50b",
+    "on": "5d7f2beb71e9901618fa50d309d8f3210cac0623",
+    "submissions": [
+      43
+    ]
+  },
+  "result": "passed",
+  "landed_as": "f9e968758053bfa8ff4c076f6b1fae5663adce5e",
+  "subject": "research/how-a-copy-of-a-stores-tables-knows-the-build-that-made-it",
+  "under_test_ms": 10000,
+  "span": "00-18669d2d6f5c08eb1ed4154fe94c700c-3e23cef6d4e2ef91-01"
+}

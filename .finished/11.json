@@ -1,0 +1,27 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 11,
+  "branch": "main",
+  "head": "993fad016d27c1b7a4de972fc6b044a8b786a2d6",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/32",
+    "head": "design/timber-statement-has-no-gate"
+  },
+  "submitted": "2026-12-08T16:15:45Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "78384801539325f75f07826fc31f65c2a8fe6689",
+    "on": "b477c2ac236a96997c4103202952872ec95e537c",
+    "submissions": [
+      11
+    ]
+  },
+  "result": "passed",
+  "landed_as": "b7d6dff6cc627dc93e3e2c306432cde0731b1a04",
+  "subject": "design/timber-statement-has-no-gate",
+  "under_test_ms": 15000
+}

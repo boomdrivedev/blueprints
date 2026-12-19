@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 38,
+  "branch": "main",
+  "head": "fb1a3fd5af6e3c5b0f8654af3ef00bbab8b04de7",
+  "from": {
+    "agent": "research/how-every-page-shares-one-design-for-each-act",
+    "worktree": "pull/59",
+    "head": "research/how-every-page-shares-one-design-for-each-act"
+  },
+  "submitted": "2026-12-15T04:32:00Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "eca02247779263d50dcbf2e277ca82cfff07f245",
+    "on": "b098d196fc8c9ba8d89d83f73c52d366aa0fb37a",
+    "submissions": [
+      38
+    ]
+  },
+  "result": "passed",
+  "landed_as": "a0fa300269d9c7768df20209171ff495665e73b1",
+  "subject": "research/how-every-page-shares-one-design-for-each-act",
+  "under_test_ms": 8000,
+  "span": "00-2eb8a7aca9a5e853084e99bdf1f6f10f-27826ba5fc46aa0d-01"
+}

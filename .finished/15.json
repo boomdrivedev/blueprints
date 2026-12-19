@@ -1,0 +1,27 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 15,
+  "branch": "main",
+  "head": "2358796523110e51001087b47a89dfd79f7f71cf",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/36",
+    "head": "research/millponds-console-and-its-place-in-the-drive"
+  },
+  "submitted": "2026-12-09T21:02:26Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "7c4e9ef8c92c0bd8605b763091f145d1054fa889",
+    "on": "939d67d492b392721da964493c79e87266f29675",
+    "submissions": [
+      15
+    ]
+  },
+  "result": "passed",
+  "landed_as": "a592e08ce14ee52a27915a3d3fb3ac762c33fefb",
+  "subject": "research/millponds-console-and-its-place-in-the-drive",
+  "under_test_ms": 16000
+}

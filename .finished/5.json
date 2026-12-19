@@ -1,0 +1,27 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 5,
+  "branch": "main",
+  "head": "9dcfc167444b8d223eb9c4490c14b1f562fbd31b",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/26",
+    "head": "research/timbers-deploys-channels-and-the-operation-column"
+  },
+  "submitted": "2026-12-07T20:45:09Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "af9fdf51cccc2efc75e0cc743ff7f9f850477a3d",
+    "on": "f856861d3d6d98daaad7c7949450af41f50053c3",
+    "submissions": [
+      5
+    ]
+  },
+  "result": "passed",
+  "landed_as": "bcbbb729f6af2ed5ef13429ca72c8cb56f894382",
+  "subject": "research/timbers-deploys-channels-and-the-operation-column",
+  "under_test_ms": 14000
+}

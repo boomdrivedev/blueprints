@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 32,
+  "branch": "main",
+  "head": "712a8c1e8e3b3388f5bc5534f817c20ef2135a7f",
+  "from": {
+    "agent": "research/how-each-agent-and-job-gets-its-tools-and-credentials",
+    "worktree": "pull/53",
+    "head": "research/how-each-agent-and-job-gets-its-tools-and-credentials"
+  },
+  "submitted": "2026-12-14T06:16:42Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "94a7a19e16949f17a2ddb0a287b962322b20ae43",
+    "on": "d9e82e99a66430e9c0656ba055c19cd2fe036e23",
+    "submissions": [
+      32
+    ]
+  },
+  "result": "passed",
+  "landed_as": "2889d8b5a9f2b4657d60f61dd5eb03de83fd3c4d",
+  "subject": "research/how-each-agent-and-job-gets-its-tools-and-credentials",
+  "under_test_ms": 7000,
+  "span": "00-2b02463611ef693f3c3fd3575e35cbb2-8fc4b242cbad1085-01"
+}

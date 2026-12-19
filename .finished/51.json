@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 51,
+  "branch": "main",
+  "head": "2cea59037e2e52302738e67555c7ac0beecc237a",
+  "from": {
+    "agent": "research/how-a-drives-machines-run-and-share-builds-and-tests",
+    "worktree": "pull/72",
+    "head": "research/how-a-drives-machines-run-and-share-builds-and-tests"
+  },
+  "submitted": "2026-12-18T03:22:49Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "7670c1e8f31e91e7a1a468ecf8509d3e326bcfeb",
+    "on": "9828a747af5996d8963655df207c03613f4c9109",
+    "submissions": [
+      51
+    ]
+  },
+  "result": "passed",
+  "landed_as": "8fb766a17e8dab2e0718cbb50ffb1560716fdbcf",
+  "subject": "research/how-a-drives-machines-run-and-share-builds-and-tests",
+  "under_test_ms": 7000,
+  "span": "00-08c50f61f6ab33aff7017c47f863d819-d7b69733277ea851-01"
+}
