@@ -1,8 +1,10 @@
-# blueprints' gate: sluice lands every change onto main, which lives on
-# GitHub; every round fetches main from origin and forms on what it holds,
-# and a landing is a leased push as the host's [forge] app, the Boomdrive
-# App. No check reads Markdown (blueprints principle 16), so main requires
-# none: a change lands as it is, in the order it was submitted.
+# blueprints' gate: sluice lands every change into a bolt and onto main,
+# which live on GitHub; every round fetches the branch from origin and forms
+# on what it holds, and a landing is a leased push as the host's [forge]
+# app, the Boomdrive App. crew makes each bolt there with `sluice branch
+# create`. No task reads Markdown (`no-task-reads-markdown`), so no
+# branch requires a check: a change lands as it is, in the order it was
+# submitted.
 [tests]
 # blueprints has no task runner; with no required check, nothing runs.
 runner = "command"
@@ -10,6 +12,17 @@ command = "true"
 
 [signers.sessions]
 ssh = "deneb ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHGx/Ip3yodP/Rg3DdMAjJXoYuBmMxTLpPrka3ei69M/ sluice deneb"
+
+# Every bolt, `bolt/<name>`, has main's gate: a unit lands on its bolt as
+# it is, in the order it was submitted.
+[branches."bolt/*"] # no checks: lands untested, by choice
+required = []
+trust = ["sessions"]
+parallel = 4
+batch = false
+flaky = "fail"
+timeout = "10m"
+remote = "origin"
 
 [branches.main]
 # no checks: lands untested, by choice
