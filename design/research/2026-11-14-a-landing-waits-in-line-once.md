@@ -1,6 +1,6 @@
 # A landing waits in line once
 
-On 2026-11-12 and 2026-11-13, Willdan's switchboard-kit drive lost most of
+On 2026-11-12 and 2026-11-13, a client's drive lost most of
 its hours to waiting in line for the long tests. This page asks why, and
 how the merge queue and the flow around it should change. It weighs the
 flow against sluice's statement (`design/sluice/requirements.md`, cited
@@ -30,16 +30,16 @@ again. Some landings took several tries.
 
 Some of those tries failed for sluice's own reasons, not the code's.
 The same week sluice wrote a green round's 117 checks failed and
-blamed a submission (signal `2026-11-11-wldn-ops-be858325/01`). It wrote
+blamed a submission (a signal of 2026-11-11 from that drive's ops). It wrote
 a finished passing run as timed out when the lead changed hosts
 (`2026-11-13-agentplot-ops-f42e2e42/01`), and it failed runs no host had
 claimed, blaming the tip (`2026-11-13-agentplot-planner-74fcda5d/01`).
 
 ## What the numbers say
 
-wldn-ops read switchboard-kit's landings on main from 2026-11-06 to
+That drive's ops read its repository's landings on main from 2026-11-06 to
 2026-11-13. It read GitHub's pull requests and check runs,
-chuck-herdr-alpha's own records of main, and crew's runs on that host. The gate box's own
+the client's box's own records of main, and crew's runs on that host. The gate box's own
 records were not readable from there. A try is a pull request opened or
 marked ready by anyone but sluice.
 

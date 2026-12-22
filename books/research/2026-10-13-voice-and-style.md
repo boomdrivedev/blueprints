@@ -7,7 +7,7 @@ to the section here that justifies it.
 ## 1. Who the books are for
 
 A senior engineer explaining a settled design to a peer who was not in
-the room. That is the register the Willdan books fixed, and nothing
+the room. That is the register a client's books fixed, and nothing
 read here argues against it. It is not the register of product
 documentation. Google's guide asks for a conversational, friendly voice
 addressed as "you" (Google, Voice and tone); Microsoft's asks for
@@ -101,7 +101,7 @@ job.
 
 ## 6. What a chapter never does, and where it came from
 
-The ban lists came from the Willdan books' voice section, which grew
+The ban lists came from a client's books' voice section, which grew
 from reading chapters that had gone wrong: hedges where the writer
 knew; emphasis words asking the reader to care; adjectives that sell;
 metaphors in place of reasons; narration of the designing; throat-

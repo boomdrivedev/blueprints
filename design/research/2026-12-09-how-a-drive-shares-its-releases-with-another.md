@@ -159,7 +159,7 @@ Accounts stay sealed.
 | Case | How it follows | Works |
 |---|---|---|
 | crew to afterthought | crew is public; both drives on production | yes |
-| crew to Willdan's drives, in another account | crew is public | yes, with no grant |
+| crew to a client's drives, in another account | crew is public | yes, with no grant |
 | acme's team drives to acme's manager's drive | private; a grant to the manager's drive | yes |
 | acme's private library to another account's drive | | no: accounts are sealed |
 
@@ -426,7 +426,7 @@ private repository.
 
 ## 9. Every drive on production; staging holds test drives
 
-- The boomdrive drive moves to production with willdan, afterthought
+- The boomdrive drive moves to production with a client's drive, afterthought
   and madswan, each once its work on staging has drained.
 - Staging holds one or more test drives, each set up with its own data,
   such as an empty drive, a busy one and one with a failed deploy, for

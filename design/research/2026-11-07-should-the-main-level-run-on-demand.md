@@ -18,7 +18,7 @@ Read on deneb on 2026-11-07, around 22:00Z.
 
 | What | Where it was read | What it says |
 |---|---|---|
-| Every role stands | `~/.config/crew/teams.json` (version 5, written by swancloud's `lib/crew-teams.nix`) | Four partitions: afterthought, agentplot and madswan on deneb, wldn on chuck-herdr-alpha. Each `flume` object gives all five roles `false`. |
+| Every role stands | `~/.config/crew/teams.json` (version 5, written by swancloud's `lib/crew-teams.nix`) | Four partitions: afterthought, agentplot and madswan on deneb, and a client's on that client's box. Each `flume` object gives all five roles `false`. |
 | The standing agents Flume sees | `flume status` (Flume 0.17.0), its addresses | 15 addresses on deneb, each a standing agent from crew's roles file. 13 were found waiting or working. `afterthought-reviewer` and `madswan-reviewer` had no agent of that name. Nothing was pending for any address. |
 | crew's roles file | `~/.local/state/crew/flume/roles.toml`, written by crew's follower (record 0057, `teams.25`) | One `agent` and `session` entry per role. The operators carry `answerer = true`; design, planner and ops carry what they answer. |
 | crew's kinds folder | `~/.local/share/flume/kinds/crew`, declared by `~/.config/flume/sources/crew.toml` | Empty, as record 0057 decision 5 has it until the first crossing. |
