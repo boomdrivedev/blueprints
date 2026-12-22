@@ -415,7 +415,7 @@ window = "*/10 * * * *"</pre>
       <path d="M144,120 L214,124" class="d-follow" marker-end="url(#a4)"/>
       <path d="M144,128 L214,158" class="d-follow" marker-end="url(#a4)"/>
       <text x="222" y="96"  class="d-t3">afterthought</text>
-      <text x="222" y="129" class="d-t3">willdan</text>
+      <text x="222" y="129" class="d-t3">a client</text>
       <text x="222" y="162" class="d-t3">anyone's drive</text>
       <text x="34" y="198" class="d-t2">no grant · any account</text>
 
@@ -435,7 +435,7 @@ window = "*/10 * * * *"</pre>
     <thead><tr><th>Case</th><th>How it follows</th><th>Works</th></tr></thead>
     <tbody>
       <tr><td>crew to afterthought</td><td>crew is public; both drives on production</td><td><span class="st built">public today</span></td></tr>
-      <tr><td>crew to Willdan's drives, in another account</td><td>crew is public</td><td>yes, with no grant</td></tr>
+      <tr><td>crew to a client's drives, in another account</td><td>crew is public</td><td>yes, with no grant</td></tr>
       <tr><td>acme's team drives to acme's manager's drive</td><td>private; a grant to the manager's drive, in acme's account</td><td>yes</td></tr>
       <tr><td>acme's private library to another account's drive</td><td></td><td>no: accounts are sealed</td></tr>
     </tbody>
@@ -851,7 +851,7 @@ timber verify crew@0.70.0 \
   <table class="tbl">
     <thead><tr><th>What it changes</th><th>State</th></tr></thead>
     <tbody>
-      <tr><td>The boomdrive drive moves to production with willdan, afterthought and madswan, each once its work on staging has drained</td><td><span class="st decided">decided</span> <small>the person, 2026-12-09; it takes back the 2026-12-07 decision that the boomdrive drive stays on staging</small></td></tr>
+      <tr><td>The boomdrive drive moves to production with a client's drive, afterthought and madswan, each once its work on staging has drained</td><td><span class="st decided">decided</span> <small>the person, 2026-12-09; it takes back the 2026-12-07 decision that the boomdrive drive stays on staging</small></td></tr>
       <tr><td>Staging holds one or more test drives, each set up with its own data, such as an empty drive, a busy one and one with a failed deploy, for targeted regression suites</td><td><span class="st decided">decided, accepted</span> <small><code>every-drive-lives-on-production-and-staging-holds-test-drives</code>; their data is no member's, so a reset costs nothing (<code>staging-test-drives-hold-no-data-a-member-keeps</code>)</small></td></tr>
       <tr><td>Each new version of the cloud deploys to staging, the suites run against the test drives, and their results are the claims stable requires (part 6)</td><td><span class="st decided">decided, accepted</span><small>not built: no test drive or data for one exists in the cloud yet</small></td></tr>
       <tr><td>The card that moves the cloud's production sits on the boomdrive drive's page, now on production. When production is down, you move it from your Mac with <code>timber promote</code> and <code>gh workflow run</code></td><td><span class="st decided">decided</span> <small>the Mac path, 2026-12-07; the card's place follows the drive</small></td></tr>

@@ -249,7 +249,7 @@ The operator's own choices:
    place a window and each agent a block.** In the operator's words: "can
    we start multiple servers. right now we're running the embedded mac
    server. but we can probably run a linux server or separate serer on
-   mac. then we'd have an afterthought, agentplot, madswan, and wldn server
+   mac. then we'd have an afterthought, agentplot, madswan, and [a client's] server
    (the streams). each base is a session". Rex's levels then match herdr's
    one for one: a herdr session is a server, as a Rex server is.
 5. **flume starts a session's Rex server where none runs.** In the

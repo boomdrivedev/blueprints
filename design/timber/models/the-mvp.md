@@ -26,7 +26,7 @@ and no flake installs timber.
 
 ## Milestone 1: what Switchboard needs
 
-Switchboard's own record 0090 (agentplot-wldn/switchboard-kit, accepted
+Switchboard's own record 0090 (in the client's own repository, accepted
 by the user on 2026-10-26) draws the join: Switchboard binds timber
 in phase 2, through bindings each made by a record of its own.
 

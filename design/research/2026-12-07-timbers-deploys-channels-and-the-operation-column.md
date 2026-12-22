@@ -54,7 +54,7 @@ flowchart LR
     b["boomdrive"]
   end
   subgraph production["app.boomdrive.dev: stable"]
-    w["willdan"]
+    w["a client"]
     a["afterthought"]
     m["madswan"]
   end
@@ -285,7 +285,7 @@ Each is proposed, for the design agent to turn into records and units:
   version the cloud pins); the deploy job; staging's Alchemy state
   moved into Cloudflare; production's first stage, its state store and
   its 1Password keys, which ops sets up.
-- **ops:** willdan, afterthought and madswan each drained on staging
+- **ops:** a client's drive, afterthought and madswan each drained on staging
   and added again on production. Whether flume's and Boom's records on your machines sync a
   drive's past up to production by themselves is still to read.
 - **boomdrive-cloud:** the Operation column by channel, the channel's
@@ -313,7 +313,7 @@ The design agent records each afterwards where it belongs.
    from its first deploy.** The build leaves the bundled Worker and the
    UI's files, timber publishes them as one version, and the deploy
    hands them to Cloudflare unchanged. No deploy builds anything.
-3. **The boomdrive drive stays on staging; willdan, afterthought and
+3. **The boomdrive drive stays on staging; a client's drive, afterthought and
    madswan move to production and start fresh there, once their work
    on staging has drained.** No new work starts on a moving drive,
    bolts in flight merge and open questions are answered, then your
