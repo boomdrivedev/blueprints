@@ -46,7 +46,7 @@ in
     book-serve.exec = ''
       mdbook serve "books/$1" --port "''${2:-3000}"
     '';
-    # Every book built, which is what a site deploy runs.
+    # Every book built, each into its own book/ directory.
     books-build.exec = ''
       for b in books/*/book.toml; do mdbook build "$(dirname "$b")"; done
     '';

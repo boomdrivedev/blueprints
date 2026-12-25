@@ -2,6 +2,9 @@
 
 The home of the agentplot design books and the Boomdrive loops' records.
 
+Boom holds the design now. The books here are the old ones: they stay in
+the repository to be read, and no site publishes them.
+
 - `books/flywheel/` — the flywheel design book, an mdBook. Build it with
   `mdbook serve` from the book directory; the mermaid renderer is
   vendored in the book.
