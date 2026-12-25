@@ -1,0 +1,24 @@
+{
+  "schema": "sluice/branch@1",
+  "branch": "bolt/blueprints-is-no-longer-served",
+  "log": "sluice/log@1",
+  "base": "46a871637909486e51dbbc2d5527bfc305f4344d",
+  "verified": true,
+  "covered_by": {
+    "at": "46a871637909486e51dbbc2d5527bfc305f4344d",
+    "result": "passed",
+    "ran": 1,
+    "replayed": 0
+  },
+  "window": 4,
+  "next_place": 2,
+  "next_candidate": 2,
+  "candidates": [],
+  "landing": null,
+  "release": [],
+  "outbox": [],
+  "lead": "deneb",
+  "landed": "46a871637909486e51dbbc2d5527bfc305f4344d",
+  "made_from": "main",
+  "kept": "2026-12-25T06:49:40Z"
+}

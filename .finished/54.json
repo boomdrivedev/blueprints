@@ -1,0 +1,29 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 54,
+  "branch": "bolt/blueprints-is-no-longer-served",
+  "head": "144ebfcda1329a793b8ed33245fc9fc7b2e82a72",
+  "from": {
+    "agent": "chore/blueprints-serves-no-site",
+    "worktree": "chore/blueprints-serves-no-site",
+    "path": "/Users/chuck/.local/share/flume/places/d433a078ae77/chore--blueprints-serves-no-site",
+    "host": "deneb"
+  },
+  "submitted": "2026-12-25T06:49:07Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "ea58514030cfbd79a6e770a9fec2baafb8d0a724",
+    "on": "cddd70e85931adc7a4e7132da943f377db6f1d8c",
+    "submissions": [
+      54
+    ]
+  },
+  "result": "passed",
+  "landed_as": "46a871637909486e51dbbc2d5527bfc305f4344d",
+  "drive": "32eaa027-ca86-8bc8-aaa8-f77481c0a7c1",
+  "under_test_ms": 21000,
+  "span": "00-91fa9d0b6c02384d10587b803ab7c282-ec0f5ab9f635116c-01"
+}

@@ -1,0 +1,15 @@
+{"schema":"sluice/log@1","at":"2026-12-25T06:49:07Z","event":"submitted","id":54,"head":"144ebfcda1329a793b8ed33245fc9fc7b2e82a72"}
+{"schema":"sluice/log@1","at":"2026-12-25T06:49:09Z","event":"took","by":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-25T06:49:12Z","event":"opened","combination":"ea58514030cfbd79a6e770a9fec2baafb8d0a724","run":0}
+{"schema":"sluice/log@1","at":"2026-12-25T06:49:12Z","event":"testing","combination":"ea58514030cfbd79a6e770a9fec2baafb8d0a724","submissions":[54],"place":""}
+{"schema":"sluice/log@1","at":"2026-12-25T06:49:25Z","event":"claimed","combination":"ea58514030cfbd79a6e770a9fec2baafb8d0a724","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-25T06:49:25Z","event":"testing","combination":"ea58514030cfbd79a6e770a9fec2baafb8d0a724","submissions":[54],"place":"sluice/try/bolt/blueprints-is-no-longer-served/1"}
+{"schema":"sluice/log@1","at":"2026-12-25T06:49:27Z","event":"running","combination":"ea58514030cfbd79a6e770a9fec2baafb8d0a724","run":0}
+{"schema":"sluice/log@1","at":"2026-12-25T06:49:31Z","event":"ran","combination":"ea58514030cfbd79a6e770a9fec2baafb8d0a724","task":"true","hash":"ea58514030cfbd79a6e770a9fec2baafb8d0a724","outcome":"pass","host":"deneb"}
+{"schema":"sluice/log@1","at":"2026-12-25T06:49:31Z","event":"ended","combination":"ea58514030cfbd79a6e770a9fec2baafb8d0a724","run":0}
+{"schema":"sluice/log@1","at":"2026-12-25T06:49:31Z","event":"result","combination":"ea58514030cfbd79a6e770a9fec2baafb8d0a724","result":"passed"}
+{"schema":"sluice/log@1","at":"2026-12-25T06:49:31Z","event":"landing","ids":[54],"from":"cddd70e85931adc7a4e7132da943f377db6f1d8c","to":"46a871637909486e51dbbc2d5527bfc305f4344d"}
+{"schema":"sluice/log@1","at":"2026-12-25T06:49:35Z","event":"released","place":"sluice/try/bolt/blueprints-is-no-longer-served/1"}
+{"schema":"sluice/log@1","at":"2026-12-25T06:49:35Z","event":"closed","combination":"ea58514030cfbd79a6e770a9fec2baafb8d0a724","run":0}
+{"schema":"sluice/log@1","at":"2026-12-25T06:49:38Z","event":"landed","ids":[54],"to":"46a871637909486e51dbbc2d5527bfc305f4344d"}
+{"schema":"sluice/log@1","at":"2026-12-25T06:49:40Z","event":"pending","id":54,"notification":"54:landed","why":"no session recorded"}
