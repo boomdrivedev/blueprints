@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 55,
+  "branch": "main",
+  "head": "46a871637909486e51dbbc2d5527bfc305f4344d",
+  "from": {
+    "agent": "bolt/blueprints-is-no-longer-served",
+    "worktree": "pull/75",
+    "head": "bolt/blueprints-is-no-longer-served"
+  },
+  "submitted": "2026-12-25T06:53:52Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "bda249ebe05689b67241ba987be4ff3e9561d285",
+    "on": "cddd70e85931adc7a4e7132da943f377db6f1d8c",
+    "submissions": [
+      55
+    ]
+  },
+  "result": "passed",
+  "landed_as": "0adc80aaa1e4ac20eb730b3be80504b7442388f9",
+  "subject": "bolt/blueprints-is-no-longer-served",
+  "under_test_ms": 287000,
+  "span": "00-69e190bfc6c34db66adf88a0de1537c0-9c6e572edbd9ecd9-01"
+}

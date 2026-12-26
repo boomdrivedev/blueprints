@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 48,
+  "branch": "main",
+  "head": "b5d06b6aa694c42a530038b0322712cb9f09a772",
+  "from": {
+    "agent": "research/how-the-context-map-tells-an-agent-which-tool-owns-each-piece",
+    "worktree": "pull/69",
+    "head": "research/how-the-context-map-tells-an-agent-which-tool-owns-each-piece"
+  },
+  "submitted": "2026-12-17T19:57:15Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "6c0a4a9d25973d97346636e0748de85cea0c2b29",
+    "on": "86b5d8cae93183495890fc9bcbc1be54002eef6d",
+    "submissions": [
+      48
+    ]
+  },
+  "result": "passed",
+  "landed_as": "b282f31505d4a79edd9a0eeaacf6d650e2f9c858",
+  "subject": "research/how-the-context-map-tells-an-agent-which-tool-owns-each-piece",
+  "under_test_ms": 8000,
+  "span": "00-94748a1101ab1c0700bb604aa9bfd302-ed9a6b01ef1bd2c7-01"
+}

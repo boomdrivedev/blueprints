@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 34,
+  "branch": "main",
+  "head": "8157caa6c30fe06dc416a11de8f7392cafb58328",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/55",
+    "head": "design/digest-kinds-in-the-cloud"
+  },
+  "submitted": "2026-12-14T06:46:09Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "72307b4182e7f9e056ea1c32a11145db54a9c073",
+    "on": "1b81ae87e7cfe772252b00aaf16414f169a323c0",
+    "submissions": [
+      34
+    ]
+  },
+  "result": "passed",
+  "landed_as": "8f93668f8d8a8d20701d8a744e4f7256a4efe77a",
+  "subject": "design/digest-kinds-in-the-cloud",
+  "under_test_ms": 8000,
+  "span": "00-d06fa315344e5f76d4f1975cd7bacfcd-f48922df0c25f085-01"
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 45,
+  "branch": "main",
+  "head": "ad7b2bc742e89936a13248fcfd0dabfec0b867cb",
+  "from": {
+    "agent": "research/how-each-site-is-deployed-through-timber-and-where-it-is-served",
+    "worktree": "pull/66",
+    "head": "research/how-each-site-is-deployed-through-timber-and-where-it-is-served"
+  },
+  "submitted": "2026-12-16T16:58:10Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "ba01225c35ad44ccc1fed899692f11368342c37b",
+    "on": "df0a20a8cb2c2bf66f33fa7ef24ee64a64a5cdd6",
+    "submissions": [
+      45
+    ]
+  },
+  "result": "passed",
+  "landed_as": "e2c2cb5459e15819f8ca392025f13c0128dd2a56",
+  "subject": "research/how-each-site-is-deployed-through-timber-and-where-it-is-served",
+  "under_test_ms": 9000,
+  "span": "00-37df4f2df456aef463f2f3d6db302eef-b96272a00d25c423-01"
+}

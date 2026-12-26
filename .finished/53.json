@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 53,
+  "branch": "main",
+  "head": "642f9e3d657e020fc12b766601fe7576f03f1565",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/74",
+    "head": "design/public-pages-name-no-client"
+  },
+  "submitted": "2026-12-22T05:21:37Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "51adb060c82691f8b790652707379b0d8cfc529c",
+    "on": "0e8519103c0356769776c960ef97c183acdc1c3f",
+    "submissions": [
+      53
+    ]
+  },
+  "result": "passed",
+  "landed_as": "cddd70e85931adc7a4e7132da943f377db6f1d8c",
+  "subject": "design/public-pages-name-no-client",
+  "under_test_ms": 297000,
+  "span": "00-8b399de6c74cc383f8ecfedbcfea5bb7-2f6cbbffa7ef2e57-01"
+}

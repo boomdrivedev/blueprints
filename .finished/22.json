@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 22,
+  "branch": "main",
+  "head": "972cd9eefeffc42130c191ba7426e8ea83371073",
+  "from": {
+    "agent": "research/how-a-release-is-gated-from-each-tool-through-the-flake-to-the-hosts-and-the-cloud",
+    "worktree": "pull/43",
+    "head": "research/how-a-release-is-gated-from-each-tool-through-the-flake-to-the-hosts-and-the-cloud"
+  },
+  "submitted": "2026-12-12T16:46:32Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "e41360c4edf70a1f8d399737c28203eb5d2f81c0",
+    "on": "e0f7a93c26b58087ccab60b070daf921207d4862",
+    "submissions": [
+      22
+    ]
+  },
+  "result": "passed",
+  "landed_as": "fa27300aee357a553b4b12c7af8368fd7d7cc006",
+  "subject": "research/how-a-release-is-gated-from-each-tool-through-the-flake-to-the-hosts-and-the-cloud",
+  "under_test_ms": 8000,
+  "span": "00-42e5861aca3362e5de90e0982d3f8751-52cfee4475c486f6-01"
+}

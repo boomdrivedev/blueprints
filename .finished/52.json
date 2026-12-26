@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 52,
+  "branch": "main",
+  "head": "22c0bbd79fcc06b48173564e8bbe491ac9680c18",
+  "from": {
+    "agent": "fix/main--blueprints-names-its-bolt-branches",
+    "worktree": "pull/73",
+    "head": "fix/main--blueprints-names-its-bolt-branches"
+  },
+  "submitted": "2026-12-20T04:36:55Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "cbc88e4d895bb296c53d77db823efe70b330c306",
+    "on": "8fb766a17e8dab2e0718cbb50ffb1560716fdbcf",
+    "submissions": [
+      52
+    ]
+  },
+  "result": "passed",
+  "landed_as": "0e8519103c0356769776c960ef97c183acdc1c3f",
+  "subject": "fix/main--blueprints-names-its-bolt-branches",
+  "under_test_ms": 7000,
+  "span": "00-19e2b2d10f8a775e2d7e43aaa51272aa-4bb67802dcd69923-01"
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 41,
+  "branch": "main",
+  "head": "74ac87d4dfa04cfe472d3c6a44102b2d17b4781b",
+  "from": {
+    "agent": "research/how-the-familys-tools-run-in-github-actions",
+    "worktree": "pull/62",
+    "head": "research/how-the-familys-tools-run-in-github-actions"
+  },
+  "submitted": "2026-12-16T03:53:07Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "379beb9101ccbfff166fc77bf2b42548c2d8b3cf",
+    "on": "445f1c1ba2a8315ae848dce5d71b6b1a7e5f507b",
+    "submissions": [
+      41
+    ]
+  },
+  "result": "passed",
+  "landed_as": "ae09b4ad9915469b06da1a646ec7647f72f534e1",
+  "subject": "research/how-the-familys-tools-run-in-github-actions",
+  "under_test_ms": 7000,
+  "span": "00-d131a36c7f54f4799752fcffaffbf9b9-c53b74616a7a3821-01"
+}

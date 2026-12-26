@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 44,
+  "branch": "main",
+  "head": "a87929b4c1baa488c29efa3f36be653e6e866a55",
+  "from": {
+    "agent": "research/how-every-landing-runs-one-timber-workflow",
+    "worktree": "pull/65",
+    "head": "research/how-every-landing-runs-one-timber-workflow"
+  },
+  "submitted": "2026-12-16T16:57:32Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "bd2044b11d726d318de26bb817989065aeede0a8",
+    "on": "f9e968758053bfa8ff4c076f6b1fae5663adce5e",
+    "submissions": [
+      44
+    ]
+  },
+  "result": "passed",
+  "landed_as": "df0a20a8cb2c2bf66f33fa7ef24ee64a64a5cdd6",
+  "subject": "research/how-every-landing-runs-one-timber-workflow",
+  "under_test_ms": 9000,
+  "span": "00-ab4723b6dd69a6b2eee9d2edf773f0be-aff367f0efab618a-01"
+}

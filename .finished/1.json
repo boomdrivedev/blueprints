@@ -1,0 +1,27 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 1,
+  "branch": "main",
+  "head": "2726c1d6b942ca3fcbcbc802e96624b92bc616a9",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/22",
+    "head": "design/cloud-stores-picture"
+  },
+  "submitted": "2026-12-04T23:49:18Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "bcc2dfe2cfd1dee23c24f68fc14ceacfe481d8ed",
+    "on": "10d41b2b1e4dc7e4c054983e162ba301790bb4af",
+    "submissions": [
+      1
+    ]
+  },
+  "result": "passed",
+  "landed_as": "4d90493e6d67aff64a3f1abee49d9a6e5865aa9a",
+  "subject": "design/cloud-stores-picture",
+  "under_test_ms": 11000
+}

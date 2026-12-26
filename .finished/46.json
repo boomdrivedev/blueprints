@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 46,
+  "branch": "main",
+  "head": "482be3f14a4eea09c8e99a8b7bc7fa0df0368999",
+  "from": {
+    "agent": "research/how-the-familys-nix-cache-is-an-installation-timber-applies",
+    "worktree": "pull/67",
+    "head": "research/how-the-familys-nix-cache-is-an-installation-timber-applies"
+  },
+  "submitted": "2026-12-16T18:47:17Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "449f43f417608382a0032d122a707d29d74ecf63",
+    "on": "e2c2cb5459e15819f8ca392025f13c0128dd2a56",
+    "submissions": [
+      46
+    ]
+  },
+  "result": "passed",
+  "landed_as": "2e0219b728096610731c5a3986ee735b1acdc68d",
+  "subject": "research/how-the-familys-nix-cache-is-an-installation-timber-applies",
+  "under_test_ms": 9000,
+  "span": "00-7e620a15dd7b78e1a971516f33a9fb7f-8e2a9f0c470fef2e-01"
+}

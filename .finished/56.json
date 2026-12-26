@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 56,
+  "branch": "main",
+  "head": "de7b1d207a9c797bda9f7bcf64e922d7e55d5db2",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/76",
+    "head": "design/multiplexers-reference"
+  },
+  "submitted": "2026-12-26T16:56:26Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "d7738d86f79164fafcdf1a57fd7e62803f0cd04f",
+    "on": "0adc80aaa1e4ac20eb730b3be80504b7442388f9",
+    "submissions": [
+      56
+    ]
+  },
+  "result": "passed",
+  "landed_as": "a3160f2b63abea6c6dec4150b4432e46aa5d0b9c",
+  "subject": "design/multiplexers-reference",
+  "under_test_ms": 46000,
+  "span": "00-6878f580d916836e38ca143e5c3ae2a2-8735a46c3d6adc05-01"
+}

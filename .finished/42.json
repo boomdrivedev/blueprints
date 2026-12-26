@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 42,
+  "branch": "main",
+  "head": "34102e7e83680cd78ee0f0c6fa5e3a6122d36b48",
+  "from": {
+    "agent": "research/how-a-finished-elaboration-becomes-a-proposal",
+    "worktree": "pull/63",
+    "head": "research/how-a-finished-elaboration-becomes-a-proposal"
+  },
+  "submitted": "2026-12-16T04:52:11Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "8169801fbf1d28cd4500f0d127ae4b3ae173277c",
+    "on": "ae09b4ad9915469b06da1a646ec7647f72f534e1",
+    "submissions": [
+      42
+    ]
+  },
+  "result": "passed",
+  "landed_as": "5d7f2beb71e9901618fa50d309d8f3210cac0623",
+  "subject": "research/how-a-finished-elaboration-becomes-a-proposal",
+  "under_test_ms": 7000,
+  "span": "00-76b629398a0cc0bd4dfd868e4f3e89e4-03c27e4517d7f255-01"
+}

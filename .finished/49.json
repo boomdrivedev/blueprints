@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 49,
+  "branch": "main",
+  "head": "16b55b7ac729c2a843e470d81f3e7637d8d61833",
+  "from": {
+    "agent": "research/how-a-publish-builds-an-output-its-cache-lacks",
+    "worktree": "pull/70",
+    "head": "research/how-a-publish-builds-an-output-its-cache-lacks"
+  },
+  "submitted": "2026-12-17T20:27:41Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "73385009600d9b1c5218cab673c7c9b2b51cc367",
+    "on": "b282f31505d4a79edd9a0eeaacf6d650e2f9c858",
+    "submissions": [
+      49
+    ]
+  },
+  "result": "passed",
+  "landed_as": "1070d5fb0fe04ddcaada2be472b61fb813998976",
+  "subject": "research/how-a-publish-builds-an-output-its-cache-lacks",
+  "under_test_ms": 10000,
+  "span": "00-5d9cd9c35fefba89f134ffc76fc5c509-b80e435ff39e3a98-01"
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 25,
+  "branch": "main",
+  "head": "8164eedde3cf63e7845d190d037eccf5bb575785",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/46",
+    "head": "design/headwater-follow-carrier"
+  },
+  "submitted": "2026-12-14T01:48:44Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "674887f7118b3e0466bdcd9941d563fb0de2b227",
+    "on": "acd1c0d2919cae08b352bc5a0edf6a39b7b14ae0",
+    "submissions": [
+      25
+    ]
+  },
+  "result": "passed",
+  "landed_as": "df750352a04c2d8a365a5a54000c64ff7cb32913",
+  "subject": "design/headwater-follow-carrier",
+  "under_test_ms": 8000,
+  "span": "00-df469b6dbd58ef96313142207a0c9280-95af24cacabeb994-01"
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 29,
+  "branch": "main",
+  "head": "b357a186eb924595f90a7adfd42c2688975804f1",
+  "from": {
+    "agent": "research/risk-tiers-and-the-test-policy-for-agents",
+    "worktree": "pull/50",
+    "head": "research/risk-tiers-and-the-test-policy-for-agents"
+  },
+  "submitted": "2026-12-14T04:29:33Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "288f1bb512e20ab69c7c8f3fd71f391f350a754b",
+    "on": "6a51a4cca5e3c3ca57f81c4e11c6e8ea31984003",
+    "submissions": [
+      29
+    ]
+  },
+  "result": "passed",
+  "landed_as": "a4e418b33102defce1c704c7baa7a3a6a33217c5",
+  "subject": "research/risk-tiers-and-the-test-policy-for-agents",
+  "under_test_ms": 7000,
+  "span": "00-721f350a39de308e1538db208aab85ca-157fb38aa15dc8dc-01"
+}

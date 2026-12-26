@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 50,
+  "branch": "main",
+  "head": "0f982c3e304aebe873ff62fce5835f5e203c104e",
+  "from": {
+    "agent": "research/how-a-kind-sets-up-its-agents-mcp-servers-and-credentials",
+    "worktree": "pull/71",
+    "head": "research/how-a-kind-sets-up-its-agents-mcp-servers-and-credentials"
+  },
+  "submitted": "2026-12-18T03:09:21Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "bc7223683a6f83ff461bb5683b2827a11e0cda8a",
+    "on": "1070d5fb0fe04ddcaada2be472b61fb813998976",
+    "submissions": [
+      50
+    ]
+  },
+  "result": "passed",
+  "landed_as": "9828a747af5996d8963655df207c03613f4c9109",
+  "subject": "research/how-a-kind-sets-up-its-agents-mcp-servers-and-credentials",
+  "under_test_ms": 7000,
+  "span": "00-c7377dac986527ca926629babe9e015e-e28bcc333a57e22f-01"
+}

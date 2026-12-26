@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 24,
+  "branch": "main",
+  "head": "0db294f2971150fc12943e5a041dd09fe6b10d23",
+  "from": {
+    "agent": "research/how-a-drive-shares-its-releases-with-another",
+    "worktree": "pull/45",
+    "head": "research/how-a-drive-shares-its-releases-with-another"
+  },
+  "submitted": "2026-12-14T01:41:25Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "297f9fd1defb28fd778ff41af17a9fe99055ece2",
+    "on": "2becb5aef6bd3cf40888d7e12d1447b2262b76b4",
+    "submissions": [
+      24
+    ]
+  },
+  "result": "passed",
+  "landed_as": "acd1c0d2919cae08b352bc5a0edf6a39b7b14ae0",
+  "subject": "research/how-a-drive-shares-its-releases-with-another",
+  "under_test_ms": 8000,
+  "span": "00-903d3d4ce399ee03fa162a6aea74e8e7-68f6ef8e61b4ad31-01"
+}

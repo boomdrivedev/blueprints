@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 37,
+  "branch": "main",
+  "head": "16c3b7c5186f3998e13f1c30ecd9c9151db05859",
+  "from": {
+    "agent": "research/how-boomdrive-runs-its-own-registry-on-cloudflare",
+    "worktree": "pull/58",
+    "head": "research/how-boomdrive-runs-its-own-registry-on-cloudflare"
+  },
+  "submitted": "2026-12-15T01:27:01Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "cfbdb483bad206852707bbc0edd1e4ae56c7196d",
+    "on": "a83490527154d11cd9e47295b946fca203adacd3",
+    "submissions": [
+      37
+    ]
+  },
+  "result": "passed",
+  "landed_as": "b098d196fc8c9ba8d89d83f73c52d366aa0fb37a",
+  "subject": "research/how-boomdrive-runs-its-own-registry-on-cloudflare",
+  "under_test_ms": 9000,
+  "span": "00-c39287310c727d103ad3ee0e6f49c713-f80410b22fd7bd98-01"
+}

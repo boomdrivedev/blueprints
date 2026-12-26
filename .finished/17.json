@@ -1,0 +1,27 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 17,
+  "branch": "main",
+  "head": "423615c1cba340bbe6b6ba6e7a5dd1223fe516fc",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/38",
+    "head": "research/moving-a-repository-from-the-clouds-side"
+  },
+  "submitted": "2026-12-10T01:20:16Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "c104a8baa37b26f00c7b1b2aa5aa650aaaaec339",
+    "on": "31703f056efe6bb5eef88ac8a1eb35199b714d03",
+    "submissions": [
+      17
+    ]
+  },
+  "result": "passed",
+  "landed_as": "5a24fb970db2d43c2e21caccfda87f29b35b9b65",
+  "subject": "research/moving-a-repository-from-the-clouds-side",
+  "under_test_ms": 15000
+}

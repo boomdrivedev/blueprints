@@ -1,0 +1,27 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 8,
+  "branch": "main",
+  "head": "ff7e80e6916ff4c63731acfefa499335a2285283",
+  "from": {
+    "agent": "boomdrive-design",
+    "worktree": "pull/29",
+    "head": "design/every-way-a-deploy-runs"
+  },
+  "submitted": "2026-12-08T01:19:03Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "96634380da3a5d4bd21d9ac71fd99699cc51bbfd",
+    "on": "105498ec05c4c972dc9a03a1d49baf10c6076708",
+    "submissions": [
+      8
+    ]
+  },
+  "result": "passed",
+  "landed_as": "757662b2141cfe10c885149509aa4b42261032e6",
+  "subject": "design/every-way-a-deploy-runs",
+  "under_test_ms": 13000
+}

@@ -1,0 +1,27 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 20,
+  "branch": "main",
+  "head": "81a5864293d45ffc7b85f8345e237898478e7ce2",
+  "from": {
+    "agent": "research/how-a-planning-tool-plans-bolts-and-owns-the-planning-store",
+    "worktree": "pull/41",
+    "head": "research/how-a-planning-tool-plans-bolts-and-owns-the-planning-store"
+  },
+  "submitted": "2026-12-11T00:57:57Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "c176752eca7b2dfa3fb37bc565539ea48ee20a3e",
+    "on": "5178be9be924df9a6573ae91b68bca6effe8d55d",
+    "submissions": [
+      20
+    ]
+  },
+  "result": "passed",
+  "landed_as": "8f5ddf519a18b84df8e100c6bfa0edfed325f763",
+  "subject": "research/how-a-planning-tool-plans-bolts-and-owns-the-planning-store",
+  "under_test_ms": 14000
+}

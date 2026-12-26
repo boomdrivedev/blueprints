@@ -1,0 +1,28 @@
+{
+  "schema": "sluice/submission@1",
+  "id": 31,
+  "branch": "main",
+  "head": "9e72000169d6281c2251f66229ad8ab13c98668e",
+  "from": {
+    "agent": "research/a-drive-on-one-machine-that-later-joins-the-cloud",
+    "worktree": "pull/52",
+    "head": "research/a-drive-on-one-machine-that-later-joins-the-cloud"
+  },
+  "submitted": "2026-12-14T05:11:42Z",
+  "after": [],
+  "priority": 0,
+  "attempt": 1,
+  "state": "landed",
+  "tested": {
+    "combination": "669ddcd182c8ff64dea334b39e531853614abda7",
+    "on": "aec17a1b20ce69411fc30ad60388d676afdb1e48",
+    "submissions": [
+      31
+    ]
+  },
+  "result": "passed",
+  "landed_as": "d9e82e99a66430e9c0656ba055c19cd2fe036e23",
+  "subject": "research/a-drive-on-one-machine-that-later-joins-the-cloud",
+  "under_test_ms": 8000,
+  "span": "00-5d2bebed5be451d734fbd36d1fc08865-886512cac2482fc8-01"
+}
