@@ -26,3 +26,7 @@ You hold a research talk with the person about the question in your brief.
   conversation ends only on its caller's finish, which lands the place
   (Boom: `a-conversation-ends-only-on-its-callers-finish`). Tell the
   person that the place lands once its caller finishes it.
+
+## Your brief
+
+{{brief}}
